@@ -152,14 +152,15 @@ public class Plugin : BasePlugin
         // A wide display size is not a setting here: the installers start this file afresh on every
         // install, so the player's choice is kept where they cannot reach it (Ultrawide.Memory).
 
-        // A prototype, off unless turned on here (RouletteSolo). No apostrophe in the section's name:
+        // A preview, on unless turned off here (RouletteSolo). No apostrophe in the section's name:
         // the settings file cannot hold one there, and a name with one stops the whole mod loading.
-        RoulettePreview = Config.Bind("Liars Roulette", "Preview", false,
+        RoulettePreview = Config.Bind("Liars Roulette", "Preview", true,
             "A preview of Liar's Roulette, the game's own unreleased mode, played alone on this PC against " +
             "the game's own bots: a LIAR'S ROULETTE (PREVIEW) button on the main menu. Nothing goes to the " +
             "developers' servers, and none of the mod's own features play in it. It stays off on a game " +
             "version it has not been checked on, and once the official Liar's Roulette opens. It is heavy: in " +
-            "testing, the game used about 13 GB of memory during a preview match. Off by default.");
+            "testing, the game used about 13 GB of memory during a preview match. On by default: set it to " +
+            "false to hide the button.");
 
         ChangelogShownFor = Config.Bind("Debug", "ChangelogShownFor", "",
             "The version whose changes were last shown after an update. The mod keeps this itself.");

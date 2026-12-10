@@ -68,16 +68,16 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 - **Official downloads, and antivirus.** README and INSTALL.txt list the only places Fully Loaded
   is published, GitHub, Nexus Mods and GameBanana, and say what to do when an antivirus blocks
   BepInEx's winhttp.dll and the game can't load the mod.
-- **Liar's Roulette preview, off by default.** With `Preview = true` under `[Liars Roulette]` in
-  the settings file, the main menu has a LIAR'S ROULETTE (PREVIEW) button: Liar's Roulette played
-  alone on your own PC against the game's own bots, by the game's own rules. Nothing goes to the
+- **A Liar's Roulette preview.** The main menu has a LIAR'S ROULETTE (PREVIEW) button: Liar's
+  Roulette played alone on your own PC against the game's own bots, by the game's own rules. Nothing goes to the
   developers' servers, and nothing of the mod plays in it: its bots, house rules, seats, awards,
   Tab board, fair-play checks and logging all stand aside in Liar's Roulette, and Steam
   achievements don't count there. The match ends back at the main menu. The button only appears
   on a game version the preview has been checked on, and never with Easy Anti-Cheat in the game.
   Once the official Liar's Roulette opens, the button reads PLAY LIAR'S ROULETTE and offers to
   turn FULLY LOADED off to play it there. It's heavy: in testing, the game used about 13 GB of
-  memory during a preview match.
+  memory during a preview match. To hide the button, set `Preview = false` under
+  `[Liars Roulette]` in the settings file.
 
 ### When the game updates
 
