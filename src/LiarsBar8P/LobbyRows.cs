@@ -36,12 +36,16 @@ internal static class LobbyRows
 
     private const string TagName = "LB8P_Tag";
     private const string RulesName = "LB8P_Rules";
+    private const string BotsName = "LB8P_Bots";
 
     /// <summary>Wide enough for the label, and clear of JOIN: the row has 640 free to the right of the count.</summary>
     private const float TagWidth = 210f;
 
     /// <summary>The house rules pill, after the label: QUICK, HARSH or RULES ?, and nothing for a CLASSIC lobby.</summary>
     private const float RulesWidth = 130f;
+
+    /// <summary>The bots pill, last: +3 BOTS, and nothing for a lobby of only people (<see cref="QuickJoinBots"/>).</summary>
+    private const float BotsWidth = 130f;
     private const float TagGap = 16f;
     private const float TextMargin = 6f;
     private const int TagFontSize = 24;
@@ -172,21 +176,28 @@ internal static class LobbyRows
                 : string.IsNullOrEmpty(version) ? "MOD v?"
                 : $"MOD v{Matchmaking.Clean(version, VersionLength)}";
 
-            Tag(__instance, TagName, 0f, TagWidth, label, matches);
+            Tag(__instance, TagName, 0f, TagWidth, label, matches, 1);
 
             // Drawn only for a lobby with house rules, so an ordinary lobby's row is as it was.
             string rules = HouseRules.RowName(SteamMatchmaking.GetLobbyData(__instance.lobbyID, HouseRules.Key));
-            if (rules != null) Tag(__instance, RulesName, TagGap + TagWidth, RulesWidth, rules, true);
+            if (rules != null) Tag(__instance, RulesName, TagGap + TagWidth, RulesWidth, rules, true, 2);
+
+            // And only for a lobby with bots in it, after the rules when it has them.
+            string bots = QuickJoinBots.Pill(__instance.lobbyID);
+            if (bots != null)
+                Tag(__instance, BotsName, TagGap + TagWidth + (rules != null ? TagGap + RulesWidth : 0f), BotsWidth, bots, true,
+                    rules != null ? 3 : 2);
         }
         catch (Exception e) { Plugin.Log.LogWarning($"[matchmaking] row label failed: {e.Message}"); }
     }
 
     /// <summary>
     /// A copy of the row's count pill with other words in it, <paramref name="after"/> further
-    /// along than the first copy goes. It has no button and no localisation of its own, so the
-    /// copy brings no behaviour with it. Rows are destroyed on every refresh, so nothing piles up.
+    /// along than the first copy goes, and <paramref name="place"/> pills after the count among
+    /// the row's parts. It has no button and no localisation of its own, so the copy brings no
+    /// behaviour with it. Rows are destroyed on every refresh, so nothing piles up.
     /// </summary>
-    private static void Tag(LobbyDataEntry row, string tagName, float after, float width, string label, bool matches)
+    private static void Tag(LobbyDataEntry row, string tagName, float after, float width, string label, bool matches, int place)
     {
         var count = row.playerCountext;
         var inner = count != null ? count.transform.parent : null;
@@ -211,7 +222,7 @@ internal static class LobbyRows
             if (ring != null) KeepRoundEnds(ring, box.sizeDelta.y);
 
             // Under the row's hover highlight, which lives in the last child, not on top of it.
-            copy.transform.SetSiblingIndex(pill.GetSiblingIndex() + 1 + (after > 0f ? 1 : 0));
+            copy.transform.SetSiblingIndex(pill.GetSiblingIndex() + place);
         }
 
         var text = copy.GetComponentInChildren<UnityEngine.UI.Text>(true);

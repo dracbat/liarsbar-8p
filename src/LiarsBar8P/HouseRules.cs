@@ -258,6 +258,7 @@ internal static class HouseRules
     internal static bool CanPick(LobbyController room)
     {
         if (room == null || !NetworkServer.active || RankedGuard.Near || !Table.Modded) return false;
+        if (!FeatureHealth.On(Feature.Rules)) return false;
         if (Manager.Instance != null || Locked(room) || TwoCardPoker.Shown) return false;
         var nm = Net();
         return nm != null && !nm.Matchmaking && !nm.isVelvetRoom;
@@ -351,6 +352,7 @@ internal static class HouseRules
         if (nm.isVelvetRoom) { why = "not a table"; return false; }
         if (RefuseForTest && Fair.TestsAllowed) { why = "refused by the test switch"; return false; }
         if (!Table.Modded) { why = $"not a modded table ({Table.Why})"; return false; }
+        if (!FeatureHealth.AtTable(Feature.Rules)) { why = "house rules are off on a copy at this table, in its version of the game"; return false; }
         if (Loopback.Active) { why = ""; return true; }
 
         if (!Table.Lobby(out var lobby, out why)) return false;
@@ -446,6 +448,8 @@ internal static class HouseRules
         [HarmonyPatch(typeof(Manager), nameof(Manager.Start))]
         private static void Started(Manager __instance)
         {
+            // The Arena plays by the game's own rules: none of the house rules are settled for it.
+            if (ArenaGuard.InArena) return;
             try { Begin(__instance); }
             catch (Exception e)
             {

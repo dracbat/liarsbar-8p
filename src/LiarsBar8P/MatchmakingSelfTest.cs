@@ -60,6 +60,7 @@ internal static class MatchmakingSelfTest
     private static float _backAt;
     private static string _role;
     private static string _shotWhen;
+    private static string _logoShotWhen, _logoShotName;
     private static string _shotName;
     private static string _backWhen;
     private static readonly Queue<string> _commands = new();
@@ -144,12 +145,14 @@ internal static class MatchmakingSelfTest
         "tab", "deckright", "deckleft", "padnext", "padprev", "deckstate", "deckhelp", "pageclose",
         "copyid", "clipkeep", "clipback", "clipboard", "idcheck", "ownrow", "countnow", "countshow",
         "tagspot", "scrubtest", "report", "pressreport", "reportbutton", "pause", "unpause", "settings",
-        "skin", "skinstate", "skinrace", "clonetest", "board", "boardstate", "boardpad", "awards",
+        "skinstate", "clonetest", "board", "boardstate", "boardpad", "awards", "logoshot",
         "endshot", "awardstate", "rules", "rulesstate", "quickrank", "block", "blockstate", "blockgeom",
         "blockhit", "blockedlist", "unblockrow", "blockedstate", "blockself", "blockclear", "lang",
-        "speccam", "twocard", "twostep", "twohelp", "pokerplate", "uidump", "press", "prefs", "widepick", "widelist",
+        "speccam", "twocard", "pokerplate", "uidump", "press", "prefs", "widepick", "widelist",
         "widekeep", "widestep", "wideapply", "widereset", "wideart", "switchto", "settingspage",
-        "menupress", "menudump", "buttons", "rect", "animinfo", "partshot",
+        "menupress", "menudump", "buttons", "rect", "animinfo", "partshot", "health", "roulette",
+        "poolhint", "copyinvite", "fakecomeback", "versionwords",
+        "practice", "quickbots", "quicknobody", "leavematch", "logostate", "roulettesolo",
     };
 
     private const string BareRefusal = "a bare copy hosts no public lobby and joins none (it has no modded tag, so players without the mod would see it); 'hostprivate' is its one lobby";
@@ -702,6 +705,24 @@ internal static class MatchmakingSelfTest
                     LobbyCount.PretendPlayers = two.Length > 1 ? int.Parse(two[1], CultureInfo.InvariantCulture) : 0;
                 }
                 break;
+            case "poolhint":
+                // "poolhint 3.2.0": the main menu's pool hint as though two hosts showed that version; "poolhint off".
+                LobbyCount.PretendNewer = rest == "off" ? null : rest;
+                break;
+            case "copyinvite":
+                // COPY INVITE's words for this lobby, written to invite-copy.txt: a test never touches the clipboard.
+                Plugin.Log.LogInfo($"[matchmaking] drive: copy invite: {CopyInvite.CopyForTest()}");
+                break;
+            case "fakecomeback":
+                // The update window as "Update and come back" offers it, with nothing behind it; "fakeclear" puts it away.
+                AutoUpdate.Pretend(AutoUpdate.Stage.Asking, comeBack: true);
+                break;
+            case "versionwords":
+                // "versionwords 3.2.0": what a joiner is told about a table on that version, in the game's box over the list.
+                string refusal = Matchmaking.VersionWords(rest, shown: false);
+                Plugin.Log.LogInfo($"[matchmaking] drive: a table on '{rest}' is refused with: {(refusal ?? "the old words").Replace('\n', ' ')}");
+                if (refusal != null) Matchmaking.Say(Matchmaking.VersionWords(rest, shown: true), 8f);
+                break;
             case "tagspot":
                 Plugin.Log.LogInfo($"[matchmaking] drive: the tag stands {VersionTag.Shift:0.0} aside (screen {Screen.width}x{Screen.height})");
                 break;
@@ -718,6 +739,47 @@ internal static class MatchmakingSelfTest
             case "report":
                 Plugin.Log.LogInfo($"[matchmaking] drive: report saved as {BugReport.Save() ?? "nothing"}");
                 break;
+            case "health":
+            {
+                // The health table's state, the menu's line as it reads now (the mod's own words only),
+                // and the bug report's section as Save would write it, without writing a file.
+                Plugin.Log.LogInfo($"[matchmaking] drive: health: {FeatureHealth.Describe()}; at the menu: {FullyLoadedSwitch.AtMenu}; " +
+                                   $"line: {FeatureHealth.MenuLine ?? "(none)"}");
+                var section = new System.Text.StringBuilder();
+                FeatureHealth.Write(section);
+                foreach (string row in section.ToString().Split('\n'))
+                    if (row.Trim().Length > 0) Plugin.Log.LogInfo($"[matchmaking] drive: report section: {row.TrimEnd()}");
+                break;
+            }
+            case "practice":
+                // "practice state|bots N|lobbytype N|list|pad|seat N|start": the host screen's BOTS row through its own
+                // dropdown, the screen's own lobby type, and the lobby's seating and START as the host's would go.
+                Plugin.Log.LogInfo($"[matchmaking] drive: practice: {PracticeRow.ForTest(rest)}");
+                break;
+            case "quickbots":
+                // "quickbots yes|no|state": Quick Join's question about bots, answered as its keys would.
+                Plugin.Log.LogInfo($"[matchmaking] drive: quickbots: {QuickJoinBots.ForTest(rest)}");
+                break;
+            case "leavematch":
+                // The pause menu's own way out of a match, back to the main menu, as a player leaves one.
+                if (Manager.Instance != null) Manager.Instance.ReturnMenu();
+                else Plugin.Log.LogWarning("[matchmaking] drive: leavematch: not in a match");
+                break;
+            case "quicknobody":
+                // "quicknobody on|off": Quick Join passes over every lobby it finds, so a test copy never joins a player's.
+                QuickMatch.NobodyForTest = rest != "off";
+                Plugin.Log.LogInfo($"[matchmaking] drive: quick join passes over every lobby found: {QuickMatch.NobodyForTest}");
+                break;
+            case "roulette":
+                // The Arena's refusal as its button gives it, without the button: the game's own loader is never called.
+                Plugin.Log.LogInfo($"[matchmaking] drive: roulette: offered={RouletteOffer.Offer()} switch says " +
+                                   $"'{FullyLoadedSwitch.Shown?.text ?? "(not on screen)"}'");
+                break;
+            case "roulettesolo":
+                // "roulettesolo preview on|off", "official on|off", "press", "stop", "state": the Liar's
+                // Roulette preview in this copy alone, its button pressed as a player's, its solo stopped as its watchdog does.
+                Plugin.Log.LogInfo($"[matchmaking] drive: roulettesolo: {RouletteSolo.ForTest(rest)}");
+                break;
             case "pressreport":
                 PressReport();
                 break;
@@ -733,14 +795,10 @@ internal static class MatchmakingSelfTest
             case "settings":
                 OpenSettings();
                 break;
-            case "skin":
-                Plugin.Log.LogInfo($"[matchmaking] drive: wardrobe arrow {rest} pressed: {LobbyWardrobe.Press(rest.StartsWith("-") ? -1 : 1)}");
-                break;
+            // The lobby's own outfit picker, and its "skin" and "skinrace" commands, went when the game's
+            // 14 Nov 2026 update gave the lobby a SKINS tab of its own.
             case "skinstate":
                 LogSkins();
-                break;
-            case "skinrace":
-                SkinRace();
                 break;
             case "clonetest":
                 CloneTest();
@@ -755,6 +813,16 @@ internal static class MatchmakingSelfTest
             case "boardpad":
                 MatchBoard.PretendPad = rest != "off";
                 Plugin.Log.LogInfo($"[matchmaking] drive: board hint {(MatchBoard.PretendPad ? "as on a controller" : "as on a keyboard")}");
+                break;
+            case "logoshot":
+                // A picture the moment the sign is next "dark", "flare" or "lit": logoshot dark name.
+                _logoShotWhen = rest.Substring(0, rest.IndexOf(' '));
+                _logoShotName = rest.Substring(rest.IndexOf(' ') + 1);
+                break;
+            case "logostate":
+                // Where the logo's line and the version lines are on the screen, and how the line followed the sign's flicker.
+                Plugin.Log.LogInfo($"[matchmaking] drive: logo: {LogoMark.Describe()}");
+                Plugin.Log.LogInfo($"[matchmaking] drive: version lines: {VersionLines.Describe()}; tag shown: {VersionTag.Shown}");
                 break;
             case "awards":
                 if (rest == "off") AwardPanel.Show(MatchStats.Mode.None, new List<(MatchStats.Award, int, int)>());
@@ -944,6 +1012,8 @@ internal static class MatchmakingSelfTest
                 Plugin.Log.LogInfo($"[matchmaking] drive: speccam: {SpectateState()}");
                 break;
             case "twocard":
+                // Only this read-out is left: the arrow step and the rules page ("twostep", "twohelp")
+                // went with Two-Card Poker's table in the game's 14 Nov 2026 update.
                 Plugin.Log.LogInfo($"[matchmaking] drive: two-card: {TwoCardPoker.Describe()}; the Poker tab's {PokerPlate.Describe()}");
                 break;
             case "pokerplate":
@@ -1295,6 +1365,15 @@ internal static class MatchmakingSelfTest
     private static bool _watchCalled2;
     private static float _revealEndedAt;
 
+    /// <summary>The picture "logoshot" asked for, taken in the frame the sign is as asked.</summary>
+    private static void LogoShot()
+    {
+        if (_logoShotWhen == null || LogoMark.Sign != _logoShotWhen) return;
+        ScreenCapture.CaptureScreenshot(Under("mmshots", $"{Role}-{_logoShotName}.png"));
+        Plugin.Log.LogInfo($"[matchmaking] drive: logo picture '{_logoShotName}' taken with the sign {_logoShotWhen}: {LogoMark.Describe()}");
+        _logoShotWhen = null;
+    }
+
     /// <summary>
     /// Test only, on any copy, every frame from <see cref="ModTicker"/>'s LateUpdate, the last moment
     /// before the frame is drawn: whether any die of another seat still in the match is drawn here,
@@ -1307,6 +1386,7 @@ internal static class MatchmakingSelfTest
     /// </summary>
     internal static void LateFrame()
     {
+        LogoShot();
         if (!_diceWatch) return;
         try
         {
@@ -1877,23 +1957,6 @@ internal static class MatchmakingSelfTest
     }
 
     /// <summary>
-    /// Ask for the next character and, in the same frame, try to change the outfit: the moment the
-    /// picker used to dress the character being left. Both must refuse until the host answers.
-    /// </summary>
-    private static void SkinRace()
-    {
-        var room = LobbyController.Instance;
-        var me = room != null ? room.LocalPlayerController : null;
-        if (me == null) { Plugin.Log.LogWarning("[matchmaking] drive: no lobby player of our own"); return; }
-
-        int before = me.PlayerSkin;
-        me.SetSkin();
-        bool stepped = LobbyWardrobe.Step(1);
-        Plugin.Log.LogInfo($"[matchmaking] drive: asked to leave character {before}; the picker in the same frame changed an outfit: " +
-                           $"{stepped} (must be False), picker still up: {LobbyWardrobe.Up}");
-    }
-
-    /// <summary>
     /// A control that is not a button or a toggle (a slider, an input box, a scroll bar): a copy of
     /// one holding saved calls must be refused. The first such control in the scene is tried.
     /// </summary>
@@ -2262,7 +2325,6 @@ internal static class MatchmakingSelfTest
         foreach (string key in new[] { "ScubbySkin", "FoxySkin", "BristleSkin", "ToarSkin", "CupcakeSkin", "GerkSkin", "KudoSkin", "EjderSkin", "TuskSkin" })
             keys.Append($" {key}={PlayerPrefs.GetInt(key, 0)}");
         Plugin.Log.LogInfo($"[matchmaking] drive: keys{keys}");
-        Plugin.Log.LogInfo($"[matchmaking] drive: wardrobe: {LobbyWardrobe.Describe()}");
     }
 
     // ------------------------------------------------------------ batch B: lobby ID, Deck 2, upkeep

@@ -83,6 +83,8 @@ internal static class TransportCap
     [HarmonyPrefix]
     private static void Raise(ref int maxConnections)
     {
+        // The Arena keeps the game's own limit: one, for a solo against its bots (ArenaGuard).
+        if (ArenaGuard.InArena) return;
         int target = Limits.Max;
         if (maxConnections >= target) return;
 

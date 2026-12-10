@@ -183,8 +183,14 @@ internal static class LobbyId
         // Digits only: the box drops letters as they are typed, but keeps a leading minus.
         if (!ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong id)) return NotAnId;
 
+        return IsLobby(id) ? null : NotAnId;
+    }
+
+    /// <summary>Whether this number has the shape of a Steam lobby's id, wherever it came from.</summary>
+    internal static bool IsLobby(ulong id)
+    {
         ulong type = (id >> 52) & 0xF;
         ulong instance = (id >> 32) & 0xFFFFF;
-        return type == ChatType && (instance & LobbyFlag) != 0 ? null : NotAnId;
+        return type == ChatType && (instance & LobbyFlag) != 0;
     }
 }

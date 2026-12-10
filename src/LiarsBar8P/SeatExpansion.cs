@@ -24,7 +24,9 @@ internal static class SeatExpansion
     {
         try
         {
-            int want = Plugin.MaxPlayers.Value;
+            // The Arena seats its own (Table.Arena).
+            if (Table.Arena) return;
+            int want = Limits.Max;
             ExpandSeats(__instance, want);
             ExpandNameplates(__instance, want);
         }

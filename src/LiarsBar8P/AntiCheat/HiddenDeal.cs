@@ -28,7 +28,7 @@ namespace LiarsBar8P;
 /// unchanged, so a surprise costs privacy for one deal and never a broken one. Vanilla hosts,
 /// ranked and any table this copy does not host are untouched.
 /// </summary>
-[FairPatch("each hand is dealt only to its own player")]
+[FairPatch("each hand is dealt only to its own player", hides: true)]
 [HarmonyPatch]
 internal static class HiddenDeal
 {

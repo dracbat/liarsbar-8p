@@ -39,6 +39,9 @@ internal static class DeckSizePatch
         /// <summary>Whether the failure to find this operand has already been reported.</summary>
         internal bool Warned;
 
+        /// <summary>Left as shipped for the session: the developer test switch named it at load.</summary>
+        internal bool Off;
+
         public string Method;
         public int VanillaDeck;      // the constant the game shipped with
         public int Current;          // what is written there now
@@ -55,6 +58,85 @@ internal static class DeckSizePatch
         new Target { Method = "DealBasicOrDevil", VanillaDeck = 20, T1 = 6, T2 = 12, T3 = 18 },
         new Target { Method = "DealDeck2",        VanillaDeck = 28, T1 = 8, T2 = 16, T3 = 24 },
     };
+
+    private static readonly List<string> _missed = new();
+
+    /// <summary>
+    /// Every deal whose deck size or card faces <see cref="Find"/> could not find, by its label in
+    /// the health table. <c>Plugin.Load</c> reads it right after and counts each as a failed piece of
+    /// the core (<see cref="FeatureHealth"/>): a deal that cannot grow cannot hand a fifth player a
+    /// hand, and one whose faces cannot follow deals a bigger table mostly Jokers.
+    /// </summary>
+    internal static IReadOnlyList<string> Missed => _missed;
+
+    /// <summary>A deal's name in the health table, and for the developer test switch (LIARSBAR8P_FAIL).</summary>
+    internal static string Label(string deal) => "the deck size: " + deal;
+
+    private static string FacesLabel(string deal) => Label("the card faces in " + deal);
+
+    /// <summary>
+    /// From the load, and read only: find both deals' deck sizes and card faces now, so a game
+    /// update that moved them is known before any table above four is offered. Nothing is written
+    /// here; the first round of a match writes to the places found, as it always has. A deal whose
+    /// code is not ready yet is left to that first round, with no verdict.
+    /// </summary>
+    internal static void Find()
+    {
+        foreach (var t in _targets)
+        {
+            try
+            {
+                // Developer test switch: left as shipped for the session, as a deal an update had
+                // moved would be. Only in a harness copy.
+                if (FeatureHealth.FailsOnPurpose(Feature.None, Label(t.Method)))
+                {
+                    t.Off = true;
+                    Plugin.Log.LogWarning($"[decksize] {t.Method}: left as shipped on purpose for a developer test (LIARSBAR8P_FAIL)");
+                    Miss(Label(t.Method));
+                    continue;
+                }
+
+                var code = CodePointer(t.Method);
+                if (code == IntPtr.Zero)
+                {
+                    if (NativeCode.Has(typeof(DeckGamePlayManager), t.Method)) continue;    // not ready yet
+                    Plugin.Log.LogWarning($"[decksize] {t.Method}: the game has no one deal of that name any more");
+                    Miss(Label(t.Method));
+                    continue;
+                }
+
+                if (t.Site == IntPtr.Zero) t.Site = FindOperand(code, t.Current == 0 ? t.VanillaDeck : t.Current);
+                if (t.Site == IntPtr.Zero)
+                {
+                    Plugin.Log.LogWarning($"[decksize] could not locate the deck size inside {t.Method} - the game may have updated");
+                    Miss(Label(t.Method));
+                    continue;
+                }
+
+                t.Mix ??= FindMix(code);
+                if (t.Mix == null)
+                {
+                    Plugin.Log.LogWarning($"[cardmix] could not find the card faces inside {t.Method} - the game may have updated");
+                    Miss(FacesLabel(t.Method));
+                    continue;
+                }
+
+                Plugin.Log.LogInfo($"[decksize] {t.Method}: the deck size and its card faces ({t.Mix.Length} place(s)) " +
+                                   "found - written as a round starts");
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError($"[decksize] {t.Method}: {e.Message}");
+                Miss(Label(t.Method));
+            }
+        }
+    }
+
+    /// <summary>A deal left as shipped, named once for the health table (<see cref="Missed"/>).</summary>
+    private static void Miss(string label)
+    {
+        if (!_missed.Contains(label)) _missed.Add(label);
+    }
 
     /// <summary>What the basic deal will actually produce right now, for diagnostics.</summary>
     internal static int CurrentSize
@@ -139,6 +221,8 @@ internal static class DeckSizePatch
 
         foreach (var t in _targets)
         {
+            if (t.Off) continue;
+
             int perPlayer = t.VanillaDeck / Limits.VanillaPlayers;      // 5 for basic, 7 for deck2
 
             // Never smaller than the deck the game shipped with.

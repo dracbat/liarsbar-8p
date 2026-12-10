@@ -308,6 +308,49 @@ if game_running; then
     exit 1
 fi
 
+# Easy Anti-Cheat in the game: the mod would only switch itself off at every start, and an
+# anti-cheat may take any change to a game for cheating. So nothing is installed. These are the
+# signs the mod itself looks for (EacTripwire.cs). Epic's own pieces are not: its library, which
+# every copy of the game has today, and its bootstrapper, which games ship without Easy Anti-Cheat.
+eac=""
+[ -d "$GAME/EasyAntiCheat" ] && eac="$eac EasyAntiCheat"
+for f in start_protected_game.exe EasyAntiCheat_EOS_Setup.exe; do
+    [ -f "$GAME/$f" ] && eac="$eac $f"
+done
+for f in "$GAME"/EasyAntiCheat*; do
+    [ -f "$f" ] || continue
+    case " $eac " in *" $(basename "$f") "*) ;; *) eac="$eac $(basename "$f")" ;; esac
+done
+if [ -n "$eac" ]; then
+    say ""
+    bad "Easy Anti-Cheat is now part of Liar's Bar (${eac# })."
+    dim "  This mod does not install into a game with Easy Anti-Cheat, so nothing is flagged."
+    dim "  Nothing was changed. Watch the mod's page for news."
+    exit 1
+fi
+
+# Vortex, Nexus Mods' mod manager, manages this game: it put the mod and BepInEx here itself,
+# and lists every file it put in a vortex.deployment*.json beside them. Changed behind its back,
+# the files and its lists would disagree, so the mod is installed, updated and removed in Vortex.
+# Vortex removes those lists once it has nothing deployed here (Purge). Uninstalled without a
+# Purge, it leaves them behind, so the message names them for a player done with Vortex to delete.
+vortex_files=()
+for d in "$GAME" "$GAME/BepInEx" "$GAME/BepInEx/plugins" "$GAME/BepInEx/patchers"; do
+    for f in "$d"/vortex.deployment*.json; do
+        [ -f "$f" ] && vortex_files+=("$f")
+    done
+done
+if [ "${#vortex_files[@]}" -gt 0 ]; then
+    say ""
+    bad "Vortex manages the mods in this copy of Liar's Bar."
+    dim "  Install and update Fully Loaded with Vortex instead: Mod Manager Download on its"
+    dim "  Nexus Mods page. To install by hand again, remove it in Vortex and Purge first."
+    dim "  No longer using Vortex for this game? Delete these files, then run this again:"
+    for f in "${vortex_files[@]}"; do dim "    $f"; done
+    dim "  Nothing was changed."
+    exit 1
+fi
+
 if [ ! -d "$HERE/BepInEx" ] || [ ! -f "$HERE/winhttp.dll" ]; then
     say ""
     bad "This installer is missing its files (BepInEx / winhttp.dll)."
@@ -503,7 +546,7 @@ head_ "NEXT:"
 say "  1. Launch Liar's Bar."
 say "  2. The FIRST launch is slow (a few minutes) while it sets up."
 say "     This happens once. Let it reach the main menu."
-say "  3. The mod's version is drawn at the top of the screen in game."
+say "  3. The mod's version shows beside the game's own, at the bottom left of the main menu."
 say "     If it is not there, the launch option above is missing or mistyped."
 say ""
 printf '%sIMPORTANT:%s\n' "$C_WARN" "$C_END"

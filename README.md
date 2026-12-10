@@ -23,17 +23,28 @@
 
 **It started as the 8 Player Mod, and it is now an overhaul.** Four chairs became eight in every
 mode, and around that table there is now a way to find strangers who have the mod, bots for the
-empty seats, house rules, awards at the end of a match, cameras for players who are out, a block
-list, two tables the game carries but never put on a menu, full-width ultrawide screens, fair
-play checks, and the mod's words in four languages.
+empty seats at every table, house rules, awards at the end of a match, cameras for players who are
+out, a block list, full-width ultrawide screens, fair play checks, and the mod's words in four
+languages.
 
 Built with [BepInEx 6 (IL2CPP)](https://github.com/BepInEx/BepInEx) and Harmony. **No game files
 are modified on disk**: everything is patched at runtime, and the uninstaller takes the mod out of
-the game folder. It leaves your block list and saved screen size in `%LOCALAPPDATA%\LiarsBar8P`
-(see [Uninstall](#uninstall)).
+the game folder. It leaves your block list, saved screen size and BOTS choice in
+`%LOCALAPPDATA%\LiarsBar8P` (see [Uninstall](#uninstall)).
+
+> **Official downloads.** Fully Loaded is published in three places only: its
+> [GitHub releases](../../releases/latest), [Nexus Mods](https://www.nexusmods.com/liarsbar/mods/31)
+> and [GameBanana](https://gamebanana.com/mods/742055). Copies anywhere else may be old or altered:
+> an old one can't update itself or join current tables, and an altered one may not be the mod at
+> all.
+>
+> Each file's SHA-256 checksum is shown beside it on its GitHub release page.
 
 **Everyone playing together must install this, on the same version.** The version you are running
-is drawn at the top of the screen in game, beside the **FULLY LOADED** tag. A table won't start
+is where the game keeps its own small print: beside the game's version at the bottom left of the
+main menu, in the bar along the bottom of every lobby, at the right of the lobby list's footer, and
+at the foot of the Tab board at a table (Liar's Slots has no Tab board, so there holding Tab shows
+it at the top). If someone's version differs, the top of the screen says so. A table won't start
 until everyone seated at it runs the host's version, and the mod won't let you join a table on
 another version. Players without the mod are turned away by the host, because they would desync
 the table.
@@ -42,6 +53,19 @@ the table.
 instead. To play ranked, or the base game, click **FULLY LOADED: ON** at the bottom of the main
 menu twice: the game restarts with the mod off, exactly like the base game, and only that button
 left to turn it back on. To remove the mod, [uninstall](#uninstall) it.
+
+**Liar's Roulette is left to the game too.** It is played on the developers' own servers, so the
+mod stays out of it. Press its button on the main menu and the FULLY LOADED switch offers to turn
+the mod off and restart the game, which then plays Liar's Roulette as the base game does. Doing
+nothing changes nothing.
+
+**A Liar's Roulette preview comes with the mod, switched off.** Set `Preview = true` under
+`[Liars Roulette]` in the [settings](#settings) file and the main menu gets a
+LIAR'S ROULETTE (PREVIEW) button: Liar's Roulette played alone on your own PC against the game's
+own bots, by the game's own rules. Nothing goes to the developers' servers, and none of the mod's
+features play in it. It's heavy: in testing, the game used about 13 GB of memory during a preview
+match. It stays off on a game version it hasn't been checked on, and once the official Liar's
+Roulette opens.
 
 ---
 
@@ -66,13 +90,13 @@ the Chaos deck the revolver can be aimed at any other player, with the name of t
 aiming at shown while you choose. The lobby gets a second row of podiums, with every name plate
 above the player it belongs to, and the emote keys reach every seat.
 
-![Eight players round a Liar's Deck table](docs/images/eight-at-liars-deck.jpg)
+![Eight players round a Liar's Deck table, seen from one of the chairs](docs/images/eight-at-liars-deck.jpg)
 
 *Liar's Deck at eight, from one of the chairs.*
 
-![The lobby with eight players on two rows of podiums](docs/images/lobby-eight-podiums.jpg)
+![The lobby with eight players on two rows of podiums, and FULLY LOADED v3.2.0 in the bar along the bottom](docs/images/lobby-eight-podiums.jpg)
 
-*The lobby at eight: a second row of podiums, a name plate above each player, and eight different characters.*
+*The lobby at eight: a second row of podiums, a name plate above each player, eight different characters, and the mod's version in the bar along the bottom.*
 
 ### Finding a game
 
@@ -86,9 +110,13 @@ game's own menus. There is no server and nothing to sign up for.
 - **QUICK JOIN** puts you in the fullest lobby with a seat; when two are equally full it picks the
   one playing CLASSIC rules. If nobody is hosting it opens a public lobby for you, and for its first
   45 seconds that lobby keeps looking, so two people pressing it at the same moment end up together.
+  If nobody turns up, it asks whether to play with bots while you wait: yes fills the table to four
+  with bots, the lobby stays listed, and the next person to arrive takes a bot's seat. Its row in
+  the lobby list then says how many bots are in it, like **+3 BOTS**.
   The mode boxes count: with only DICE ticked it only joins Liar's Dice lobbies.
-- **HOST GAME** works as it always has. A **Public** lobby is found by everybody with the mod, and a
-  **Friends Only** lobby stays unlisted.
+- **HOST GAME** works as the game's own, with a BOTS row added (see
+  [Hosting with bots](#hosting-with-bots)). A **Public** lobby is found by everybody with the mod,
+  and a **Friends Only** lobby stays unlisted.
 - **The main menu says how many FULLY LOADED lobbies are open**, and how many players are waiting in
   them, beside ENTER THE BAR.
 - A lobby on another version is still listed, marked with the version it runs, and JOIN tells you
@@ -99,35 +127,82 @@ game's own menus. There is no server and nothing to sign up for.
   when what you typed or pasted can't be a lobby ID.
 - Want the game's normal list back? Turn on `ShowUnmoddedLobbies` (see [Settings](#settings)).
 
-![The lobby list with a FULLY LOADED row](docs/images/lobby-list.jpg)
+![The lobby list with a FULLY LOADED row reading 1/8, QUICK and +3 BOTS](docs/images/lobby-list.jpg)
 
-*The lobby list: a FULLY LOADED lobby with its seat count and its house rules. The lobby's name here is a stand-in.*
+*The lobby list: a FULLY LOADED lobby with its seat count, its house rules and its bots, and the mod's version at the right of the footer. The lobby's name here is a stand-in.*
+
+### Inviting friends
+
+Most tables start with one friend joining another, so every way in says what to do next.
+
+- **COPY INVITE**, beside LOBBY ID along the bottom of a FULLY LOADED lobby, copies a ready-made
+  invite in your language: the mod's name and version, the lobby ID to type into JOIN WITH ID, and
+  where to get the mod. Paste it into any chat. It says *(Copied)* for a moment.
+- **A Steam invite works with the game closed.** Accept it, Steam starts the game, and once the
+  main menu has settled you join the table through the game's own JOIN, with its usual connecting
+  screen, and Failed To Connect if the table has gone.
+- **A friend without the mod** who arrives by invite is told in the lobby's chat where to get it,
+  before the table sends them back to the menu.
+- **A table on another version says what to do**: it names the version it runs, and whether you
+  need to update or the host does.
+- **Update and come back.** When a table runs the newest release and you have an older one, you
+  are offered it right there: yes installs it, restarts the game and takes you back to that table.
+  The Nexus Mods build updates from its Nexus page instead, so it says that.
+- **The main menu says when tables on a newer version are open**, once two different hosts show
+  it, so you know a restart will bring the update.
 
 ### Bots for the empty seats
 
-In Liar's Dice (Basic and Traditional), Liar's Deck (Basic, Devil and Deck 2) and the Chaos deck,
-the host can fill empty seats with bots: **ADD BOT** and **REMOVE BOT** sit above INVITE in the
-lobby, at a table where everybody has the mod. A bot is a real seat at the table on every player's
-screen, with a name (Bot Ace, Bot King, Bot Queen and so on) and a character nobody else at the
-table plays. It bids, calls liar, throws, bluffs now and then, plays the devil and chaos cards, and
-pulls its own trigger.
+At every table, Liar's Deck (Basic, Devil and Deck 2), the Chaos deck, Liar's Dice (Basic and
+Traditional), Liar's Poker and Liar's Slots, the host can fill empty seats with bots: **ADD BOT**
+and **REMOVE BOT** sit above INVITE in the lobby, at a table where everybody has the mod. A bot is
+a real seat at the table on every player's screen, with a name (Bot Ace, Bot King, Bot Queen and so
+on) and a character nobody else at the table plays. It bids, calls liar, throws, bluffs now and
+then, plays the devil and chaos cards and pulls its own trigger. At Liar's Poker it stays in, folds,
+swaps a card and goes all in, and answers anybody's all in; at Liar's Slots it spins, makes its
+claim and calls out the ones it doesn't believe.
 
-- **Bots play fair.** A bot knows only what a person in its chair would: its own dice or cards, the
-  bids and claims, how many dice or cards each player holds, and what everybody has been shown.
-  Nothing about a bot's hidden dice or cards is shown on the host's screen or written to the log
-  before the game's own reveal.
+- **Bots play fair.** A bot knows only what a person in its chair would: its own dice, cards or
+  reels, the bids and claims, how many dice or cards each player holds, and what everybody has been
+  shown. Nothing about a bot's hidden dice, cards or reels is shown on the host's screen or written
+  to the log before the game's own reveal. If a game update ever stops the mod keeping a bot's
+  cards covered at Liar's Poker, bots stay away from that table on that version.
 - **A bot gives its seat to anybody who joins a full table.** A lobby with bots stays listed, and
   the lobby list and Quick Join count the people at a table, not its bots.
 - The host's Kick takes a bot away from any podium. A bot is never picked to take over as host,
   but a host who leaves a table of bots may end its match.
-- Liar's Poker and Liar's Slots play without bots for now, and a lobby that
-  switches to one of them sends its bots away and says so in the chat.
 - Bots live entirely inside the host's own game. Nothing else is started on your PC for them.
+- **Steam achievements don't count while a bot is at the table**, for anybody at it, host or not. A
+  table of only people counts them exactly as the game does.
 - To host without bots, turn off `AllowBots`.
 
-![Bots in their seats at a Liar's Dice table](docs/images/bots-at-liars-dice.jpg)
+![Bots in their seats at a Liar's Dice table, with Bot Ace's bid at the top left](docs/images/bots-at-liars-dice.jpg)
 
 *Bots at a Liar's Dice table, each with its own name and a character nobody else at the table plays.*
+
+![Bots at a Liar's Poker table, every card face down](docs/images/bots-at-liars-poker.jpg)
+
+*Bots at a Liar's Poker table: their cards stay face down.*
+
+![Bots at a Liar's Slots table, with the leaderboard at the top left after Bot Trey called liar](docs/images/bots-at-liars-slots.jpg)
+
+*Bots at a Liar's Slots table, where Bot Trey has just called liar.*
+
+### Hosting with bots
+
+Nobody about? **HOST GAME** has a **BOTS** row under the lobby type: pick 0 to 7, and that many
+bots take seats as soon as your lobby opens. The lobby is the type you picked, Public or Friends
+Only, and anyone who joins, friend or stranger, takes a bot's seat. Pick the table and the house
+rules in the lobby as usual and press Start when you're ready. Nothing starts by itself. BOTS
+remembers your choice, and 0 hosts exactly as the game does. It isn't there with `AllowBots` off,
+or when an update to the game has switched bots off.
+
+Steam achievements don't count while a bot is at the table, and the BOTS row says so whenever it
+is above 0.
+
+![HOST GAME with the BOTS row set to 3 under LOBBY TYPE](docs/images/host-game-bots.jpg)
+
+*HOST GAME with BOTS on 3, and the line saying achievements don't count. The lobby's name here is a stand-in.*
 
 ### House rules
 
@@ -146,22 +221,22 @@ nobody starts into rules they have not seen.
 | Liar's Poker | 15-second turns, every hand starts on 1 bullet | every hand starts on 1 bullet, no Coward's Fold |
 | Liar's Slots | everyone starts each round on 2 points | the dead spin spares about 1 in 7 instead of 2 in 7 |
 
-![The house rules row in the lobby, on QUICK](docs/images/house-rules-quick.jpg)
+![The house rules row at the top left of the lobby, on QUICK, with what it does at Liar's Deck](docs/images/house-rules-quick.jpg)
 
 *House rules at the top left of the lobby, here on QUICK, with what it does at the table picked.*
 
-### Deck 2, Chaos 2 and Two-Card Poker
+### Deck 2 and Chaos 2
 
 - **Liar's Deck 2 and Chaos 2** are on the game's own deck arrows since its Season 6 update
   (14 November 2026), for everyone. Fully Loaded seats eight at both. Liar's Deck 2 deals seven
   cards each, and your hand carries over from round to round until no more than one player still
   has cards.
-- **Two-Card Poker is coming back soon.** The game's Season 6 update removed its table, cards and
-  all, so for now the Poker tab is the released Liar's Poker.
+- **Two-Card Poker is gone.** The game's Season 6 update removed it, table, cards and all, so the
+  Poker tab is the released Liar's Poker.
 
-![A Liar's Deck 2 match](docs/images/liars-deck-2.jpg)
+![A Liar's Deck 2 match at a table of eight, at the Joker's table](docs/images/liars-deck-2.jpg)
 
-*Liar's Deck 2 at a table of eight: seven cards each.*
+*Liar's Deck 2 at a table of eight.*
 
 ### During a match
 
@@ -181,11 +256,11 @@ nobody starts into rules they have not seen.
 - **Emotes come back after 10 seconds** instead of the game's 12, at tables where everyone has the
   mod.
 
-![The Tab board during a Liar's Deck match](docs/images/tab-board.jpg)
+![The Tab board during a Liar's Deck match, with FULLY LOADED v3.2.0 at its foot](docs/images/tab-board.jpg)
 
-*Holding Tab in Liar's Deck: everyone seated, who is out, and each player's cards and shots.*
+*Holding Tab in Liar's Deck: everyone seated, who is out, each player's cards and shots, and the mod's version at the foot.*
 
-![The win screen with its awards](docs/images/awards.jpg)
+![The win screen with its five awards: Best Liar, Lie Detector, Nerves of Steel, Luckiest and Worst Bluffer](docs/images/awards.jpg)
 
 *The win screen with five awards, nobody holding more than two.*
 
@@ -233,9 +308,9 @@ already play at, so 1920x1080 becomes 2580x1080 and the black bars are gone. The
 match HUD keep their height, so nothing is cut off. Your own choice in the settings always wins,
 and it is kept in `%LOCALAPPDATA%\LiarsBar8P\display.txt`, so updating the mod keeps it.
 
-![A Chaos deck match at 21:9](docs/images/ultrawide-21-9.jpg)
+![A Chaos deck match at 21:9, 2560x1080](docs/images/ultrawide-21-9.jpg)
 
-*A Chaos deck table of eight at 2580x1080, the whole width of a 21:9 screen.*
+*A Chaos deck table of eight at 2560x1080, the whole width of a 21:9 screen.*
 
 ### Languages
 
@@ -252,6 +327,27 @@ may read a different language.
 - **Save Bug Report**, in the settings at the menu and during a match, or F11 anywhere but ranked,
   writes a short, cleaned file to share instead of the whole log (see
   [below](#something-went-wrong-save-a-bug-report)).
+
+### When the game updates
+
+Liar's Bar has a season update about once a month, and an update can rename the parts of the game
+the mod changes. Fully Loaded is built to come through one safely, and to say what it has had to
+leave out until a fix is released.
+
+- **A part that didn't load is switched off, and the main menu says which.** Each part of the mod
+  checks at start whether it went on in the game you have. One that didn't is not offered: no ADD
+  BOT if bots can't sit, no rule arrows if house rules can't run. The main menu shows one line,
+  such as *FULLY LOADED: 2 features are off on this game version: bots, house rules*, and Save Bug
+  Report lists every part and whether it loaded.
+- **More than four seats only with everything they need.** If any part that seats more than four
+  didn't go on, your game keeps every table to four for that session, hosting and joining alike,
+  and the version beside the game's own reads MAX 4.
+- **Everyone at a table agrees on what's on.** When bots, house rules, awards or the Tab board
+  are off on any player's game, the host doesn't use them at that table.
+- **If Easy Anti-Cheat ever becomes part of Liar's Bar, Fully Loaded switches itself off** at the
+  next start, before it changes anything, so nothing it does can be taken for cheating. The main
+  menu says why, and only the FULLY LOADED switch is left, held at OFF. The installers won't
+  install into a game that has it.
 
 ---
 
@@ -275,8 +371,26 @@ Or fully by hand: copy the zip's contents into your Liar's Bar folder so that `w
 </details>
 
 **The first launch after installing is slow**, up to a few minutes while BepInEx prepares the game.
-This happens once. Let it reach the main menu. The **FULLY LOADED** tag and the version at the top
-of the screen mean it loaded.
+This happens once. Let it reach the main menu. **FULLY LOADED** glowing under the game's neon logo,
+and the version beside the game's own at the bottom left, mean it loaded.
+
+![The main menu with FULLY LOADED in the neon LIAR'S BAR sign, and FULLY LOADED v3.2.0 beside the game's version at the bottom left](docs/images/main-menu.jpg)
+
+*The main menu with the mod loaded: FULLY LOADED in the neon sign, and the mod's version beside the game's own at the bottom left.*
+
+**Antivirus.** Some antivirus programs flag `winhttp.dll`, the BepInEx file that starts the mod,
+and block it or move it away. The game then says it *failed to load il2cpp*, or starts without the
+mod. Allow the Liar's Bar game folder in your antivirus (an exclusion), run the installer again if
+the file was removed, and start the game.
+
+### Vortex
+
+Fully Loaded isn't installed with [Vortex](https://www.nexusmods.com/about/vortex/), Nexus Mods'
+mod manager: on Nexus Mods, use **Manual Download** and the installer above. The installers and
+uninstallers stop, changing nothing, when Vortex manages Liar's Bar: remove what Vortex deployed
+there and Purge, then run them again. No longer using Vortex, or uninstalled it without a Purge?
+They name the files Vortex left in the game folder (`vortex.deployment*.json`): delete those, then
+run them again.
 
 ### Updating
 
@@ -361,26 +475,33 @@ set the launch option.
 
 ## Settings
 
-`BepInEx/config/liarsbar.eightplayers.cfg`, created on first run. The installer writes it afresh
-on every install, so a setting changed by hand does not survive a reinstall; an update from inside
-the game replaces only the plugin and keeps it.
+`BepInEx/config/liarsbar.eightplayers.cfg`, in the game folder. The installer's copy holds only
+`MaxPlayers` and `VerboseDiagnostics`. **The other settings are added to the file the first time
+you start the game with the mod: start it once, then edit the file with the game closed.**
+
+The installer writes the file afresh on every install, so a setting changed by hand does not
+survive a reinstall; an update from inside the game replaces only the plugin and keeps it.
+Settings are under `[General]` unless the table names another section.
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `FullyLoaded` | `true` | Everything the mod adds. Off, the game plays exactly like the base game, ranked included, and only the **FULLY LOADED** switch on the main menu is left to turn it back on. The switch restarts the game for you; a change made here loads at the next start. |
-| `MaxPlayers` | `8` | Lobby size. **Must match across all players.** |
+| `MaxPlayers` | `8` | Lobby size, 2 to 16. **Must match across all players.** 9 to 16 are **experimental**: the file accepts them, but no table above eight has ever been played. |
 | `AutoReadyJoiners` | `true` | When you host, each player is marked ready as they join and when everyone comes back from a match, so you only have to press Start. They can un-ready with the game's button. Only the host's setting matters. |
-| `Updates` | `Ask` | What to do when a newer version of the mod is out, checked each time the game starts. `Ask`: a window asks whether to install it, and yes restarts the game with it. `Automatic`: install it without asking; it loads the next time the game starts. `Off`: never check. |
+| `Updates` | `Ask` | What to do when a newer version of the mod is out, checked each time the game starts. `Ask`: a window asks whether to install it, and yes restarts the game with it. `Automatic`: install it without asking; it loads the next time the game starts. `Off`: never check. The Nexus Mods download never checks, whatever this says. |
 | `EmoteCooldownSeconds` | `10` | Seconds between your own emotes, at tables where everyone has the mod; the game's own wait is 12 (1 to 60). |
 | `ShowUnmoddedLobbies` | `false` | Turn on to put the game's normal lobby list and Quick Join back: you then see lobbies without the mod, and not the ones with it. Lobbies you host stay modded either way. |
-| `AllowBots` | `true` | When you host: ADD BOT and REMOVE BOT in the lobby, at the tables bots can play. Turn off to host without them. Only the host's setting matters. |
+| `AllowBots` | `true` | When you host: bots, with ADD BOT and REMOVE BOT in the lobby, the BOTS row on HOST GAME and Quick Join's offer of bots while you wait. Turn off to host without them. Only the host's setting matters. |
 | `[Fair play] KickCheaters` | `true` | When you host: remove a player whose game sends a move no unchanged game could send, and refuse them at the door until you stop hosting. Off, your game still settles every pull itself and refuses the move, but lets the player stay. Only the host's setting matters. |
-| `VerboseDiagnostics` | `true` | Log seat, podium and deck counts. Leave on: it is what makes a bad round diagnosable. |
-| `DeveloperMode` | `false` | Test tools for the mod's own testing. Leave off for normal play. At a real table they never change the game for anyone else or show anything hidden: those tools work only in the mod's own loopback test harness. |
-| `SelfTest*`, `AutoTest*` | `false` / `0` | Developer only: they appear only with developer mode on, and at a real table they never play anybody's turn but your own. |
+| `[Liars Roulette] Preview` | `false` | A LIAR'S ROULETTE (PREVIEW) button on the main menu: Liar's Roulette alone on your own PC against the game's own bots, with none of the mod's features. It's heavy: about 13 GB of memory in testing. It stays off on a game version it hasn't been checked on, and once the official Liar's Roulette opens. |
+| `[Debug] VerboseDiagnostics` | `true` | Log seat, podium and deck counts. Leave on: it is what makes a bad round diagnosable. |
+| `[Debug] ChangelogShownFor` | empty | The version whose changes the main menu last showed after an update. The mod keeps this itself. |
+| `[Developer] DeveloperMode` | `false` | Test tools for the mod's own testing. Leave off for normal play. At a real table they never change the game for anyone else or show anything hidden: those tools work only in the mod's own loopback test harness. |
+| `[Developer] ScreenshotEverySeconds` | `0` | Developer only: with developer mode on, a screenshot this often. Leave it at 0. |
+| `[Debug] SelfTest*`, `[Developer] AutoTest*` | `false` / `0` | Developer only: they appear only with developer mode on, and at a real table they never play anybody's turn but your own. |
 
-A wide display size is not a setting here: it is kept in `%LOCALAPPDATA%\LiarsBar8P\display.txt`,
-so a reinstall never loses it.
+A wide display size and the BOTS choice are not settings here: they are kept in
+`%LOCALAPPDATA%\LiarsBar8P` (`display.txt` and `practice.txt`), so a reinstall never loses them.
 
 ## What still is not true
 
@@ -388,15 +509,19 @@ Some things only real players on their own PCs can prove, and this project says 
 rounding it up. All of the mod's testing runs copies of the game on one PC with one Steam account,
 and one Steam account cannot join its own lobby.
 
-- **Eight people on eight machines has never happened.** Every eight-seat table so far has been
-  eight copies of the game on one PC. The largest real game was five people on five PCs.
-- **Nobody has joined anybody through the lobby list or Quick Join yet.** Each part of finding a
-  game that one account can reach has been seen working on real Steam; a join connecting, two people
-  ending up at one table, and a friend without the mod being turned away need a second person.
-- **The new features have been played on one PC.** Bots, house rules, awards, the Tab board, seat
-  cameras, the block list and fair play were all tested with copies of the game talking to each
-  other on one machine. A Steam join to a table with bots, a block refusing a real player at the
-  door, hidden hands over a real network and a real host migration are still to come.
+- **Eight people on eight PCs is known only from a player's report.** A group of eight played at
+  one table in October 2026 and reported what went wrong in issue #2, which v1.1.2 fixed. Every
+  eight-seat table the project has tested itself was eight copies of the game on one PC.
+- **Strangers meeting through the lobby list or Quick Join hasn't been seen yet.** Each part of
+  finding a game that one account can reach has been seen working on real Steam; a join
+  connecting, two strangers ending up at one table, and a friend without the mod being turned away
+  need a second person.
+- **The new features have been played on one PC.** Bots at every table and hosting with bots,
+  house rules, awards, the Tab board, seat cameras, the block list, fair play and COPY INVITE were
+  all tested with copies of the game talking to each other on one machine. A Steam join to a table
+  with bots, a friend's Steam invite accepted with the game closed, an update taken at a table's
+  door and the way back to it, a block refusing a real player at the door, hidden hands over a real
+  network and a real host migration are still to come.
 - **A Windows player and a Linux player at the same table** has not happened.
 - **The translations are machine made**, and no native speaker has read them yet.
 
@@ -427,9 +552,9 @@ Run `uninstall.bat` from the zip (on Linux, `bash uninstall.sh`), or delete `win
 folders.
 
 The uninstaller leaves the folder `%LOCALAPPDATA%\LiarsBar8P`, which holds your block list, your
-saved screen size and the mod's logs, so a reinstall keeps them. To remove those as well, delete
-that folder by hand: type `%LOCALAPPDATA%` in the Explorer address bar and delete `LiarsBar8P`
-(on Linux the same folder is inside the game's Proton prefix).
+saved screen size, your BOTS choice and the mod's logs, so a reinstall keeps them. To remove those
+as well, delete that folder by hand: type `%LOCALAPPDATA%` in the Explorer address bar and delete
+`LiarsBar8P` (on Linux the same folder is inside the game's Proton prefix).
 
 On Linux, take the `WINEDLLOVERRIDES` launch option out as well. Left in, it does nothing once the
 loader is gone. To play without the mod for a while, the **FULLY LOADED** switch on the main menu

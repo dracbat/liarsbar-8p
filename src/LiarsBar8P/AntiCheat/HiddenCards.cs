@@ -24,7 +24,7 @@ namespace LiarsBar8P;
 ///
 /// Nothing changes on a player's own copy.
 /// </summary>
-[FairPatch("other seats' cards drawn alike on the host's screen")]
+[FairPatch("other seats' cards drawn alike on the host's screen", hides: true)]
 [HarmonyPatch]
 internal static class HiddenCards
 {

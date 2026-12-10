@@ -76,7 +76,7 @@ internal static class RuleEffects
         {
             try
             {
-                if (value != GameClock || !HouseRules.Host(HouseRules.Rule.FastClock)) return;
+                if (value != GameClock || ArenaGuard.InArena || !HouseRules.Host(HouseRules.Rule.FastClock)) return;
                 value = FastClockSeconds;
                 Once("Fast Clock", $"the {GameClock:0} s turn clock starts at {FastClockSeconds:0} s");
             }

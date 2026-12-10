@@ -17,6 +17,10 @@ namespace LiarsBar8P;
 /// game makes their player, the newest bot gives up its seat. Should that part fail to go on,
 /// bots leave the last seat free instead (<see cref="ArrivalOn"/>).
 ///
+/// <b>Seats kept warm.</b> Quick Join's yes and HOST with BOTS seat bots for people still to come, so in
+/// their lobby every person who comes takes the newest bot's seat, not only at a full table. Bots
+/// the host seats with ADD BOT anywhere else stay until the table is full, as before.
+///
 /// <b>The next host.</b> As a match starts the game picks the first other player in the room to take
 /// over if the host leaves, and tells that player's copy to get ready for it. A bot has no copy to
 /// tell, so with a bot first in the room nobody was ready. The choice now passes over bots to the
@@ -81,11 +85,62 @@ internal static class BotLobby
         {
             try
             {
-                if (conn == null || !BotManager.GiveWay(__instance)) return;
+                if (conn == null || ArenaGuard.InArena || !BotManager.GiveWay(__instance)) return;
                 Plugin.Log.LogInfo($"[bot] the table was full: a bot gave its seat to connection {conn.connectionId}");
             }
             catch (Exception e) { Plugin.Log.LogWarning($"[bot] could not make room for a joiner: {e.Message}"); }
         }
+    }
+
+    // ------------------------------------------------------------------ seats kept warm
+
+    private static bool _warm;
+    private static ulong _warmLobby;
+    private static int _people, _seats;
+
+    /// <summary>
+    /// From Quick Join's yes and from HOST with BOTS, once their bots sit: in this lobby each person who
+    /// comes takes the newest bot's seat, until the lobby closes.
+    /// </summary>
+    internal static void KeepSeatsWarm()
+    {
+        var sl = SteamLobby.Instance;
+        _warmLobby = sl != null ? sl.CurrentLobbyID : 0;
+        _people = BotManager.People();
+        _seats = _people + BotManager.Count;
+        _warm = true;
+        Plugin.Log.LogInfo($"[bot] the bots here give their seats to people as they come ({_seats} seats, {_people} of them people)");
+    }
+
+    /// <summary>
+    /// From <see cref="ModTicker"/>, on the host. As many bots leave as people came, newest first,
+    /// until the room is back to the seats it had or no bot is left; the host's own ADD BOT and
+    /// REMOVE BOT move the seats. A bot that already gave way at a full table counts. Only in the
+    /// lobby: anybody who came during a match takes a seat once the table is back in it.
+    /// </summary>
+    internal static void Tick()
+    {
+        if (!_warm) return;
+        var sl = SteamLobby.Instance;
+        if (!NetworkServer.active || sl == null || sl.CurrentLobbyID != _warmLobby)
+        {
+            _warm = false;
+            return;
+        }
+        if (LobbyController.Instance == null || Manager.Instance != null) return;
+
+        int people = BotManager.People(), bots = BotManager.Count;
+        if (people > _people)
+        {
+            int seats = Math.Max(_seats, people);
+            while (bots > 0 && people + bots > seats && BotManager.GiveSeat())
+            {
+                bots--;
+                Plugin.Log.LogInfo("[bot] somebody came: the newest bot gave them its seat");
+            }
+        }
+        _people = people;
+        _seats = people + bots;
     }
 
     [HarmonyPatch]

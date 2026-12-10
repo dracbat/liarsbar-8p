@@ -44,9 +44,19 @@ internal static class BotSeats
         internal DiceGamePlay Dice;
         internal DeckGameplay Deck;
         internal ChaosDeckGameplay Chaos;
+        internal TexasGamePlay Texas;
+        internal SpinGamePlay Spin;
 
         /// <summary>Set once the seat's animator runs whether or not the host's camera sees it.</summary>
         internal bool Animating;
+
+        /// <summary>
+        /// Liar's Poker and Liar's Slots: when the seat's animators were last made to run unseen, and
+        /// how many there were. The table gives a seat parts of its own after it is seated, its slot
+        /// machine among them, so they are looked for again every few seconds.
+        /// </summary>
+        internal float AnimatorsAt = -100f;
+        internal int Animators;
 
         /// <summary>Set once its win has been said.</summary>
         internal bool Won;
@@ -71,6 +81,14 @@ internal static class BotSeats
         /// takes the gun down again; -1 when it is not waiting to.
         /// </summary>
         internal float FiredAt = -1f;
+
+        /// <summary>
+        /// Liar's Slots: when the seat's machine last stopped, as the end of its spin's animation tells
+        /// the host; -1 before it ever has. A person's own copy lets them claim only once their reels
+        /// have stopped, and a bot that claimed sooner, as the game allowed it to after a liar call,
+        /// cut its spin short for good: every later spin of that seat stalled.
+        /// </summary>
+        internal float SpinStoppedAt = -1f;
     }
 
     private static readonly Dictionary<uint, Seat> _seats = new();
@@ -151,6 +169,8 @@ internal static class BotSeats
             Dice = identity.GetComponent<DiceGamePlay>(),
             Deck = identity.GetComponent<DeckGameplay>(),
             Chaos = identity.GetComponent<ChaosDeckGameplay>(),
+            Texas = identity.GetComponent<TexasGamePlay>(),
+            Spin = identity.GetComponent<SpinGamePlay>(),
         };
         _seats[identity.netId] = seat;
         Plugin.Log.LogInfo($"[bot] a bot's seat is on the network, nobody's to own ({_seats.Count} this match)");
@@ -171,7 +191,7 @@ internal static class BotSeats
         {
             try
             {
-                if (obj == null || ownerPlayer == null) return true;
+                if (obj == null || ownerPlayer == null || ArenaGuard.InArena) return true;   // the Arena seats its own bots
                 var lobby = ownerPlayer.GetComponent<PlayerObjectController>();
                 if (!BotManager.IsBot(lobby)) return true;
 
@@ -216,8 +236,9 @@ internal static class BotSeats
     /// the body is the seat's own life (its animator, its counts, its answer to the server), and the
     /// host runs it as the seat's owner. Drop: the body only opens the owner's screen or repeats what
     /// the server already holds, and run on the host it would put a bot's secret on the host's
-    /// screen. The dice, Deck and Chaos rows are read from the game's own bodies; the Texas and
-    /// Slots rows are the design's and wait for those brains, which refuse bots until then.
+    /// screen. Every row is read from the game's own bodies. Liar's Poker's rows are the seat's life:
+    /// its deal, its reload, its swaps, its shots and its showdown, each run as the seat's own copy
+    /// would, with nothing of it shown on the host's screen that the game does not show for any seat.
     /// </summary>
     private static readonly Dictionary<string, Rule> Rules = new(StringComparer.Ordinal)
     {
@@ -256,6 +277,9 @@ internal static class BotSeats
 
     private static readonly Dictionary<string, Rule> _ruleFor = new(StringComparer.Ordinal);
 
+    /// <summary>The command a Liar's Slots seat's machine sends when its spin's animation ends.</summary>
+    private const string SpinStopped = "SpinGamePlay::RevealAnimation";
+
     /// <summary>The rule for a call, by the name Mirror passes: "System.Void Class::Method(args)".</summary>
     private static Rule RuleFor(string full, out string name)
     {
@@ -283,12 +307,14 @@ internal static class BotSeats
         [HarmonyPatch(typeof(NetworkBehaviour), "SendCommandInternal")]
         private static bool Command(NetworkBehaviour __instance, string functionFullName, int functionHashCode, NetworkWriter writer)
         {
-            if (_seats.Count == 0) return true;
+            if (_seats.Count == 0 || ArenaGuard.InArena) return true;
             try
             {
                 if (!NetworkServer.active || !Is(__instance)) return true;
 
                 RuleFor(functionFullName, out string name);
+                if (name == SpinStopped && _seats.TryGetValue(__instance.netId, out var seat))
+                    seat.SpinStoppedAt = UnityEngine.Time.time;
                 if (RunHere(__instance, RemoteCallType.Command, functionHashCode, writer, name)) _commands++;
                 return false;
             }
@@ -309,7 +335,7 @@ internal static class BotSeats
         private static bool Target(NetworkBehaviour __instance, NetworkConnection conn, string functionFullName,
                                    int functionHashCode, NetworkWriter writer)
         {
-            if (_seats.Count == 0 || conn != null) return true;
+            if (_seats.Count == 0 || conn != null || ArenaGuard.InArena) return true;
             try
             {
                 if (!NetworkServer.active || __instance == null || __instance.connectionToClient != null) return true;
@@ -466,6 +492,65 @@ internal static class BotSeats
             catch (Exception e) { Plugin.Log.LogWarning($"[bot] a bot's shot: {e.Message}"); }
         }
     }
+
+    /// <summary>
+    /// Liar's Slots: the dead spin that settles a liar call. The host waits for the loser's own copy
+    /// to press the button, which that copy does at a moment of the dead spin's animation, and only
+    /// the seat's own copy does. A bot's seat has none, so the table would wait for good the first
+    /// time a bot lost a call. The bot's animation plays on the host whatever the host's camera sees
+    /// (<see cref="BotPuppet"/>), so at that same moment of it the host presses the button for the
+    /// bot, through the game's own server body. A person's seat is left alone.
+    ///
+    /// After the game's own body, which is how every person's own copy presses their button and does
+    /// nothing for a bot's seat, owned by nobody. The patch names nothing of the game itself: what it
+    /// reads is in <see cref="Press"/>, asked inside a try, because a member a game update renamed fails
+    /// the method that names it as that is compiled. If that fails, no bot sits at Liar's Slots again
+    /// until the game restarts, and the Slots player's watchdog presses the button for a bot seated now.
+    /// </summary>
+    [HarmonyPatch]
+    internal static class DeadSpin
+    {
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(SpinAnimEvent), nameof(SpinAnimEvent.DeadSpin))]
+        private static void Pressed(SpinAnimEvent __instance)
+        {
+            if (_seats.Count == 0 || !DeadSpinOn) return;
+            try { Press(__instance); }
+            catch (Exception e)
+            {
+                DeadSpinOn = false;
+                Plugin.Log.LogWarning($"[bot] a bot's dead spin could not be pressed ({e.Message}) - " +
+                                      "no bots at Liar's Slots until the game restarts");
+            }
+        }
+
+        private static void Press(SpinAnimEvent ev)
+        {
+            if (!NetworkServer.active || ev == null) return;
+            var gp = ev._spinGamePlay;
+            if (gp == null || !Is(gp)) return;
+            var m = Manager.Instance;
+            var spin = m != null ? m.SpinGame : null;
+            if (spin == null || spin.isButtonClicked) return;
+            gp.UserCode_ButtonClicked();
+            _deadSpins++;
+            Dev.Log("bot", $"seat {SlotOf(gp)}'s dead spin: the button pressed at its own animation's moment");
+        }
+
+        private static int SlotOf(SpinGamePlay gp)
+        {
+            try { var p = gp.GetComponent<PlayerStats>(); return p != null ? p.Slot : -1; }
+            catch { return -1; }
+        }
+    }
+
+    private static int _deadSpins;
+
+    /// <summary>How many dead spins the host has pressed for a bot at its animation's moment this session, for the test driver.</summary>
+    internal static int DeadSpinsPressed => _deadSpins;
+
+    /// <summary>Whether the dead-spin patch went on and has not failed since; without it no bot sits at a Liar's Slots table.</summary>
+    internal static bool DeadSpinOn { get; set; }
 
     private static int _events, _pulls;
 

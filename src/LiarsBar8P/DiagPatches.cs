@@ -23,6 +23,7 @@ internal static class DiagPatches
     [HarmonyPatch(typeof(Manager), nameof(Manager.Start))]
     private static void Manager_Start_Postfix(Manager __instance)
     {
+        if (ArenaGuard.InArena) return;   // quiet in the Arena, which is the game's own
         try
         {
             Line("================ Manager.Start ================");
@@ -124,6 +125,7 @@ internal static class DiagPatches
     [HarmonyPatch(typeof(CustomNetworkManager), nameof(CustomNetworkManager.Start))]
     private static void Net_Start_Postfix(CustomNetworkManager __instance)
     {
+        if (ArenaGuard.InArena) return;
         try
         {
             Line("================ CustomNetworkManager.Start ================");

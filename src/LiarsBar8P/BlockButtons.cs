@@ -82,7 +82,7 @@ internal static class BlockButtons
         if (room == null || room.SpawnSlots == null) return;
 
         var nm = NetworkManager.singleton != null ? NetworkManager.singleton.TryCast<CustomNetworkManager>() : null;
-        bool show = !RankedGuard.Near && Table.Modded && Manager.Instance == null &&
+        bool show = !RankedGuard.Near && Table.Modded && Manager.Instance == null && FeatureHealth.On(Feature.BlockList) &&
                     nm != null && !nm.Matchmaking && !nm.isVelvetRoom && nm.GamePlayers != null;
         bool host = show && NetworkServer.active;
 

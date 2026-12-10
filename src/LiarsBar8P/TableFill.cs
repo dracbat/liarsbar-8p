@@ -100,6 +100,7 @@ internal static class TableFill
             _startedAt = Time.time;      // nothing may seat anybody before this moment
             _startedFor = __instance;
             _lastCount = -1;
+            if (Table.Arena) return;     // the Arena seats its own; the tick does not run there either
             int players = ExpectedPlayers(__instance);
             if (players <= Limits.VanillaPlayers) return;
 

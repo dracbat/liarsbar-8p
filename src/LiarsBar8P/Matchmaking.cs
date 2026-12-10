@@ -6,6 +6,7 @@ using HarmonyLib;
 using Mirror;
 using Steamworks;
 using UnityEngine;
+using Version = System.Version;
 using UnityEngine.SceneManagement;
 
 namespace LiarsBar8P;
@@ -141,8 +142,15 @@ internal static class Matchmaking
     private const string InviteFailed = "Could not join that lobby\nIt may be full or in a match";
     private const string NoVersionWords = "This lobby does not say\nwhich mod version it runs";
     private const string OtherVersionWords = "This lobby runs mod v{0}\nYou have v{1}";
+    private const string OlderWords = "This lobby runs mod v{0}\nYou have v{1}\nUpdate: the game offers it at the next start";
+    private const string OlderNexusWords = "This lobby runs mod v{0}\nYou have v{1}\nUpdate: get it from the Nexus page";
+    private const string NewerWords = "This lobby runs mod v{0}\nYou have v{1}\nThe host needs to update";
     private const string OtherSeatsWords = "This lobby seats {0}\nYours are set to {1}";
+    private const string HeldSeatsWords = "This lobby seats {0}\nOn this game version FULLY LOADED holds tables to four";
     private const string NeedsTheMod = "{0} needs the mod";
+
+    /// <summary>To the room after <see cref="ToTheRoom"/>, once per player a session: where to get the mod.</summary>
+    private static readonly string WhereToGet = "Get " + Plugin.TagName + " free: " + Plugin.Page;
 
     private static float _next;
     private static float _hideAt;
@@ -159,6 +167,8 @@ internal static class Matchmaking
     private static ulong _entered;
     private static readonly Dictionary<ulong, float> _unproven = new();
     private static readonly HashSet<ulong> _told = new();
+    private static readonly HashSet<ulong> _pointed = new();
+    private static ulong _passing;
     private static readonly HashSet<ulong> _seen = new();
     private static readonly Dictionary<int, float> _strays = new();
 
@@ -347,15 +357,60 @@ internal static class Matchmaking
         if (string.IsNullOrEmpty(theirs))
             return Said(shown, NoVersionWords);
         if (theirs != Plugin.Version)
-            return Said(shown, OtherVersionWords, Clean(theirs, LobbyRows.VersionLength), Plugin.Version);
+            return VersionWords(theirs, shown) ?? Said(shown, OtherVersionWords, Clean(theirs, LobbyRows.VersionLength), Plugin.Version);
 
         // The config has always said every player must match, and nothing ever checked.
         int seats = SteamMatchmaking.GetLobbyMemberLimit(lobby);
         if (seats > 0 && seats != Limits.LobbySeats)
-            return Said(shown, OtherSeatsWords, seats, Limits.LobbySeats);
+            return HeldToFour(seats) ? Said(shown, HeldSeatsWords, seats) : Said(shown, OtherSeatsWords, seats, Limits.LobbySeats);
 
         return null;
     }
+
+    /// <summary>
+    /// What to do about a table on another version: which version it is, and who has to update.
+    /// Null when <paramref name="theirs"/> is not a plain version, or is this one. Only the numbers
+    /// read from it reach the screen.
+    /// </summary>
+    internal static string VersionWords(string theirs, bool shown)
+    {
+        var their = StrictVersion(theirs);
+        var mine = Version.Parse(Plugin.Version);
+        if (their == null || their == mine) return null;
+#if NEXUS
+        string words = their > mine ? OlderNexusWords : NewerWords;
+#else
+        string words = their > mine ? OlderWords : NewerWords;
+#endif
+        return Said(shown, words, their.ToString(3), Plugin.Version);
+    }
+
+    /// <summary>A version written as three plain numbers and nothing else, or null. Lobby data is anybody's.</summary>
+    internal static Version StrictVersion(string text)
+    {
+        if (string.IsNullOrEmpty(text) || text.Length > 14) return null;
+        string[] parts = text.Split('.');
+        if (parts.Length != 3) return null;
+
+        var n = new int[3];
+        for (int i = 0; i < 3; i++)
+            if (parts[i].Length == 0 || parts[i].Length > 4 ||
+                !int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out n[i])) return null;
+        return new Version(n[0], n[1], n[2]);
+    }
+
+    /// <summary>
+    /// A join the mod makes itself, for a lobby a player chose outside the list (an invite the game
+    /// was started with, the table to go back to after an update): let past <see cref="RefuseOtherBuilds"/>
+    /// once, like any invite. <see cref="LeaveOtherBuilds"/> still checks it on entry.
+    /// </summary>
+    internal static void Pass(ulong lobby) => _passing = lobby;
+
+    /// <summary>
+    /// A table above four, at a copy a piece of the core did not go on for, which holds every table to
+    /// four this session (<see cref="FeatureHealth.Clamped"/>).
+    /// </summary>
+    private static bool HeldToFour(int seats) => FeatureHealth.Clamped && seats > Limits.VanillaPlayers;
 
     // A reason is logged in English and shown in the game's language.
     private static string Said(bool shown, string english, params object[] args) =>
@@ -393,6 +448,14 @@ internal static class Matchmaking
                 return false;
             }
 
+            if (_passing != 0 && lobbyID.m_SteamID == _passing)
+            {
+                _passing = 0;
+                if (_hideAt > 0f) ShowDots(true);
+                _hideAt = 0f;
+                return true;
+            }
+
             string why = WhyNot(lobbyID);
             if (why == null)
             {
@@ -404,6 +467,7 @@ internal static class Matchmaking
 
             Plugin.Log.LogInfo($"[matchmaking] refused lobby {lobbyID.m_SteamID}: {why.Replace('\n', ' ')}");
             Say(WhyNot(lobbyID, shown: true) ?? why, RefusalSeconds);
+            Rejoin.Offer(lobbyID, SteamMatchmaking.GetLobbyData(lobbyID, VersionCheck.Key));
             return false;
         }
         catch (Exception e)
@@ -433,11 +497,27 @@ internal static class Matchmaking
             if (RankedGuard.Near || !SteamUp) return true;
 
             var lobby = new CSteamID(callback.m_ulSteamIDLobby);
-            if (!SameVersion.HostRunsAnother(lobby, out string theirs)) return true;
+            string say;
+            string offer = null;
+            if (SameVersion.HostRunsAnother(lobby, out string theirs))
+            {
+                say = VersionWords(theirs, shown: true) ?? SameVersion.OtherTable;
+                offer = theirs;
+                Plugin.Log.LogWarning($"[matchmaking] left lobby {lobby.m_SteamID} at once: its host shows mod " +
+                                      $"{(theirs == null ? "(none)" : Clean(theirs, LobbyRows.VersionLength))}, this copy is {Plugin.Version}");
+            }
+            else
+            {
+                // A copy held to four never sits at a bigger table, however it reached it.
+                int seats = SteamMatchmaking.GetLobbyMemberLimit(lobby);
+                bool own = SteamMatchmaking.GetLobbyOwner(lobby).m_SteamID == SteamUser.GetSteamID().m_SteamID;
+                if (own || !HeldToFour(seats)) return true;
+                say = Words.F(HeldSeatsWords, seats);
+                Plugin.Log.LogWarning($"[matchmaking] left lobby {lobby.m_SteamID} at once: it seats {seats}, and this copy holds " +
+                                      $"tables to {Limits.VanillaPlayers} on this game version");
+            }
 
             SteamMatchmaking.LeaveLobby(lobby);
-            Plugin.Log.LogWarning($"[matchmaking] left lobby {lobby.m_SteamID} at once: its host shows mod " +
-                                  $"{(theirs == null ? "(none)" : Clean(theirs, LobbyRows.VersionLength))}, this copy is {Plugin.Version}");
 
             // A join from the list or by ID still holds the game's lock and its clock, and the
             // game's own failure path clears both. Not while this copy is at a table: then the
@@ -456,8 +536,9 @@ internal static class Matchmaking
             if (list != null && SceneManager.GetActiveScene().name == Menu)
             {
                 QuickMatch.OpenList(list);
-                Say(SameVersion.OtherTable, RefusalSeconds);
+                Say(say, RefusalSeconds);
             }
+            if (offer != null) Rejoin.Offer(lobby, offer);
             return false;
         }
         catch (Exception e)
@@ -978,6 +1059,7 @@ internal static class Matchmaking
             {
                 HostNote(Words.F(NeedsTheMod, name), NoteSeconds);
                 TellTheRoom(ToTheRoom);
+                if (_pointed.Add(id)) TellTheRoom(WhereToGet);
                 continue;
             }
             if (now - since < ProveModSeconds + ReadBeforeKick) continue;

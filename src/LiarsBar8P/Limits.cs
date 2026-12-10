@@ -18,8 +18,19 @@ internal static class Limits
     /// <summary>Seats the game was built around. Never changes.</summary>
     public const int VanillaPlayers = 4;
 
-    /// <summary>Configured maximum. Falls back to eight if settings are not loaded yet.</summary>
-    public static int Max => Plugin.MaxPlayers != null ? Plugin.MaxPlayers.Value : 8;
+    /// <summary>
+    /// Configured maximum. Falls back to eight if settings are not loaded yet. Held to four for the
+    /// session when a piece of the core did not go on (<see cref="FeatureHealth.Clamped"/>), so a
+    /// table above four is then neither hosted nor joined. The config file keeps its own value.
+    /// </summary>
+    public static int Max
+    {
+        get
+        {
+            int configured = Plugin.MaxPlayers != null ? Plugin.MaxPlayers.Value : 8;
+            return FeatureHealth.Clamped ? System.Math.Min(configured, VanillaPlayers) : configured;
+        }
+    }
 
     /// <summary>Highest seat index at the configured maximum.</summary>
     public static int MaxSlot => Max - 1;

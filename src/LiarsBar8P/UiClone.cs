@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -16,20 +17,22 @@ namespace LiarsBar8P;
 /// settings from a button labelled as something else. Two more components bring behaviour of their
 /// own that no click event holds: a <c>LocalizeStringEvent</c> writes its own text back over the
 /// mod's whenever the language is set, and a <c>StateSwitcher</c> answers the click itself and
-/// moves the menu to another screen.
+/// moves the menu to another screen. A caller copying a dropdown names its localiser as well, which
+/// writes the game's own choices back over the mod's.
 ///
 /// So the copy is made under a switched-off holder, where none of its Awake or OnEnable can run.
 /// Those two components are destroyed by their IL2CPP type name, because the mod has no reference
-/// to the localisation assembly. Every button gets a fresh click event, every event trigger keeps
-/// only its sounds, and the copy is refused if anything saved is still on it. Only then is it moved
+/// to the localisation assembly. Every button gets a fresh click event, every dropdown a fresh
+/// choice event, every event trigger keeps only its sounds, and the copy is refused if anything
+/// saved is still on it. Only then is it moved
 /// where it was asked for and switched on.
 ///
-/// "Anything saved" means on any component, not only those three: a slider, a scroll bar, an
-/// input box, a dropdown or one of the game's own scripts can hold saved calls as well. Those are
-/// not cleaned, because nothing the mod copies is meant to keep one, so a copy carrying one is
-/// refused. They are found by looking through each component's fields for an event. If this
-/// build ever cannot look (the log says so once), only buttons, toggles and event triggers are
-/// checked, which is every kind of control the mod copies today.
+/// "Anything saved" means on any component, not only those: a slider, a scroll bar, an input box
+/// or one of the game's own scripts can hold saved calls as well. Those are not cleaned, because
+/// nothing the mod copies is meant to keep one, so a copy carrying one is refused. They are found
+/// by looking through each component's fields for an event. If this build ever cannot look (the
+/// log says so once), only buttons, toggles, dropdowns and event triggers are checked, which is
+/// every kind of control the mod copies today.
 /// </summary>
 internal static class UiClone
 {
@@ -68,6 +71,8 @@ internal static class UiClone
                 button.onClick = new Button.ButtonClickedEvent();
             foreach (var toggle in copy.GetComponentsInChildren<Toggle>(true))
                 toggle.onValueChanged = new Toggle.ToggleEvent();
+            foreach (var dropdown in copy.GetComponentsInChildren<TMP_Dropdown>(true))
+                dropdown.onValueChanged = new TMP_Dropdown.DropdownEvent();
             foreach (var trigger in copy.GetComponentsInChildren<EventTrigger>(true))
                 KeepSounds(trigger);
 
@@ -101,7 +106,7 @@ internal static class UiClone
 
     /// <summary>
     /// How many saved calls are left anywhere on <paramref name="go"/> that are not a sound: on its
-    /// buttons and toggles, on its event triggers, and in any event any other component holds.
+    /// buttons, toggles and dropdowns, on its event triggers, and in any event any other component holds.
     /// Zero is the only safe answer.
     /// </summary>
     internal static int Saved(GameObject go)
@@ -111,6 +116,8 @@ internal static class UiClone
             left += Count(button.onClick);
         foreach (var toggle in go.GetComponentsInChildren<Toggle>(true))
             left += Count(toggle.onValueChanged);
+        foreach (var dropdown in go.GetComponentsInChildren<TMP_Dropdown>(true))
+            left += Count(dropdown.onValueChanged);
         foreach (var trigger in go.GetComponentsInChildren<EventTrigger>(true))
         {
             if (trigger.triggers == null) continue;
@@ -126,7 +133,7 @@ internal static class UiClone
 
     /// <summary>
     /// Saved calls in the events of every other component: each one's own fields, and those of the
-    /// classes it is built on, down to Unity's. Buttons, toggles and event triggers are counted above.
+    /// classes it is built on, down to Unity's. Buttons, toggles, dropdowns and event triggers are counted above.
     /// </summary>
     private static int SavedElsewhere(GameObject go)
     {
@@ -140,7 +147,7 @@ internal static class UiClone
             foreach (var part in go.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (part == null || part.TryCast<Button>() != null || part.TryCast<Toggle>() != null ||
-                    part.TryCast<EventTrigger>() != null) continue;
+                    part.TryCast<TMP_Dropdown>() != null || part.TryCast<EventTrigger>() != null) continue;
 
                 for (var type = part.GetIl2CppType(); type != null; type = type.BaseType)
                 {

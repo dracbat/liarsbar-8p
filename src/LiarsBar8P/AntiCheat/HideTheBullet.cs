@@ -15,7 +15,7 @@ namespace LiarsBar8P;
 /// Off, nothing here changes what is sent. Either way the host keeps its own record, which settles
 /// every pull (<see cref="HostRevolver.Judge"/>).
 /// </summary>
-[FairPatch("each seat's loaded chamber stays with the host")]
+[FairPatch("each seat's loaded chamber stays with the host", hides: true)]
 [HarmonyPatch]
 internal static class HideTheBullet
 {

@@ -25,7 +25,7 @@ namespace LiarsBar8P;
 /// its real cards (privacy lost for one throw, never a wrong outcome). Vanilla hosts, ranked and
 /// tables this copy does not host are untouched.
 /// </summary>
-[FairPatch("thrown cards stay face down until the reveal")]
+[FairPatch("thrown cards stay face down until the reveal", hides: true)]
 [HarmonyPatch]
 internal static class HiddenThrow
 {
@@ -307,7 +307,7 @@ internal static class HiddenThrow
 /// last throw). The compiler numbers these coroutines afresh in every build of the game, so they
 /// are found by name, not by number: a game update then needs no change here.
 /// </summary>
-[FairPatch("thrown cards turned over as the reveal begins")]
+[FairPatch("thrown cards turned over as the reveal begins", hides: true)]
 [HarmonyPatch]
 internal static class HiddenThrowReveals
 {
@@ -354,7 +354,7 @@ internal static class HiddenThrowReveals
 /// over even if a game update renames the reveal coroutines above. Only when the call was
 /// accepted: a refused spot-on must not turn anything over.
 /// </summary>
-[FairPatch("thrown cards turned over at an accepted call")]
+[FairPatch("thrown cards turned over at an accepted call", hides: true)]
 [HarmonyPatch]
 internal static class HiddenThrowCalls
 {

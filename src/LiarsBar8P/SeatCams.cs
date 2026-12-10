@@ -63,7 +63,7 @@ internal static class SeatCams
             _failures = 0;
             Added = 0;
         }
-        if (_done || _failures >= 3) return;
+        if (_done || _failures >= 3 || !FeatureHealth.On(Feature.SeatCams)) return;
 
         var me = DiceTable.Local;
         if (me == null || !me.spectatormode) return;

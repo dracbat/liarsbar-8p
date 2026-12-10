@@ -29,7 +29,7 @@ internal static class SteamIdFix
     {
         try
         {
-            if (__instance == null || conn == null || !NetworkServer.active || __instance.Matchmaking || RankedGuard.Near) return;
+            if (__instance == null || conn == null || !NetworkServer.active || __instance.Matchmaking || RankedGuard.Near || ArenaGuard.InArena) return;
             if (!ulong.TryParse(conn.address, NumberStyles.None, CultureInfo.InvariantCulture, out ulong id) || id == 0) return;
 
             PlayerObjectController made = null;

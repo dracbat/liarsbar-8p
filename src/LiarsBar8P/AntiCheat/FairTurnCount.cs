@@ -35,7 +35,7 @@ internal static class FairTurnCount
     {
         try
         {
-            if (!NetworkServer.active || __instance == null || !__instance.HaveTurn) return;
+            if (!NetworkServer.active || __instance == null || ArenaGuard.InArena || !__instance.HaveTurn) return;
             Fresh();
             uint seat = __instance.netId;
             _turn.TryGetValue(seat, out int n);

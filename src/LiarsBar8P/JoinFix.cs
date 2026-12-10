@@ -16,13 +16,15 @@ namespace LiarsBar8P;
 /// </summary>
 internal static class JoinFix
 {
-    private static int Target => Plugin.MaxPlayers.Value;
+    private static int Target => Limits.Max;
 
     /// <summary>The authoritative cap: whatever is passed to Listen becomes the limit.</summary>
     [HarmonyPrefix]
     [HarmonyPatch(typeof(NetworkServer), nameof(NetworkServer.Listen))]
     private static void Listen_Prefix(ref int maxConns)
     {
+        // The Arena keeps the game's own limit: one, for a solo against its bots (ArenaGuard).
+        if (ArenaGuard.InArena) return;
         if (maxConns < Target)
         {
             Plugin.Log.LogInfo($"[join] NetworkServer.Listen({maxConns}) -> {Target}");
@@ -51,6 +53,7 @@ internal static class JoinFix
     [HarmonyPatch(typeof(CustomNetworkManager), nameof(CustomNetworkManager.OnServerConnect))]
     private static void OnServerConnect_Prefix(CustomNetworkManager __instance, NetworkConnectionToClient conn)
     {
+        if (ArenaGuard.InArena) return;
         Reassert("OnServerConnect");
 
         // The manager that hosts is a different instance from the one patched at startup,
@@ -81,6 +84,7 @@ internal static class JoinFix
     [HarmonyPatch(typeof(CustomNetworkManager), nameof(CustomNetworkManager.OnServerConnect))]
     private static void OnServerConnect_Postfix(CustomNetworkManager __instance, NetworkConnectionToClient conn)
     {
+        if (ArenaGuard.InArena) return;
         try
         {
             bool alive = conn != null && NetworkServer.connections != null
@@ -94,6 +98,7 @@ internal static class JoinFix
     [HarmonyPatch(typeof(CustomNetworkManager), nameof(CustomNetworkManager.OnServerAddPlayer))]
     private static void OnServerAddPlayer_Postfix(CustomNetworkManager __instance, NetworkConnectionToClient conn)
     {
+        if (ArenaGuard.InArena) return;
         try
         {
             Plugin.Log.LogInfo(
@@ -108,6 +113,7 @@ internal static class JoinFix
     [HarmonyPatch(typeof(CustomNetworkManager), nameof(CustomNetworkManager.OnServerDisconnect))]
     private static void OnServerDisconnect_Postfix(CustomNetworkManager __instance, NetworkConnectionToClient conn)
     {
+        if (ArenaGuard.InArena) return;
         try
         {
             Plugin.Log.LogWarning(

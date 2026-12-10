@@ -10,7 +10,7 @@ namespace LiarsBar8P;
 public class Plugin : BasePlugin
 {
     public const string Guid = "liarsbar.eightplayers";
-    public const string Version = "3.1.1";
+    public const string Version = "3.2.0";
 
     /// <summary>
     /// The mod's name as players see it, and the one place it is written. Only words on screen
@@ -29,6 +29,16 @@ public class Plugin : BasePlugin
     /// <summary>The full name in capitals, for the headings of the mod's windows.</summary>
     internal static readonly string TitleName = FullName.ToUpperInvariant();
 
+    /// <summary>
+    /// Where a friend gets the mod, as players are told it: the invite a player copies and the
+    /// line a turned-away friend reads. The Nexus Mods build names its own page there.
+    /// </summary>
+#if NEXUS
+    internal const string Page = "nexusmods.com/liarsbar/mods/31";
+#else
+    internal const string Page = "github.com/dracbat/liarsbar-8p";
+#endif
+
     public new static ManualLogSource Log;
     public static ConfigEntry<int> MaxPlayers;
     public static ConfigEntry<bool> AutoReadyJoiners;
@@ -37,6 +47,7 @@ public class Plugin : BasePlugin
     public static ConfigEntry<bool> ShowUnmoddedLobbies;
     public static ConfigEntry<bool> AllowBots;
     public static ConfigEntry<bool> FullyLoaded;
+    public static ConfigEntry<bool> RoulettePreview;
     public static ConfigEntry<string> ChangelogShownFor;
     public static ConfigEntry<bool> Verbose;
     public static ConfigEntry<bool> DiagAutoHost;
@@ -89,6 +100,10 @@ public class Plugin : BasePlugin
             "next time the game starts. The installer writes this file afresh, so this is on again after reinstalling.");
         Off = !FullyLoaded.Value && !Bare;
 
+        // Before anything is patched or listened to: a game that ships Easy Anti-Cheat gets the
+        // switch and a line that says why, and nothing else, whatever the setting says (EacTripwire).
+        if (!Bare && EacTripwire.Found()) Off = true;
+
         // The bug report's memory of this session, first, so it keeps the start of it too.
         if (!Bare)
         {
@@ -101,7 +116,8 @@ public class Plugin : BasePlugin
         Loopback.Configure();
 
         MaxPlayers = Config.Bind("General", "MaxPlayers", 8,
-            new ConfigDescription("Maximum players per lobby. Every player must run the same value.",
+            new ConfigDescription("Maximum players per lobby. Every player must run the same value. 9 to 16 " +
+                "are experimental: they are accepted, but no table above 8 has ever been played.",
                 new AcceptableValueRange<int>(2, 16)));
         AutoReadyJoiners = Config.Bind("General", "AutoReadyJoiners", true,
             "When you host: mark each player ready once as they arrive in your lobby - when they join, and " +
@@ -128,12 +144,22 @@ public class Plugin : BasePlugin
             "you then see lobbies without the mod, and not the ones with it. Lobbies you host stay " +
             "modded either way, and friend invites and the lobby ID box work the same either way.");
         AllowBots = Config.Bind("General", "AllowBots", true,
-            "When you host: ADD BOT and REMOVE BOT in the lobby, at the tables bots can play. A bot takes " +
+            "When you host: bots, with ADD BOT and REMOVE BOT in the lobby, the BOTS row on the HOST GAME " +
+            "screen and Quick Join's offer of bots while you wait. A bot takes " +
             "an empty seat and gives it up to anyone who joins a full table. Turn this off to host without " +
             "them. Only the host's setting matters. The installer writes this file afresh, so this is on " +
             "again after reinstalling.");
         // A wide display size is not a setting here: the installers start this file afresh on every
         // install, so the player's choice is kept where they cannot reach it (Ultrawide.Memory).
+
+        // A prototype, off unless turned on here (RouletteSolo). No apostrophe in the section's name:
+        // the settings file cannot hold one there, and a name with one stops the whole mod loading.
+        RoulettePreview = Config.Bind("Liars Roulette", "Preview", false,
+            "A preview of Liar's Roulette, the game's own unreleased mode, played alone on this PC against " +
+            "the game's own bots: a LIAR'S ROULETTE (PREVIEW) button on the main menu. Nothing goes to the " +
+            "developers' servers, and none of the mod's own features play in it. It stays off on a game " +
+            "version it has not been checked on, and once the official Liar's Roulette opens. It is heavy: in " +
+            "testing, the game used about 13 GB of memory during a preview match. Off by default.");
 
         ChangelogShownFor = Config.Bind("Debug", "ChangelogShownFor", "",
             "The version whose changes were last shown after an update. The mod keeps this itself.");
@@ -205,77 +231,81 @@ public class Plugin : BasePlugin
         // First, on every copy, loopback included: ranked is off while the mod is installed. The
         // button and the search are applied apart, so a game update that renames one still leaves
         // the other, and the watchdog in ModTicker needs no patch at all.
-        Apply(harmony, typeof(RankedGuard.ButtonLine), "ranked: the button says ranked is off");
-        Apply(harmony, typeof(RankedGuard.SearchLine), "ranked: no search from a modded copy");
-        Apply(harmony, typeof(RankedGuard.ScreenSearchLine), "ranked: no search the ranked screen starts itself");
-        Apply(harmony, typeof(RankedGuard.ArenaLine), "ranked: the Arena's ranked screen stays shut");
+        Apply(harmony, typeof(RankedGuard.ButtonLine), "ranked: the button says ranked is off", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.SearchLine), "ranked: no search from a modded copy", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.ScreenSearchLine), "ranked: no search the ranked screen starts itself", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.ArenaLine), "ranked: the Arena's ranked screen stays shut", Feature.Ranked, needed: false);
 
         // Then the update check and the ticker, before anything a game update can break: whatever
         // fails further down, this copy can still be offered the release that fixes it. In 3.0.2 a
         // class the game had moved threw out of a step near the end of this load, and nothing after
         // it ran, the update check included. The check runs in the background, and the ticker's
         // first tick comes after this load has finished, so starting them here changes nothing else.
-        Step("the update check", () => LiarsBar8P.AutoUpdate.Start());
-        Step("the version tag and the ticker", SpawnHud);
+        Step("the update check", () => LiarsBar8P.AutoUpdate.Start(), Feature.Updates);
+        Step("the version tag and the ticker", SpawnHud, Feature.Tag);
 
         // Patch each area independently so one broken hook cannot disable the rest.
-        Apply(harmony, typeof(CapPatches),     "player caps");
-        Apply(harmony, typeof(JoinFix),        "join limits");
-        Apply(harmony, typeof(CommandGuard),   "command guards");
-        Apply(harmony, typeof(SeatAssign),     "seat assignment");
-        Apply(harmony, typeof(TransportCap),   "steam transport cap");
-        Apply(harmony, typeof(LobbyPodiums),   "lobby podiums beyond four");
-        Apply(harmony, typeof(LobbySkinClick), "clicking your character in a lobby of five or more");
-        Apply(harmony, typeof(AutoReady),      "readying players as they arrive in the lobby");
-        Apply(harmony, typeof(SpinBoard),      "every player on the Liar's Spin leaderboard");
-        Apply(harmony, typeof(TurnOrderFix),   "turn order");
-        Apply(harmony, typeof(SeatExpansion),  "table seat expansion");
-        Apply(harmony, typeof(SeatRing),       "seat spacing");
-        Apply(harmony, typeof(RosterFix),      "roster + seat indices");
-        Apply(harmony, typeof(CardTypeFix),    "card type wrapping");
-        Apply(harmony, typeof(DeckFix),        "deck top-up");
-        Apply(harmony, typeof(JoinDiag),       "client join + roster");
-        Apply(harmony, typeof(VersionCheck),   "version handshake");
-        Apply(harmony, typeof(DeckDiag),       "deck diagnostics");
-        Apply(harmony, typeof(DiagPatches),    "diagnostics");
-        Apply(harmony, typeof(DiagAutoHost),   "self test: auto host");
-        Apply(harmony, typeof(DiagSoloStart),  "self test: solo start");
-        Apply(harmony, typeof(TableFill),      "seat everyone StartGame missed");
-        Apply(harmony, typeof(DealTrace),      "deal trace");
-        Apply(harmony, typeof(DevLogging),     "developer logging");
-        Apply(harmony, typeof(RpcTrace),       "naming a remote call that throws");
-        Apply(harmony, typeof(BetVoiceGuard),  "dice bids beyond the recorded voice lines");
-        Apply(harmony, typeof(ResetAnimFix),   "reset animation beyond four seats");
-        Apply(harmony, typeof(AimRing),        "aiming at every seat, not three");
-        Apply(harmony, typeof(AimKeys),        "aim keys reaching every seat in the Chaos deck");
-        Apply(harmony, typeof(EmoteTargets),   "middle finger at every seat, not three directions");
-        Apply(harmony, typeof(TexasSwap),      "Liar's Texas card swaps and the deck at eight");
-        Apply(harmony, typeof(SwapAnimGuard),  "Liar's Poker: another player's card swap, on a copy never told the card");
-        Apply(harmony, typeof(DiceRevealRows), "Liar's Dice reveals of more than twenty dice");
-        Apply(harmony, typeof(DiceRowOrder),   "Liar's Dice reveal rows lit in reading order");
-        Apply(harmony, typeof(MechanicsTrace),  "devil and chaos mechanics trace");
-        Apply(harmony, typeof(HiddenTables),   "Liar's Deck 2 on the deck arrows");
-        // Two-Card Poker is coming back soon: the game's 14 Nov 2026 update removed its table (TwoCardPoker).
-        Apply(harmony, typeof(PokerPlate),     "the Poker tab's plate reads LIAR'S POKER");
-        Apply(harmony, typeof(LobbyId.Copy),   "lobby ID: the copy icon copies and says so");
-        Apply(harmony, typeof(BugReport.SettingsButton), "bug report: a button in the settings");
+        Apply(harmony, typeof(CapPatches),     "player caps", Feature.Seats);
+        Apply(harmony, typeof(JoinFix),        "join limits", Feature.Seats);
+        Apply(harmony, typeof(CommandGuard),   "command guards", Feature.Seats);
+        Apply(harmony, typeof(SeatAssign),     "seat assignment", Feature.Seats);
+        Apply(harmony, typeof(TransportCap),   "steam transport cap", Feature.Seats);
+        Apply(harmony, typeof(LobbyPodiums),   "lobby podiums beyond four", Feature.Seats);
+        Apply(harmony, typeof(LobbySkinClick), "clicking your character in a lobby of five or more", Feature.BigTables, needed: false);
+        Apply(harmony, typeof(AutoReady),      "readying players as they arrive in the lobby", Feature.AutoReady);
+        Apply(harmony, typeof(SpinBoard),      "every player on the Liar's Spin leaderboard", Feature.BigTables, needed: false);
+        Apply(harmony, typeof(TurnOrderFix),   "turn order", Feature.Seats);
+        Apply(harmony, typeof(SeatExpansion),  "table seat expansion", Feature.Seats);
+        Apply(harmony, typeof(SeatRing),       "seat spacing", Feature.Seats);
+        Apply(harmony, typeof(RosterFix),      "roster + seat indices", Feature.Seats);
+        Apply(harmony, typeof(CardTypeFix),    "card type wrapping", Feature.Seats);
+        Apply(harmony, typeof(DeckFix),        "deck top-up", Feature.Seats);
+        Apply(harmony, typeof(JoinDiag),       "client join + roster", Feature.Seats);
+        Apply(harmony, typeof(VersionCheck),   "version handshake", Feature.Versions);
+        Apply(harmony, typeof(DeckDiag),       "deck diagnostics", Feature.None);
+        Apply(harmony, typeof(DiagPatches),    "diagnostics", Feature.None);
+        Apply(harmony, typeof(DiagAutoHost),   "self test: auto host", Feature.None);
+        Apply(harmony, typeof(DiagSoloStart),  "self test: solo start", Feature.None);
+        Apply(harmony, typeof(TableFill),      "seat everyone StartGame missed", Feature.Seats);
+        Apply(harmony, typeof(DealTrace),      "deal trace", Feature.None);
+        Apply(harmony, typeof(DevLogging),     "developer logging", Feature.None);
+        Apply(harmony, typeof(RpcTrace),       "naming a remote call that throws", Feature.None);
+        Apply(harmony, typeof(BetVoiceGuard),  "dice bids beyond the recorded voice lines", Feature.BigTables, needed: false);
+        Apply(harmony, typeof(ResetAnimFix),   "reset animation beyond four seats", Feature.BigTables, needed: false);
+        Apply(harmony, typeof(AimRing),        "aiming at every seat, not three", Feature.Aim);
+        Apply(harmony, typeof(AimKeys),        "aim keys reaching every seat in the Chaos deck", Feature.Aim);
+        Apply(harmony, typeof(EmoteTargets),   "middle finger at every seat, not three directions", Feature.Emotes);
+        bool texasSwap =
+            Apply(harmony, typeof(TexasSwap),  "Liar's Texas card swaps and the deck at eight", Feature.Seats);
+        Apply(harmony, typeof(SwapAnimGuard),  "Liar's Poker: another player's card swap, on a copy never told the card", Feature.HiddenHands);
+        Apply(harmony, typeof(DiceRevealRows), "Liar's Dice reveals of more than twenty dice", Feature.BigTables, needed: false);
+        Apply(harmony, typeof(DiceRowOrder),   "Liar's Dice reveal rows lit in reading order", Feature.BigTables, needed: false);
+        Apply(harmony, typeof(MechanicsTrace),  "devil and chaos mechanics trace", Feature.None);
+        Apply(harmony, typeof(HiddenTables),   "Liar's Deck 2 on the deck arrows", Feature.Deck2);
+        // Two-Card Poker is gone: the game's 14 Nov 2026 update removed its table (TwoCardPoker).
+        Apply(harmony, typeof(PokerPlate),     "the Poker tab's plate reads LIAR'S POKER", Feature.None);
+        Apply(harmony, typeof(LobbyId.Copy),   "lobby ID: the copy icon copies and says so", Feature.LobbyId, needed: false);
+        Apply(harmony, typeof(BugReport.SettingsButton), "bug report: a button in the settings", Feature.BugReport, needed: false);
 
         // Wide screens, each part on its own. The save guard first: a test copy is only allowed
         // its window with the guard on, so it can never write the game's display settings. The
         // wide sizes go on the list only with both of the others: without the guard a wide place
         // would reach the game's own save, and without the choice a kept size could never be cleared.
         Ultrawide.SavesGuarded =
-            Apply(harmony, typeof(Ultrawide.Saved),  "wide screens: a wide size is saved as one of the game's own");
+            Apply(harmony, typeof(Ultrawide.Saved),  "wide screens: a wide size is saved as one of the game's own", Feature.Wide);
         bool wideRemembered =
-            Apply(harmony, typeof(Ultrawide.Choice), "wide screens: a wide choice is remembered");
+            Apply(harmony, typeof(Ultrawide.Choice), "wide screens: a wide choice is remembered", Feature.Wide);
         if (Ultrawide.SavesGuarded && wideRemembered)
-            Apply(harmony, typeof(Ultrawide.Sizes),  "wide screens: the monitor's shape in the display settings");
+            Apply(harmony, typeof(Ultrawide.Sizes),  "wide screens: the monitor's shape in the display settings", Feature.Wide);
         else
+        {
             Log.LogWarning("  skipped: wide screens: the display list stays the game's own, a part it needs did not go on");
+            FeatureHealth.Report(Feature.Wide, "wide screens: the monitor's shape in the display settings (skipped)", false);
+        }
         if (Ultrawide.Held)
         {
             Ultrawide.WindowGuarded =
-                Apply(harmony, typeof(Ultrawide.HeldWindow), "test copies: a window, never full screen");
+                Apply(harmony, typeof(Ultrawide.HeldWindow), "test copies: a window, never full screen", Feature.None);
             // Now, not on the first frame: the game shows its window, centred on its screen, as
             // soon as the plugins have loaded, and a wide one centred there covers the main screen.
             try { Ultrawide.Frame(); }
@@ -286,119 +316,152 @@ public class Plugin : BasePlugin
         }
         if (Ultrawide.TestSize != null)
             Ultrawide.TestReady =
-                Apply(harmony, typeof(Ultrawide.TestWindow), "wide screens: the test size, in a window");
+                Apply(harmony, typeof(Ultrawide.TestWindow), "wide screens: the test size, in a window", Feature.None);
         // The lobby's skin picker is the game's own since its 14 Nov 2026 update (the SKINS tab), so
-        // LobbyWardrobe is no longer put up.
-        Apply(harmony, typeof(MatchStats.CoreHooks),   "awards: the start and end of a match");
-        Apply(harmony, typeof(MatchStats.DeckHooks),   "awards: Liar's Deck");
-        Apply(harmony, typeof(MatchStats.ChaosHooks),  "awards: the Chaos deck");
-        Apply(harmony, typeof(MatchStats.DiceHooks),   "awards: Liar's Dice");
-        Apply(harmony, typeof(MatchStats.PokerHooks),  "awards: Liar's Poker");
-        Apply(harmony, typeof(MatchStats.SlotsHooks),  "awards: Liar's Slots");
-        Apply(harmony, typeof(MatchBoard.HandHooks),   "the Tab board: the cards left in each hand");
+        // the mod's own picker went, with its arrows and its test commands.
+        Apply(harmony, typeof(MatchStats.CoreHooks),   "awards: the start and end of a match", Feature.Awards);
+        Apply(harmony, typeof(MatchStats.DeckHooks),   "awards: Liar's Deck", Feature.Awards, needed: false);
+        Apply(harmony, typeof(MatchStats.ChaosHooks),  "awards: the Chaos deck", Feature.Awards, needed: false);
+        Apply(harmony, typeof(MatchStats.DiceHooks),   "awards: Liar's Dice", Feature.Awards, needed: false);
+        Apply(harmony, typeof(MatchStats.PokerHooks),  "awards: Liar's Poker", Feature.Awards, needed: false);
+        Apply(harmony, typeof(MatchStats.SlotsHooks),  "awards: Liar's Slots", Feature.Awards, needed: false);
+        Apply(harmony, typeof(MatchBoard.HandHooks),   "the Tab board: the cards left in each hand", Feature.Board, needed: false);
 
         // House rules: the choice and its row, then each rule on its own, so a game update that
         // renames one method costs that one rule, which is then never switched on or named.
-        Apply(harmony, typeof(HouseRules.Freeze), "house rules: settled as a match starts");
-        Apply(harmony, typeof(RuleRow.Build),     "house rules: the row in the lobby");
+        Apply(harmony, typeof(HouseRules.Freeze), "house rules: settled as a match starts", Feature.Rules);
+        Apply(harmony, typeof(RuleRow.Build),     "house rules: the row in the lobby", Feature.Rules);
         HouseRules.Works(HouseRules.Rule.FastClock,
-            Apply(harmony, typeof(RuleEffects.FastClock),     "house rules: Fast Clock"));
+            Apply(harmony, typeof(RuleEffects.FastClock),     "house rules: Fast Clock", Feature.Rules, needed: false));
         HouseRules.Works(HouseRules.Rule.Cylinder4 | HouseRules.Rule.Cylinder3,
-            Apply(harmony, typeof(RuleEffects.ShortCylinder), "house rules: Short Cylinder"));
+            Apply(harmony, typeof(RuleEffects.ShortCylinder), "house rules: Short Cylinder", Feature.Rules, needed: false));
         HouseRules.Works(HouseRules.Rule.ShortHand,
-            Apply(harmony, typeof(RuleEffects.ShortHand),     "house rules: Short Hand"));
+            Apply(harmony, typeof(RuleEffects.ShortHand),     "house rules: Short Hand", Feature.Rules, needed: false));
         HouseRules.Works(HouseRules.Rule.ChaosStorm,
-            Apply(harmony, typeof(RuleEffects.ChaosStorm),    "house rules: Chaos Storm"));
+            Apply(harmony, typeof(RuleEffects.ChaosStorm),    "house rules: Chaos Storm", Feature.Rules, needed: false));
         bool diceRolls =
-            Apply(harmony, typeof(RuleEffects.DiceRolls),     "house rules: Three Dice and One Sip");
+            Apply(harmony, typeof(RuleEffects.DiceRolls),     "house rules: Three Dice and One Sip", Feature.Rules, needed: false);
         HouseRules.Works(HouseRules.Rule.OneSip, diceRolls);
         // Three Dice also needs each cup kept to the dice dealt, or both dice tables throw every frame.
         HouseRules.Works(HouseRules.Rule.ThreeDice, diceRolls &&
-            Apply(harmony, typeof(RuleEffects.ThreeDiceCups), "house rules: Three Dice, each cup keeps the dice dealt"));
-        Apply(harmony, typeof(RuleEffects.OneSipLook),        "house rules: One Sip's last drink");
+            Apply(harmony, typeof(RuleEffects.ThreeDiceCups), "house rules: Three Dice, each cup keeps the dice dealt", Feature.Rules, needed: false));
+        Apply(harmony, typeof(RuleEffects.OneSipLook),        "house rules: One Sip's last drink", Feature.Rules, needed: false);
         HouseRules.Works(HouseRules.Rule.HotTable,
-            Apply(harmony, typeof(RuleEffects.HotTable),      "house rules: Hot Table"));
+            Apply(harmony, typeof(RuleEffects.HotTable),      "house rules: Hot Table", Feature.Rules, needed: false));
         HouseRules.Works(HouseRules.Rule.NoCowardFold,
-            Apply(harmony, typeof(RuleEffects.NoCowardFold),  "house rules: No Coward's Fold"));
+            Apply(harmony, typeof(RuleEffects.NoCowardFold),  "house rules: No Coward's Fold", Feature.Rules, needed: false));
         HouseRules.Works(HouseRules.Rule.HeadStart,
-            Apply(harmony, typeof(RuleEffects.HeadStart),     "house rules: Head Start"));
+            Apply(harmony, typeof(RuleEffects.HeadStart),     "house rules: Head Start", Feature.Rules, needed: false));
         HouseRules.Works(HouseRules.Rule.DeadMansSpin,
-            Apply(harmony, typeof(RuleEffects.DeadMansSpin),  "house rules: Dead Man's Spin"));
+            Apply(harmony, typeof(RuleEffects.DeadMansSpin),  "house rules: Dead Man's Spin", Feature.Rules, needed: false));
 
         // Blocking: the refusal at the door applies under loopback too, so the harness can test it.
-        Apply(harmony, typeof(BlockList.Refuse),     "block list: blocked players refused at the door");
-        Apply(harmony, typeof(BlockButtons.Follow),  "block list: the buttons on the name plates");
-        Apply(harmony, typeof(SteamIdFix),           "each joiner's Steam id from their connection");
+        Apply(harmony, typeof(BlockList.Refuse),     "block list: blocked players refused at the door", Feature.BlockList);
+        Apply(harmony, typeof(BlockButtons.Follow),  "block list: the buttons on the name plates", Feature.BlockList, needed: false);
+        Apply(harmony, typeof(SteamIdFix),           "each joiner's Steam id from their connection", Feature.BlockList);
 
         // Fair play: the host's checks on the people at its table (the AntiCheat folder).
         Fair.Install(harmony, Config);
 
+        // Steam achievements count for nobody while a bot sits at the table: nothing sent from the
+        // host, nothing recorded on any copy. Bots cannot run without both: a table with a bot and
+        // achievements counting is the one thing this must never allow.
+        Apply(harmony, typeof(AchievementGate.Sent),     "achievements: the host sends none while a bot sits at the table", Feature.Bots);
+        Apply(harmony, typeof(AchievementGate.Recorded), "achievements: none recorded while a bot sits at the table", Feature.Bots);
+
         // Bots: a seat on the network that nobody owns, then the host answering for it. Without
         // both, no bot is added at all, and nothing else changes.
         BotSeats.SpawnOn =
-            Apply(harmony, typeof(BotSeats.Spawn), "bots: a bot's seat on the network, owned by nobody") &&
-            BotSeats.SpawnPatched();
+            Apply(harmony, typeof(BotSeats.Spawn), "bots: a bot's seat on the network, owned by nobody", Feature.Bots) &&
+            Check(BotSeats.SpawnPatched(), "bots: the seat's patch is in place on the game's spawn", Feature.Bots);
         BotSeats.CallsOn =
-            Apply(harmony, typeof(BotSeats.Calls), "bots: the host answers for a bot's seat");
+            Apply(harmony, typeof(BotSeats.Calls), "bots: the host answers for a bot's seat", Feature.Bots);
         if (!BotSeats.Works) Log.LogWarning("  bots are off: a part they need did not go on");
         BotSeats.ThrowsOn =
-            Apply(harmony, typeof(BotSeats.Events), "bots: a bot's thrown cards leave its hand and reach the table");
+            Apply(harmony, typeof(BotSeats.Events), "bots: a bot's thrown cards leave its hand and reach the table", Feature.Bots, needed: false);
         BotSeats.TriggerOn =
-            Apply(harmony, typeof(BotSeats.Trigger), "bots: a bot pulls its own trigger in Liar's Deck");
+            Apply(harmony, typeof(BotSeats.Trigger), "bots: a bot pulls its own trigger in Liar's Deck", Feature.Bots, needed: false);
         BotSeats.GunDownOn =
-            Apply(harmony, typeof(BotSeats.GunDown), "bots: a bot puts the Chaos deck's gun down after its shot");
+            Apply(harmony, typeof(BotSeats.GunDown), "bots: a bot puts the Chaos deck's gun down after its shot", Feature.Bots, needed: false);
+        BotSeats.DeadSpinOn =
+            Apply(harmony, typeof(BotSeats.DeadSpin), "bots: a bot's dead spin in Liar's Slots is pressed at its own moment", Feature.Bots, needed: false);
+        // The host paints a bot's cards at Liar's Poker as its own copy would, and only the card swap
+        // class covers them again: without it, all of it, no bot sits at that table.
+        TexasSwap.CoverOn = Check(texasSwap && TexasSwap.Compiles(), TexasSwap.CoverLabel, Feature.Bots, needed: false);
 
         // Bots and people in the lobby, each apart, so one that fails costs only itself.
-        Apply(harmony, typeof(BotButtons.Build), "bots: ADD BOT and REMOVE BOT in the lobby");
-        Apply(harmony, typeof(BotLobby.Kick),    "bots: the game's own Kick takes a bot away");
+        Apply(harmony, typeof(BotButtons.Build), "bots: ADD BOT and REMOVE BOT in the lobby", Feature.Bots);
+        Apply(harmony, typeof(BotLobby.Kick),    "bots: the game's own Kick takes a bot away", Feature.Bots, needed: false);
         BotLobby.ArrivalOn =
-            Apply(harmony, typeof(BotLobby.Arrival), "bots: a person joining a full table takes the newest bot's seat");
-        Apply(harmony, typeof(BotLobby.NextHost), "bots: never chosen to take over as host");
+            Apply(harmony, typeof(BotLobby.Arrival), "bots: a person joining a full table takes the newest bot's seat", Feature.Bots, needed: false);
+        Apply(harmony, typeof(BotLobby.NextHost), "bots: never chosen to take over as host", Feature.Bots);
         HiddenDice.On =
-            Apply(harmony, typeof(HiddenDice.Roll), "Liar's Dice: nobody's dice but yours drawn from each roll until the reveal");
-        Apply(harmony, typeof(HiddenDice.Shake), "Liar's Dice: nobody's dice but yours drawn from each shake of the cups");
-        Apply(harmony, typeof(HiddenDiceLog), "Liar's Dice: every seat's dice kept out of the log");
+            Apply(harmony, typeof(HiddenDice.Roll), "Liar's Dice: nobody's dice but yours drawn from each roll until the reveal", Feature.HiddenHands, needed: false);
+        Apply(harmony, typeof(HiddenDice.Shake), "Liar's Dice: nobody's dice but yours drawn from each shake of the cups", Feature.HiddenHands, needed: false);
+        Apply(harmony, typeof(HiddenDiceLog), "Liar's Dice: every seat's dice kept out of the log", Feature.HiddenHands, needed: false);
 
         // Steam is stubbed in the loopback harness, and there is no lobby there to find.
         if (!Loopback.Requested)
         {
-            Apply(harmony, typeof(Matchmaking), "matchmaking: the modded lobby pool");
-            Apply(harmony, typeof(LobbyRows),   "matchmaking: rows in the lobby list");
-            Apply(harmony, typeof(QuickMatch),  "matchmaking: Quick Join");
-            Apply(harmony, typeof(LobbyCount),  "matchmaking: open lobbies on the main menu");
-            Apply(harmony, typeof(LobbyId.Check), "lobby ID: the JOIN WITH ID box says what is wrong");
+            Apply(harmony, typeof(Matchmaking), "matchmaking: the modded lobby pool", Feature.Matchmaking);
+            Apply(harmony, typeof(LobbyRows),   "matchmaking: rows in the lobby list", Feature.Matchmaking, needed: false);
+            Apply(harmony, typeof(QuickMatch),  "matchmaking: Quick Join", Feature.QuickJoin);
+            Apply(harmony, typeof(LobbyCount),  "matchmaking: open lobbies on the main menu", Feature.Matchmaking, needed: false);
+            Apply(harmony, typeof(LobbyId.Check), "lobby ID: the JOIN WITH ID box says what is wrong", Feature.LobbyId, needed: false);
+            Step("Steam invites: one accepted while the game was closed", SteamInvite.Read, Feature.Matchmaking, needed: false);
+            Step("updates: back to the table after an update", Rejoin.Read, Feature.Updates, needed: false);
         }
 
+        // Hosting with bots: BOTS on the game's own host screen, and its HOST with Steam's answer to
+        // it, so that only that lobby ever gets the bots. Nothing at any other time.
+        Apply(harmony, typeof(PracticeRow.HostScreen), "hosting with bots: BOTS on the host screen", Feature.Practice);
+        Apply(harmony, typeof(Practice.OwnLobby), "hosting with bots: only HOST's own lobby gets them", Feature.Practice);
+
+        // The Liar's Roulette preview, a prototype off unless its setting is on: a solo match ends at the
+        // main menu, as the game's own solo does. Its button and its watchdog need no patch (ModTicker).
+        Apply(harmony, typeof(RouletteSolo.MatchEnd), "Liar's Roulette preview: a solo match ends at the main menu", Feature.None, needed: false);
+
         // Only does anything when the loopback harness is running.
-        if (Loopback.Requested) Apply(harmony, typeof(LoopbackSteamStub), "loopback steam stub");
-        if (Loopback.Requested) Apply(harmony, typeof(LoopbackNoSteamLobbies), "loopback: a test copy never opens or joins a Steam lobby");
+        if (Loopback.Requested) Apply(harmony, typeof(LoopbackSteamStub), "loopback steam stub", Feature.None);
+        if (Loopback.Requested) Apply(harmony, typeof(LoopbackNoSteamLobbies), "loopback: a test copy never opens or joins a Steam lobby", Feature.None);
 
         if (DiagDeckPatchTest != null && DiagDeckPatchTest.Value && Dev.Enabled)
             Step("the deck size self test", () =>
             {
                 Log.LogInfo("  [selftest] exercising the deck size patch for 5 players...");
                 DeckSizePatch.ApplyFor(5);
-            });
+            }, Feature.None);
 
         // The turn-order constants live in compiled code, so they are rewritten rather than
         // patched. Done here so the log says plainly whether it worked, and retried at the
         // start of a round if the game was not ready yet. Each step below is on its own, like
-        // the patches above.
-        Step("turn order", TurnOrderFix.Install);
-        Step("the deal arrays", DealArrayPatch.Install);
+        // the patches above. A rewrite whose code no longer has the shape it looks for throws
+        // nothing, so each names the routines it left as shipped, and every one of them is a
+        // failed piece of the core. Turn order is told first, so that a table held to four by
+        // it has its deal sized for four as well.
+        Step("turn order", TurnOrderFix.Install, Feature.Seats);
+        LeftAsShipped(TurnOrderFix.Missed);
+        Step("the deal arrays", DealArrayPatch.Install, Feature.Seats);
+        LeftAsShipped(DealArrayPatch.Missed);
+        Step("the deck size", DeckSizePatch.Find, Feature.Seats);   // only found here: each round writes it
+        LeftAsShipped(DeckSizePatch.Missed);
 
         // Watches the log for the fault that kills a Liar's Dice reveal above four players.
         // Not a developer tool: the bug reaches players, so the recovery has to as well.
-        Step("the Liar's Dice reveal guard", DiceRevealGuard.Listen);
+        Step("the Liar's Dice reveal guard", DiceRevealGuard.Listen, Feature.BigTables, needed: false);
 
         // The data channel between copies that both run the mod. Registered this early on
         // purpose: see ModNet.Install. Not a patch, so not in the list above.
-        Step("the mod's own channel", ModNet.Install);
-        Step("the channel proof", ModNetProof.Install);   // nothing unless developer mode, the loopback harness and LIARSBAR8P_NETPROOF
-        Step("awards", AwardPanel.Install);               // what to do with the host's awards when they arrive
-        Step("the Tab board", MatchBoard.Install);        // and with its count of the cards in each hand
+        Step("the mod's own channel", ModNet.Install, Feature.None);
+        Step("the channel proof", ModNetProof.Install, Feature.None);   // nothing unless developer mode, the loopback harness and LIARSBAR8P_NETPROOF
+        Step("awards", AwardPanel.Install, Feature.Awards);             // what to do with the host's awards when they arrive
+        Step("the Tab board", MatchBoard.Install, Feature.Board);       // and with its count of the cards in each hand
         // SeatCams patches nothing: the game's own spectator keys walk the cameras it adds, from ModTicker.
-        Step("house rules", HouseRules.Install);          // and with the house rules the host has picked
+        Step("house rules", HouseRules.Install, Feature.Rules);         // and with the house rules the host has picked
+
+        // What went on and what did not, feature by feature: a piece of the core that failed holds
+        // every table to four from here on (FeatureHealth, Limits.Max).
+        FeatureHealth.Summarise();
 
         Log.LogInfo("=== Liar's Bar 8P loaded ===");
     }
@@ -410,7 +473,8 @@ public class Plugin : BasePlugin
     /// </summary>
     private static void LoadOff()
     {
-        Log.LogInfo($"  {DisplayName} is off: only the switch on the main menu (FullyLoaded = false in the config)");
+        Log.LogInfo($"  {DisplayName} is off: only the switch on the main menu " +
+                    (EacTripwire.Tripped ? "(Easy Anti-Cheat is part of the game)" : "(FullyLoaded = false in the config)"));
         if (Ultrawide.Held) HoldTestWindow(new Harmony(Guid));
         SpawnHud();
         Log.LogInfo("=== Liar's Bar 8P loaded (Fully Loaded off) ===");
@@ -420,9 +484,9 @@ public class Plugin : BasePlugin
     private static void HoldTestWindow(Harmony harmony)
     {
         Ultrawide.SavesGuarded =
-            Apply(harmony, typeof(Ultrawide.Saved), "wide screens: a wide size is saved as one of the game's own");
+            Apply(harmony, typeof(Ultrawide.Saved), "wide screens: a wide size is saved as one of the game's own", Feature.Wide);
         Ultrawide.WindowGuarded =
-            Apply(harmony, typeof(Ultrawide.HeldWindow), "test copies: a window, never full screen");
+            Apply(harmony, typeof(Ultrawide.HeldWindow), "test copies: a window, never full screen", Feature.None);
         try { Ultrawide.Frame(); }
         catch (System.Exception e) { Log.LogWarning($"[wide] test: the window is held from the first frame on: {e.Message}"); }
         try { HeldFocus.Start(); }
@@ -438,28 +502,28 @@ public class Plugin : BasePlugin
         Log.LogWarning("  BARE TEST COPY (LIARSBAR8P_BARE): only the window hold, the ranked block, the private test lobby, the test driver and the loopback harness are on");
         var harmony = new Harmony(Guid);
 
-        Apply(harmony, typeof(RankedGuard.ButtonLine), "ranked: the button says ranked is off");
-        Apply(harmony, typeof(RankedGuard.SearchLine), "ranked: no search from a modded copy");
-        Apply(harmony, typeof(RankedGuard.ScreenSearchLine), "ranked: no search the ranked screen starts itself");
-        Apply(harmony, typeof(RankedGuard.ArenaLine), "ranked: the Arena's ranked screen stays shut");
+        Apply(harmony, typeof(RankedGuard.ButtonLine), "ranked: the button says ranked is off", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.SearchLine), "ranked: no search from a modded copy", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.ScreenSearchLine), "ranked: no search the ranked screen starts itself", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.ArenaLine), "ranked: the Arena's ranked screen stays shut", Feature.Ranked, needed: false);
         // The driver's 'hostprivate' lobby is forced private here, the one Steam lobby a bare copy
         // may open (MatchmakingSelfTest.BareRefuses says why it opens and joins no other).
-        Apply(harmony, typeof(DiagAutoHost), "self test: auto host");
+        Apply(harmony, typeof(DiagAutoHost), "self test: auto host", Feature.None);
 
         Ultrawide.SavesGuarded =
-            Apply(harmony, typeof(Ultrawide.Saved), "wide screens: a wide size is saved as one of the game's own");
+            Apply(harmony, typeof(Ultrawide.Saved), "wide screens: a wide size is saved as one of the game's own", Feature.Wide);
         if (Ultrawide.Held)
         {
             Ultrawide.WindowGuarded =
-                Apply(harmony, typeof(Ultrawide.HeldWindow), "test copies: a window, never full screen");
+                Apply(harmony, typeof(Ultrawide.HeldWindow), "test copies: a window, never full screen", Feature.None);
             try { Ultrawide.Frame(); }
             catch (System.Exception e) { Log.LogWarning($"[wide] test: the window is held from the first frame on: {e.Message}"); }
             try { HeldFocus.Start(); }
             catch (System.Exception e) { Log.LogWarning($"[wide] test: the foreground is not watched: {e.Message}"); }
         }
 
-        if (Loopback.Requested) Apply(harmony, typeof(LoopbackSteamStub), "loopback steam stub");
-        if (Loopback.Requested) Apply(harmony, typeof(LoopbackNoSteamLobbies), "loopback: a test copy never opens or joins a Steam lobby");
+        if (Loopback.Requested) Apply(harmony, typeof(LoopbackSteamStub), "loopback steam stub", Feature.None);
+        if (Loopback.Requested) Apply(harmony, typeof(LoopbackNoSteamLobbies), "loopback: a test copy never opens or joins a Steam lobby", Feature.None);
 
         SpawnHud();
         Log.LogInfo("=== Liar's Bar 8P loaded (bare) ===");
@@ -537,31 +601,74 @@ public class Plugin : BasePlugin
         }
     }
 
-    /// <summary>One step of the load that is not a patch, on its own as the patches are: one that throws costs only itself.</summary>
-    private static void Step(string label, System.Action step)
+    /// <summary>
+    /// One step of the load that is not a patch, on its own as the patches are: one that throws costs
+    /// only itself. The feature it belongs to hears how it went (<see cref="FeatureHealth"/>);
+    /// <paramref name="needed"/> says whether that feature can run without it.
+    /// </summary>
+    private static void Step(string label, System.Action step, Feature feature, bool needed = true)
     {
-        try { step(); }
+        if (FeatureHealth.FailsOnPurpose(feature, label))
+        {
+            Log.LogError($"  FAILED: {label}: failed on purpose for a developer test (LIARSBAR8P_FAIL)");
+            FeatureHealth.Report(feature, label, false, needed, onPurpose: true);
+            return;
+        }
+        try
+        {
+            step();
+            FeatureHealth.Report(feature, label, true, needed);
+        }
         catch (System.Exception e)
         {
             var inner = e is System.TypeInitializationException && e.InnerException != null ? e.InnerException : e;
             Log.LogError($"  FAILED: {label}: {inner.GetType().Name}: {inner.Message}");
+            FeatureHealth.Report(feature, label, false, needed);
         }
     }
 
-    /// <summary>Patch one class. True if it went on, for a feature that must not claim what failed.</summary>
-    private static bool Apply(Harmony harmony, System.Type patchClass, string label)
+    /// <summary>
+    /// Patch one class. True if it went on, for a feature that must not claim what failed. The
+    /// feature it belongs to hears how it went, as with <see cref="Step"/>.
+    /// </summary>
+    private static bool Apply(Harmony harmony, System.Type patchClass, string label, Feature feature, bool needed = true)
     {
+        if (FeatureHealth.FailsOnPurpose(feature, label))
+        {
+            Log.LogError($"  FAILED to patch {label}: failed on purpose for a developer test (LIARSBAR8P_FAIL)");
+            FeatureHealth.Report(feature, label, false, needed, onPurpose: true);
+            return false;
+        }
         try
         {
             harmony.PatchAll(patchClass);
             Log.LogInfo($"  patched: {label}");
+            FeatureHealth.Report(feature, label, true, needed);
             return true;
         }
         catch (System.Exception e)
         {
             Log.LogError($"  FAILED to patch {label}: {e.Message}");
+            FeatureHealth.Report(feature, label, false, needed);
             return false;
         }
+    }
+
+    /// <summary>
+    /// A piece of the load that is a check, not a patch: told to its feature as one. A failed one the
+    /// developer test switch named is marked as failed on purpose.
+    /// </summary>
+    private static bool Check(bool ok, string label, Feature feature, bool needed = true)
+    {
+        if (!ok) Log.LogError($"  FAILED: {label}");
+        FeatureHealth.Report(feature, label, ok, needed, onPurpose: !ok && FeatureHealth.FailsOnPurpose(Feature.None, label));
+        return ok;
+    }
+
+    /// <summary>The routines a rewrite of compiled code left as shipped, each a failed piece of the core.</summary>
+    private static void LeftAsShipped(System.Collections.Generic.IEnumerable<string> labels)
+    {
+        foreach (string label in labels) Check(false, label, Feature.Seats);
     }
 }
 

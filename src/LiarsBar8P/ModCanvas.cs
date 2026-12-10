@@ -55,6 +55,9 @@ internal static class ModCanvas
 
     internal static bool Ready { get; private set; }
 
+    /// <summary>Given up for good: every line is drawn plainly from here on (<see cref="VersionHud"/>).</summary>
+    internal static bool Failed => _failed;
+
     /// <summary>One line of text on its strip. Off until it has something to say.</summary>
     internal sealed class Line
     {

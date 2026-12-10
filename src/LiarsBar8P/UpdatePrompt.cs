@@ -41,6 +41,12 @@ internal static class UpdatePrompt
     private const string AvailableBody = "v{0} is out. You have v{1}.\nEveryone at a table needs the same version.\n" +
                                          "Install it? The game restarts by itself to load it.";
     private const string YesWords = "YES, INSTALL   (Y / A)";
+
+    // The same window, offered after a table on a newer version sent this copy away (Rejoin).
+    private const string BackTitle = "{0} - UPDATE AND COME BACK";
+    private const string BackBody = "That table runs v{0}. You have v{1}.\nEveryone at a table needs the same version.\n" +
+                                    "Install it? The game restarts and takes you back to the table.";
+    private const string BackYesWords = "YES, UPDATE   (Y / A)";
     private const string NoWords = "NOT NOW   (N / B)";
     private const string AutomaticWords = "Install updates automatically from now on";
     private const string OffWords = "Don't check for updates";
@@ -177,14 +183,15 @@ internal static class UpdatePrompt
 
             if (asking)
             {
-                GUI.Label(new Rect(cx, cy, cw, 34f), Words.F(AvailableTitle, Plugin.TitleName), _title);
+                bool back = AutoUpdate.ComeBack != 0;
+                GUI.Label(new Rect(cx, cy, cw, 34f), Words.F(back ? BackTitle : AvailableTitle, Plugin.TitleName), _title);
                 cy += 46f;
-                GUI.Label(new Rect(cx, cy, cw, 96f), Words.F(AvailableBody, offered, Plugin.Version), _text);
+                GUI.Label(new Rect(cx, cy, cw, 96f), Words.F(back ? BackBody : AvailableBody, offered, Plugin.Version), _text);
                 cy += 100f;
 
                 left.y = right.y = cy;
                 int key = Answer();
-                if (GUI.Button(left, Words.T(YesWords), _button) || key > 0) AutoUpdate.Accept(Choice());
+                if (GUI.Button(left, Words.T(back ? BackYesWords : YesWords), _button) || key > 0) AutoUpdate.Accept(Choice());
                 else if (GUI.Button(right, Words.T(NoWords), _button) || key < 0) AutoUpdate.Decline(Choice());
                 cy += 52f;
 

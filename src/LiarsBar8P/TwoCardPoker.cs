@@ -1,22 +1,19 @@
 namespace LiarsBar8P;
 
 /// <summary>
-/// Two-Card Poker is coming back soon. Liar's Bar's Season 6 update (14 Nov 2026) took the table
-/// out of the game, its code and its art both, so the mod has nothing left to switch on. Until the
-/// mod has a table of its own, nobody can choose it: everything here answers as if the released
-/// Liar's Poker were chosen, which is what every lobby gets.
+/// Two-Card Poker is gone. Liar's Bar's Season 6 update (14 Nov 2026) removed the table, its code
+/// and its art both, so the mod has nothing left to switch on, and nobody can choose it: the
+/// Poker tab is the released Liar's Poker in every lobby. Everything here answers as if that were
+/// chosen, so the checks elsewhere that ask about Two-Card Poker stay harmless.
+///
+/// The Poker tab's arrows and the test driver's step through them went with the table, as there
+/// is nothing left to step to; the tab's plate is <see cref="PokerPlate"/>.
 /// </summary>
 internal static class TwoCardPoker
 {
-    /// <summary>The table's name, for the words that say it is coming back.</summary>
-    internal const string Name = "TWO-CARD POKER";
-
     internal static bool Shown => false;
-    internal static bool Chosen => false;
     internal static bool Playing => false;
-    internal static bool Settled => false;
     internal static bool RefusesBots => false;
-    internal static int Round => 0;
 
-    internal static string Describe() => "coming back soon: the game's 14 Nov 2026 update removed the table";
+    internal static string Describe() => "gone: the game's 14 Nov 2026 update removed the table";
 }

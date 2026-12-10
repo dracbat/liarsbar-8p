@@ -184,7 +184,7 @@ internal static class RuleRow
         var room = LobbyController.Instance;
         var nm = NetworkManager.singleton != null ? NetworkManager.singleton.TryCast<CustomNetworkManager>() : null;
         bool show = room != null && !RankedGuard.Near && Table.Modded && Manager.Instance == null &&
-                    nm != null && !nm.Matchmaking && !nm.isVelvetRoom;
+                    nm != null && !nm.Matchmaking && !nm.isVelvetRoom && FeatureHealth.On(Feature.Rules);
         if (_strip.gameObject.activeSelf != show) _strip.gameObject.SetActive(show);
         if (!show) return;
 

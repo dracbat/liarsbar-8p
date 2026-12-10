@@ -5,8 +5,8 @@ namespace LiarsBar8P;
 
 /// <summary>
 /// The plain version of <see cref="VersionTag"/>: draws the running mod version at the top of the
-/// screen, in the middle, until the game's font has loaded, and for good if <see cref="ModCanvas"/>
-/// ever fails.
+/// screen, in the middle, with its lines under it, for good if <see cref="ModCanvas"/> ever fails.
+/// While that is up the version sits in the game's own small print instead (<see cref="VersionLines"/>).
 /// Also where the update window gets drawn, because that has to be from an OnGUI.
 ///
 /// Version drift between players has repeatedly broken sessions, and spotting it meant
@@ -42,11 +42,20 @@ internal sealed class VersionHud : MonoBehaviour
             return;
         }
 
+        // Until the game's font is up, only news is drawn plainly, as the strip would draw it; the
+        // version itself is in the game's own small print. Once ModCanvas has given up for good,
+        // the plain tag is always there.
+        if (!ModCanvas.Failed && !News())
+        {
+            UpdatePrompt.Draw();
+            return;
+        }
+
         try
         {
             Styles();
 
-            string label = $"{Plugin.TagName}  v{Plugin.Version}  {Words.F(VersionTag.MaxWords, Plugin.MaxPlayers.Value)}";
+            string label = $"{Plugin.TagName}  v{Plugin.Version}  {Words.F(VersionTag.MaxWords, Limits.Max)}";
 
             // Top centre. Every mode puts something of its own in the top left - the table
             // card in Liar's Deck, the last bid in Liar's Dice, the last call in Texas - and
@@ -70,6 +79,16 @@ internal sealed class VersionHud : MonoBehaviour
                 float nx = Mathf.Round((Screen.width - nsize.x) / 2f);
                 GUI.DrawTexture(new Rect(nx - 5f, y - 2f, nsize.x + 10f, nsize.y + 6f), _backdrop);
                 GUI.Label(new Rect(nx, y, nsize.x + 4f, 22f), note, _style);
+            }
+
+            string health = FullyLoadedSwitch.AtMenu ? FeatureHealth.MenuLine : null;
+            if (!string.IsNullOrEmpty(health))
+            {
+                y += size.y + 8f;
+                Vector2 hsize = _warnStyle.CalcSize(new GUIContent(health));
+                float hx = Mathf.Round((Screen.width - hsize.x) / 2f);
+                GUI.DrawTexture(new Rect(hx - 5f, y - 2f, hsize.x + 10f, hsize.y + 6f), _backdrop);
+                GUI.Label(new Rect(hx, y, hsize.x + 4f, 22f), health, _warnStyle);
             }
 
             if (!string.IsNullOrEmpty(Mismatch))
@@ -96,6 +115,17 @@ internal sealed class VersionHud : MonoBehaviour
         // Last, so it is drawn over the rest, and outside the catch above: whatever goes wrong
         // there, the window still gets the chance to switch the game's menus back on.
         UpdatePrompt.Draw();
+    }
+
+    /// <summary>Anything for the strip to say: the updater's line, what is off, a differing build, a saved report.</summary>
+    private static bool News()
+    {
+        try
+        {
+            return !string.IsNullOrEmpty(AutoUpdate.Note) || !string.IsNullOrEmpty(Mismatch) || !string.IsNullOrEmpty(BugReport.Shown) ||
+                   (FullyLoadedSwitch.AtMenu && !string.IsNullOrEmpty(FeatureHealth.MenuLine));
+        }
+        catch { return false; }   // never let a HUD draw break the game, nor keep the update window from drawing
     }
 
     private void Styles()

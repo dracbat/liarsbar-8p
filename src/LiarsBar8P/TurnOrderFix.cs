@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 
 namespace LiarsBar8P;
@@ -42,7 +43,24 @@ namespace LiarsBar8P;
 internal static class TurnOrderFix
 {
     private const int ScanBytes = 4096;
+    private const string Leaver = "GiveTurnSkippingLeaver";
+    private const string DeadSpin = "GiveTurnSpinDeadSpinMoment";
     private static bool _installed;
+
+    private static readonly List<string> _missed = new();
+
+    /// <summary>
+    /// Every routine left as shipped, by its label in the health table: its code no longer has the
+    /// shape this rewrites, the write failed, or the game has no one routine of that name any more.
+    /// <c>Plugin.Load</c> reads it right after <see cref="Install"/> and counts each as a failed piece
+    /// of the core (<see cref="FeatureHealth"/>), so a game update that recompiled one holds tables to
+    /// four rather than leave seats four and up without a turn. A routine whose code is not ready
+    /// yet is not named: the start of a round tries it again.
+    /// </summary>
+    internal static IReadOnlyList<string> Missed => _missed;
+
+    /// <summary>A routine's name in the health table, and for the developer test switch (LIARSBAR8P_FAIL).</summary>
+    internal static string Label(string routine) => "turn order: " + routine;
 
     // ---------------------------------------------------------------- neighbours
 
@@ -114,8 +132,9 @@ internal static class TurnOrderFix
     {
         int n = Seated(__instance);
 
-        // Below five players the shipped table is already correct; leave it alone.
-        if (n <= Limits.VanillaPlayers) return true;
+        // Below five players the shipped table is already correct; leave it alone. The Arena
+        // (Liar's Roulette) answers its own neighbours at any size.
+        if (n <= Limits.VanillaPlayers || Table.Arena) return true;
         if (myslot < 0 || myslot >= n) { __result = 0; return false; }
 
         __result = (int)targetdirection switch
@@ -149,7 +168,7 @@ internal static class TurnOrderFix
     {
         int n = Seated(__instance);
 
-        if (n <= Limits.VanillaPlayers) return true;      // the shipped table is right
+        if (n <= Limits.VanillaPlayers || Table.Arena) return true;      // the shipped table is right, and the Arena's own
         if (myslot < 0 || myslot >= n) { __result = null; return false; }
 
         int want = (int)targetdirection switch
@@ -175,7 +194,10 @@ internal static class TurnOrderFix
     /// </summary>
     [HarmonyPrefix]
     [HarmonyPatch(typeof(Manager), nameof(Manager.StartGame))]
-    private static void OnStartGame() => Install();
+    private static void OnStartGame()
+    {
+        if (!ArenaGuard.InArena) Install();   // the Arena's turns are its own
+    }
 
     internal static void Install()
     {
@@ -241,9 +263,10 @@ internal static class TurnOrderFix
                 return 0;
             }
             if (p == Limits.VanillaPlayers) return 1;    // nothing to change
+            if (FailsOnPurpose(Leaver)) return 1;
 
-            var code = NativeCode.CodePointer(typeof(DeckGamePlayManager), "GiveTurnSkippingLeaver");
-            if (code == IntPtr.Zero) return 0;
+            var code = NativeCode.CodePointer(typeof(DeckGamePlayManager), Leaver);
+            if (code == IntPtr.Zero) return Gone(typeof(DeckGamePlayManager), Leaver) ? 1 : 0;
 
             // The wrap: add / and imm32 / jge / dec / or imm8 / inc / store.
             IntPtr ring = IntPtr.Zero;
@@ -277,6 +300,7 @@ internal static class TurnOrderFix
                     $"[turn] GiveTurnSkippingLeaver: expected one ring and one probe count, found " +
                     $"{ringHits} and {boundHits} - left as shipped, so a player dropping mid-round " +
                     "may still strand the turn");
+                Miss(Leaver);
                 return 1;      // resolved; retrying will not help
             }
 
@@ -284,6 +308,7 @@ internal static class TurnOrderFix
             if (!NativeCode.WriteInt32(ring + 5, unchecked((int)(0x80000000u | (uint)(p - 1)))))
             {
                 Plugin.Log.LogError("[turn] GiveTurnSkippingLeaver: could not widen the ring");
+                Miss(Leaver);
                 return 1;
             }
             if (!NativeCode.WriteByte(ring + 15, (byte)(0x100 - p)) ||
@@ -292,18 +317,21 @@ internal static class TurnOrderFix
                 // Put the mask back rather than leave a half-applied modulus.
                 NativeCode.WriteInt32(ring + 5, unchecked((int)0x80000003));
                 Plugin.Log.LogError("[turn] GiveTurnSkippingLeaver: could not finish widening the ring - put back as shipped");
+                Miss(Leaver);
                 return 1;
             }
 
-            Plugin.Log.LogInfo(
-                $"[turn] GiveTurnSkippingLeaver: the ring walked when somebody drops grows " +
-                $"{Limits.VanillaPlayers} -> {p} seats");
+            if (p != Limits.VanillaPlayers)   // at a maximum of four nothing grew: no line
+                Plugin.Log.LogInfo(
+                    $"[turn] GiveTurnSkippingLeaver: the ring walked when somebody drops grows " +
+                    $"{Limits.VanillaPlayers} -> {p} seats");
             return 1;
         }
         catch (Exception e)
         {
             Plugin.Log.LogError($"[turn] GiveTurnSkippingLeaver: {e.Message}");
-            return 0;
+            Miss(Leaver);
+            return 1;
         }
     }
 
@@ -338,9 +366,10 @@ internal static class TurnOrderFix
                 return 0;
             }
             if (p == Limits.VanillaPlayers) return 1;
+            if (FailsOnPurpose(DeadSpin)) return 1;
 
-            var code = NativeCode.CodePointer(typeof(Manager), "GiveTurnSpinDeadSpinMoment");
-            if (code == IntPtr.Zero) return 0;
+            var code = NativeCode.CodePointer(typeof(Manager), DeadSpin);
+            if (code == IntPtr.Zero) return Gone(typeof(Manager), DeadSpin) ? 1 : 0;
 
             IntPtr mask = IntPtr.Zero, orImm = IntPtr.Zero, bound = IntPtr.Zero;
             int maskHits = 0, boundHits = 0;
@@ -385,12 +414,14 @@ internal static class TurnOrderFix
                     $"[turn] GiveTurnSpinDeadSpinMoment: expected one ring and one probe count, found " +
                     $"{maskHits} and {boundHits} - left as shipped, so a dead spin at more than four " +
                     "seats may still strand the turn");
+                Miss(DeadSpin);
                 return 1;
             }
 
             if (!NativeCode.WriteInt32(mask, unchecked((int)(0x80000000u | (uint)(p - 1)))))
             {
                 Plugin.Log.LogError("[turn] GiveTurnSpinDeadSpinMoment: could not widen the ring");
+                Miss(DeadSpin);
                 return 1;
             }
             if (!NativeCode.WriteByte(orImm, (byte)(0x100 - p)) ||
@@ -398,19 +429,54 @@ internal static class TurnOrderFix
             {
                 NativeCode.WriteInt32(mask, unchecked((int)0x80000003));
                 Plugin.Log.LogError("[turn] GiveTurnSpinDeadSpinMoment: could not finish widening the ring - put back as shipped");
+                Miss(DeadSpin);
                 return 1;
             }
 
-            Plugin.Log.LogInfo(
-                $"[turn] GiveTurnSpinDeadSpinMoment: the ring walked after a dead spin grows " +
-                $"{Limits.VanillaPlayers} -> {p} seats");
+            if (p != Limits.VanillaPlayers)
+                Plugin.Log.LogInfo(
+                    $"[turn] GiveTurnSpinDeadSpinMoment: the ring walked after a dead spin grows " +
+                    $"{Limits.VanillaPlayers} -> {p} seats");
             return 1;
         }
         catch (Exception e)
         {
             Plugin.Log.LogError($"[turn] GiveTurnSpinDeadSpinMoment: {e.Message}");
-            return 0;
+            Miss(DeadSpin);
+            return 1;
         }
+    }
+
+    /// <summary>A routine left as shipped, named once for the health table (<see cref="Missed"/>).</summary>
+    private static void Miss(string routine)
+    {
+        string label = Label(routine);
+        if (!_missed.Contains(label)) _missed.Add(label);
+    }
+
+    /// <summary>
+    /// No code for a routine. If the game has no one routine of that name any more (renamed,
+    /// removed, or joined by another of the same name), that is a failure: named, and true. If it
+    /// is only not ready yet, false, and the start of a round tries again.
+    /// </summary>
+    private static bool Gone(Type owner, string routine)
+    {
+        if (NativeCode.Has(owner, routine)) return false;
+        Plugin.Log.LogWarning($"[turn] {routine}: the game has no one routine of that name any more - left as shipped");
+        Miss(routine);
+        return true;
+    }
+
+    /// <summary>
+    /// Developer test switch: the switch names this routine (<see cref="Label"/>), so it is left as
+    /// shipped, as one an update had recompiled out of shape would be. Only in a harness copy.
+    /// </summary>
+    private static bool FailsOnPurpose(string routine)
+    {
+        if (!FeatureHealth.FailsOnPurpose(Feature.None, Label(routine))) return false;
+        Plugin.Log.LogWarning($"[turn] {routine}: left as shipped on purpose for a developer test (LIARSBAR8P_FAIL)");
+        Miss(routine);
+        return true;
     }
 
     /// <summary>Do these exact bytes sit at this offset?</summary>
@@ -481,10 +547,13 @@ internal static class TurnOrderFix
     {
         try
         {
+            if (FailsOnPurpose(method)) return 1;
+
             var code = NativeCode.CodePointer(typeof(Manager), method);
             if (code == IntPtr.Zero)
             {
-                Plugin.Log.LogWarning($"[turn] {method} not found - left as shipped");
+                if (Gone(typeof(Manager), method)) return 1;
+                Plugin.Log.LogWarning($"[turn] {method}: its code is not ready yet - left as shipped until a round starts");
                 return 0;
             }
 
@@ -507,19 +576,27 @@ internal static class TurnOrderFix
                 Plugin.Log.LogWarning(
                     $"[turn] {method}: expected one wrap-around seat number, found {hits} - " +
                     "left as shipped so nothing is written on a guess");
+                Miss(method);
                 return 1;   // resolved, just not patched - no point retrying
             }
 
             if (write(site))
-                Plugin.Log.LogInfo($"[turn] {method}: wraps at seat {Limits.VanillaPlayers - 1} -> {maxSlot}");
+            {
+                if (maxSlot != Limits.VanillaPlayers - 1)
+                    Plugin.Log.LogInfo($"[turn] {method}: wraps at seat {Limits.VanillaPlayers - 1} -> {maxSlot}");
+            }
             else
+            {
                 Plugin.Log.LogError($"[turn] {method}: could not write the new wrap-around seat");
+                Miss(method);
+            }
             return 1;
         }
         catch (Exception e)
         {
             Plugin.Log.LogError($"[turn] {method}: {e.Message}");
-            return 0;
+            Miss(method);
+            return 1;
         }
     }
 }

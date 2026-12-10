@@ -1,20 +1,102 @@
 # Changelog
 
-Every player in a lobby must run the **same version**. The running version is shown at
-the top of the screen in game, and every player is warned when someone's build differs.
+Every player in a lobby must run the **same version**. The running version is shown in game,
+beside the game's own version on the main menu, in the lobby's bottom bar and on the Tab board,
+and every player is warned at the top of the screen when someone's build differs.
 
 **What v1.0.0 means here.** It was going to be reserved for the first release proven with
 eight people in a Steam lobby. It is not that, and saying so plainly is better than quietly
-moving the goalposts: eight people on eight machines has still never happened. What it does
+moving the goalposts: eight people on eight machines had still never happened then. What it does
 mean is that every mode a player can choose has been played through at every table size from
 one to eight, in every bar, by eight separate copies of the game holding eight real network
 connections — and that the mechanics inside those modes, not merely the seating and the
 dealing, were watched doing their job. Five real people on five real machines played this
-build's predecessor over Steam. The eight-machine test comes next, with the people it needs.
+build's predecessor over Steam. Eight people on eight machines came later, in October 2026, when a
+group of eight played at one table and reported what went wrong (issue #2, fixed in v1.1.2).
 
 Versions that were once numbered 1.x and 2.x were folded into the same 0.x line to make
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
+
+## v3.2.0 — Bots at every table
+
+- **Bots play Liar's Poker and Liar's Slots too**, so every table can be filled with them. At Liar's
+  Poker a bot stays in with a bullet or folds, takes its Coward's Fold, swaps a card now and then,
+  goes all in with a strong hand and answers anybody else's all in. At Liar's Slots it spins, claims
+  what its reels show or bluffs a little, and calls out claims it doesn't believe. Like every bot, it
+  knows only what its own chair knows, and nobody sees its cards: if a game update ever stops the mod
+  keeping them hidden, bots stay away from Liar's Poker on that version. Hosting with BOTS, ADD BOT
+  and Quick Join's bots work at these tables as well.
+- **Host a game with bots.** HOST GAME has a new BOTS row, 0 to 7: your lobby opens as the type
+  you picked with that many bots already seated, and anyone who joins takes a bot's seat. You pick
+  the table and house rules and press Start as usual. It remembers your choice; 0 hosts exactly as
+  before.
+- **Quick Join offers bots while you wait.** When Quick Join opens a lobby and nobody turns up in
+  its first 45 seconds, it asks whether to play with bots meanwhile (Y or A for yes, N or B for
+  no). Yes fills the table to four with bots and the lobby stays listed, so the next person takes
+  a bot's seat. A lobby with bots shows how many on its row in the lobby list, like +3 BOTS.
+- **Steam achievements don't count while a bot is at the table**, for anybody at it, host or not.
+  A table of only people works exactly as before.
+- **Inviting friends has no dead ends.** COPY INVITE, beside the lobby's ID, copies a ready-made
+  invite in your language: the mod's name and version, the ID to type into JOIN WITH ID, and where
+  to get the mod. A Steam invite accepted while the game is closed now takes you to the table once
+  the main menu has settled (unless you have gone to another table first, or the game has been
+  open for ten minutes by then). A friend without the mod is told in the lobby chat where to get it,
+  and a table on another version names its version and says whether you or the host must update.
+- **Update and come back.** Turned away from a table on the newest release, you are offered it
+  there and then: yes installs it, restarts the game and takes you back to that table. The main
+  menu also says when tables on a newer version are open.
+- **FULLY LOADED is part of the main menu's neon sign now.** It glows under LIAR'S BAR in neon
+  letters drawn to match the sign's own: tall, narrow and leaning back, every stroke a pair of glass
+  tubes with the red glowing between them. It flickers, dims and goes dark with the sign, and is
+  drawn sharp at every screen size up to 3440x1440 and beyond. The version moved to where the game
+  keeps its own small print: beside the game's version at the bottom left of the main menu, in the
+  bar along the bottom of every lobby, at the right of the lobby list's footer, and at the foot of
+  the Tab board. In Liar's Slots, which has no Tab board, holding Tab shows the version at the top.
+  The strip at the top of the screen now shows only when there is something to say: an update, a
+  player on another version, a saved bug report, or a feature that's off on this game version. The
+  installers' last words now say where to look for the version.
+- **The installers and uninstallers stop when Vortex manages the game,** changing nothing, and
+  name the files Vortex left there, to delete if you no longer use it. Fully Loaded isn't
+  installed with Vortex: on Nexus Mods, use Manual Download.
+- **Two-Card Poker isn't coming back.** The game's Season 6 update removed it, so the Poker tab
+  stays the released Liar's Poker. v3.1.0 said it would return; that is no longer planned.
+- **Where the settings are.** The settings file the installer writes holds only MaxPlayers and
+  VerboseDiagnostics. Every other setting is added the first time you start the game with the mod:
+  start it once, then edit the file with the game closed. README and INSTALL.txt now say so, and
+  MaxPlayers 9 to 16 are marked experimental, since no table above eight has ever been played.
+- **Official downloads, and antivirus.** README and INSTALL.txt list the only places Fully Loaded
+  is published, GitHub, Nexus Mods and GameBanana, and say what to do when an antivirus blocks
+  BepInEx's winhttp.dll and the game can't load the mod.
+- **Liar's Roulette preview, off by default.** With `Preview = true` under `[Liars Roulette]` in
+  the settings file, the main menu has a LIAR'S ROULETTE (PREVIEW) button: Liar's Roulette played
+  alone on your own PC against the game's own bots, by the game's own rules. Nothing goes to the
+  developers' servers, and nothing of the mod plays in it: its bots, house rules, seats, awards,
+  Tab board, fair-play checks and logging all stand aside in Liar's Roulette, and Steam
+  achievements don't count there. The match ends back at the main menu. The button only appears
+  on a game version the preview has been checked on, and never with Easy Anti-Cheat in the game.
+  Once the official Liar's Roulette opens, the button reads PLAY LIAR'S ROULETTE and offers to
+  turn FULLY LOADED off to play it there. It's heavy: in testing, the game used about 13 GB of
+  memory during a preview match.
+
+### When the game updates
+
+- **A game update that breaks part of the mod now switches off only that part, and the main menu
+  says which.** Every part checks at start whether it went on in the game you have, and a part
+  that didn't is no longer offered: no ADD BOT if bots can't sit, no rule arrows if house rules
+  can't run. The main menu shows one line, such as "FULLY LOADED: 2 features are off on this game
+  version: bots, house rules", and Save Bug Report lists every part and whether it loaded.
+- **Tables above four only with every part they need.** If any part that seats more than four
+  players didn't go on, your game keeps every table to four for that session, hosting and joining
+  alike, says so on the main menu, and the version beside the game's own reads MAX 4.
+- **Everyone at a table agrees on what's on.** When bots, house rules, awards or the Tab board
+  are off on any player's game, the host doesn't use them at that table.
+- **If Easy Anti-Cheat becomes part of Liar's Bar, FULLY LOADED switches itself off** before it
+  changes anything, and the main menu says why. Only the FULLY LOADED switch is left. The
+  installers don't install into a game that has it.
+- **Liar's Roulette, when it opens:** its button offers to turn FULLY LOADED off and restart the
+  game, since it's played on the developers' servers. The mod's lobby, seat and table features
+  stay out of it.
 
 ## v3.1.1 — Fixes at Liar's Slots, Liar's Dice and Liar's Poker
 

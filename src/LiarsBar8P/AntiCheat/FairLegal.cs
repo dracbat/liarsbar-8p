@@ -34,7 +34,7 @@ internal static class FairLegal
     [HarmonyPostfix]
     private static void Started()
     {
-        try { if (NetworkServer.active) _startedMatch = Fair.Match; }
+        try { if (NetworkServer.active && !ArenaGuard.InArena) _startedMatch = Fair.Match; }
         catch { }
     }
 

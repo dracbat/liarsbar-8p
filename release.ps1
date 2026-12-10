@@ -64,7 +64,7 @@ The first game launch after installing is slow (a few minutes) while the loader 
 itself up. That happens once.
 
 **Everyone playing together must install this, and must be on the same version.** The
-version you are running is shown at the top of the screen in game. Linux support is tested on
+version you are running is shown in game, on the main menu. Linux support is tested on
 a Steam Deck. Windows and Linux players run the very same mod, so they should be able to
 share a lobby - but that part has not yet been confirmed.
 '@
@@ -171,6 +171,17 @@ if ($clText -match '(?m)^## Unreleased') {
     Bad "CHANGELOG.md still has an '## Unreleased' section."
     Info "Give it the version it ships as (and set that version in the csproj and Plugin.cs),"
     Info "or fold it into the release it belongs to, then run this again."
+    exit 1
+}
+
+# The README's line for the release's SHA-256 checksums is a placeholder that release prep
+# fills in. Published as it is, the repo's front page and the README in every zip would
+# promise checksums the release never gives, so stop until it is filled in or taken out.
+$rmText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'README.md'), [Text.Encoding]::UTF8)
+if ($rmText -match '\(filled in when the release is made\)') {
+    Bad "README.md still has the placeholder for the release's SHA-256 checksums."
+    Info "Fill them in, or take the line out, then run this again. The zip carries README.md,"
+    Info "so the zip's own checksum can't be in it: give that one in the release notes."
     exit 1
 }
 

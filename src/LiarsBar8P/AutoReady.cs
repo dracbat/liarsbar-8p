@@ -80,8 +80,9 @@ internal static class AutoReady
     {
         try
         {
-            if (__instance == null) return;
+            if (__instance == null || Table.Arena) return;   // the Arena is the game's own
             if (Plugin.AutoReadyJoiners == null || !Plugin.AutoReadyJoiners.Value) return;
+            if (!FeatureHealth.On(Feature.AutoReady)) return;
 
             float now = Time.unscaledTime;
             if (now < _next) return;

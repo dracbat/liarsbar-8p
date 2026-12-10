@@ -22,8 +22,18 @@ internal sealed class ModTicker : MonoBehaviour
 
     private void Update()
     {
+        // A test copy's sound, held at zero before anything else: nothing outside a test.
+        try { TestMute.Frame(); }
+        catch (Exception e) { Plugin.Log.LogError($"[mute] frame failed: {e.Message}"); }
+
         if (Plugin.Bare) { BareUpdate(); return; }
         if (Plugin.Off) { OffUpdate(); return; }
+
+        // The Arena (Liar's Roulette) is the game's own from its lobby to its last round: there,
+        // only what belongs on every screen runs. Yes when unsure (ArenaGuard).
+        bool arena;
+        try { arena = ArenaGuard.InArena; }
+        catch { arena = true; }
 
         try { WhatsNew.Frame(); }
         catch (Exception e) { Plugin.Log.LogError($"[update] changelog frame failed: {e.Message}"); }
@@ -31,8 +41,15 @@ internal sealed class ModTicker : MonoBehaviour
         try { BugReport.Frame(); }
         catch (Exception e) { Plugin.Log.LogError($"[bugreport] key failed: {e.Message}"); }
 
-        try { MatchBoard.Frame(); }
-        catch (Exception e) { Plugin.Log.LogError($"[board] frame failed: {e.Message}"); }
+        // Tab is the Arena's own board there, and its keys are its own.
+        if (!arena)
+        {
+            try { MatchBoard.Frame(); }
+            catch (Exception e) { Plugin.Log.LogError($"[board] frame failed: {e.Message}"); }
+
+            try { QuickJoinBots.Frame(); }
+            catch (Exception e) { Plugin.Log.LogError($"[quickjoin] key failed: {e.Message}"); }
+        }
 
         // A wide test copy's window, held where the harness put it. Nothing outside a test.
         try { Ultrawide.Frame(); }
@@ -49,6 +66,16 @@ internal sealed class ModTicker : MonoBehaviour
 
         try { Table.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[table] tick failed: {e.Message}"); }
+
+        // The Liar's Roulette preview, in the Arena as well: its button on the main menu, and while
+        // a solo runs, its watchdog and the way back. Nothing unless its setting is on.
+        try { RouletteSolo.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[roulette] tick failed: {e.Message}"); }
+
+        // Asked again: a solo may have started or ended just now. The mod's channel sends nothing there.
+        try { arena = ArenaGuard.InArena; }
+        catch { arena = true; }
+        if (arena) { ArenaTick(); return; }
 
         try { ModNet.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[modnet] tick failed: {e.Message}"); }
@@ -82,6 +109,9 @@ internal sealed class ModTicker : MonoBehaviour
 
         try { BotManager.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[bot] lobby tick failed: {e.Message}"); }
+
+        try { BotLobby.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[bot] warm seats tick failed: {e.Message}"); }
 
         try { BotButtons.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[bot] lobby buttons tick failed: {e.Message}"); }
@@ -159,11 +189,26 @@ internal sealed class ModTicker : MonoBehaviour
         try { QuickMatch.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[matchmaking] quick join tick failed: {e.Message}"); }
 
+        try { QuickJoinBots.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[quickjoin] tick failed: {e.Message}"); }
+
+        try { Practice.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[practice] tick failed: {e.Message}"); }
+
         try { LobbyCount.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[lobbycount] tick failed: {e.Message}"); }
 
         try { LobbyId.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[lobbyid] tick failed: {e.Message}"); }
+
+        try { CopyInvite.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[invite] copy invite tick failed: {e.Message}"); }
+
+        try { SteamInvite.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[invite] steam invite tick failed: {e.Message}"); }
+
+        try { Rejoin.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[rejoin] tick failed: {e.Message}"); }
 
         try { HiddenTables.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[deck2] tick failed: {e.Message}"); }
@@ -216,6 +261,19 @@ internal sealed class ModTicker : MonoBehaviour
         try { FullyLoadedSwitch.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[switch] tick failed: {e.Message}"); }
 
+        // Before the tag, which stands in wherever these are not up.
+        try { LogoMark.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[logo] tick failed: {e.Message}"); }
+
+        try { VersionLines.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[version] lines tick failed: {e.Message}"); }
+
+        try { PracticeRow.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[practice] BOTS row tick failed: {e.Message}"); }
+
+        try { RouletteOffer.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[roulette] tick failed: {e.Message}"); }
+
         try { VersionTag.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[version] tag tick failed: {e.Message}"); }
 
@@ -252,7 +310,10 @@ internal sealed class ModTicker : MonoBehaviour
         catch (Exception e) { Plugin.Log.LogError($"[matchmaking] self test tick failed: {e.Message}"); }
     }
 
-    /// <summary>FullyLoaded off (<see cref="Plugin.Off"/>): the switch, the mod's words for it, and a test copy's window and driver.</summary>
+    /// <summary>
+    /// FullyLoaded off (<see cref="Plugin.Off"/>): the switch, the mod's words for it, the line that
+    /// says Easy Anti-Cheat switched it off when it did, and a test copy's window, driver and pictures.
+    /// </summary>
     private void OffUpdate()
     {
         try { Ultrawide.Frame(); }
@@ -264,8 +325,54 @@ internal sealed class ModTicker : MonoBehaviour
         try { FullyLoadedSwitch.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[switch] tick failed: {e.Message}"); }
 
+        try { EacTripwire.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[eac] tick failed: {e.Message}"); }
+
         try { Words.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[words] tick failed: {e.Message}"); }
+
+        try { MatchmakingSelfTest.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[matchmaking] self test tick failed: {e.Message}"); }
+
+        // Nothing unless the test kit asked for pictures (developer mode and LIARSBAR8P_SHOTSEVERY).
+        try { DevShots.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[shots] tick failed: {e.Message}"); }
+    }
+
+    /// <summary>
+    /// In the Arena (<see cref="ArenaGuard.InArena"/>), after the ranked watchdog, the table's own
+    /// answer and the Roulette preview's watchdog: the tag, the words, the bug report and the test
+    /// kit's parts, and nothing of a table's.
+    /// </summary>
+    private void ArenaTick()
+    {
+        try { BugReport.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[bugreport] tick failed: {e.Message}"); }
+
+        try { Words.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[words] tick failed: {e.Message}"); }
+
+        try { UltrawideArt.FitCanvases(); }
+        catch (Exception e) { Plugin.Log.LogError($"[wide] canvas tick failed: {e.Message}"); }
+
+        try { UltrawideArt.FixArt(); }
+        catch (Exception e) { Plugin.Log.LogError($"[wide] picture tick failed: {e.Message}"); }
+
+        try { UltrawideArt.FixPanels(); }
+        catch (Exception e) { Plugin.Log.LogError($"[wide] panel tick failed: {e.Message}"); }
+
+        // The version in the lobby's bar, as anywhere else, so the tag does not stand in for it.
+        try { VersionLines.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[version] lines tick failed: {e.Message}"); }
+
+        try { VersionTag.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[version] tag tick failed: {e.Message}"); }
+
+        try { DevShots.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[shots] tick failed: {e.Message}"); }
+
+        try { Loopback.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[loopback] tick failed: {e.Message}"); }
 
         try { MatchmakingSelfTest.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[matchmaking] self test tick failed: {e.Message}"); }
@@ -290,11 +397,23 @@ internal sealed class ModTicker : MonoBehaviour
     {
         if (Plugin.Bare || Plugin.Off) return;
 
-        try { DiceTable.LateTick(); }
-        catch (Exception e) { Plugin.Log.LogError($"[dicetable] late tick failed: {e.Message}"); }
+        // Neither has anything to put right in the Arena, which is the game's own.
+        bool arena;
+        try { arena = ArenaGuard.InArena; }
+        catch { arena = true; }
 
-        try { EmoteTargets.LateTick(); }
-        catch (Exception e) { Plugin.Log.LogError($"[emote] late tick failed: {e.Message}"); }
+        if (!arena)
+        {
+            try { DiceTable.LateTick(); }
+            catch (Exception e) { Plugin.Log.LogError($"[dicetable] late tick failed: {e.Message}"); }
+
+            try { EmoteTargets.LateTick(); }
+            catch (Exception e) { Plugin.Log.LogError($"[emote] late tick failed: {e.Message}"); }
+        }
+
+        // The logo's line takes the sign's light once the sign has set it for this frame.
+        try { LogoMark.LateTick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[logo] late tick failed: {e.Message}"); }
 
         // A test count, off unless the driver switches it on.
         try { MatchmakingSelfTest.LateFrame(); }

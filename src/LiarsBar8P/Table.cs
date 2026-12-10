@@ -2,6 +2,7 @@ using System;
 using Mirror;
 using Steamworks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace LiarsBar8P;
 
@@ -20,7 +21,8 @@ namespace LiarsBar8P;
 /// anything that throws.
 ///
 /// Bots are not Steam members, so they never count either way. In the loopback harness there is
-/// no Steam lobby, and every copy there runs the mod, so that is a modded table.
+/// no Steam lobby, and every copy there runs the mod, so that is a modded table. The Arena is
+/// never one (<see cref="Arena"/>).
 ///
 /// Worked out once a second from <see cref="ModTicker"/>, because it asks Steam. A table can stop
 /// counting in the middle of a match: the copy of the lobby id goes with a lost connection, and a
@@ -63,6 +65,19 @@ internal static class Table
     /// <summary>Why <see cref="Modded"/> is what it is, for the log and the test driver.</summary>
     internal static string Why { get; private set; } = "not looked yet";
 
+    /// <summary>The Arena's match scene (Liar's Roulette). Its ranked screen is <see cref="RankedGuard.ArenaScene"/>.</summary>
+    internal const string ArenaScene = "Arena";
+
+    /// <summary>
+    /// The Arena, Liar's Roulette: the game's mode 7, in a lobby, on its matchmaking screen or in
+    /// its match. It is the game's own from end to end, so it is never a modded table, and the
+    /// mod's seat, lobby and table parts step aside there: <c>ModTicker</c> runs only what belongs
+    /// on every screen, and each patch on a part the Arena shares with the tables (the lobby, the
+    /// seats, the neighbours at the table) leaves the game's own code to run. The same question as
+    /// <see cref="ArenaGuard.InArena"/>, which answers yes when it cannot tell.
+    /// </summary>
+    internal static bool Arena => ArenaGuard.InArena;
+
     /// <summary>From <see cref="ModTicker"/>.</summary>
     internal static void Tick()
     {
@@ -94,6 +109,7 @@ internal static class Table
     {
         // Ranked first: nothing below may touch Steam there.
         if (RankedGuard.Near) { why = "ranked"; return false; }
+        if (Arena) { why = "the Arena, which plays as the game ships it"; return false; }
 
         if (PretendUntagged && Fair.TestsAllowed) { why = "pretending the lobby has no tag (test switch)"; return false; }
 

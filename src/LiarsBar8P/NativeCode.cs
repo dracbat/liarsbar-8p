@@ -48,6 +48,17 @@ internal static class NativeCode
         }
     }
 
+    /// <summary>
+    /// The game has one method of this name, found the way <see cref="CodePointer"/> finds it. When
+    /// that gives no code, this tells a method whose code is not ready yet (true) from one a game
+    /// update renamed, removed or gave a second of the same name (false).
+    /// </summary>
+    internal static bool Has(Type declaring, string method)
+    {
+        try { return AccessTools.Method(declaring, method) != null; }
+        catch { return false; }
+    }
+
     internal static bool TryReadByte(IntPtr code, int offset, out byte value)
     {
         try { value = Marshal.ReadByte(code, offset); return true; }

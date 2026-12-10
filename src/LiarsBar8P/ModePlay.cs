@@ -21,9 +21,7 @@ namespace LiarsBar8P;
 ///
 /// This is a test instrument. It only runs with developer mode on, only on the server, and
 /// only while the harness is driving every seat; in an ordinary game it does nothing at all.
-/// It never plays a bot's seat, which is <see cref="BotBrain"/>'s - except under the harness's
-/// own switch (<see cref="BotManager.TestBotsAnyTable"/>), at Liar's Poker and Liar's Slots,
-/// where bots have no player of their own, so one copy can test those tables at eight seats.
+/// It never plays a bot's seat, which is <see cref="BotBrain"/>'s at every table.
 /// </summary>
 internal static class ModePlay
 {
@@ -39,7 +37,6 @@ internal static class ModePlay
     private static int _turnNo;
     private static int _lastActive = -1;
     private static int _moves;
-    private static bool _saidSettle;
 
     internal static void RoundStarting()
     {
@@ -105,29 +102,12 @@ internal static class ModePlay
         int active = m.ActivePlayerSlot;
         if (active != _lastActive) { _lastActive = active; _turnNo++; }
 
-        // Under the harness's own switch, bots sit at the two tables BotBrain has no player for,
-        // and their seats are played from here; BotBrain then only passes a turn left to run out.
-        bool botsHere = BotManager.TestBotsAnyTable && (kind == TableHand.Kind.Texas || kind == TableHand.Kind.Spin);
-
-        // Nobody takes a turn while a call is settled, but a step of the settling that only the
-        // seat's own copy takes is still taken here for a bot, which has no copy: Liar's Slots'
-        // dead spin waits for the loser's copy, and waited for good when the loser was a bot.
-        if (botsHere)
-        {
-            try { player.Settle(m); }
-            catch (Exception e)
-            {
-                if (!_saidSettle) Dev.Warn("play", $"a bot's step of the settling in {kind} failed: {e.Message}");
-                _saidSettle = true;
-            }
-        }
-
         if (player.Resolving()) { _actAt.Clear(); return; }
 
         foreach (var p in m.Players)
         {
             // A bot's seat is BotBrain's: played from here as well, it would move twice.
-            if (p != null && BotManager.IsBot(p) && !botsHere) continue;
+            if (p != null && BotManager.IsBot(p)) continue;
             // Outside the loopback test harness, the host's own seat and nobody else's.
             if (p != null && !Fair.TestsAllowed && !p.isLocalPlayer) continue;
             if (p == null || p.Dead || !p.HaveTurn) { if (p != null) _actAt.Remove(p.Slot); continue; }
@@ -182,13 +162,6 @@ internal static class ModePlay
         bool Ready(PlayerStats p);
 
         void Act(PlayerStats p, int moveNo);
-
-        /// <summary>
-        /// Every tick, before <see cref="Resolving"/> is asked, and only under the harness's own bot
-        /// switch: a step of the settling that only a seat's own copy takes, taken here for a bot's
-        /// seat, which has no copy to take it.
-        /// </summary>
-        void Settle(Manager m);
     }
 
     /// <summary>
@@ -259,8 +232,6 @@ internal static class ModePlay
             try { clock = Manager.Instance.CountDown; } catch { }
             return clock > 0f && clock < ClockNearlyOut;
         }
-
-        public void Settle(Manager m) { }
 
         public void Act(PlayerStats p, int moveNo)
         {
@@ -418,8 +389,6 @@ internal static class ModePlay
         }
 
         public bool Ready(PlayerStats p) => true;
-
-        public void Settle(Manager m) { }
 
         public void Act(PlayerStats p, int moveNo)
         {
@@ -680,64 +649,12 @@ internal static class ModePlay
     /// The turn is passed by the player, not by the table. <c>Manager.GiveTurnSpin</c> is
     /// reached only through <c>CmdGiveTurnSpin</c>, which the seat that bid sends itself, so a
     /// bid without that second call leaves the table stopped on the seat that made it.
-    ///
-    /// The loser of a liar call then takes the dead spin, and the host waits for it
-    /// (<c>CoDoSpinRoulette</c> holds on <c>isButtonClicked</c>): the loser's own copy plays the
-    /// dead-spin animation and, at its <c>DeadSpin</c> event, sends <c>ButtonClicked</c>, which
-    /// only the seat's own copy may send. A bot's seat has no copy, so for a bot that step is
-    /// taken here (<see cref="Settle"/>), or the table stops for good at the first call a bot loses.
     /// </summary>
     private sealed class SpinPlayer : IModePlayer
     {
         private static LiarsSpinGameplayManager Mgr
         {
             get { try { return Manager.Instance != null ? Manager.Instance.SpinGame : null; } catch { return null; } }
-        }
-
-        /// <summary>The seat whose dead spin was taken here, until its dead-spin moment is over; -1 for none.</summary>
-        private int _deadSpinTaken = -1;
-
-        /// <summary>
-        /// A bot that lost a liar call takes its dead spin. The host marks the loser's moment
-        /// (<c>isDeadSpinMoment</c>) about 1.3 s after it starts the dead-spin animation, and a
-        /// person's copy sends its <c>ButtonClicked</c> from that animation 0.8 to 1.4 s in, so the
-        /// bot's is sent once its moment is seen: the server's own handler, as the command runs on
-        /// arrival. Once per dead spin. A seat already out is passed over, in case its moment is
-        /// still marked from the spin that put it out.
-        /// </summary>
-        public void Settle(Manager m)
-        {
-            var s = Mgr;
-            if (s == null || m == null || m.Players == null) return;
-
-            PlayerStats loser = null;
-            SpinGamePlay loserGp = null;
-            bool anyMoment = false;
-            foreach (var p in m.Players)
-            {
-                if (p == null || p.Dead) continue;
-                var gp = p.GetComponent<SpinGamePlay>();
-                bool moment = false;
-                try { moment = gp != null && gp.isDeadSpinMoment; } catch { }
-                if (!moment) continue;
-                anyMoment = true;
-                if (p.Slot == _deadSpinTaken) continue;
-                loser = p;
-                loserGp = gp;
-                break;
-            }
-
-            if (!anyMoment) { _deadSpinTaken = -1; return; }
-            if (loser == null || !BotManager.IsBot(loser)) return;
-
-            bool clicked;
-            try { clicked = s.isButtonClicked; } catch { return; }
-            if (clicked) return;
-
-            _deadSpinTaken = loser.Slot;
-            Dev.Log("play", $"seat {loser.Slot} takes its dead spin: a bot has no copy to send it, so the host runs it");
-            try { loserGp.UserCode_ButtonClicked(); }
-            catch (Exception e) { Dev.Warn("play", $"seat {loser.Slot}'s dead spin did not go through: {e.Message}"); }
         }
 
         /// <summary>A liar call or the penalty spin is being settled: nobody moves.</summary>
@@ -748,16 +665,9 @@ internal static class ModePlay
             try { return s.CalledLiar || s.isCallingLiar || s.isDeadSpin; } catch { return false; }
         }
 
-        /// <summary>
-        /// A person's seat claims only once the game lets it bid, which it does after that seat's own
-        /// copy has played the reveal of its spin. A bot's seat (the harness's own switch) has no copy
-        /// to play one, so the game never lets it bid that way, and waiting for it left every bot's
-        /// turn to run out on its clock: 38 seconds a turn, eleven turns in six minutes. The claim
-        /// itself (the server's RiseCmd) does not ask, so a bot moves as soon as it holds the turn.
-        /// </summary>
+        /// <summary>A seat claims only once the game lets it bid, after its own copy has played the reveal of its spin.</summary>
         public bool Ready(PlayerStats p)
         {
-            if (BotManager.IsBot(p)) return true;
             var s = Mgr;
             try { return s != null && s.CanGiveBid; } catch { return false; }
         }
@@ -767,17 +677,13 @@ internal static class ModePlay
             var s = Mgr;
             var gp = p.GetComponent<SpinGamePlay>();
             if (s == null || gp == null) return;
-            bool bot = BotManager.IsBot(p);
 
             // Bidding without having spun is a move the game offers only when it says so, and
             // it is not the one being tested. Spin first, then bid on the next tick - the reels
             // take a moment and a claim made before they stop is a claim about nothing.
-            // A bot's seat spins with its claim instead (below): only the seat's own copy marks a
-            // spin as seen, which a bot has none of, so a bot that spun here would spin every turn
-            // and never claim.
             try
             {
-                if (!bot && !gp.hasSpinThisRound && !gp.CanBidWithoutSpin)
+                if (!gp.hasSpinThisRound && !gp.CanBidWithoutSpin)
                 {
                     Dev.Log("play", $"seat {p.Slot} spins the machine");
                     gp.UserCode_Cmd_RequestSecretSpin();
@@ -815,15 +721,10 @@ internal static class ModePlay
             if (ceiling > 0 && count > ceiling) count = 0;
 
             Dev.Log("play", $"seat {p.Slot} claims {count}" +
-                            (ceiling > 0 ? $" (the highest allowed is {ceiling})" : "") +
-                            (bot ? ", its reels spun on the host first" : ""));
+                            (ceiling > 0 ? $" (the highest allowed is {ceiling})" : ""));
 
             try
             {
-                // The server's half of a spin, as any seat's spin starts: its four reels are rolled on
-                // the host, which is where a call on the claim is judged, so a call on a bot's claim
-                // is judged on reels it really spun. Its copy's half, the reveal, it has none of.
-                if (bot) gp.UserCode_Cmd_RequestSecretSpin();
                 gp.UserCode_RiseCmd__Int32(count);
                 gp.UserCode_CmdGiveTurnSpin();
             }

@@ -14,7 +14,7 @@ namespace LiarsBar8P;
 /// </summary>
 internal static class JoinDiag
 {
-    private static int Target => Plugin.MaxPlayers.Value;
+    private static int Target => Limits.Max;
 
     private static string LobbyState(ulong id)
     {
@@ -85,6 +85,7 @@ internal static class JoinDiag
     [HarmonyPatch(typeof(Manager), nameof(Manager.StartGame))]
     private static Exception StartGame_Finalizer(Exception __exception, Manager __instance)
     {
+        if (ArenaGuard.InArena) return __exception;   // the Arena seats its own
         try
         {
             int actual = __instance.Players != null ? __instance.Players.Count : 0;

@@ -19,6 +19,12 @@ namespace LiarsBar8P;
 /// matters: the game is IL2CPP, and an exception raised inside its compiled code does not
 /// reliably arrive at a managed handler.
 ///
+/// A call can be run inside another: the host runs a bot's seat's target calls and commands on
+/// the spot (<see cref="BotSeats"/>), and one of those can send the next, as a bot's Liar's Poker
+/// deal does three deep. The call around it is still running then, not lost, so it is kept and
+/// taken up again when the inner one returns, and only a call left over with nothing running
+/// around it is named.
+///
 /// This is the difference between "the mod broke Texas" and one line naming the method to
 /// look at. It is left on in ordinary play for the same reason: when somebody's eight player
 /// game falls over, the log should say what fell over.
@@ -53,6 +59,9 @@ internal static class RpcTrace
     private static int _depth;
     private static int _reported;
 
+    /// <summary>The calls still running around the one in flight, innermost last.</summary>
+    private static readonly System.Collections.Generic.List<(Mirror.NetworkBehaviour Part, ushort Hash, Mirror.RemoteCalls.RemoteCallType Kind)> _outer = new();
+
     /// <summary>Enough repeats to see a pattern, few enough not to fill the log.</summary>
     private const int MaxReports = 20;
 
@@ -62,10 +71,14 @@ internal static class RpcTrace
     private static void Before(ushort functionHash, Mirror.RemoteCalls.RemoteCallType remoteCallType,
                                Mirror.NetworkBehaviour component)
     {
+        // Quiet in the Arena, which is the game's own: its calls are neither noted nor kept.
+        if (ArenaGuard.InArena) return;
         try
         {
-            // A call left over from last time means the last one never returned.
-            ReportUnfinished();
+            // A call left over from last time means the last one never returned. One made inside
+            // another that is still running is not that: the outer call is kept for its return.
+            if (_depth <= 0) ReportUnfinished();
+            else if (_haveInFlight) _outer.Add((_inFlight, _inFlightHash, _inFlightKind));
 
             _depth++;
 
@@ -86,8 +99,16 @@ internal static class RpcTrace
                   nameof(Mirror.RemoteCalls.RemoteProcedureCalls.Invoke))]
     private static void After()
     {
+        if (_depth <= 0 && ArenaGuard.InArena) return;   // its Before stood aside too
         _depth--;
-        if (_depth <= 0) { _depth = 0; _inFlight = null; _haveInFlight = false; }
+        if (_depth <= 0) { _depth = 0; _inFlight = null; _haveInFlight = false; _outer.Clear(); return; }
+        if (_outer.Count == 0) { _inFlight = null; _haveInFlight = false; return; }
+        var outer = _outer[_outer.Count - 1];
+        _outer.RemoveAt(_outer.Count - 1);
+        _inFlight = outer.Part;
+        _inFlightHash = outer.Hash;
+        _inFlightKind = outer.Kind;
+        _haveInFlight = true;
     }
 
     /// <summary>
@@ -108,7 +129,7 @@ internal static class RpcTrace
                   nameof(Mirror.RemoteCalls.RemoteProcedureCalls.Invoke))]
     private static Exception Instead(Exception __exception)
     {
-        if (__exception == null) return null;
+        if (__exception == null || ArenaGuard.InArena) return __exception;
 
         try
         {
@@ -137,6 +158,7 @@ internal static class RpcTrace
         _inFlight = null;
         _haveInFlight = false;
         _depth = 0;
+        _outer.Clear();
 
         if (_reported >= MaxReports) return;
         _reported++;

@@ -109,9 +109,17 @@ internal static class AutoUpdate
     /// <summary>Whether the player said yes in the window - only then does the game restart by itself.</summary>
     internal static volatile bool AcceptedByPlayer;
 
+    /// <summary>
+    /// The table to go back to after the restart, when the offer came from a table on the release
+    /// on offer (<see cref="CheckFor"/>), or 0. Only ever written to <see cref="Rejoin"/>'s note.
+    /// </summary>
+    internal static ulong ComeBack { get; private set; }
+
 #if !NEXUS
     private static string _offeredUrl;
     private static string _here;
+    private static volatile bool _checking;
+    private static Version _checkedFor;
 #endif
     private static string _pending;   // new plugin waiting to be moved in when the game closes
 
@@ -141,7 +149,7 @@ internal static class AutoUpdate
                 Plugin.Log.LogInfo($"[update] started again by the update from v{before} - running v{Plugin.Version} now");
 
 #if NEXUS
-            Plugin.Log.LogInfo("[update] the Nexus Mods build does not check for updates - new versions are on its Nexus Mods page");
+            Plugin.Log.LogInfo("[update] the Nexus Mods build does not check for updates - new versions are on its Nexus Mods page (with Vortex: Check for updates)");
 #else
             var mode = Plugin.Updates != null ? Plugin.Updates.Value : UpdateMode.Off;
             if (mode == UpdateMode.Off)
@@ -151,6 +159,9 @@ internal static class AutoUpdate
             }
             if (Dev.Enabled || Loopback.Active) return;   // a test run must keep the build it was given
 
+            // Busy until the check is over, the download Automatic starts by itself included, so
+            // a table's own check (CheckFor) cannot offer a second install alongside it.
+            _checking = true;
             Task.Run(() => Check(here, mode));
 #endif
         }
@@ -164,10 +175,9 @@ internal static class AutoUpdate
         {
             using var http = Client(TimeSpan.FromSeconds(20));
             string json = await http.GetStringAsync(Latest).ConfigureAwait(false);
-            var tag = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"v?(\\d+\\.\\d+\\.\\d+)\"");
-            if (!tag.Success) { Plugin.Log.LogWarning("[update] the latest release has no version tag - not updating"); return; }
+            var newest = TagOf(json);
+            if (newest == null) { Plugin.Log.LogWarning("[update] the latest release has no version tag - not updating"); return; }
 
-            var newest = Version.Parse(tag.Groups[1].Value);
             var running = Version.Parse(Plugin.Version);
             if (newest <= running)
             {
@@ -175,13 +185,7 @@ internal static class AutoUpdate
                 return;
             }
 
-            string url = null;
-            foreach (Match m in Regex.Matches(json, "\"browser_download_url\"\\s*:\\s*\"([^\"]+)\""))
-            {
-                string u = m.Groups[1].Value;
-                if (u.StartsWith(DownloadPrefix, StringComparison.Ordinal) &&
-                    u.EndsWith("/" + ZipName, StringComparison.Ordinal)) { url = u; break; }
-            }
+            string url = ZipOf(json);
             if (url == null) { Plugin.Log.LogWarning($"[update] v{newest} has no {ZipName} from this mod's releases - not updating"); return; }
 
             if (mode == UpdateMode.Automatic)
@@ -200,6 +204,73 @@ internal static class AutoUpdate
         {
             Plugin.Log.LogInfo($"[update] could not check for an update this time ({e.GetType().Name}: {e.Message})");
         }
+        finally { _checking = false; }
+    }
+
+    /// <summary>The release's version in GitHub's answer, read the one way the updater has always read it, or null.</summary>
+    private static Version TagOf(string json)
+    {
+        var tag = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"v?(\\d+\\.\\d+\\.\\d+)\"");
+        return tag.Success ? Version.Parse(tag.Groups[1].Value) : null;
+    }
+
+    /// <summary>The release's zip, only ever one of this mod's own releases, or null.</summary>
+    private static string ZipOf(string json)
+    {
+        foreach (Match m in Regex.Matches(json, "\"browser_download_url\"\\s*:\\s*\"([^\"]+)\""))
+        {
+            string u = m.Groups[1].Value;
+            if (u.StartsWith(DownloadPrefix, StringComparison.Ordinal) &&
+                u.EndsWith("/" + ZipName, StringComparison.Ordinal)) return u;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The start-up check again, on demand, for one table: what it asks and what it trusts are the
+    /// same, and it offers only when the newest release is exactly the table's version, with a way
+    /// back to <paramref name="lobby"/> after the restart (<see cref="ComeBack"/>). Once per
+    /// version a session, never while another check or download is under way (Automatic's
+    /// included) or anything else is on offer or installed, never with
+    /// <c>Updates = Off</c>, and never in a test copy, which must keep the build it was given.
+    /// </summary>
+    internal static void CheckFor(Version wanted, ulong lobby)
+    {
+        if (_stage != Stage.None || _checking || InPlace || Waiting || string.IsNullOrEmpty(_here)) return;
+        if (Plugin.Updates == null || Plugin.Updates.Value == UpdateMode.Off) return;
+        if (Dev.Enabled || Loopback.Active || wanted == null || wanted == _checkedFor) return;
+
+        _checking = true;
+        _checkedFor = wanted;
+        Task.Run(() => CheckForTable(wanted, lobby));
+    }
+
+    private static async Task CheckForTable(Version wanted, ulong lobby)
+    {
+        try
+        {
+            using var http = Client(TimeSpan.FromSeconds(20));
+            string json = await http.GetStringAsync(Latest).ConfigureAwait(false);
+            var newest = TagOf(json);
+            string url = newest != null ? ZipOf(json) : null;
+            if (newest == null || newest != wanted || url == null)
+            {
+                Plugin.Log.LogInfo($"[update] that table's v{wanted} is not the newest release with a {ZipName} - nothing to offer");
+                return;
+            }
+            if (_stage != Stage.None) return;
+
+            _offeredUrl = url;
+            Offered = newest;
+            ComeBack = lobby;
+            _stage = Stage.Asking;   // last, as in Check
+            Plugin.Log.LogInfo($"[update] v{newest} is out (running v{Plugin.Version}) - offering it, and the way back to that table");
+        }
+        catch (Exception e)
+        {
+            Plugin.Log.LogInfo($"[update] could not check for that table's version ({e.GetType().Name}: {e.Message})");
+        }
+        finally { _checking = false; }
     }
 #endif
 
@@ -229,9 +300,10 @@ internal static class AutoUpdate
     }
 
     /// <summary>For the self test: the window, with nothing behind it.</summary>
-    internal static void Pretend(Stage stage)
+    internal static void Pretend(Stage stage, bool comeBack = false)
     {
 #if !NEXUS   // no update window in this build, not even a pretend one
+        ComeBack = comeBack ? 1UL : 0UL;   // never a lobby: Rejoin writes nothing for it
         Offered = new Version(9, 9, 9);
         AcceptedByPlayer = true;
         _stage = stage;
@@ -243,6 +315,7 @@ internal static class AutoUpdate
     {
         if (_stage != Stage.Installed) return;
         _stage = Stage.None;
+        ComeBack = 0;   // the way back is for the restart the player turned down
         Plugin.Log.LogInfo($"[update] v{Offered}: restart put off - it loads the next time the game starts");
     }
 
@@ -258,6 +331,7 @@ internal static class AutoUpdate
     {
         if (_stage != Stage.Asking) return;
         Remember(fromNow);
+        ComeBack = 0;
         _stage = Stage.None;
         Plugin.Log.LogInfo($"[update] v{Offered}: the player said not now - it is offered again next time the game starts");
     }
@@ -438,8 +512,13 @@ internal static class AutoUpdate
                 if (key.StartsWith("DOORSTOP_", StringComparison.OrdinalIgnoreCase)) keys.Add(key);
             foreach (string key in keys) start.Environment.Remove(key);
             start.Environment["LIARSBAR8P_RESTARTED"] = Plugin.Version;
+            SteamInvite.Mark(start.Environment);
 
-            System.Diagnostics.Process.Start(start);
+            // "Update and come back": the table, for the new copy to join once its menu settles.
+            if (ComeBack != 0) Rejoin.Write(ComeBack);
+
+            try { System.Diagnostics.Process.Start(start); }
+            catch { Rejoin.Forget(); throw; }
 
             // How many words were passed on, not what they were: launch options are whatever the
             // player typed into Steam, and this log is what people paste into an issue.

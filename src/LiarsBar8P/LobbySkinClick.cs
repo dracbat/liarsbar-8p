@@ -54,7 +54,7 @@ internal static class LobbySkinClick
     {
         try
         {
-            if (__instance == null) return;
+            if (__instance == null || Table.Arena) return;   // the Arena is the game's own
 
             if (!LobbyPodiums.PulledBack)
             {

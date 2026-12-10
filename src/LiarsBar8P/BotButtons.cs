@@ -273,17 +273,20 @@ internal static class BotButtons
 
     private static void Added()
     {
-        try
-        {
-            string line = BotManager.AddFromLobby() switch
-            {
-                BotManager.Refusal.Table => NotHere,
-                BotManager.Refusal.Full => Full,
-                _ => null,
-            };
-            if (line != null) Say(Words.T(line));
-        }
+        try { Tell(BotManager.AddFromLobby()); }
         catch (Exception e) { Plugin.Log.LogWarning($"[bot] ADD BOT failed: {e.Message}"); }
+    }
+
+    /// <summary>Why a bot did not sit, in ADD BOT's own words in the chat: for the bots HOST seats too (<see cref="Practice"/>).</summary>
+    internal static void Tell(BotManager.Refusal refusal)
+    {
+        string line = refusal switch
+        {
+            BotManager.Refusal.Table => NotHere,
+            BotManager.Refusal.Full => Full,
+            _ => null,
+        };
+        if (line != null) Say(Words.T(line));
     }
 
     private static void Removed()

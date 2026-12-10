@@ -4,10 +4,17 @@
   Everyone in the lobby must run the same mod and the same MaxPlayers value, so this
   bundles the loader, the plugin, a pre-set config and a one-click installer together
   rather than expecting each person to configure it themselves.
+
+  -BepInExPack builds only the loader pack that Vortex installs for Liar's Bar (see
+  tools\package-bepinex-pack.ps1), and leaves the player zip and its staging folder alone.
 #>
-param([int]$MaxPlayers = 8)
+param([int]$MaxPlayers = 8, [switch]$BepInExPack)
 
 $ErrorActionPreference = 'Stop'
+if ($BepInExPack) {
+    & "$PSScriptRoot\tools\package-bepinex-pack.ps1"
+    return
+}
 $Root    = $PSScriptRoot
 $Staging = "$Root\dist\LiarsBar-8P"
 $Zip     = "$Root\dist\LiarsBar-8P.zip"
@@ -46,7 +53,8 @@ New-Item -ItemType Directory -Force -Path $cfgDir | Out-Null
 
 [General]
 
-## Maximum players per lobby. Every player must use the same value.
+## Maximum players per lobby. Every player must use the same value. 9 to 16 are experimental: no table above 8 has ever been played.
+## The other settings are added to this file the first time the game starts with the mod.
 # Setting type: Int32
 # Default value: 8
 MaxPlayers = $MaxPlayers
@@ -100,10 +108,15 @@ Liar's Bar: Fully Loaded
 endorsed by Curve Animation, the makers of Liar's Bar.
 
 EVERYONE playing together must install this, on the same version. The version you
-run is drawn at the top of the screen in game, beside the FULLY LOADED tag. A table
-won't start until everyone seated at it runs the host's version, and the mod won't
-let you join a table on another version. Players without the mod are turned away
-by the host, because they would desync the table.
+run is beside the game's own version at the bottom left of the main menu, in the
+bar along the bottom of every lobby, and at the foot of the Tab board at a table.
+A table won't start until everyone seated at it runs the host's version, and the
+mod won't let you join a table on another version. Players without the mod are
+turned away by the host, because they would desync the table.
+
+OFFICIAL DOWNLOADS: only GitHub (github.com/dracbat/liarsbar-8p/releases), Nexus
+Mods (nexusmods.com/liarsbar/mods/31) and GameBanana (gamebanana.com/mods/742055).
+Copies anywhere else may be old or altered.
 
 RANKED IS OFF while Fully Loaded is on. The ranked button says so and opens the
 lobby list instead. To play ranked, or the base game, click FULLY LOADED: ON at
@@ -123,13 +136,22 @@ If install.bat cannot find the game, it will ask you to paste the folder path.
 You can get that from Steam:
   right click Liar's Bar -> Manage -> Browse local files -> copy the address bar.
 
+ANTIVIRUS: some antivirus programs flag winhttp.dll, the BepInEx file that starts
+the mod, and block it or move it away. The game then says it failed to load
+il2cpp, or starts without the mod. Allow the Liar's Bar game folder in your
+antivirus (an exclusion), run install.bat again if the file was removed, and start
+the game.
+
 UPDATING
-  On v1.1.3 or newer: nothing to download. When the game starts, the mod offers
-  the update in a window; say yes and it installs it and restarts the game. After
+  From now on: nothing to download. When the game starts, the mod offers the
+  update in a window; say yes and it installs it and restarts the game. After
   an update the main menu shows what changed, once. If you set Updates to Off,
   run the installer from the latest release again instead.
-  On v1.1.2 or older: those versions can't update themselves. Download the latest
-  release and install it as above:
+  The Nexus Mods download never updates itself: get each new version from its
+  Nexus Mods page and install it as above.
+  Liar's Bar's Season 6 update (14 November 2026) stopped v3.0.2 and older from
+  updating themselves. Anyone still on one of those installs the latest release
+  as above:
      https://github.com/dracbat/liarsbar-8p/releases/latest
   Everyone at a table needs the same version, so when a new one comes out, the
   whole group updates.
@@ -158,9 +180,16 @@ LINUX AND STEAM DECK
 
   Uninstall: bash uninstall.sh
 
+VORTEX
+  Fully Loaded isn't installed with Vortex, Nexus Mods' mod manager: install
+  it as above. install.bat and uninstall.bat stop, changing nothing, while
+  Vortex manages the game. No longer using Vortex, or uninstalled it without
+  a Purge? They name the files Vortex left in the game folder: delete those,
+  then run them again.
+
 CHECK IT WORKED
-  The FULLY LOADED tag and the version at the top of the screen in game mean it
-  loaded.
+  FULLY LOADED glowing under the game's neon logo, and the version beside the
+  game's own at the bottom left of the main menu, mean it loaded.
 
 SOMETHING WENT WRONG?
   In the game's settings, at the main menu or during a match, press Save Bug Report,
@@ -171,7 +200,11 @@ SOMETHING WENT WRONG?
 
 SETTINGS
   BepInEx\config\liarsbar.eightplayers.cfg  (README.md explains every setting)
-  MaxPlayers must be the SAME for everyone playing together.
+  This zip's copy holds only MaxPlayers and VerboseDiagnostics. The other
+  settings are added to the file the first time you start the game with the
+  mod: start it once, then edit the file with the game closed.
+  MaxPlayers must be the SAME for everyone playing together. 9 to 16 are
+  experimental: no table above 8 has ever been played.
 
 UNINSTALL
   Double click  uninstall.bat  (on Linux: bash uninstall.sh)

@@ -83,7 +83,7 @@ internal static class DeckDiag
     [HarmonyPatch(typeof(Manager), nameof(Manager.StartGame))]
     private static Exception StartGame_Finalizer(Exception __exception, Manager __instance)
     {
-        if (__exception == null) return null;
+        if (__exception == null || ArenaGuard.InArena) return __exception;
         try
         {
             Plugin.Log.LogWarning(

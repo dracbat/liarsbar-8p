@@ -18,13 +18,16 @@ namespace LiarsBar8P;
 /// </summary>
 internal static class DevLogging
 {
+    /// <summary>Nothing outside developer mode, and nothing in the Arena, which is the game's own.</summary>
+    private static bool Quiet => !Dev.Enabled || ArenaGuard.InArena;
+
     // ------------------------------------------------------------- registration
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(PlayerObjectController), nameof(PlayerObjectController.OnStartClient))]
     private static void PlayerRegistered(PlayerObjectController __instance)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try
         {
             Dev.Log("join", $"registered {Dev.Describe(__instance)} " +
@@ -37,7 +40,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(PlayerObjectController), nameof(PlayerObjectController.OnStopClient))]
     private static void PlayerLeft(PlayerObjectController __instance)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try { Dev.Log("join", $"left {Dev.Describe(__instance)}"); }
         catch (Exception e) { Dev.Warn("join", e.Message); }
     }
@@ -48,7 +51,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(LobbyController), nameof(LobbyController.Start))]
     private static void LobbyOpened(LobbyController __instance)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try
         {
             Dev.Log("lobby", $"lobby ready: {(__instance.SpawnSlots == null ? -1 : __instance.SpawnSlots.Count)} " +
@@ -63,7 +66,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(Manager), nameof(Manager.SpawnPlayerwithskin))]
     private static void Seated(PlayerObjectController player, int slot, int skin)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try { Dev.Log("seat", $"seated connection {player?.ConnectionID} on seat {slot} (skin {skin})"); }
         catch (Exception e) { Dev.Warn("seat", e.Message); }
     }
@@ -72,7 +75,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(PlayerStats), "set_NetworkSlot")]
     private static void SeatChanged(PlayerStats __instance, int value)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try { Dev.Log("seat", $"a player's seat -> {value}"); }
         catch { }
     }
@@ -94,7 +97,7 @@ internal static class DevLogging
     // deleting them, and the rule holds: never Harmony-patch a method you also native-scan.
     private static void ReportDeal(string which)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try
         {
             var d = Dev.Deck;
@@ -142,7 +145,7 @@ internal static class DevLogging
 
     internal static void PollClientState()
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try
         {
             var m = Manager.Instance;
@@ -197,7 +200,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(Manager), "set_NetworkActivePlayerSlot")]
     private static void ActiveSlotChanged(Manager __instance, int value)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try
         {
             string who = "nobody";
@@ -212,7 +215,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(PlayerStats), "set_NetworkHaveTurn")]
     private static void TurnFlag(PlayerStats __instance, bool value)
     {
-        if (!Dev.Enabled || !value) return;
+        if (Quiet || !value) return;
         try { Dev.Log("turn", $"turn given to {Dev.Describe(__instance)}"); }
         catch { }
     }
@@ -238,7 +241,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(PlayerStats), "set_NetworkDead")]
     private static void Died(PlayerStats __instance, bool value)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try
         {
             var m = Dev.Mgr;
@@ -260,7 +263,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(PlayerStats), "set_NetworkHealth")]
     private static void HealthChanged(PlayerStats __instance, int value)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try { Dev.Log("dead", $"seat {__instance.Slot} health -> {value}"); }
         catch { }
     }
@@ -275,7 +278,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(DeckGamePlayManager), nameof(DeckGamePlayManager.ResetRound))]
     private static void RoundDealt(DeckGamePlayManager __instance)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         // Which of the two deals ran is not worth guessing at from here; the hands are the
         // point, and DeckSizePatch already names the one it resized.
         try { ReportDeal("the deal"); }
@@ -286,7 +289,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(DeckGamePlayManager), nameof(DeckGamePlayManager.ResetRound))]
     private static void RoundStarting(bool first)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try
         {
             var m = Dev.Mgr;
@@ -303,7 +306,7 @@ internal static class DevLogging
     [HarmonyPatch(typeof(Manager), "set_NetworkGameStarted")]
     private static void GameStarted(bool value)
     {
-        if (!Dev.Enabled) return;
+        if (Quiet) return;
         try { Dev.Log("round", value ? "match started" : "match ended"); }
         catch { }
     }

@@ -25,7 +25,8 @@ namespace LiarsBar8P;
 /// table, with <c>AllowBots</c> off, and at every table whose bot player is not built yet. Liar's
 /// Dice, Liar's Deck (Basic, Devil and Deck 2) and the Chaos deck have one so far. A lobby that
 /// changes to such a table sends its bots away. A bot gives its seat to a person who joins a full
-/// table (<see cref="BotLobby"/>), and keeps a name nobody else in the room has.
+/// table, or any table Quick Join or HOST with BOTS filled with bots (<see cref="BotLobby"/>), and keeps
+/// a name nobody else in the room has.
 /// </summary>
 internal static class BotManager
 {
@@ -392,7 +393,19 @@ internal static class BotManager
         if (lobby == null) return "bots can only be added from the lobby";
         if (TwoCardPoker.RefusesBots) return "Two-Card Poker plays without bots";
 
-        switch (lobby.Mode)
+        // Every copy at the table needs bots, and says so in its hello on the channel (FeatureHealth).
+        if (!FeatureHealth.AtTable(Feature.Bots)) return "bots are off on a copy at this table, in its version of the game";
+
+        return Unwelcome(lobby.Mode, lobby.DeckMode);
+    }
+
+    /// <summary>
+    /// Why a bot cannot play the table a mode and deck variant name, or null when it can: the
+    /// lobby's own question, and the host screen's BOTS row's before there is a lobby to ask.
+    /// </summary>
+    internal static string Unwelcome(CustomNetworkManager.GameMode mode, int deckMode)
+    {
+        switch (mode)
         {
             // Only with a bot's new dice kept out of the host's sight, which takes a patch of its own.
             case CustomNetworkManager.GameMode.LiarsDice:
@@ -404,13 +417,23 @@ internal static class BotManager
             // lobby can say LiarsDeck with the Chaos deck chosen too.
             case CustomNetworkManager.GameMode.LiarsDeck:
             case CustomNetworkManager.GameMode.LiarsChaos:
-                bool chaos = lobby.Mode == CustomNetworkManager.GameMode.LiarsChaos || lobby.DeckMode == 2 || lobby.DeckMode == CustomNetworkManager.ChaosDeckMode;
+                bool chaos = mode == CustomNetworkManager.GameMode.LiarsChaos || deckMode == 2 || deckMode == CustomNetworkManager.ChaosDeckMode;
                 if (BotSeats.ThrowsOn && (chaos ? BotSeats.GunDownOn : BotSeats.TriggerOn)) return null;
                 return chaos ? "the Chaos deck plays without bots in this version of the game"
                              : "Liar's Deck plays without bots in this version of the game";
-            case CustomNetworkManager.GameMode.LiarsTexas: return TestBotsAnyTable ? null : "Liar's Poker plays without bots for now";
-            case CustomNetworkManager.GameMode.LiarsSpin: return TestBotsAnyTable ? null : "Liar's Slots plays without bots for now";
-            default: return $"{lobby.Mode} plays without bots";
+            // Liar's Poker and Liar's Slots: each let in once its own bot player had played full matches
+            // to a winner. Liar's Poker also only with a bot's cards kept off the host's screen, where the
+            // host's copy paints them as the bot's own copy would (TexasSwap), and Liar's Slots only with
+            // the host pressing a bot's dead spin, each of which takes a patch of its own. The harness's
+            // switch seats bots at a table not let in yet, for its tests, but never past that cover.
+            case CustomNetworkManager.GameMode.LiarsTexas:
+                if (!TexasSwap.BotCover) return "Liar's Poker plays without bots in this version of the game";
+                return BotBrain.PlaysPoker || TestBotsAnyTable ? null : "Liar's Poker plays without bots for now";
+            case CustomNetworkManager.GameMode.LiarsSpin:
+                if (TestBotsAnyTable) return null;
+                if (!BotSeats.DeadSpinOn) return "Liar's Slots plays without bots in this version of the game";
+                return BotBrain.PlaysSlots ? null : "Liar's Slots plays without bots for now";
+            default: return $"{mode} plays without bots";
         }
     }
 
@@ -419,11 +442,11 @@ internal static class BotManager
 
     /// <summary>
     /// The test harness's switch, LIARSBAR8P_BOTS_ANYTABLE=1, never a player's: bots sit at Liar's
-    /// Poker and Liar's Slots too, where they have no player of their own, and the harness plays
-    /// their seats from the host (<see cref="ModePlay"/>), so those tables can be tested at eight
-    /// seats with one copy of the game. Only with the harness's own developer switch in the
-    /// environment, never the config file's, and only inside the loopback harness, which has no
-    /// Steam lobby: nothing a player can reach turns it on.
+    /// Poker and Liar's Slots even while a table is not let in for players (<see cref="BotBrain.PlaysPoker"/>,
+    /// <see cref="BotBrain.PlaysSlots"/>), played by their own bot player, so a table's player can be
+    /// soaked at eight seats with one copy of the game before it is let in. Only with the harness's
+    /// own developer switch in the environment, never the config file's, and only inside the loopback
+    /// harness, which has no Steam lobby: nothing a player can reach turns it on.
     /// </summary>
     internal static bool TestBotsAnyTable
     {
@@ -439,8 +462,8 @@ internal static class BotManager
             if (on && !_saidAnyTable)
             {
                 _saidAnyTable = true;
-                Plugin.Log.LogWarning("[bot] test switch LIARSBAR8P_BOTS_ANYTABLE: bots at Liar's Poker and Liar's Slots, " +
-                                      "played by ModePlay - never in a player's game");
+                Plugin.Log.LogWarning("[bot] test switch LIARSBAR8P_BOTS_ANYTABLE: bots at Liar's Poker and Liar's Slots " +
+                                      "whether or not they are let in yet - never in a player's game");
             }
             return on;
         }
@@ -462,7 +485,8 @@ internal static class BotManager
         get
         {
             var nm = Net;
-            return NetworkServer.active && Allowed && BotSeats.Works && !BotTurnGuard.Tripped && !RankedGuard.Near &&
+            return NetworkServer.active && Allowed && BotSeats.Works && FeatureHealth.On(Feature.Bots) &&
+                   !BotTurnGuard.Tripped && !RankedGuard.Near &&
                    Table.Modded && LobbyController.Instance != null && Manager.Instance == null &&
                    nm != null && !nm.Matchmaking && !nm.isVelvetRoom;
         }
@@ -476,7 +500,7 @@ internal static class BotManager
         kind = Refusal.Other;
         if (!NetworkServer.active) return "only the host can add bots";
         if (!Allowed) return "bots are switched off (AllowBots in the config)";
-        if (!BotSeats.Works) return "bots are off: a part they need did not go on in this version of the game";
+        if (!BotSeats.Works || !FeatureHealth.On(Feature.Bots)) return "bots are off: a part they need did not go on in this version of the game";
         if (BotTurnGuard.Tripped) return "bots are off until the game restarts: a bot could not make its move";
         if (RankedGuard.Near) return "no bots near ranked";
         if (nm == null || nm.GamePlayers == null) return "no lobby to add a bot to";
@@ -574,6 +598,33 @@ internal static class BotManager
         return RemoveOne();
     }
 
+    /// <summary>
+    /// A person has come to a lobby whose bots keep seats warm for people (<see cref="BotLobby"/>):
+    /// the newest bot gives them its seat, the way it leaves at REMOVE BOT. Only in the lobby.
+    /// </summary>
+    internal static bool GiveSeat()
+    {
+        if (!NetworkServer.active || LobbyController.Instance == null || Count == 0) return false;
+        return RemoveOne();
+    }
+
+    /// <summary>People in the room, the host included: the roster less its bots, and anybody whose player is made but not on the roster yet.</summary>
+    internal static int People()
+    {
+        var nm = Net;
+        if (nm == null || nm.GamePlayers == null) return 0;
+
+        int n = 0;
+        foreach (var p in nm.GamePlayers) if (p != null && !IsBot(p)) n++;
+        foreach (var pair in NetworkServer.connections)
+        {
+            var identity = pair.Value != null ? pair.Value.identity : null;
+            var person = identity != null ? identity.GetComponent<PlayerObjectController>() : null;
+            if (person != null && !Listed(person)) n++;
+        }
+        return n;
+    }
+
     // --------------------------------------------------------------------- add
 
     /// <summary>One bot, or one line saying why not.</summary>
@@ -617,7 +668,7 @@ internal static class BotManager
     private static void Refused(string why)
     {
         float now = Time.unscaledTime;
-        if (!BotSeats.Works || BotTurnGuard.Tripped)
+        if (!BotSeats.Works || BotTurnGuard.Tripped || !FeatureHealth.On(Feature.Bots))
         {
             if (_saidBroken) return;
             _saidBroken = true;

@@ -58,6 +58,9 @@ internal static class LobbyPodiums
         _geometryFailed = false;
         _floorTest = 0;
         _cam = null;
+
+        // An Arena lobby (Liar's Roulette) seats its players the game's own way (Table.Arena).
+        if (Table.Arena) { Plugin.Log.LogInfo("[podium] an Arena lobby - no extra podiums"); return; }
         _camHolding = false;
         _camDone = false;
         _camTries = 0;
@@ -328,6 +331,7 @@ internal static class LobbyPodiums
         {
             var lobby = LobbyController.Instance;
             if (lobby == null || lobby.SpawnSlots == null || __instance == null) return true;
+            if (Table.Arena) return true;                    // the Arena seats its own
 
             foreach (var s in lobby.SpawnSlots)
                 if (s != null && !s.Dolu) return true;      // the game can seat them
@@ -374,7 +378,7 @@ internal static class LobbyPodiums
     {
         try
         {
-            if (__instance == null) return;
+            if (__instance == null || Table.Arena) return;
 
             // Every frame, and deliberately so. Moving the camera is what the eye is
             // watching, and running it on the half-second timer below sampled a move that

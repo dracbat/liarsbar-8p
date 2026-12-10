@@ -158,7 +158,11 @@ internal static class RankedGuard
         }
     }
 
-    /// <summary>The Arena's ranked button (Liar's Roulette, since the game's 14 Nov 2026 update), refused like the ranked one.</summary>
+    /// <summary>
+    /// The Arena's ranked button (Liar's Roulette, since the game's 14 Nov 2026 update), refused like
+    /// the ranked one. On the main menu the refusal comes with a way in: the switch offers to turn
+    /// the mod off for it (<see cref="RouletteOffer"/>).
+    /// </summary>
     [HarmonyPatch]
     internal static class ArenaLine
     {
@@ -168,8 +172,10 @@ internal static class RankedGuard
         {
             if (Allowed || (SkipButtonForTest && Fair.TestsAllowed)) return true;
 
-            Plugin.Log.LogInfo("[ranked] refused - the Arena's ranked screen stays shut while the mod is installed");
-            Tell();
+            Plugin.Log.LogInfo("[ranked] refused - the Arena's ranked screen stays shut while the mod is on");
+            // Whatever happens in saying so, the screen stays shut.
+            try { if (!RouletteOffer.Offer()) Tell(); }
+            catch (Exception e) { Plugin.Log.LogWarning($"[ranked] could not say why: {e.Message}"); }
             return false;
         }
     }

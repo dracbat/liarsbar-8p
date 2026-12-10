@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 
 namespace LiarsBar8P;
@@ -50,15 +51,33 @@ internal static class DealArrayPatch
     private const int ScanBytes = 8192;
     private static bool _installed;
 
-    /// <summary>The deal routines that build a player array sized for four.</summary>
-    private static readonly (Type Owner, string Routine)[] Targets =
+    private static readonly List<string> _missed = new();
+
+    /// <summary>
+    /// Every routine left as shipped, by its label in the health table: its array or its seat
+    /// cursor no longer has the shape this rewrites, a write failed, or the game has no such routine
+    /// any more. <c>Plugin.Load</c> reads it right after <see cref="Install"/> and counts each as a
+    /// failed piece of the core (<see cref="FeatureHealth"/>), so a game update that recompiled one
+    /// holds tables to four rather than deal four seats of eight. A routine whose code is not ready
+    /// yet is not named: the start of a round tries it again.
+    /// </summary>
+    internal static IReadOnlyList<string> Missed => _missed;
+
+    /// <summary>A routine's name in the health table, and for the developer test switch (LIARSBAR8P_FAIL).</summary>
+    internal static string Label(Type owner, string routine) => $"the deal arrays: {owner.Name}.{routine}";
+
+    /// <summary>
+    /// The deal routines that build a player array sized for four. <c>Optional</c>: one that may no
+    /// longer build an array at all, so finding none in it is not a failure.
+    /// </summary>
+    private static readonly (Type Owner, string Routine, bool Optional)[] Targets =
     {
-        (typeof(DeckGamePlayManager), "GiveCardsVisualRoutine"),
-        (typeof(ChaosDeckGamePlayManager), "GiveCardsVisualRoutine"),
-        (typeof(TexasGamePlayManager), "GiveCardPlayer"),
-        (typeof(ChaosGamePlayManager), "GiveCardPlayer"),
-        (typeof(BlorfGamePlayManager), "GiveCardPlayer"),
-        (typeof(BlorfMatchMakingGamePlayManager), "GiveCardPlayer"),
+        (typeof(DeckGamePlayManager), "GiveCardsVisualRoutine", false),
+        (typeof(ChaosDeckGamePlayManager), "GiveCardsVisualRoutine", false),
+        (typeof(TexasGamePlayManager), "GiveCardPlayer", false),
+        (typeof(ChaosGamePlayManager), "GiveCardPlayer", false),
+        (typeof(BlorfGamePlayManager), "GiveCardPlayer", false),
+        (typeof(BlorfMatchMakingGamePlayManager), "GiveCardPlayer", false),
 
         // Liar's Dice does not deal cards, so these are not deals - but they hold a four
         // player array for exactly the same reason, and it is rewritten the same way.
@@ -75,10 +94,13 @@ internal static class DealArrayPatch
         // reachable the same way: the array size is an immediate in the compiled code, so it
         // is rewritten rather than patched. Harmony could not have helped here in any case -
         // a coroutine's MoveNext must not be detoured.
-        (typeof(DiceGamePlayManager), "ShowPlayer"),
-        (typeof(DiceGamePlayManager), "ShowPlayerSpotOn"),
-        (typeof(DiceGamePlayManager), "WaitforShowings"),
-        (typeof(DiceGamePlayManager), "CallSpotOnWaitforShowings"),
+        (typeof(DiceGamePlayManager), "ShowPlayer", false),
+        (typeof(DiceGamePlayManager), "ShowPlayerSpotOn", false),
+        // In the game's current version (Steam build 26646979) neither builds an array of its own,
+        // and Liar's Dice reveals at eight play without them, so none found there is no failure.
+        // One found and not rewritten still is.
+        (typeof(DiceGamePlayManager), "WaitforShowings", true),
+        (typeof(DiceGamePlayManager), "CallSpotOnWaitforShowings", true),
     };
 
     internal static void Install()
@@ -93,38 +115,57 @@ internal static class DealArrayPatch
         }
 
         int done = 0;
-        foreach (var t in Targets) done += Patch(t.Owner, t.Routine, want);
+        foreach (var t in Targets) done += Patch(t.Owner, t.Routine, t.Optional, want);
 
         // Nothing resolved usually means the types are not loaded yet rather than that the
         // pattern is wrong, so allow a later attempt.
         _installed = done > 0;
     }
 
-    private static int Patch(Type owner, string routine, int want)
+    /// <summary>A routine left as shipped, named once for the health table (<see cref="Missed"/>).</summary>
+    private static void Miss(Type owner, string routine)
+    {
+        string label = Label(owner, routine);
+        if (!_missed.Contains(label)) _missed.Add(label);
+    }
+
+    private static int Patch(Type owner, string routine, bool optional, int want)
     {
         try
         {
+            // Developer test switch: left as shipped, as a routine an update had recompiled out
+            // of shape would be. Only in a harness copy.
+            if (FeatureHealth.FailsOnPurpose(Feature.None, Label(owner, routine)))
+            {
+                Plugin.Log.LogWarning($"[dealarray] {owner.Name}.{routine}: left as shipped on purpose for a developer test (LIARSBAR8P_FAIL)");
+                Miss(owner, routine);
+                return 1;
+            }
+
             // The routine's code lives on the compiler-generated state machine, not on the
-            // method that returns it. Its name is mangled, so it is found by search.
-            // Matched on the angle brackets the compiler puts round the original name, not on
-            // the name alone. "ShowPlayer" is a prefix of "ShowPlayerSpotOn", so a substring
-            // match would take whichever of the two the reflection order happened to offer
+            // method that returns it. The compiler names that <Routine>d__NN, and the interop
+            // assemblies spell it _Routine_d__NN, so it is matched on the whole of that name up
+            // to the number, never on the routine's name alone. "ShowPlayer" is a prefix of
+            // "ShowPlayerSpotOn", and "WaitforShowings" is the end of "CallSpotOnWaitforShowings",
+            // so a substring match would take whichever the reflection order happened to offer
             // first - and would then rewrite one routine twice and the other never, silently.
             Type state = null;
-            string want_ = "<" + routine + ">";
+            string want_ = "_" + routine + "_d__";
             foreach (var nested in owner.GetNestedTypes(AccessTools.all))
-                if (nested.Name.Contains(want_)) { state = nested; break; }
+                if (nested.Name.StartsWith(want_, StringComparison.Ordinal)) { state = nested; break; }
 
-            // Older names in this table predate the brackets being required; fall back to the
-            // looser match rather than quietly stop patching a deal that has always worked.
-            if (state == null)
-                foreach (var nested in owner.GetNestedTypes(AccessTools.all))
-                    if (nested.Name.Contains(routine)) { state = nested; break; }
-
+            // The types are all there from the start, so a routine not found is one the game no
+            // longer has by this name: a failure, unless it is one that may have no array anyway.
             if (state == null)
             {
-                Plugin.Log.LogInfo($"[dealarray] {owner.Name}.{routine} not found - skipped");
-                return 0;
+                if (optional)
+                {
+                    Plugin.Log.LogInfo($"[dealarray] {owner.Name}.{routine} not found - skipped");
+                    return 1;
+                }
+                Plugin.Log.LogWarning($"[dealarray] {owner.Name}.{routine}: the game has no such routine any more - left as shipped");
+                Miss(owner, routine);
+                return 1;
             }
 
             var code = NativeCode.CodePointer(state, "MoveNext");
@@ -141,20 +182,27 @@ internal static class DealArrayPatch
             // that still holds four and throw at seat four - which is the very failure this
             // class exists to remove, reintroduced at every table size including the four the
             // game shipped for. Either both, or neither.
-            if (PatchArraySize(owner, routine, code, length, want))
-                PatchSeatCursor(owner, routine, code, length, want);
-            else
+            // An optional routine with no array at all has nothing to grow and no further to walk.
+            if (PatchArraySize(owner, routine, code, length, want, optional, out int arrays))
+            {
+                if (!PatchSeatCursor(owner, routine, code, length, want)) Miss(owner, routine);
+            }
+            else if (!optional || arrays != 0)
+            {
                 Plugin.Log.LogWarning(
                     $"[dealarray] {owner.Name}.{routine}: the seat cursor is left at " +
                     $"{Limits.VanillaPlayers} too, because walking more seats than the array holds " +
                     "would break the deal rather than fix it");
+                Miss(owner, routine);
+            }
 
             return 1;
         }
         catch (Exception e)
         {
             Plugin.Log.LogError($"[dealarray] {owner.Name}.{routine}: {e.Message}");
-            return 0;
+            Miss(owner, routine);
+            return 1;
         }
     }
 
@@ -186,11 +234,13 @@ internal static class DealArrayPatch
     /// between (<c>mov rcx, [rip+disp32]</c>, seven bytes). Requiring the call either way is
     /// what rules out an unrelated constant four - matching only the adjacent form is what
     /// made this silently skip Chaos Deck and the rest.
+    /// <paramref name="hits"/>: how many such sites the routine has.
     /// </summary>
-    private static bool PatchArraySize(Type owner, string routine, IntPtr code, int length, int want)
+    private static bool PatchArraySize(Type owner, string routine, IntPtr code, int length, int want,
+                                       bool optional, out int hits)
     {
         IntPtr site = IntPtr.Zero;
-        int hits = 0;
+        hits = 0;
 
         for (int i = 0; i < length; i++)
         {
@@ -211,6 +261,12 @@ internal static class DealArrayPatch
             if (hits == 1) site = code + i + 1;
         }
 
+        if (hits == 0 && optional)
+        {
+            Plugin.Log.LogInfo($"[dealarray] {owner.Name}.{routine}: builds no player array in this version of the game - nothing to grow");
+            return false;
+        }
+
         if (hits != 1)
         {
             Plugin.Log.LogWarning(
@@ -225,9 +281,10 @@ internal static class DealArrayPatch
             return false;
         }
 
-        Plugin.Log.LogInfo(
-            $"[dealarray] {owner.Name}.{routine}: the deal's player array grows " +
-            $"{Limits.VanillaPlayers} -> {want}, so seats {Limits.VanillaPlayers}+ can be dealt to");
+        if (want != Limits.VanillaPlayers)   // at a maximum of four nothing grew: no line
+            Plugin.Log.LogInfo(
+                $"[dealarray] {owner.Name}.{routine}: the deal's player array grows " +
+                $"{Limits.VanillaPlayers} -> {want}, so seats {Limits.VanillaPlayers}+ can be dealt to");
         return true;
     }
 
@@ -260,15 +317,15 @@ internal static class DealArrayPatch
     ///
     /// Fewer players than the maximum is safe: an unvisited slot in the array is null, the
     /// routine's own null check sends it round to the next seat, and the cursor simply steps
-    /// past at the cost of one short wait each.
+    /// past at the cost of one short wait each. True if the deal now walks every seat.
     /// </summary>
-    private static void PatchSeatCursor(Type owner, string routine, IntPtr code, int length, int want)
+    private static bool PatchSeatCursor(Type owner, string routine, IntPtr code, int length, int want)
     {
         if (want > 127)
         {
             Plugin.Log.LogWarning("[dealarray] the seat cursor is a byte-sized compare - " +
                                   $"{want} will not fit, so the deal is left walking four seats");
-            return;
+            return false;
         }
 
         IntPtr site = IntPtr.Zero;
@@ -293,18 +350,20 @@ internal static class DealArrayPatch
             Plugin.Log.LogWarning(
                 $"[dealarray] {owner.Name}.{routine}: expected one seat cursor limit, found {hits} - " +
                 "left as shipped, so the deal will still stop after four seats");
-            return;
+            return false;
         }
 
         if (!NativeCode.WriteByte(site, (byte)want))
         {
             Plugin.Log.LogError($"[dealarray] {owner.Name}.{routine}: could not raise the seat cursor limit");
-            return;
+            return false;
         }
 
-        Plugin.Log.LogInfo(
-            $"[dealarray] {owner.Name}.{routine}: the deal now walks {want} seats rather than " +
-            $"{Limits.VanillaPlayers}, so every seat is dealt and told the round has begun");
+        if (want != Limits.VanillaPlayers)
+            Plugin.Log.LogInfo(
+                $"[dealarray] {owner.Name}.{routine}: the deal now walks {want} seats rather than " +
+                $"{Limits.VanillaPlayers}, so every seat is dealt and told the round has begun");
+        return true;
     }
 
     /// <summary>An <c>inc eax</c> within the handful of bytes before the compare.</summary>

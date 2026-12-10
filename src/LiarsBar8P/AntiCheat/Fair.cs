@@ -13,13 +13,16 @@ namespace LiarsBar8P;
 /// <summary>
 /// Marks a class of fair-play patches. <see cref="Fair.Install"/> applies every class carrying it,
 /// each on its own, so one hook a game update breaks stays local and is named in the log.
+/// <c>hides</c>: one of the pieces that keep hidden cards and bullets hidden, all of which a host
+/// needs before it hides anything (<see cref="Feature.HiddenHands"/>).
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
 internal sealed class FairPatchAttribute : Attribute
 {
     internal readonly string Label;
     internal readonly int Order;
-    internal FairPatchAttribute(string label, int order = 100) { Label = label; Order = order; }
+    internal readonly bool Hides;
+    internal FairPatchAttribute(string label, int order = 100, bool hides = false) { Label = label; Order = order; Hides = hides; }
 }
 
 /// <summary>
@@ -78,12 +81,26 @@ internal static class Fair
 
         foreach (var (type, mark) in classes)
         {
+            // The hiding pieces are needed by hidden cards and bullets; any other check can go alone.
+            var feature = mark.Hides ? Feature.HiddenHands : Feature.FairPlay;
+            string label = $"fair play: {mark.Label}";
+            if (FeatureHealth.FailsOnPurpose(feature, label))
+            {
+                Plugin.Log.LogError($"  FAILED to patch {label}: failed on purpose for a developer test (LIARSBAR8P_FAIL)");
+                FeatureHealth.Report(feature, label, false, needed: mark.Hides, onPurpose: true);
+                continue;
+            }
             try
             {
                 harmony.PatchAll(type);
-                Plugin.Log.LogInfo($"  patched: fair play: {mark.Label}");
+                Plugin.Log.LogInfo($"  patched: {label}");
+                FeatureHealth.Report(feature, label, true, needed: mark.Hides);
             }
-            catch (Exception e) { Plugin.Log.LogError($"  FAILED to patch fair play: {mark.Label}: {e.Message}"); }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError($"  FAILED to patch {label}: {e.Message}");
+                FeatureHealth.Report(feature, label, false, needed: mark.Hides);
+            }
 
             // A class may also want ticks or test commands; it says so in a static Register().
             try
@@ -132,6 +149,7 @@ internal static class Fair
         if (nm == null) { why = "no network manager"; return false; }
         if (nm.Matchmaking) { why = "a ranked server"; return false; }
         if (nm.isVelvetRoom) { why = "the Velvet Room"; return false; }
+        if (Table.Arena) { why = "the Arena, which is the game's own"; return false; }
 
         if (Loopback.Active) { why = "loopback harness"; return true; }
         if (Table.Hosted(out _)) { why = "this copy hosts and owns the table"; return true; }
@@ -202,7 +220,7 @@ internal static class Fair
     /// The host presses Start: decide for the whole match whether every player runs this mod.
     /// Fresh from Steam, not the once-a-second cache, so a player seated in the last second counts.
     /// </summary>
-    [FairPatch("hidden hands decided as the host starts a match", order: 1)]
+    [FairPatch("hidden hands decided as the host starts a match", order: 1, hides: true)]
     [HarmonyPatch(typeof(CustomNetworkManager), nameof(CustomNetworkManager.StartGame))]
     internal static class LatchHideHands
     {
@@ -212,7 +230,7 @@ internal static class Fair
         {
             try
             {
-                if (!NetworkServer.active) return;
+                if (!NetworkServer.active || ArenaGuard.InArena) return;
                 // Held until Manager.StartGame opens the match in the next scene (MatchStart), so
                 // nothing read while the table loads can replace it.
                 _next = EveryoneShowsTheMod(out string why, out _nextTagged);
@@ -232,6 +250,18 @@ internal static class Fair
     {
         tagged = false;
         if (!Hosting) { why = "not hosting"; return false; }
+
+        // The host does all the hiding, so only this copy's own pieces decide (FeatureHealth). What
+        // a player's hello says is off on their copy never turns it off for the table: a client
+        // plays a hidden-hands match without any of them, and a hello can claim anything. The host
+        // is told when its own are off.
+        if (!FeatureHealth.On(Feature.HiddenHands))
+        {
+            why = "a piece that keeps cards and bullets hidden is off on this copy";
+            tagged = true;
+            return false;
+        }
+
         if (Loopback.Active) { why = "loopback harness, every copy runs the mod"; return true; }
         if (!Table.Lobby(out var lobby, out why))
         {
@@ -543,7 +573,7 @@ internal static class Fair
         {
             try
             {
-                if (!NetworkServer.active) return;
+                if (!NetworkServer.active || ArenaGuard.InArena) return;
                 Match++;
                 if (_hasNext)
                 {

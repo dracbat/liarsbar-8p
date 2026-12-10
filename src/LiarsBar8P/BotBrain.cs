@@ -21,9 +21,10 @@ namespace LiarsBar8P;
 /// passed on by <see cref="BotTurnGuard"/>, which does not need anything here to work.
 ///
 /// Runs on the host, four times a second, whatever developer mode says. Liar's Dice, Liar's Deck
-/// (Basic, Devil and Deck 2) and the Chaos deck have a player here. A bot in a mode that has no
-/// player yet should never be seated, because those modes refuse bots in the lobby; if one is,
-/// its turn is passed on when the clock runs low, so the table keeps moving.
+/// (Basic, Devil and Deck 2), the Chaos deck, Liar's Poker and Liar's Slots each have a player
+/// here. A bot in a mode that has no player should never be seated, because those modes refuse
+/// bots in the lobby; if one is, its turn is passed on when the clock runs low, so the table keeps
+/// moving.
 /// </summary>
 internal static partial class BotBrain
 {
@@ -67,6 +68,16 @@ internal static partial class BotBrain
         internal bool WasAiming;
         internal float AimDue = -1f;
     }
+
+    /// <summary>
+    /// Bots sit at Liar's Poker for players: let in once its player had played full matches to a
+    /// winner at a table of eight, hidden and muted, with nothing stalling and nothing of the mod
+    /// going wrong. Until a table is let in, only the test harness's own switch seats bots there.
+    /// </summary>
+    internal static bool PlaysPoker => true;
+
+    /// <summary>Bots sit at Liar's Slots for players, let in the same way.</summary>
+    internal static bool PlaysSlots => true;
 
     private static readonly Dictionary<uint, Mind> _minds = new();
     private static int _match;
@@ -134,6 +145,8 @@ internal static partial class BotBrain
             Dice.MatchStarting();
             Deck.MatchStarting();
             Chaos.MatchStarting();
+            Texas.MatchStarting();
+            Spin.MatchStarting();
         }
         if (!m.GameStarted) return;
 
@@ -147,6 +160,12 @@ internal static partial class BotBrain
                 break;
             case TableHand.Kind.ChaosDeck:
                 Chaos.Tick(m);
+                break;
+            case TableHand.Kind.Texas:
+                Texas.Tick(m);
+                break;
+            case TableHand.Kind.Spin:
+                Spin.Tick(m);
                 break;
             default:
                 PassWhenLate(m);
@@ -205,9 +224,11 @@ internal static partial class BotBrain
     /// game it is looking at, so a bot moves once at each and thinks afresh when it changes.
     /// <paramref name="holdBack"/> says the game would not yet take a person's move from that seat
     /// (a Liar's Dice cup still being shaken): the bot goes on thinking, and moves once it may, or
-    /// at the last moment, as ever.
+    /// at the last moment, as ever. <paramref name="lastMoment"/> is that moment, for a table whose
+    /// moves take a while to land.
     /// </summary>
-    private static bool Ready(Mind mind, PlayerStats p, Manager m, string moment, bool holdBack = false)
+    private static bool Ready(Mind mind, PlayerStats p, Manager m, string moment, bool holdBack = false,
+                              float lastMoment = LastMoment)
     {
         // A new turn begins whenever the turn arrives, even at a moment that looks like the last.
         if (!mind.HadTurn) { mind.HadTurn = true; mind.Moved = null; mind.ClockSeen = false; }
@@ -215,21 +236,21 @@ internal static partial class BotBrain
 
         float clock = 0f;
         try { clock = m.CountDown; } catch { }
-        if (clock >= LastMoment) mind.ClockSeen = true;
+        if (clock >= lastMoment) mind.ClockSeen = true;
 
         float now = Time.time;
         if (mind.Due < 0f || mind.Thinking != moment)
         {
             float think = MinThink + (float)mind.Rng.NextDouble() * (MaxThink - MinThink);
             // Never planned past the last moment: the clock decides, not the think time.
-            if (clock > LastMoment) think = Math.Min(think, Math.Max(0.3f, clock - LastMoment - 0.5f));
+            if (clock > lastMoment) think = Math.Min(think, Math.Max(0.3f, clock - lastMoment - 0.5f));
             if (TestThink > 0f && Fair.TestsAllowed) think = TestThink;
             mind.Due = now + think;
             mind.Thinking = moment;
             return false;
         }
 
-        bool late = mind.ClockSeen && clock < LastMoment;
+        bool late = mind.ClockSeen && clock < lastMoment;
         if ((now < mind.Due || holdBack) && !late) return false;
 
         mind.Due = -1f;
@@ -272,12 +293,7 @@ internal static partial class BotBrain
             try
             {
                 p.NetworkHaveTurn = false;
-                switch (TableHand.Playing())
-                {
-                    case TableHand.Kind.Texas: m.GiveTurnTexas(); break;
-                    case TableHand.Kind.Spin: m.GiveTurnSpin(); break;
-                    default: m.GiveTurn(); break;
-                }
+                m.GiveTurn();
             }
             catch (Exception e) { Plugin.Log.LogWarning($"[bot] could not pass seat {p.Slot}'s turn: {e.Message}"); }
             return;

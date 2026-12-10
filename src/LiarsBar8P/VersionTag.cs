@@ -4,9 +4,14 @@ using UnityEngine;
 namespace LiarsBar8P;
 
 /// <summary>
-/// The mod's tag at the top of the screen: which version is running, and under it the updater's
-/// line and the warning when somebody's build differs. <see cref="VersionHud"/> draws the same
-/// lines plainly whenever <see cref="ModCanvas"/> is not up.
+/// The mod's strip at the top of the screen, for news: the updater's line, the warning when
+/// somebody's build differs, where a bug report went, and on the main menu what is off on this
+/// game version. The tag that says which version is running heads it whenever there is news.
+///
+/// Otherwise the version sits where the game keeps its own small print (<see cref="VersionLines"/>,
+/// the logo's line, the Tab board), and the tag only stands in on a screen whose own place for it
+/// could not be put up, and at a table while Tab is held where no board opens.
+/// <see cref="VersionHud"/> draws all of it plainly if <see cref="ModCanvas"/> fails for good.
 /// </summary>
 internal static class VersionTag
 {
@@ -34,7 +39,7 @@ internal static class VersionTag
     /// <summary>Clear space kept between the tag and a help button's own box, in screen pixels at 1080.</summary>
     private const float HelpGap = 12f;
 
-    private static ModCanvas.Line _tag, _note, _warning, _report;
+    private static ModCanvas.Line _tag, _note, _warning, _report, _health;
     private static IntPtr _helpsFor;
     private static RectTransform[] _helps;
     private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3> _corners = new(4);
@@ -44,6 +49,9 @@ internal static class VersionTag
 
     /// <summary>The warning, when it has a name in it the game's fonts cannot draw.</summary>
     internal static string PlainWarning { get; private set; }
+
+    /// <summary>Whether the tag row itself is up, for the test driver.</summary>
+    internal static bool Shown => _tag != null && _tag.Box != null && _tag.Box.gameObject.activeSelf;
 
     /// <summary>From <see cref="ModTicker"/>.</summary>
     internal static void Tick()
@@ -58,10 +66,32 @@ internal static class VersionTag
                 _note = ModCanvas.NewLine("note", TopMiddle, RowHeight, LineSize, ModCanvas.Cream);
                 _warning = ModCanvas.NewLine("warning", TopMiddle, RowHeight, LineSize, ModCanvas.Warning);
                 _report = ModCanvas.NewLine("report", TopMiddle, RowHeight, LineSize, ModCanvas.Cream);
+                _health = ModCanvas.NewLine("health", TopMiddle, RowHeight, LineSize, ModCanvas.Warning);
             }
 
-            _tag.Set($"<color={ModCanvas.GoldTag}>{Plugin.TagName}</color>  v{Plugin.Version}  " +
-                     $"<color={ModCanvas.FaintTag}>{Words.F(MaxWords, Plugin.MaxPlayers.Value)}</color>");
+            string note = AutoUpdate.Note;
+            string warning = VersionHud.Mismatch;
+            string report = BugReport.Shown;
+            bool fits = ModCanvas.Fits(warning);
+            PlainWarning = fits ? null : warning;
+
+            // The tag heads news, and stands in where this screen's own line is not up. The table
+            // size this copy really plays, which a piece of the core that failed holds to four.
+            bool news = !string.IsNullOrEmpty(note) || !string.IsNullOrEmpty(warning) || !string.IsNullOrEmpty(report);
+            // StandIn reads the game's classes by name: one a game update renamed fails it as it is
+            // compiled, before its own try can run, and that must not take the rest of this tick.
+            bool tag;
+            try { tag = news || StandIn(); }
+            catch (Exception e)
+            {
+                tag = true;
+                if (!_saidStandIn) Plugin.Log.LogWarning($"[version] could not tell whether this screen shows the version, so the tag does: {e.Message}");
+                _saidStandIn = true;
+            }
+            _tag.Set(tag
+                ? $"<color={ModCanvas.GoldTag}>{Plugin.TagName}</color>  v{Plugin.Version}  " +
+                  $"<color={ModCanvas.FaintTag}>{Words.F(MaxWords, Limits.Max)}</color>"
+                : null);
 
             float x = 0f;
             try { x = Aside(); }
@@ -73,19 +103,46 @@ internal static class VersionTag
             Shift = x;
             _tag.Box.anchoredPosition = new Vector2(x, 0f);
 
-            float y = RowHeight + RowGap;
-            y = Place(_note, AutoUpdate.Note, x, y);
+            float y = tag ? RowHeight + RowGap : 0f;
+            y = Place(_note, note, x, y);
 
-            string warning = VersionHud.Mismatch;
-            bool fits = ModCanvas.Fits(warning);
-            PlainWarning = fits ? null : warning;
+            // What is off on this game version, on the main menu only (FeatureHealth). News by itself,
+            // without the tag over it: its own words start with the mod's name.
+            y = Place(_health, FullyLoadedSwitch.AtMenu ? FeatureHealth.MenuLine : null, x, y);
+
             y = Place(_warning, fits ? warning : null, x, y);
 
             // Where a bug report went, for a few seconds after it is saved.
-            Place(_report, BugReport.Shown, x, y);
+            Place(_report, report, x, y);
         }
         catch (Exception e) { ModCanvas.Fail("the tag at the top", e); }
     }
+
+    /// <summary>
+    /// Whether this screen's own place for the version is not up, so the tag stands in for it: on
+    /// the main menu the logo's line and the line beside the game's version, in a lobby its bar's
+    /// line, on the lobby list its footer's. At a table, only while Tab is held where no board opens
+    /// (Liar's Slots), since the board's foot says it everywhere else. Every other screen has none.
+    /// </summary>
+    private static bool StandIn()
+    {
+        try
+        {
+            if (Manager.Instance != null) return MatchBoard.TabAlone;
+            if (FullyLoadedSwitch.AtMenu) return !LogoMark.Up || !VersionLines.MenuUp;
+            if (LobbyController.Instance != null) return !VersionLines.LobbyUp;
+            return VersionLines.ListOpen && !VersionLines.ListUp;
+        }
+        catch (Exception e)
+        {
+            // Not knowing where the version is, the tag says it: never the other way round.
+            if (!_saidStandIn) Plugin.Log.LogWarning($"[version] could not tell whether this screen shows the version, so the tag does: {e.Message}");
+            _saidStandIn = true;
+            return true;
+        }
+    }
+
+    private static bool _saidStandIn;
 
     /// <summary>One more line under the tag, if it has anything to say. Returns where the next would go.</summary>
     private static float Place(ModCanvas.Line line, string words, float x, float y)

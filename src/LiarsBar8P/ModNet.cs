@@ -116,6 +116,9 @@ internal static class ModNet
         internal ushort Level;
         internal string Version;
         internal NetworkConnectionToClient Connection;
+
+        /// <summary>The features off on that copy, from its hello (<see cref="FeatureHealth.OffMask"/>).</summary>
+        internal uint Off;
     }
 
     private static readonly Dictionary<ushort, ModHandler> _handlers = new();
@@ -151,6 +154,17 @@ internal static class ModNet
 
     /// <summary>Host: has this connection said hello?</summary>
     internal static bool Hears(int connectionId) => _peers.ContainsKey(connectionId);
+
+    /// <summary>Host: every feature some copy at the table has off, as their hellos said (<see cref="FeatureHealth.AtTable"/>).</summary>
+    internal static uint PeersOff
+    {
+        get
+        {
+            uint off = 0;
+            foreach (var peer in _peers.Values) off |= peer.Off;
+            return off;
+        }
+    }
 
     /// <summary>Host: is every other connection a peer at this level or above?</summary>
     internal static bool EveryoneAt(ushort level)
@@ -359,7 +373,9 @@ internal static class ModNet
         if (LocalCarrier() == null || !HostHasChannel()) return;
 
         _hellos++;
-        PushToHost(Build(ModKind.Hello, new ModWriter().U16(Level).Text(Plugin.Version, 24)));
+        // The features off on this copy go last, so the host leaves those the table shares out for
+        // this table (FeatureHealth.AtTable). Hiding is the host's alone and never reads this.
+        PushToHost(Build(ModKind.Hello, new ModWriter().U16(Level).Text(Plugin.Version, 24).I32((int)FeatureHealth.OffMask)));
 
         if (_hellos == MaxHellos)
             Plugin.Log.LogInfo("[modnet] the host never answered - no channel this session");
@@ -608,9 +624,12 @@ internal static class ModNet
             Connection = conn
         };
         if (body.Failed) { Complain($"connection {id} sent a broken hello"); return; }
+        // A build from before the health table says nothing more, and counts as all on.
+        if (body.Remaining >= 4) peer.Off = (uint)body.I32();
 
         _peers[id] = peer;
-        Plugin.Log.LogInfo($"[modnet] connection {id} has the channel, level {peer.Level}, v{peer.Version}");
+        Plugin.Log.LogInfo($"[modnet] connection {id} has the channel, level {peer.Level}, v{peer.Version}" +
+                           (peer.Off != 0 ? $", off on that copy: {FeatureHealth.NamesOf(peer.Off)}" : ""));
 
         PushToClient(conn, Build(ModKind.Welcome, new ModWriter().U16(Level).Text(Plugin.Version, 24).I32(id)));
         foreach (var kept in _kept.Values) PushToClient(conn, kept);

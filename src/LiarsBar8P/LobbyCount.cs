@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using HarmonyLib;
 using Mirror;
 using Steamworks;
 using TMPro;
 using UnityEngine;
+using Version = System.Version;
 using UnityEngine.SceneManagement;
 
 namespace LiarsBar8P;
@@ -27,6 +29,10 @@ namespace LiarsBar8P;
 ///
 /// Not near ranked, and not with <c>ShowUnmoddedLobbies</c>: that player has asked for the game's
 /// own list, and this number would be about the other one.
+///
+/// Under it, the pool hint: when two different hosts show the same newer version of the mod, one
+/// quieter line says tables on that version are open and how to get it. Only the three numbers of
+/// a version are taken from lobby data, read strictly; no text and no link ever is.
 /// </summary>
 internal static class LobbyCount
 {
@@ -36,6 +42,19 @@ internal static class LobbyCount
     private const string PlayerOne = "{0} PLAYER WAITING";
     private const string PlayerMany = "{0} PLAYERS WAITING";
     private const char Dot = '·';
+    private const string NewerWords = "Tables on v{0} are open: restart to update";
+    private const string NewerNexusWords = "Tables on v{0} are open: get it from the Nexus page";
+    private const float HintSize = 18f;
+
+    /// <summary>The newest version two different hosts showed in the last count, or null.</summary>
+    private static Version _newer;
+    private static readonly Version Mine = Version.Parse(Plugin.Version);
+    private static readonly Dictionary<Version, HashSet<ulong>> _hosts = new();
+    private static TextMeshProUGUI _hint;
+    private static IntPtr _hintOn;
+
+    /// <summary>Developer only: the hint as though two hosts showed this version, or null.</summary>
+    internal static string PretendNewer { get; set; }
 
     /// <summary>After the menu appears, as long as the changelog waits, so the menu has settled.</summary>
     private const float Settle = 2.5f;
@@ -104,13 +123,16 @@ internal static class LobbyCount
             }
 
             int lobbies = 0, players = 0;
+            _hosts.Clear();
             for (int i = 0; i < returned; i++)
             {
                 var id = SteamMatchmaking.GetLobbyByIndex(i);
+                if (id.m_SteamID != 0) SeeNewer(id);
                 if (id.m_SteamID == 0 || !Matchmaking.Seatable(id)) continue;
                 lobbies++;
                 players += Members(id);
             }
+            RecordNewer();
             Record(lobbies, players, $"{returned} returned");
         }
         catch (Exception e) { Plugin.Log.LogWarning($"[lobbycount] could not read the search: {e.Message}"); }
@@ -125,12 +147,15 @@ internal static class LobbyCount
             if (!Matchmaking.Active || found == null) return;
 
             int lobbies = 0, players = 0;
+            _hosts.Clear();
             for (int i = 0; i < found.Count; i++)
             {
+                SeeNewer(found[i]);
                 if (!Matchmaking.Seatable(found[i])) continue;
                 lobbies++;
                 players += Members(found[i]);
             }
+            RecordNewer();
             Record(lobbies, players, "from the lobby list");
         }
         catch (Exception e) { Plugin.Log.LogWarning($"[lobbycount] could not count the list: {e.Message}"); }
@@ -144,6 +169,42 @@ internal static class LobbyCount
                 CultureInfo.InvariantCulture, out int said))
             members = said;
         return Math.Max(members, 0);
+    }
+
+    /// <summary>
+    /// A lobby whose host shows a newer version, kept as that version and the host's id only.
+    /// Steam names a lobby's owner only to its members, so for the search's lobbies the id is the
+    /// one the lobby itself carries (HostAddress, which the game sets to its host's Steam id when
+    /// it makes the lobby): the best key there is short of joining. Two copies on one account count
+    /// once. The limit: that id is the lobby's own word, so a person with two accounts, or a copy
+    /// that writes another id there, counts twice. Harmless: the hint only nags, and no text from
+    /// a lobby is ever shown.
+    /// </summary>
+    private static void SeeNewer(CSteamID id)
+    {
+        var theirs = Matchmaking.StrictVersion(SteamMatchmaking.GetLobbyData(id, VersionCheck.Key));
+        if (theirs == null || theirs <= Mine) return;
+
+        ulong host = SteamMatchmaking.GetLobbyOwner(id).m_SteamID;
+        if (host == 0 && !ulong.TryParse(SteamMatchmaking.GetLobbyData(id, "HostAddress"), NumberStyles.None,
+                CultureInfo.InvariantCulture, out host)) return;
+        if (host == 0) return;
+
+        if (!_hosts.TryGetValue(theirs, out var hosts)) _hosts[theirs] = hosts = new HashSet<ulong>();
+        hosts.Add(host);
+    }
+
+    /// <summary>The newest version at least two different hosts showed: one lobby alone never raises the hint.</summary>
+    private static void RecordNewer()
+    {
+        Version best = null;
+        foreach (var seen in _hosts)
+            if (seen.Value.Count >= 2 && (best == null || seen.Key > best)) best = seen.Key;
+        _hosts.Clear();
+
+        if (best != _newer)
+            Plugin.Log.LogInfo(best != null ? $"[lobbycount] tables on v{best} are open, newer than this copy" : "[lobbycount] no newer tables open now");
+        _newer = best;
     }
 
     private static void Record(int lobbies, int players, string how)
@@ -213,7 +274,7 @@ internal static class LobbyCount
         var story = Allowed() ? ButtonAtMenu(out canvas) : null;
         if (story == null)
         {
-            Hide();
+            HideAll();
             _menuSince = -1f;
             return;
         }
@@ -281,6 +342,8 @@ internal static class LobbyCount
 
     private static void Show(Transform story, float now)
     {
+        ShowNewer(story, now);
+
         bool pretend = PretendLobbies >= 0 && Dev.Enabled;
         int lobbies = pretend ? PretendLobbies : _lobbies;
         int players = pretend ? PretendPlayers : _players;
@@ -308,6 +371,44 @@ internal static class LobbyCount
         if (!line.gameObject.activeSelf) line.gameObject.SetActive(true);
     }
 
+    /// <summary>The pool hint, one line under the count, in the same place whether the count shows or not.</summary>
+    private static void ShowNewer(Transform story, float now)
+    {
+        bool pretend = PretendNewer != null && Dev.Enabled;
+        var newer = pretend ? Matchmaking.StrictVersion(PretendNewer) : _newer;
+        bool fresh = pretend || (_countedAt >= 0f && now - _countedAt < FreshFor);
+        if (newer == null || !fresh)
+        {
+            if (_hint != null && _hint.gameObject.activeSelf) _hint.gameObject.SetActive(false);
+            return;
+        }
+
+        if (_hint == null || _hintOn != story.Pointer)
+        {
+            _hint = MakeLine(story, "LB8P_PoolHint", HintSize);
+            _hintOn = story.Pointer;
+            if (_hint == null) return;
+            var quiet = ModCanvas.Gold;
+            quiet.a = 0.8f;
+            _hint.color = quiet;
+        }
+
+#if NEXUS
+        string words = LiarsBar8P.Words.F(NewerNexusWords, newer.ToString(3));
+#else
+        string words = LiarsBar8P.Words.F(NewerWords, newer.ToString(3));
+#endif
+        if (_hint.text != words) _hint.text = words;
+
+        var button = story.GetComponent<TextMeshProUGUI>();
+        float after = button != null ? button.preferredWidth : 0f;
+        var box = _hint.rectTransform;
+        box.anchoredPosition = new Vector2(after + Gap, -(Size + HintSize) * 0.6f);
+        box.sizeDelta = new Vector2(_hint.GetPreferredValues(words).x + 4f, HintSize * 2f);
+
+        if (!_hint.gameObject.activeSelf) _hint.gameObject.SetActive(true);
+    }
+
     private static string Words(TMP_Text line, int lobbies, int players)
     {
         string open = LiarsBar8P.Words.N(LobbyOne, LobbyMany, lobbies, Plugin.TagName);
@@ -326,17 +427,26 @@ internal static class LobbyCount
     {
         if (_line != null && _lineOn == story.Pointer) return _line;
 
+        var text = MakeLine(story, "LB8P_LobbyCount", Size);
+        if (text == null) return null;
+        _line = text;
+        _lineOn = story.Pointer;
+        return text;
+    }
+
+    private static TextMeshProUGUI MakeLine(Transform story, string name, float size)
+    {
         var like = story.GetComponent<TextMeshProUGUI>();
         if (like == null) return null;
 
-        var go = new GameObject("LB8P_LobbyCount") { layer = story.gameObject.layer };
+        var go = new GameObject(name) { layer = story.gameObject.layer };
         var box = go.AddComponent<RectTransform>();
         box.SetParent(story, false);
         box.anchorMin = box.anchorMax = box.pivot = new Vector2(0f, 0.5f);
 
         var text = go.AddComponent<TextMeshProUGUI>();
         text.font = like.font;
-        text.fontSize = Size;
+        text.fontSize = size;
         text.color = ModCanvas.Gold;
         text.alignment = TextAlignmentOptions.MidlineLeft;
         text.enableWordWrapping = false;
@@ -344,13 +454,18 @@ internal static class LobbyCount
         text.raycastTarget = false;
 
         go.SetActive(false);
-        _line = text;
-        _lineOn = story.Pointer;
         return text;
     }
 
     private static void Hide()
     {
         if (_line != null && _line.gameObject.activeSelf) _line.gameObject.SetActive(false);
+    }
+
+    /// <summary>Away from the menu: the count and the hint both go.</summary>
+    private static void HideAll()
+    {
+        Hide();
+        if (_hint != null && _hint.gameObject.activeSelf) _hint.gameObject.SetActive(false);
     }
 }

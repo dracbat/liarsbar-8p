@@ -141,6 +141,49 @@ if (Get-Process -Name "Liar's Bar" -ErrorAction SilentlyContinue) {
     exit 1
 }
 
+# Easy Anti-Cheat in the game: the mod would only switch itself off at every start, and an
+# anti-cheat may take any change to a game for cheating. So nothing is installed. These are the
+# signs the mod itself looks for (EacTripwire.cs). Epic's own pieces are not: its library, which
+# every copy of the game has today, and its bootstrapper, which games ship without Easy Anti-Cheat.
+$eac = @()
+if (Test-Path -LiteralPath (Join-Path $game 'EasyAntiCheat') -PathType Container) { $eac += 'EasyAntiCheat' }
+foreach ($f in @('start_protected_game.exe', 'EasyAntiCheat_EOS_Setup.exe')) {
+    if (Test-Path -LiteralPath (Join-Path $game $f) -PathType Leaf) { $eac += $f }
+}
+foreach ($f in @(Get-ChildItem -LiteralPath $game -Filter 'EasyAntiCheat*' -File -ErrorAction SilentlyContinue)) {
+    if ($eac -notcontains $f.Name) { $eac += $f.Name }
+}
+if ($eac.Count -gt 0) {
+    Say ""
+    Bad "Easy Anti-Cheat is now part of Liar's Bar ($($eac -join ', '))."
+    Say "  This mod does not install into a game with Easy Anti-Cheat, so nothing is flagged." Gray
+    Say "  Nothing was changed. Watch the mod's page for news." Gray
+    exit 1
+}
+
+# Vortex, Nexus Mods' mod manager, manages this game: it put the mod and BepInEx here itself,
+# and lists every file it put in a vortex.deployment*.json beside them. Changed behind its back,
+# the files and its lists would disagree, so the mod is installed, updated and removed in Vortex.
+# Vortex removes those lists once it has nothing deployed here (Purge). Uninstalled without a
+# Purge, it leaves them behind, so the message names them for a player done with Vortex to delete.
+$vortexManifests = @()
+foreach ($sub in @('', 'BepInEx', 'BepInEx\plugins', 'BepInEx\patchers')) {
+    $dir = if ($sub) { Join-Path $game $sub } else { $game }
+    if (Test-Path -LiteralPath $dir -PathType Container) {
+        $vortexManifests += @(Get-ChildItem -LiteralPath $dir -Filter 'vortex.deployment*.json' -File -Force -ErrorAction SilentlyContinue)
+    }
+}
+if ($vortexManifests.Count -gt 0) {
+    Say ""
+    Bad "Vortex manages the mods in this copy of Liar's Bar."
+    Say "  Install and update Fully Loaded with Vortex instead: Mod Manager Download on its" Gray
+    Say "  Nexus Mods page. To install by hand again, remove it in Vortex and Purge first." Gray
+    Say "  No longer using Vortex for this game? Delete these files, then run this again:" Gray
+    foreach ($m in $vortexManifests) { Say "    $($m.FullName)" Gray }
+    Say "  Nothing was changed." Gray
+    exit 1
+}
+
 # A stale plugin or leftover config has broken sessions before: an old setting
 # survived an update and silently disabled a fix. Every install now starts from a
 # clean slate for this mod's own files. BepInEx's generated interop folder is left
@@ -317,7 +360,8 @@ Say "=================================================" Green
 Say ""
 Say "NEXT:" Cyan
 Say "  1. Launch Liar's Bar."
-Say "  2. Check the top of the screen - it must read $tag."
+Say "  2. Check the bottom left of the main menu - beside the game's own version"
+Say "     it must read $tag."
 Say "     Everyone playing together must show the same version."
 Say ""
 Say "  The first launch after installing can take a few minutes." Gray

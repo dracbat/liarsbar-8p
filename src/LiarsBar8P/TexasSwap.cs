@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -40,6 +42,9 @@ namespace LiarsBar8P;
 /// The one exception is a copy watching through seat cameras (<see cref="SeatCams"/>, which are
 /// only added above four): it goes on hiding the cards, and the host its table cards, if the
 /// table shrinks to four, since a seat camera is close enough to read the game's own reveal.
+/// And a bot's seat, on the host, at any size: the host runs a bot's deal as its own copy would,
+/// so it holds the bot's real cards, and it covers them, the two in front of the seat included,
+/// until the showdown.
 /// </summary>
 internal static class TexasSwap
 {
@@ -117,6 +122,13 @@ internal static class TexasSwap
         internal bool Owned;
         internal bool OwnedForGood;
 
+        /// <summary>
+        /// On the host, a bot's seat: its cards are covered at a table of any size, and the two in
+        /// front of it as well, until the showdown. The host runs the seat's deal as its own copy
+        /// would, so it holds the seat's real faces, and nobody is meant to see them.
+        /// </summary>
+        internal bool Bot;
+
         /// <summary>Its cards have been read at least once (<see cref="Describe"/>).</summary>
         internal bool CardsRead;
 
@@ -175,6 +187,26 @@ internal static class TexasSwap
     /// what this machine draws; the server's guards still go by <see cref="_bigger"/>.
     /// </summary>
     internal static bool Hiding => _bigger || SeatCams.Added > 0;
+
+    /// <summary>
+    /// Whether a bot's cards at Liar's Poker are kept off the host's screen. The host plays a bot's
+    /// deal and swaps as the bot's own copy would (<see cref="BotSeats"/>), so its copy paints the
+    /// bot's real faces, and only this class covers them again: its patches went on and every part of
+    /// it compiled at load (<see cref="Compiles"/>), and none of it has failed since. Without it no bot
+    /// sits at a Liar's Poker table (<see cref="BotManager.Unwelcome(CustomNetworkManager.GameMode, int)"/>).
+    /// </summary>
+    internal static bool BotCover => CoverOn && !_coverBroke;
+
+    /// <summary>Set at load (<see cref="Plugin"/>): the patches on, and every part compiled.</summary>
+    internal static bool CoverOn { get; set; }
+
+    /// <summary>The load's name for that check, which the developer test switch can fail on purpose.</summary>
+    internal const string CoverLabel = "bots: a bot's cards at Liar's Poker kept off the host's screen";
+
+    private static bool _coverBroke;
+
+    /// <summary>A bot's table cards are covered from now on, even at the showdown: the game could not be asked.</summary>
+    private static bool _turnedUnknown;
 
     /// <summary>Server only: when each seat was first seen marked mid-swap after it should have ended.</summary>
     private static readonly Dictionary<IntPtr, float> _stuckSince = new();
@@ -288,18 +320,20 @@ internal static class TexasSwap
     {
         __state = null;
         try { __state = TableFacesToKeep(__instance); }
-        catch { }
+        catch (Exception e) { CoverBroke("reading the table cards before a swap", e); }
     }
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(TexasGamePlay), nameof(TexasGamePlay.UserCode_SwitchCmd__Int32__Int32))]
     private static void AfterSwitch(TexasGamePlay __instance, int card, int selectedCard, Material[] __state)
     {
+        // Apart from the check below, so that a failure there never costs the cover.
+        try { if (__state != null) PutTableFacesBack(__instance, __state); }
+        catch (Exception e) { CoverBroke("putting the table cards back after a swap", e); }
+
         try
         {
             if (__instance == null || !Mirror.NetworkServer.active) return;
-            if (__state != null) PutTableFacesBack(__instance, __state);
-
             if (!Bigger(Manager.Instance)) return;
             if (__instance.Switched || !__instance.isSwitching) return;
 
@@ -507,7 +541,10 @@ internal static class TexasSwap
 
     /// <summary>
     /// On the host, for seats it does not own, the table cards in front of each seat are kept as
-    /// every other machine shows them, through the deal and every swap, until the showdown.
+    /// every other machine shows them, through the deal and every swap, until the showdown. A bot's
+    /// seat is one of those: its deal runs on the host as its own copy would (<see cref="BotSeats"/>),
+    /// with the seat counted as owned for that moment, and its table cards are kept all the same, at
+    /// a table of any size.
     /// </summary>
     [HarmonyPrefix]
     [HarmonyPatch(typeof(TexasGamePlay), nameof(TexasGamePlay.UserCode_SetCardsCmd))]
@@ -515,7 +552,7 @@ internal static class TexasSwap
     {
         __state = null;
         try { __state = TableFacesToKeep(__instance); }
-        catch { }
+        catch (Exception e) { CoverBroke("reading the table cards before a deal", e); }
     }
 
     [HarmonyPostfix]
@@ -523,13 +560,15 @@ internal static class TexasSwap
     private static void AfterDeal(TexasGamePlay __instance, Material[] __state)
     {
         try { if (__state != null) PutTableFacesBack(__instance, __state); }
-        catch (Exception e) { Plugin.Log.LogError($"[texasswap] table card check failed: {e.Message}"); }
+        catch (Exception e) { CoverBroke("putting the table cards back after a deal", e); }
     }
 
     private static Material[] TableFacesToKeep(TexasGamePlay tg)
     {
-        if (tg == null || !Mirror.NetworkServer.active || tg.isOwned) return null;
-        if (!Bigger(Manager.Instance) && SeatCams.Added == 0) return null;
+        if (tg == null || !Mirror.NetworkServer.active) return null;
+        bool bot = BotSeats.Is(tg);
+        if (tg.isOwned && !bot) return null;
+        if (!Bigger(Manager.Instance) && SeatCams.Added == 0 && !bot) return null;
 
         var masa = tg.CardsMasa;
         if (masa == null || masa.Count == 0) return null;
@@ -568,7 +607,7 @@ internal static class TexasSwap
         {
             _nextRefresh = Time.time + RefreshEvery;
             try { Refresh(); }
-            catch (Exception e) { Live = false; Failed("reading the table", e); }
+            catch (Exception e) { Live = false; CoverBroke("reading the table", e); }
         }
 
         if (Live && _bigger && Mirror.NetworkServer.active)
@@ -691,11 +730,12 @@ internal static class TexasSwap
         // The seats in the scene are a seated count of their own, needing no SyncVar.
         _bigger = Math.Max(count, _seats.Count) > Limits.VanillaPlayers || TestAtAnySize;
 
-        bool cards = Hiding || Fair.TestsAllowed;
+        bool cards = Hiding || Fair.TestsAllowed || BotSeats.Any;
         for (int i = 0; i < _seats.Count; i++)
         {
             var s = _seats[i];
             ReadOwner(s);
+            s.Bot = Mirror.NetworkServer.active && BotSeats.Is(s.Tg);
             if (Alive(s.Stats)) s.Slot = s.Stats.Slot;
 
             // Read on every search, the first time they are needed, and - for a seat whose
@@ -869,20 +909,29 @@ internal static class TexasSwap
     /// </summary>
     internal static void Enforce()
     {
-        if (!Hiding) return;
+        bool hiding = Hiding;
+        if (!hiding && !BotSeats.Any) return;
         var blur = _blur;
         if (!Alive(blur)) return;
         IntPtr blurAt = blur.Pointer;
+        int showdown = -1;   // asked at the first bot's seat, once a frame
 
         for (int s = 0; s < _seats.Count; s++)
         {
             var seat = _seats[s];
-            if (seat.Owned) continue;
+            if (seat.Owned || (!hiding && !seat.Bot)) continue;
             var tg = seat.Tg;
             if (!Alive(tg)) continue;
 
             var hand = seat.Hand;
             for (int i = 0; i < hand.Length; i++) Paint(hand[i], blur, blurAt);
+
+            // A bot's two cards in front of it, until the showdown turns them over for everybody.
+            if (seat.Bot && !TurnedOver(tg, ref showdown))
+            {
+                var table = seat.Table;
+                for (int i = 0; i < table.Length; i++) Paint(table[i], blur, blurAt);
+            }
 
             var held = seat.Held;
             if (!Alive(held)) continue;
@@ -893,6 +942,44 @@ internal static class TexasSwap
             if (Alive(face)) Paint(held, face, face.Pointer);
             else Paint(held, blur, blurAt);
         }
+    }
+
+    /// <summary>
+    /// Whether a bot's table cards are turned over for everybody: the showdown, or the game's own
+    /// reveal of the seat. What it reads is asked in a method of its own inside a try, because a field a
+    /// game update renamed fails the method that names it as that is compiled: that costs only this,
+    /// the bot's cards then staying covered on this machine, said once, and never the cover of anybody
+    /// else's above.
+    /// </summary>
+    private static bool TurnedOver(TexasGamePlay tg, ref int showdown)
+    {
+        if (_turnedUnknown) return false;
+        try { return TurnedOverNow(tg, ref showdown); }
+        catch (Exception e)
+        {
+            _turnedUnknown = true;
+            Plugin.Log.LogWarning($"[texasswap] cannot tell when a bot's table cards are turned over ({e.Message}) - " +
+                                  "they stay covered on this machine");
+            return false;
+        }
+    }
+
+    private static bool TurnedOverNow(TexasGamePlay tg, ref int showdown)
+    {
+        if (showdown < 0) showdown = Showdown() ? 1 : 0;
+        return showdown == 1 || tg.Reveal;
+    }
+
+    /// <summary>Whether the showdown is on, when every seat still in has its cards turned over.</summary>
+    private static bool Showdown()
+    {
+        try
+        {
+            var m = Manager.Instance;
+            var t = m != null ? m.TexasGame : null;
+            return t != null && t.ShowdownActive;
+        }
+        catch { return false; }
     }
 
     /// <summary>Put <paramref name="want"/> on a card unless it is already there.</summary>
@@ -909,6 +996,55 @@ internal static class TexasSwap
     internal static void Failed(string what, Exception e)
     {
         if (_failures++ < 5) Plugin.Log.LogError($"[texasswap] {what} failed: {e.Message}");
+    }
+
+    /// <summary>
+    /// A part of the cover failed: said with the class's other failures, and from now on no bot sits at
+    /// a Liar's Poker table. Bots seated now are off until the game restarts as well, as after a move
+    /// that failed (<see cref="BotTurnGuard"/>). Told again every time it fails; acts once.
+    /// </summary>
+    internal static void CoverBroke(string what, Exception e)
+    {
+        Failed(what, e);
+        if (_coverBroke) return;
+        _coverBroke = true;
+        Plugin.Log.LogWarning("[texasswap] no bots at Liar's Poker until the game restarts: their cards could not be kept covered");
+        if (BotSeats.Any) BotTurnGuard.Trip($"a bot's cards at Liar's Poker could not be kept covered ({what})");
+    }
+
+    /// <summary>
+    /// At load: every method here compiles against this version of the game, and the two it asks of
+    /// the rest of the mod on its way, which table it is and whose a seat is. A member a game update
+    /// renamed fails the method that names it as that is compiled, and a method is compiled the first
+    /// time it runs: for most of these, at a Liar's Poker table's first deal, after the faces they are
+    /// there to cover have been painted. So each is compiled now, and a bot sits at that table only if
+    /// every one of them was.
+    /// </summary>
+    internal static bool Compiles()
+    {
+        if (FeatureHealth.FailsOnPurpose(Feature.None, CoverLabel))
+        {
+            Plugin.Log.LogError($"[texasswap] cover check failed on purpose for a developer test (LIARSBAR8P_FAIL)");
+            return false;
+        }
+        const BindingFlags all = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public |
+                                 BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        var methods = new List<MethodInfo>(typeof(TexasSwap).GetMethods(all));
+        methods.AddRange(typeof(TexasCardGuard).GetMethods(all));
+        methods.Add(((Func<TableHand.Kind>)TableHand.Playing).Method);
+        methods.Add(((Func<Mirror.NetworkBehaviour, bool>)BotSeats.Is).Method);
+        foreach (var method in methods)
+        {
+            if (method.IsAbstract || method.ContainsGenericParameters) continue;
+            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError($"[texasswap] {method.DeclaringType?.Name}.{method.Name} does not compile against this " +
+                                    $"version of the game: {e.GetType().Name}: {e.Message}");
+                return false;
+            }
+        }
+        return true;
     }
 
     // ===================================================== developer: watch for real faces
@@ -1175,7 +1311,7 @@ internal sealed class TexasCardGuard : MonoBehaviour
         if (!TexasSwap.Live) return;
 
         try { TexasSwap.Enforce(); }
-        catch (Exception e) { TexasSwap.Failed("hiding other seats' cards", e); }
+        catch (Exception e) { TexasSwap.CoverBroke("hiding other seats' cards", e); }
 
         if (!Fair.TestsAllowed) return;
         try { TexasSwap.Watchful(); }

@@ -188,6 +188,7 @@ internal static class MatchStats
                    : nm.isVelvetRoom ? "not a table"
                    : MigratedOnce() || m.migrated ? "a migrated table"
                    : !Table.Modded ? "not a modded table"
+                   : !FeatureHealth.AtTable(Feature.Awards) ? "awards are off on a copy at this table"
                    : null;
 
         Live = why == null;
@@ -462,7 +463,7 @@ internal static class MatchStats
         [HarmonyPatch(typeof(Manager), nameof(Manager.StartGame))]
         private static void Started(Manager __instance)
         {
-            try { if (NetworkServer.active) Begin(__instance); }
+            try { if (NetworkServer.active && !ArenaGuard.InArena) Begin(__instance); }
             catch (Exception e) { Live = false; Fail("the start of the match", e); }
         }
 
@@ -474,7 +475,8 @@ internal static class MatchStats
         [HarmonyPatch(typeof(Manager), nameof(Manager.EndGameRpc))]
         private static void Ending(Manager __instance)
         {
-            try { Finish(__instance); }
+            // The Arena's end screen is the game's own: no awards over it.
+            try { if (!ArenaGuard.InArena) Finish(__instance); }
             catch (Exception e) { Fail("the end of the match", e); }
         }
 

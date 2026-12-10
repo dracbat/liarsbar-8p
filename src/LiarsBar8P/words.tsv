@@ -60,7 +60,7 @@ Type or paste a lobby ID first	Önce bir lobi kimliği yaz ya da yapıştır	С�
 That is not a lobby ID\nIt is the number after LOBBY ID in a lobby	Bu bir lobi kimliği değil\nLobide LOBBY ID yanındaki sayıdır	Это не ID лобби\nЭто число после LOBBY ID в лобби	这不是大厅 ID\n它是大厅中 LOBBY ID 后面的数字
 (Copied)	(Kopyalandı)	(Скопировано)	(已复制)
 #
-# The lobby: house rules, the wardrobe, blocking, bots
+# The lobby: house rules, blocking, bots
 HOUSE RULES	MASA KURALLARI	ПРАВИЛА СТОЛА	房规
 The game's own rules	Oyunun kendi kuralları	Обычные правила игры	游戏原版规则
 No house rules for this table	Bu masa için kural yok	Для этого стола правил нет	此桌没有房规
@@ -76,7 +76,6 @@ every hand starts on 1 bullet	her el 1 mermiyle başlar	каждая разда�
 no Coward's Fold	korkak çekilmesi yok	без трусливого паса	不能懦夫弃牌
 every round starts on 2 points	her tur 2 puanla başlar	каждый раунд с 2 очков	每轮从 2 分开始
 the dead spin spares 1 in 7	ölü çevirme 7'de 1 bağışlar	мёртвый спин щадит 1 из 7	死亡旋转有 1/7 的几率放过你
-WARDROBE	GARDIROP	ГАРДЕРОБ	衣柜
 Click the cross again to block {0}	Engellemek için çarpıya tekrar tıkla: {0}	Нажми на крестик ещё раз, чтобы заблокировать: {0}	再次点击叉号以屏蔽 {0}
 Blocked {0}. You won't see their lobbies, and they can't join yours	Engellendi: {0}. Lobilerini görmeyeceksin, o da seninkine katılamayacak	Заблокирован: {0}. Ты не увидишь его лобби, а он не сможет войти в твоё	已屏蔽 {0}. 你不会看到他的大厅, 他也无法加入你的大厅
 Unblocked {0}	Engel kaldırıldı: {0}	Разблокирован: {0}	已解除屏蔽 {0}
@@ -187,13 +186,8 @@ ROYAL FLUSH	ROYAL FLOŞ	РОЯЛ-ФЛЕШ	皇家同花顺
 # The released Liar's Poker on the Poker tab's plate, in the wording of the game's own loading tips,
 # not machine made: they say ЛЖЕЦ-ПОКЕР and 骗子扑克, and Turkish keeps the English name there, as for Liar's Deck and Dice.
 LIAR'S POKER	LIAR'S POKER	ЛЖЕЦ-ПОКЕР	骗子扑克
-TWO-CARD POKER	İKİ KARTLI POKER	ПОКЕР НА ДВЕ КАРТЫ	双牌扑克
+# The house rules row at a table that takes no rules
 This table always plays CLASSIC	Bu masada her zaman CLASSIC oynanır	За этим столом всегда CLASSIC	此桌始终为 CLASSIC
-Two cards each, from a deck of 21: two Aces, two Kings, two Queens, two Fives, four Fours, four Threes, four Twos and a Joker.	Herkese 21 kartlık desteden iki kart: iki As, iki Papaz, iki Kız, iki Beşli, dört Dörtlü, dört Üçlü, dört İkili ve bir Joker.	Каждому две карты из колоды в 21 карту: два туза, два короля, две дамы, две пятёрки, четыре четвёрки, четыре тройки, четыре двойки и джокер.	每人两张牌, 牌堆共 21 张: 两张 A, 两张 K, 两张 Q, 两张 5, 四张 4, 四张 3, 四张 2 和一张小丑牌.
-Ace 12, King 7, Queen 6, the rest their number. Your hand is its two cards added up. A pair counts its value squared, so two Aces make 144, and the Joker pairs with any card.	As 12, Papaz 7, Kız 6, diğerleri üzerindeki sayı kadar. Elin, iki kartının toplamıdır. Çift, değerinin karesi sayılır: iki As 144 eder ve Joker her kartla çift olur.	Туз 12, король 7, дама 6, остальные по своему числу. Рука стоит сумму двух её карт. Пара стоит квадрат своего значения: два туза дают 144, а джокер составляет пару с любой картой.	A 12, K 7, Q 6, 其余按牌面数字. 手牌分数为两张牌之和. 对子按点数的平方计算, 两张 A 为 144, 小丑牌可与任意牌组成对子.
-Your turn: E swaps a card for one from the deck, the old one face up. F passes, once a round. From the second lap, C challenges: show one card and stake your hand.	Sıran gelince: E bir kartını desteden biriyle değiştirir, eskisi açık kalır. F pas geçer, her elde bir kez. İkinci turdan itibaren C meydan okur: bir kart gösterir, elini ortaya koyarsın.	Твой ход: E меняет карту на карту из колоды, старая ложится лицом вверх. F - пас, раз за раунд. Со второго круга C - вызов: покажи одну карту и поставь свою руку.	轮到你时: E 用牌堆中的一张牌换掉一张手牌, 旧牌正面朝上. F 过牌, 每轮一次. 从第二圈起, C 发起挑战: 亮出一张牌, 以整手牌作赌注.
-The player before you answers. X calls it a lie: both hands show, the higher wins, the challenger on a tie. C challenges too. Once two have challenged, S shows all their hands: the highest wins.	Senden önceki oyuncu cevap verir. X yalan der: iki el açılır, yüksek olan kazanır, eşitlikte meydan okuyan. C de meydan okur. İki kişi meydan okuyunca S tüm elleri açar: en yüksek kazanır.	Отвечает игрок перед тобой. X - назвать ложью: обе руки открываются, побеждает старшая, при равенстве - бросивший вызов. C - тоже вызов. Когда вызов бросили двое, S открывает все их руки: побеждает старшая.	由你前一位玩家回应. X 称其撒谎: 双方亮牌, 大者胜, 平局算挑战者胜. C 也发起挑战. 两人挑战后, S 亮出所有挑战者的手牌: 最大者胜.
-The winner aims the shotgun with A and D, and it fires when time runs out: three of its six shells are live. Two left, C faces off. Hold Space to see your cards, Tab for every hand's worth.	Kazanan pompalıyı A ve D ile yöneltir, süre dolunca ateş eder: altı fişeğinden üçü doludur. İki kişi kalınca C ile düello. Kartlarını görmek için Boşluk'u basılı tut, el değerleri için Tab.	Победитель наводит дробовик клавишами A и D, выстрел - когда время выйдет: из шести патронов три боевых. Двое остались - C, дуэль. Держи Пробел, чтобы видеть карты, Tab - ценность рук.	胜者用 A 和 D 瞄准霰弹枪, 时间到即开枪: 六发子弹中有三发实弹. 只剩两人时 C 对决. 按住空格键看牌, Tab 查看各手牌分数.
 # Fair play: a player leaving a table whose rules were broken, and the host's note for a match without hidden hands
 A player at this table lived through {0} pulls of a six-chamber revolver.	Bu masadaki bir oyuncu altı hazneli bir tabancanın tetiğini {0} kez çekip hayatta kaldı.	Игрок за этим столом остался жив после нажатий на спуск шестизарядного револьвера: {0}.	这张牌桌上有一名玩家扣了 {0} 次六发左轮的扳机, 却还活着.
 A player who was out came back into this match.	Elenmiş bir oyuncu bu maça geri döndü.	Выбывший игрок вернулся в этот матч.	一名已出局的玩家又回到了这场比赛.
@@ -211,3 +205,67 @@ TURN OFF? CLICK AGAIN	KAPATILSIN MI? TEKRAR TIKLA	ВЫКЛЮЧИТЬ? НАЖМИ
 TURN ON? CLICK AGAIN	AÇILSIN MI? TEKRAR TIKLA	ВКЛЮЧИТЬ? НАЖМИ ЕЩЁ РАЗ	开启? 再次点击
 RESTARTING...	YENİDEN BAŞLATILIYOR...	ПЕРЕЗАПУСК...	正在重启...
 RESTART THE GAME TO FINISH	BİTİRMEK İÇİN OYUNU YENİDEN BAŞLAT	ПЕРЕЗАПУСТИ ИГРУ, ЧТОБЫ ЗАВЕРШИТЬ	请重启游戏以完成
+#
+# Feature health: the main menu's line when a part of the mod did not load on this game version
+FULLY LOADED: {0} features are off on this game version: {1}	FULLY LOADED: bu oyun sürümünde {0} özellik kapalı: {1}	FULLY LOADED: в этой версии игры отключена {0} функция: {1}|FULLY LOADED: в этой версии игры отключены {0} функции: {1}|FULLY LOADED: в этой версии игры отключено {0} функций: {1}	FULLY LOADED: 此游戏版本中有 {0} 项功能已关闭: {1}
+{0} (in part)	{0} (kısmen)	{0} (частично)	{0} (部分)
+and {0} more	ve {0} tane daha	и ещё {0}	以及另外 {0} 项
+tables above four	dörtten fazla kişilik masalar	столы больше чем на четверых	四人以上的牌桌
+the ranked block	dereceli engeli	запрет рейтинговых игр	排位赛屏蔽
+the update check	güncelleme denetimi	проверка обновлений	更新检查
+the version tag	sürüm etiketi	метка версии	版本标签
+the version check	sürüm denetimi	проверка версии	版本检查
+the lobby list	lobi listesi	список лобби	大厅列表
+Quick Join	Hızlı Eşleşme	Быстрый матч	快速加入
+the lobby ID box	lobi kimliği kutusu	поле ID лобби	大厅ID输入框
+bots	botlar	боты	机器人
+house rules	masa kuralları	правила стола	房规
+awards	ödüller	награды	奖项
+the Tab board	Tab tablosu	таблица на Tab	Tab 总览
+seat cameras	koltuk kameraları	камеры мест	座位视角
+aiming help	nişan yardımı	помощь в прицеливании	瞄准提示
+emotes	ifadeler	эмоции	表情动作
+the block list	engel listesi	список блокировки	屏蔽列表
+auto-ready	otomatik hazır	автоготовность	自动准备
+hidden cards and bullets	gizli kartlar ve mermiler	скрытые карты и пули	隐藏手牌和子弹
+fair play checks	adil oyun denetimleri	проверки честной игры	公平游戏检查
+big-table fixes	büyük masa düzeltmeleri	исправления для больших столов	大牌桌修复
+ultrawide screens	ultra geniş ekranlar	сверхширокие экраны	超宽屏
+This lobby seats {0}\nOn this game version FULLY LOADED holds tables to four	Bu lobide {0} koltuk var\nBu oyun sürümünde FULLY LOADED masaları dört kişide tutuyor	В этом лобби мест: {0}\nВ этой версии игры FULLY LOADED ограничивает столы четырьмя игроками	该大厅有 {0} 个座位\n在此游戏版本中 FULLY LOADED 将牌桌限制为四人
+#
+# Easy Anti-Cheat in the game: the main menu's line while the mod has switched itself off
+Easy Anti-Cheat is now part of Liar's Bar.\nFULLY LOADED has switched itself off so nothing is flagged. Watch the mod's page for news.	Easy Anti-Cheat artık Liar's Bar'ın bir parçası.\nHiçbir şey işaretlenmesin diye FULLY LOADED kendini kapattı. Haberler için modun sayfasını takip et.	Easy Anti-Cheat теперь часть Liar's Bar.\nFULLY LOADED выключился сам, чтобы ничего не было отмечено. Следи за новостями на странице мода.	Easy Anti-Cheat 现已成为 Liar's Bar 的一部分.\nFULLY LOADED 已自行关闭, 以免被标记. 请关注模组页面获取消息.
+#
+# The Arena's button, Liar's Roulette, on the main menu: the switch offers to turn the mod off for it
+Liar's Roulette runs on the developers' servers. Turn FULLY LOADED off to play it?	Liar's Roulette geliştiricilerin sunucularında oynanır. Oynamak için FULLY LOADED kapatılsın mı?	Liar's Roulette работает на серверах разработчиков. Выключить FULLY LOADED, чтобы сыграть?	Liar's Roulette 运行在开发者的服务器上. 要关闭 FULLY LOADED 来游玩吗?
+TURN OFF AND RESTART	KAPAT VE YENİDEN BAŞLAT	ВЫКЛЮЧИТЬ И ПЕРЕЗАПУСТИТЬ	关闭并重启
+#
+# Hosting with bots: the BOTS row on the game's own HOST GAME screen (in Chinese without a colon, as the game's own labels there), its line, and its name in the health line
+BOTS:	BOTLAR:	БОТЫ:	机器人
+Achievements don't count while a bot is at the table.	Masada bot varken başarımlar sayılmaz.	Пока за столом есть бот, достижения не засчитываются.	只要牌桌上有机器人, 成就就不会计入.
+hosting with bots	botlarla oyun kurma	игра с ботами	带机器人开局
+# The Tab board's titles for two Liar's Deck tables. Liar's Deck keeps its English name, as Liar's Roulette does above.
+LIAR'S DECK: DEVIL	LIAR'S DECK: ŞEYTAN	LIAR'S DECK: ДЬЯВОЛ	LIAR'S DECK: 恶魔
+LIAR'S DECK 2	LIAR'S DECK 2	LIAR'S DECK 2	LIAR'S DECK 2
+#
+# Quick Join found nobody: bots while you wait, and the count of bots on a lobby's row
+Nobody's here yet. Play with bots while you wait?   YES (Y / A)   NO (N / B)	Henüz kimse yok. Beklerken botlarla oynamak ister misin?   EVET (Y / A)   HAYIR (N / B)	Пока никого нет. Сыграть с ботами, пока ждёшь?   ДА (Y / A)   НЕТ (N / B)	还没有人来. 等待时和机器人一起玩吗?   是 (Y / A)   否 (N / B)
++{0} BOTS	+{0} BOT	+{0} БОТ|+{0} БОТА|+{0} БОТОВ	+{0} 机器人
+#
+# Inviting friends: COPY INVITE, the version a table runs, Update and come back, the pool hint
+COPY INVITE	DAVETİ KOPYALA	КОПИРОВАТЬ ПРИГЛАШЕНИЕ	复制邀请
+{0} v{1} table - JOIN WITH ID {2} - get the mod: {3}	{0} v{1} masası - JOIN WITH ID {2} - modu buradan al: {3}	Стол {0} v{1} - JOIN WITH ID {2} - мод здесь: {3}	{0} v{1} 牌桌 - JOIN WITH ID {2} - 获取模组: {3}
+This lobby runs mod v{0}\nYou have v{1}\nUpdate: the game offers it at the next start	Bu lobide mod v{0} var\nSende v{1} var\nGüncelle: oyun bir sonraki açılışta önerir	В этом лобби мод v{0}\nУ тебя v{1}\nОбновись: игра предложит это при следующем запуске	该大厅使用模组 v{0}\n你的是 v{1}\n请更新: 下次启动游戏时会提示
+This lobby runs mod v{0}\nYou have v{1}\nUpdate: get it from the Nexus page	Bu lobide mod v{0} var\nSende v{1} var\nGüncelle: Nexus sayfasından indir	В этом лобби мод v{0}\nУ тебя v{1}\nОбновись: скачай со страницы на Nexus	该大厅使用模组 v{0}\n你的是 v{1}\n请更新: 从 Nexus 页面下载
+This lobby runs mod v{0}\nYou have v{1}\nThe host needs to update	Bu lobide mod v{0} var\nSende v{1} var\nKurucunun güncellemesi gerekiyor	В этом лобби мод v{0}\nУ тебя v{1}\nХосту нужно обновиться	该大厅使用模组 v{0}\n你的是 v{1}\n房主需要更新
+{0} - UPDATE AND COME BACK	{0} - GÜNCELLE VE GERİ DÖN	{0} - ОБНОВИТЬСЯ И ВЕРНУТЬСЯ	{0} - 更新并返回
+That table runs v{0}. You have v{1}.\nEveryone at a table needs the same version.\nInstall it? The game restarts and takes you back to the table.	O masada v{0} var. Sende v{1} var.\nMasadaki herkesin aynı sürüme ihtiyacı var.\nKurulsun mu? Oyun yeniden başlar ve seni masaya geri götürür.	За тем столом v{0}. У тебя v{1}.\nУ всех за столом должна быть одна версия.\nУстановить? Игра перезапустится и вернёт тебя за стол.	那张牌桌使用 v{0}. 你的是 v{1}.\n同桌的每个人都需要相同的版本.\n要安装吗? 游戏会重启并带你回到牌桌.
+YES, UPDATE   (Y / A)	EVET, GÜNCELLE   (Y / A)	ДА, ОБНОВИТЬ   (Y / A)	是, 更新   (Y / A)
+Tables on v{0} are open: restart to update	v{0} masaları açık: güncellemek için yeniden başlat	Открыты столы на v{0}: перезапусти игру, чтобы обновиться	v{0} 的牌桌已开放: 重启游戏即可更新
+Tables on v{0} are open: get it from the Nexus page	v{0} masaları açık: Nexus sayfasından indir	Открыты столы на v{0}: скачай со страницы на Nexus	v{0} 的牌桌已开放: 从 Nexus 页面下载
+#
+# The Liar's Roulette preview (a prototype, off unless its setting is on): its button on the main menu, and what it reads once the official one is open
+LIAR'S ROULETTE (PREVIEW)	LIAR'S ROULETTE (ÖN İZLEME)	LIAR'S ROULETTE (ПРЕДПРОСМОТР)	LIAR'S ROULETTE (预览)
+LOADING...	YÜKLENİYOR...	ЗАГРУЗКА...	正在加载...
+NOT RIGHT NOW	ŞU AN OLMAZ	СЕЙЧАС НЕЛЬЗЯ	现在不行
+PLAY LIAR'S ROULETTE	LIAR'S ROULETTE OYNA	ИГРАТЬ В LIAR'S ROULETTE	玩 LIAR'S ROULETTE

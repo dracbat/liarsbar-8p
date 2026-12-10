@@ -290,6 +290,9 @@ internal static class BugReport
         sb.AppendLine();
         sb.AppendLine("-- this game --");
         Header(sb);
+        sb.AppendLine("-- what went on at load (feature health) --");
+        try { FeatureHealth.Write(sb); }
+        catch { sb.AppendLine("unknown"); }
         sb.AppendLine("-- recent log, oldest first, seconds since the game started --");
 
         Entry[] kept;
@@ -316,7 +319,8 @@ internal static class BugReport
     /// <summary>Plain facts about this copy, each read from the game or the mod, one guarded read at a time.</summary>
     private static void Header(StringBuilder sb)
     {
-        sb.AppendLine($"mod version: {Plugin.Version}    max players: {Read(() => Plugin.MaxPlayers.Value.ToString())}");
+        sb.AppendLine($"mod version: {Plugin.Version}    max players: {Read(() => Limits.Max.ToString())}" +
+                      (FeatureHealth.Clamped ? $" (held to {Limits.VanillaPlayers} this session; the config says {Read(() => Plugin.MaxPlayers.Value.ToString())})" : ""));
         sb.AppendLine($"game: {Read(() => Application.version)}    build: {Read(Build)}    " +
                       $"unity: {Read(() => Application.unityVersion)}    " +
                       $"bepinex: {Read(() => typeof(BepInEx.Paths).Assembly.GetName().Version.ToString())}");
@@ -330,6 +334,8 @@ internal static class BugReport
                       $"auto ready: {Read(() => Plugin.AutoReadyJoiners.Value.ToString())}    " +
                       $"developer mode: {(Dev.Enabled ? "on" : "off")}");
         sb.AppendLine($"patches failed: {_failedPatches}    errors this session: {_errors}");
+        sb.AppendLine($"achievement events held back while a bot sat at the table: {AchievementGate.Held}" +
+                      (AchievementGate.HeldForTest > 0 ? $"    held in a test copy: {AchievementGate.HeldForTest}" : ""));
     }
 
     private static string Read(Func<string> read)

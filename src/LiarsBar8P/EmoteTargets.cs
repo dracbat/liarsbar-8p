@@ -122,7 +122,7 @@ internal static class EmoteTargets
     private static void Peek(NetworkReader reader, ref int __state)
     {
         __state = -1;
-        if (reader == null) return;
+        if (reader == null || ArenaGuard.InArena) return;   // the Arena's gestures are the game's own
         int at = -1;
         try
         {
@@ -206,7 +206,7 @@ internal static class EmoteTargets
     {
         try
         {
-            if (direction < 1 || direction > 3) return;   // already a seat
+            if (direction < 1 || direction > 3 || ArenaGuard.InArena) return;   // already a seat, or the Arena
             if (!Ready() || !AimRing.Ring(__instance, out int me, out int n)) return;   // four or fewer
 
             int target = (me + OffsetFor(direction, n)) % n;
@@ -239,7 +239,7 @@ internal static class EmoteTargets
         try
         {
             int key = NumberKeyDown();
-            if (key == 0) return true;
+            if (key == 0 || ArenaGuard.InArena) return true;
             if (!Ready() || !AimRing.Who(__instance, out var m, out int me, out int n)) return true;   // four or fewer
             if (!Renumbered(n)) return true;   // past the number row: the game's own keys
             if (_numberedFor != n) return true;   // the panel shows the game's numbers, so the keys keep them
@@ -314,7 +314,7 @@ internal static class EmoteTargets
     [HarmonyPatch(typeof(CharController), nameof(CharController.Update))]
     private static void Cooldown(CharController __instance)
     {
-        if (!Table.Modded) return;
+        if (!Table.Modded || ArenaGuard.InArena) return;
 
         var setting = Plugin.EmoteCooldownSeconds;
         if (setting == null) return;

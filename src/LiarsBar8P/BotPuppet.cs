@@ -21,7 +21,10 @@ namespace LiarsBar8P;
 ///
 /// Also, once per seat, the animator is told to run whether or not the host's camera can see the
 /// seat: a seat behind the host still has to finish an animation the game waits for, a throw's
-/// among them.
+/// among them. At Liar's Poker and Liar's Slots every animator of the seat is, its machine's reels
+/// and its cards included: the end of a Slots spin and its dead spin are moments of animations the
+/// game waits for. At Liar's Slots every copy sets each seat's poses itself from what the server
+/// has made public, a bot's seat included, so nothing more is needed there.
 /// </summary>
 internal static class BotPuppet
 {
@@ -51,10 +54,13 @@ internal static class BotPuppet
                     anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                     seat.Animating = true;
                 }
+                if ((seat.Texas != null || seat.Spin != null) && Time.time - seat.AnimatorsAt >= PartsEvery)
+                    AllParts(seat, body);
 
                 if (seat.Dice != null) Dice(anim, seat.Player);
                 else if (seat.Deck != null) Deck(anim, seat);
                 else if (seat.Chaos != null) Chaos(anim, seat);
+                else if (seat.Texas != null) Texas(anim, seat);
 
                 if (seat.Player.Winner && !seat.Won)
                 {
@@ -67,6 +73,59 @@ internal static class BotPuppet
                 Plugin.Log.LogWarning($"[bot] seat {SlotOf(seat)}'s pose: {e.Message}");
             }
         }
+    }
+
+    /// <summary>How often a Liar's Poker or Liar's Slots seat's animators are looked for again.</summary>
+    private const float PartsEvery = 2f;
+
+    /// <summary>
+    /// Every animator of a Liar's Poker or Liar's Slots seat runs unseen: its cards, its machine and
+    /// its reels. Without it a bot's slot machine out of the host's sight never finished its spin,
+    /// whose end the game waits for.
+    /// </summary>
+    private static void AllParts(BotSeats.Seat seat, CharController body)
+    {
+        seat.AnimatorsAt = Time.time;
+        int n = 0;
+        foreach (var part in body.GetComponentsInChildren<Animator>(true))
+        {
+            if (part == null) continue;
+            n++;
+            if (part.cullingMode != AnimatorCullingMode.AlwaysAnimate) part.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        }
+        var machine = seat.Spin != null ? seat.Spin.slotMachine : null;
+        if (machine != null && !machine.transform.IsChildOf(body.transform))
+            foreach (var part in machine.GetComponentsInChildren<Animator>(true))
+            {
+                if (part == null) continue;
+                n++;
+                if (part.cullingMode != AnimatorCullingMode.AlwaysAnimate) part.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            }
+        if (n != seat.Animators)
+        {
+            Dev.Log("bot", $"seat {SlotOf(seat)}: {n} animator(s) run unseen (were {seat.Animators}){SpinEvents(seat, body)}");
+            seat.Animators = n;
+        }
+    }
+
+    /// <summary>For the developer's log: where the animation events of a Slots seat's spin sit, and whether they run unseen.</summary>
+    private static string SpinEvents(BotSeats.Seat seat, CharController body)
+    {
+        if (seat.Spin == null || !Dev.Enabled) return "";
+        try
+        {
+            int mine = 0, under = 0, awake = 0;
+            foreach (var e in UnityEngine.Object.FindObjectsOfType<SpinAnimEvent>())
+            {
+                if (e == null || e._spinGamePlay == null || e._spinGamePlay.Pointer != seat.Spin.Pointer) continue;
+                mine++;
+                if (e.transform.IsChildOf(body.transform)) under++;
+                var a = e.GetComponent<Animator>();
+                if (a != null && a.cullingMode == AnimatorCullingMode.AlwaysAnimate) awake++;
+            }
+            return $"; its spin's events: {mine}, {under} under the seat, {awake} running unseen";
+        }
+        catch (Exception e) { return $"; its spin's events: {e.Message}"; }
     }
 
     /// <summary>What the owner's copy of a dice seat sets: the pose at the reveal, out, and the win.</summary>
@@ -93,6 +152,17 @@ internal static class BotPuppet
         bool dead = seat.Player.Dead;
         anim.SetBool(Holding, seat.Deck.haveCards && !dead);
         anim.SetBool(Raised, seat.Looking && !dead);
+    }
+
+    /// <summary>
+    /// What the owner's copy of a Liar's Poker seat sets: its cards held while it has any, until it
+    /// is out or has won. The game's own value for the pose, so it is the one that seat's animator has.
+    /// </summary>
+    private static void Texas(Animator anim, BotSeats.Seat seat)
+    {
+        var p = seat.Player;
+        if (p.Dead || p.Winner) return;
+        anim.SetBool(TexasGamePlay.HaveCard, seat.Texas.HaveCards);
     }
 
     /// <summary>How long after its shot a seat's own copy takes its gun down, as the shot's picture ends.</summary>

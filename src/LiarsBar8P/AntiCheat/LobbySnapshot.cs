@@ -276,7 +276,7 @@ internal static class LobbySnapshot
     // ------------------------------------------------------------------ the hooks
 
     /// <summary>The game's one writer of snapshot chunks: at a hidden-hands match, publish the cleaned snapshot.</summary>
-    [FairPatch("the lobby's migration snapshot carries only what a new host needs")]
+    [FairPatch("the lobby's migration snapshot carries only what a new host needs", hides: true)]
     [HarmonyPatch(typeof(HostMigration), nameof(HostMigration.WriteLobbyChunks))]
     internal static class Write
     {
@@ -331,7 +331,7 @@ internal static class LobbySnapshot
     }
 
     /// <summary>Behind the hook above: a snapshot chunk at a hidden-hands match goes out only from the cleaned write.</summary>
-    [FairPatch("snapshot chunks leave only through the cleaned write")]
+    [FairPatch("snapshot chunks leave only through the cleaned write", hides: true)]
     [HarmonyPatch(typeof(SteamMatchmaking), nameof(SteamMatchmaking.SetLobbyData))]
     internal static class Chunk
     {
@@ -351,7 +351,7 @@ internal static class LobbySnapshot
     }
 
     /// <summary>A hidden-hands match starts with no snapshot from an earlier match on the lobby.</summary>
-    [FairPatch("a hidden-hands match starts with no earlier migration snapshot on the lobby")]
+    [FairPatch("a hidden-hands match starts with no earlier migration snapshot on the lobby", hides: true)]
     [HarmonyPatch(typeof(Manager), nameof(Manager.StartGame))]
     internal static class Fresh
     {

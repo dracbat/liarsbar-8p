@@ -194,6 +194,7 @@ internal static class BlockList
             try
             {
                 if (__instance == null || conn == null || __instance.Matchmaking || RankedGuard.Near) return true;
+                if (ArenaGuard.InArena) return true;   // the Arena's door is the game's own
                 if (Count == 0 && _session.Count == 0) return true;
 
                 var nm = __instance.TryCast<CustomNetworkManager>();

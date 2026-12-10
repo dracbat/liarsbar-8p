@@ -20,6 +20,13 @@ namespace LiarsBar8P;
 /// the setting and starts the game again, because a mod that is already loaded cannot take itself
 /// back out. The restart is the updater's own way of doing it (<see cref="Restart"/>), and like it,
 /// the old copy closes as soon as the new one has been started, so there is never a second copy.
+///
+/// One click when the menu has just asked the question itself: the Arena's button, Liar's
+/// Roulette, which a copy with the mod never plays (<see cref="RouletteOffer"/>). For those few
+/// seconds the switch reads TURN OFF AND RESTART and does it at once.
+///
+/// With Easy Anti-Cheat in the game (<see cref="EacTripwire"/>) the switch stays at OFF, and a
+/// click changes nothing: the mod would only switch itself off again at the next start.
 /// </summary>
 internal static class FullyLoadedSwitch
 {
@@ -30,6 +37,7 @@ internal static class FullyLoadedSwitch
     private const string AskOn = "TURN ON? CLICK AGAIN";
     private const string Restarting = "RESTARTING...";
     private const string ByHand = "RESTART THE GAME TO FINISH";
+    private const string OfferedOff = "TURN OFF AND RESTART";
 
     private const string Scene = "SteamTest";
     private const string MenuPath = "state_menu";
@@ -49,8 +57,30 @@ internal static class FullyLoadedSwitch
     private static TMP_FontAsset _face;     // the face the copy came with, and its look
     private static Material _faceMat;
     private static IntPtr _on, _refusedOn;
-    private static float _armedAt = -1f, _armedUntil = -1f;
-    private static bool _restarting, _failed, _missing, _unplaced;
+    private static float _armedAt = -1f, _armedUntil = -1f, _offerUntil = -1f;
+    private static bool _restarting, _failed, _missing, _unplaced, _saidStays;
+
+    /// <summary>The main menu is up, with no table and no connection: where the switch and the menu's own lines show.</summary>
+    internal static bool AtMenu => Menu() != null;
+
+    /// <summary>The switch's words on the main menu, while it shows, for a line that goes beside it.</summary>
+    internal static TMP_Text Shown => _button != null && _button.activeInHierarchy && Menu() != null ? _text : null;
+
+    /// <summary>
+    /// The menu asks whether to turn the mod off (<see cref="RouletteOffer"/>): for these seconds one
+    /// click on the switch does it. False where the switch is not on the screen, or cannot do it.
+    /// </summary>
+    internal static bool Offer(float seconds)
+    {
+        if (Plugin.Off || _restarting || Plugin.FullyLoaded == null || Shown == null) return false;
+        _offerUntil = Time.unscaledTime + seconds;
+        _armedUntil = -1f;
+        Show();
+        return true;
+    }
+
+    /// <summary>The question stands, and the switch answers it with one click.</summary>
+    internal static bool Offering => !Plugin.Off && !_restarting && Time.unscaledTime < _offerUntil;
 
     /// <summary>From <see cref="ModTicker"/>, in both modes.</summary>
     internal static void Tick()
@@ -69,8 +99,8 @@ internal static class FullyLoadedSwitch
         Show();
     }
 
-    /// <summary>The main menu, while it shows, with no table and no connection.</summary>
-    private static Transform Menu()
+    /// <summary>The main menu, while it shows, with no table and no connection. The logo's line and the version lines find it here too.</summary>
+    internal static Transform Menu()
     {
         if (NetworkClient.active || NetworkServer.active) return null;
         if (SceneManager.GetActiveScene().name != Scene) return null;
@@ -156,6 +186,7 @@ internal static class FullyLoadedSwitch
     {
         if (_failed) return LiarsBar8P.Words.T(ByHand);
         if (_restarting) return LiarsBar8P.Words.T(Restarting);
+        if (Offering) return LiarsBar8P.Words.T(OfferedOff);
         if (Time.unscaledTime < _armedUntil) return LiarsBar8P.Words.T(Plugin.Off ? AskOn : AskOff);
         return LiarsBar8P.Words.F(Plugin.Off ? OffWords : OnWords, Plugin.TagName);
     }
@@ -177,12 +208,15 @@ internal static class FullyLoadedSwitch
     /// takes the game's own face for the language instead, the one ModCanvas.FaceFor gives, and it
     /// goes back to the copied face and its look as soon as that can draw the words again.
     /// </summary>
-    private static void FitFace(string words)
+    private static void FitFace(string words) => FitFace(_text, _face, _faceMat, words);
+
+    /// <summary>The same for any copy of the game's words the mod writes into: the host screen's BOTS row is one too.</summary>
+    internal static void FitFace(TMP_Text text, TMP_FontAsset face, Material faceMat, string words)
     {
-        var want = _face != null && Draws(_face, words) ? _face : ModCanvas.FaceFor(LiarsBar8P.Words.Now);
-        if (want == null || want == _text.font || !Draws(want, words)) return;
-        _text.font = want;
-        if (want == _face && _faceMat != null) _text.fontSharedMaterial = _faceMat;
+        var want = face != null && Draws(face, words) ? face : ModCanvas.FaceFor(LiarsBar8P.Words.Now);
+        if (want == null || want == text.font || !Draws(want, words)) return;
+        text.font = want;
+        if (want == face && faceMat != null) text.fontSharedMaterial = faceMat;
     }
 
     private static bool Draws(TMP_FontAsset font, string words)
@@ -198,16 +232,27 @@ internal static class FullyLoadedSwitch
         {
             if (_restarting || Plugin.FullyLoaded == null) return;
 
+            // Easy Anti-Cheat in the game: the next start would only switch the mod off again.
+            if (EacTripwire.Tripped)
+            {
+                if (!_saidStays) Plugin.Log.LogInfo("[switch] Easy Anti-Cheat is part of the game - the switch stays off");
+                _saidStays = true;
+                return;
+            }
+
+            // The menu asked already (RouletteOffer): this click is the answer.
+            bool answer = Offering;
             float now = Time.unscaledTime;
-            if (now >= _armedUntil)
+            if (!answer && now >= _armedUntil)
             {
                 _armedAt = now;
                 _armedUntil = now + ArmSeconds;
                 Show();   // the question at once, not at the next tick
                 return;
             }
-            if (now - _armedAt < AnswerAfterSeconds) return;   // a double-click only asks
+            if (!answer && now - _armedAt < AnswerAfterSeconds) return;   // a double-click only asks
             _armedUntil = -1f;
+            _offerUntil = -1f;
 
             bool on = Plugin.Off;   // what it becomes: the other of what is running now
             Plugin.FullyLoaded.Value = on;
@@ -269,6 +314,7 @@ internal static class FullyLoadedSwitch
                 if (key.StartsWith("DOORSTOP_", StringComparison.OrdinalIgnoreCase)) keys.Add(key);
             foreach (string key in keys) start.Environment.Remove(key);
             start.Environment.Remove("LIARSBAR8P_RESTARTED");
+            SteamInvite.Mark(start.Environment);
 
             System.Diagnostics.Process.Start(start);
 

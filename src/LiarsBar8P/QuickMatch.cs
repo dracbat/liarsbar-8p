@@ -131,6 +131,17 @@ internal static class QuickMatch
     /// <summary>Quick Join is doing anything at all: looking, joining or opening a lobby.</summary>
     internal static bool Busy => _step != Step.Idle;
 
+    /// <summary>Steam still owes an answer the player backed out of, and the next answer to come will be dropped.</summary>
+    internal static bool Dropping => _dropUntil > 0f && Time.unscaledTime <= _dropUntil;
+
+    /// <summary>
+    /// Developer test switch, from the test driver only: every lobby a search finds is passed over,
+    /// so a test copy's Quick Join opens a lobby of its own, and never walks into a player's.
+    /// </summary>
+    internal static bool NobodyForTest { get; set; }
+
+    private static bool NobodyHere => NobodyForTest && Dev.Enabled;
+
     // ------------------------------------------------------------------ the button
 
     /// <summary>
@@ -143,7 +154,8 @@ internal static class QuickMatch
     {
         try
         {
-            if (!Matchmaking.Active) return true;
+            // The game's own button where the lobby list's pool or this did not go on (FeatureHealth).
+            if (!Matchmaking.Active || !FeatureHealth.On(Feature.QuickJoin)) return true;
             Press();
             return false;
         }
@@ -291,7 +303,8 @@ internal static class QuickMatch
     {
         if (_step != Step.Idle) return;
 
-        if (NetworkClient.active || NetworkServer.active)
+        // A HOST with bots to seat counts as connecting: the lobby it is waiting for is its own.
+        if (NetworkClient.active || NetworkServer.active || Practice.Busy)
         {
             Matchmaking.Say(StillConnecting, 3f);
             return;
@@ -500,6 +513,7 @@ internal static class QuickMatch
         best = default;
         bestRules = null;
         int bestMembers = -1;
+        if (NobodyHere) return bestMembers;
         for (int i = 0; i < found; i++)
         {
             var id = ids[i];
@@ -691,7 +705,7 @@ internal static class QuickMatch
     }
 
     /// <summary>What <c>HostLobby</c> leaves behind when no lobby comes of it: the flag, and HOST GAME greyed out.</summary>
-    private static void UndoHostLobby(SteamLobby sl)
+    internal static void UndoHostLobby(SteamLobby sl)
     {
         if (sl != null) sl.lobyhosted = false;
 
@@ -813,6 +827,7 @@ internal static class QuickMatch
         {
             Plugin.Log.LogInfo("[matchmaking] nobody else turned up - this lobby stays open for them");
             StopLooking();
+            QuickJoinBots.NobodyCame();   // and asks whether to play with bots meanwhile
             return;
         }
 
@@ -857,7 +872,7 @@ internal static class QuickMatch
         try
         {
             ulong mine = _ownLobby;
-            if (mine == 0) return false;
+            if (mine == 0 || NobodyHere) return false;
 
             int found = (int)Math.Min(result.m_nLobbiesMatching, 50u);
             for (int i = 0; i < found; i++)

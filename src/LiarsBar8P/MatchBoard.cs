@@ -71,6 +71,10 @@ internal static class MatchBoard
     private const float RowSize = 1.5f;
     private const float TitleSize = 44f;
 
+    // The mod's version at the board's foot, just under its last row, faint. Even under eight rows
+    // it is well clear of the Tab hint in the corner.
+    private const float FooterBelow = 52f, FooterSize = 24f, FooterAlpha = 0.7f;
+
     // Inside a copied name plate: where its own centre sits against its backing, and the columns.
     private const float PlateCentre = 36f;
     private static readonly Vector2 SeatAt = new(-126f, 0f), SeatSize = new(30f, 31f);
@@ -99,7 +103,8 @@ internal static class MatchBoard
     private static Kind _kind;
     private static GameObject _root, _hint;
     private static readonly List<Row> _rows = new();
-    private static TextMeshProUGUI _title;
+    private static TextMeshProUGUI _title, _footer;
+    private static float _gap = RowGap;
     private static Row _header;
     private static Color _normal = Color.white, _dead = Color.gray, _yours = Color.white, _mine = Color.white, _back = Color.white;
 
@@ -131,6 +136,12 @@ internal static class MatchBoard
     /// <summary>Whether the board is on screen now.</summary>
     internal static bool Up => _root != null && _root.activeInHierarchy;
 
+    /// <summary>
+    /// Tab is held at a match where no board opens: Liar's Slots, a table without the mod, or a
+    /// board that could not be built. The version tag at the top stands in for the board's foot.
+    /// </summary>
+    internal static bool TabAlone { get; private set; }
+
     // ------------------------------------------------------------------ every frame
 
     /// <summary>From <see cref="ModTicker"/>, every frame: the key, and whether to show.</summary>
@@ -139,6 +150,7 @@ internal static class MatchBoard
         var m = Manager.Instance;
         if (m == null)
         {
+            TabAlone = false;
             if (_for != null) Forget();
             return;
         }
@@ -148,9 +160,10 @@ internal static class MatchBoard
         var table = playing ? KindOf(m) : Kind.None;
         Hint(m, table == Kind.Deck || table == Kind.Devil || table == Kind.Deck2 || table == Kind.Chaos || table == Kind.Dice);
         SayHands(table);
-        if (_failed) return;
 
-        bool open = kind != Kind.None && kind != Kind.Slots && Held(kind);
+        bool open = !_failed && kind != Kind.None && kind != Kind.Slots && Held(kind);
+        TabAlone = !open && m.GameStarted && !m.GameEnd && !m.Chatting && !m.GamePaused && Held(KindOf(m));
+        if (_failed) return;
 
         if (open && _root == null && !Make(m)) return;
         if (_root != null && _root.activeSelf != open)
@@ -177,7 +190,9 @@ internal static class MatchBoard
         _root = null;
         _hint = null;
         _title = null;
+        _footer = null;
         _header = null;
+        TabAlone = false;
         _rows.Clear();
         _seen.Clear();
         _wasHere.Clear();
@@ -202,7 +217,8 @@ internal static class MatchBoard
     private static Kind Allowed(Manager m, out bool playing)
     {
         var nm = NetworkManager.singleton;
-        playing = m.GameStarted && !m.GameEnd && Table.Modded && !RankedGuard.Near && nm != null && !nm.Matchmaking;
+        playing = m.GameStarted && !m.GameEnd && Table.Modded && !RankedGuard.Near && nm != null && !nm.Matchmaking &&
+                  FeatureHealth.On(Feature.Board);
         if (!playing || m.Chatting || m.GamePaused) return Kind.None;
         return KindOf(m);
     }
@@ -328,6 +344,7 @@ internal static class MatchBoard
 
             int seats = Math.Max(Limits.Max, Limits.VanillaPlayers);
             float gap = Math.Min(RowGap, (FirstRowY - RowsBottom) / Math.Max(1, seats - 1));
+            _gap = gap;
             for (int i = 0; i < seats; i++)
             {
                 var row = Plate(plate, root, $"row{i}");
@@ -335,6 +352,23 @@ internal static class MatchBoard
                 row.Box.anchoredPosition = new Vector2(-PlateCentre * RowSize, FirstRowY - i * gap);
                 if (gap < RowGap) row.Box.localScale = Vector3.one * (RowSize * gap / RowGap);
                 _rows.Add(row);
+            }
+
+            // The mod's version along the foot: the tag's place at a table. Without it the board still works.
+            try
+            {
+                _footer = AwardPanel.Text(plate.playerNameText.gameObject, root, "footer", new Vector2(0f, FirstRowY - FooterBelow),
+                                          new Vector2(BlockWide, FooterSize * 1.5f), FooterSize);
+                if (_footer != null)
+                {
+                    _footer.alignment = TextAlignmentOptions.Center;
+                    _footer.color = new Color(Cream.r, Cream.g, Cream.b, FooterAlpha);
+                }
+            }
+            catch (Exception e)
+            {
+                _footer = null;
+                Plugin.Log.LogWarning($"[board] no version at the board's foot this match: {e.Message}");
             }
 
             foreach (var g in go.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
@@ -458,6 +492,24 @@ internal static class MatchBoard
         _header.B.text = LiarsBar8P.Words.T(words.B);
 
         var lines = Lines(m, kind);
+        if (_footer != null)
+        {
+            // The version, under the last row in use: the tag's place at a table.
+            try
+            {
+                _footer.text = VersionLines.Words(_footer.font, null);
+                int shown = Math.Max(1, Math.Min(lines.Count, _rows.Count));
+                var foot = new Vector2(0f, FirstRowY - (shown - 1) * _gap - FooterBelow);
+                if (_footer.rectTransform.anchoredPosition != foot) _footer.rectTransform.anchoredPosition = foot;
+            }
+            catch (Exception e)
+            {
+                _footer.gameObject.SetActive(false);
+                _footer = null;
+                Plugin.Log.LogWarning($"[board] the version at the board's foot is taken off: {e.Message}");
+            }
+        }
+
         for (int i = 0; i < _rows.Count; i++)
         {
             var row = _rows[i];
@@ -681,6 +733,7 @@ internal static class MatchBoard
     {
         if (kind != Kind.Deck && kind != Kind.Devil && kind != Kind.Deck2 && kind != Kind.Chaos) return;
         if (!NetworkServer.active || !ModNet.Open || Time.unscaledTime < _handsNext) return;
+        if (!FeatureHealth.AtTable(Feature.Board)) return;   // a copy at the table has the board off
         _handsNext = Time.unscaledTime + 0.5f;
 
         var changed = new List<(int Seat, int Cards)>();

@@ -26,7 +26,14 @@ namespace LiarsBar8P;
 /// drink after it; in Liar's Deck the liar call, the Devil's Deal and the shots that settle them;
 /// in the Chaos deck the liar call, the chaos card, and anybody holding the gun; and at either deck
 /// table while the cards are dealt, or while the game holds every player's moves, as it does when
-/// it makes the call itself for the last player still holding cards.
+/// it makes the call itself for the last player still holding cards; in Liar's Poker the all-in
+/// vote and the showdown; in Liar's Slots the liar call, its reveal and the dead spin.
+///
+/// At Liar's Poker and Liar's Slots the turn is not passed on bare, since neither table moves on
+/// from a seat that has not made its move: the guard makes the move a person's own copy makes when
+/// their clock runs out. At Liar's Poker that is staying in with a bullet, unless the seat's own
+/// rise or fold is still under way; at Liar's Slots a claim of none, which is always true and can
+/// never be called.
 ///
 /// If the game cannot be asked whether a call is being settled, as after an update that renamed a
 /// flag it is asked by, bots are off as well, no bot moves, and only the clock is left to go by: a
@@ -58,7 +65,8 @@ internal static class BotTurnGuard
         if (m == null || !m.GameStarted) return;
 
         var table = TableHand.Playing();
-        if (table != TableHand.Kind.Dice && table != TableHand.Kind.Deck && table != TableHand.Kind.ChaosDeck) return;
+        if (table != TableHand.Kind.Dice && table != TableHand.Kind.Deck && table != TableHand.Kind.ChaosDeck &&
+            table != TableHand.Kind.Texas && table != TableHand.Kind.Spin) return;
 
         // A call of its own, inside this try: a renamed flag fails the call that names it.
         bool settling = false, clockAlone = false;
@@ -75,6 +83,18 @@ internal static class BotTurnGuard
         {
             var p = seat.Player;
             bool holds = !p.Dead && p.HaveTurn;
+
+            // Liar's Poker only, asked inside a try of its own. If the game cannot say, the move is
+            // taken as not under way, which a person's own copy would not wait for either.
+            if (holds && table == TableHand.Kind.Texas && !_moveUnknown)
+            {
+                try { holds = !MoveUnderWay(seat); }
+                catch (Exception e)
+                {
+                    _moveUnknown = true;
+                    Trip($"the game could not be asked whether a bot's rise or fold is under way ({e.Message})");
+                }
+            }
             if (!holds || clock >= PassUnder) seat.LowSince = -1f;
             else if (seat.LowSince < 0f) seat.LowSince = now;
 
@@ -96,9 +116,8 @@ internal static class BotTurnGuard
             Trip($"seat {p.Slot} still held the turn with its clock nearly out");
             try
             {
-                p.NetworkHaveTurn = false;
-                m.GiveTurn();
-                Plugin.Log.LogWarning($"[bot] seat {p.Slot}'s move did not happen: its turn was passed on" +
+                string how = Pass(m, seat, table);
+                Plugin.Log.LogWarning($"[bot] seat {p.Slot}'s move did not happen: {how}" +
                                       (clockAlone ? ", by the clock alone" : ""));
             }
             catch (Exception e) { Plugin.Log.LogError($"[bot] could not pass seat {p.Slot}'s turn: {e.Message}"); }
@@ -107,13 +126,65 @@ internal static class BotTurnGuard
     }
 
     /// <summary>
+    /// The turn passed on, the way the seat's own copy would when its clock ran out. Liar's Poker's
+    /// and Liar's Slots' own moves are each in a method of its own, so a command a game update renamed
+    /// costs only that table's, and the turn is still passed on at every other.
+    /// </summary>
+    private static string Pass(Manager m, BotSeats.Seat seat, TableHand.Kind table)
+    {
+        if (table == TableHand.Kind.Texas && seat.Texas != null) return PassPoker(seat.Texas);
+        if (table == TableHand.Kind.Spin && seat.Spin != null) return PassSlots(seat.Spin);
+        seat.Player.NetworkHaveTurn = false;
+        m.GiveTurn();
+        return "its turn was passed on";
+    }
+
+    /// <summary>Liar's Poker: staying in with a bullet.</summary>
+    private static string PassPoker(TexasGamePlay gp)
+    {
+        gp.UserCode_AddBullet__Boolean(false);
+        gp.UserCode_CmdRised__Boolean(false);
+        return "it stayed in with a bullet, as a person's game does when the clock runs out";
+    }
+
+    /// <summary>Liar's Slots: a claim of none.</summary>
+    private static string PassSlots(SpinGamePlay gp)
+    {
+        gp.UserCode_RiseCmd__Int32(0);
+        gp.UserCode_ResetTurn();
+        gp.UserCode_CmdGiveTurnSpin();
+        return "it claimed none, which cannot be called";
+    }
+
+    /// <summary>Whether a bot's rise or fold is under way could not be asked: taken as not, from then on.</summary>
+    private static bool _moveUnknown;
+
+    /// <summary>
+    /// Liar's Poker: the seat's own rise or fold is still playing out, its bullet on its way down or
+    /// its revolver raised, or the seat has already moved this round. Not a turn to pass on. The
+    /// caller asks inside a try: a renamed flag fails this as it is compiled, before the try in it.
+    /// </summary>
+    private static bool MoveUnderWay(BotSeats.Seat seat)
+    {
+        if (seat.Texas == null) return false;
+        try
+        {
+            var gp = seat.Texas;
+            return gp.Rised || gp.Folded || gp._rising || gp._folding;
+        }
+        catch { return false; }
+    }
+
+    /// <summary>
     /// Whether a call is being settled at the table being played, asked of that table's manager.
-    /// This and the three below throw when the game cannot say; every caller asks inside a try.
+    /// This and the ones below throw when the game cannot say; every caller asks inside a try.
     /// </summary>
     private static bool Settling(Manager m, TableHand.Kind table) => table switch
     {
         TableHand.Kind.Dice => Settling(m.DiceGame),
         TableHand.Kind.Deck => Settling(m.DeckGamePlayManager),
+        TableHand.Kind.Texas => Settling(m.TexasGame),
+        TableHand.Kind.Spin => Settling(m.SpinGame),
         _ => Settling(m, m.ChaosDeckGame),
     };
 
@@ -151,6 +222,22 @@ internal static class BotTurnGuard
         if (cm == null) return true;
         return cm.LiarCalled || cm.ChaosStarted || cm.MasterStarted || cm.chaosThrowResolving || cm.BlocksBidInput ||
                DealTrace.Dealing;
+    }
+
+    /// <summary>Liar's Poker: the all-in vote, or the showdown.</summary>
+    internal static bool Settling(TexasGamePlayManager t)
+    {
+        TestCannotAsk();
+        if (t == null) return true;
+        return t.AllInMode || t.ShowdownActive;
+    }
+
+    /// <summary>Liar's Slots: a liar call, the reveal of the claimant's reels, or the dead spin that settles it.</summary>
+    internal static bool Settling(LiarsSpinGameplayManager s)
+    {
+        TestCannotAsk();
+        if (s == null) return true;
+        return s.CalledLiar || s.isCallingLiar || s.isDeadSpin;
     }
 
     /// <summary>

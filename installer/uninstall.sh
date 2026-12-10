@@ -287,6 +287,29 @@ if game_running; then
     exit 1
 fi
 
+# Vortex, Nexus Mods' mod manager, manages this game: it put the mod and BepInEx here itself,
+# and lists every file it put in a vortex.deployment*.json beside them. Changed behind its back,
+# the files and its lists would disagree, so the mod is installed, updated and removed in Vortex.
+# Vortex removes those lists once it has nothing deployed here (Purge). Uninstalled without a
+# Purge, it leaves them behind, so the message names them for a player done with Vortex to delete.
+vortex_files=()
+for d in "$GAME" "$GAME/BepInEx" "$GAME/BepInEx/plugins" "$GAME/BepInEx/patchers"; do
+    for f in "$d"/vortex.deployment*.json; do
+        [ -f "$f" ] && vortex_files+=("$f")
+    done
+done
+if [ "${#vortex_files[@]}" -gt 0 ]; then
+    say ""
+    bad "Vortex manages the mods in this copy of Liar's Bar."
+    dim "  Remove Fully Loaded in Vortex instead: on its Mods page, remove Fully Loaded, then"
+    dim "  Deploy - or Purge, which takes every mod and BepInEx out. Leave BepInEx 6 (IL2CPP):"
+    dim "  Vortex keeps it for Liar's Bar and puts it back at the next Deploy."
+    dim "  No longer using Vortex for this game? Delete these files, then run this again:"
+    for f in "${vortex_files[@]}"; do dim "    $f"; done
+    dim "  Nothing was changed."
+    exit 1
+fi
+
 say ""
 say "Removing mod files..."
 

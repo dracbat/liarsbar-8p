@@ -153,6 +153,9 @@ when a Gerk or Rasim player presses Look has no picture: the look is the player'
 
 ## Two-Card Poker
 
+Gone: the game's Season 6 update (14 Nov 2026) removed the table, and the mod no longer offers
+it. Kept as the record of what v3.0.x tested.
+
 The game's own mode 3, a two-card bluffing table that was never on a menu. Loopback with three
 copies and no bots, over three sessions, every copy playing a different character: 4, 7 and 10,
 past the end of the table's own character list in every bar.
@@ -687,6 +690,7 @@ refusals above), and the F-keys themselves (the kit sends no keys).
 - Lobby podiums cannot be spawned through Mirror — a scene object has no build-time
   assetId. The mod uses copies with a fresh, never-spawned identity, which the networking
   layer ignores; their state is therefore filled in per machine rather than synced.
-- Every player must run the same version. The build is drawn at the top of the screen in game, and every
+- Every player must run the same version. The build is shown in game, beside the game's own version on the
+  main menu, in the lobby's bottom bar and at the foot of the Tab board, and every
   peer — not just the host — warns about mismatches, because mixed versions have corrupted
   whole sessions.

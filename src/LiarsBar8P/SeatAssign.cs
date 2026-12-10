@@ -67,6 +67,7 @@ internal static class SeatAssign
     {
         try
         {
+            if (Table.Arena) return __exception;   // the Arena seats its own, and the guard still hears of a failure
             if (__exception == null) { Report("after CmdSetPlayer"); return null; }
 
             var nm = UnityEngine.Object.FindObjectOfType<CustomNetworkManager>();

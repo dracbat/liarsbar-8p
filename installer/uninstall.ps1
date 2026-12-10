@@ -83,6 +83,30 @@ if (Get-Process -Name "Liar's Bar" -ErrorAction SilentlyContinue) {
     exit 1
 }
 
+# Vortex, Nexus Mods' mod manager, manages this game: it put the mod and BepInEx here itself,
+# and lists every file it put in a vortex.deployment*.json beside them. Changed behind its back,
+# the files and its lists would disagree, so the mod is installed, updated and removed in Vortex.
+# Vortex removes those lists once it has nothing deployed here (Purge). Uninstalled without a
+# Purge, it leaves them behind, so the message names them for a player done with Vortex to delete.
+$vortexManifests = @()
+foreach ($sub in @('', 'BepInEx', 'BepInEx\plugins', 'BepInEx\patchers')) {
+    $dir = if ($sub) { Join-Path $game $sub } else { $game }
+    if (Test-Path -LiteralPath $dir -PathType Container) {
+        $vortexManifests += @(Get-ChildItem -LiteralPath $dir -Filter 'vortex.deployment*.json' -File -Force -ErrorAction SilentlyContinue)
+    }
+}
+if ($vortexManifests.Count -gt 0) {
+    Say ""
+    Bad "Vortex manages the mods in this copy of Liar's Bar."
+    Say "  Remove Fully Loaded in Vortex instead: on its Mods page, remove Fully Loaded, then" Gray
+    Say "  Deploy - or Purge, which takes every mod and BepInEx out. Leave BepInEx 6 (IL2CPP):" Gray
+    Say "  Vortex keeps it for Liar's Bar and puts it back at the next Deploy." Gray
+    Say "  No longer using Vortex for this game? Delete these files, then run this again:" Gray
+    foreach ($m in $vortexManifests) { Say "    $($m.FullName)" Gray }
+    Say "  Nothing was changed." Gray
+    exit 1
+}
+
 Say ""
 Say "Removing mod files..."
 

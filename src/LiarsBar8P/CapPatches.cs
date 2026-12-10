@@ -10,7 +10,7 @@ namespace LiarsBar8P;
 /// </summary>
 internal static class CapPatches
 {
-    private static int Target => Plugin.MaxPlayers.Value;
+    private static int Target => Limits.Max;
 
     // --- Steam lobby member limit -------------------------------------------------
     // SteamMatchmaking.CreateLobby(ELobbyType, int cMaxMembers)

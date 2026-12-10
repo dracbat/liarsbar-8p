@@ -91,15 +91,17 @@ identifiers (`MasaCards` = table cards, `Sansur` = censor, `Sayilar` = numbers).
 | 0 | LiarsDeck | `DeckGamePlayManager` |
 | 1 | LiarsDice | `DiceGamePlayManager` |
 | 2 | LiarsChaos | `ChaosGamePlayManager` |
-| 3 | LiarsPoker | `PokerGamePlayManager` |
+| 3 | LiarsPoker, gone since the 14 Nov 2026 update | was `PokerGamePlayManager` |
 | 4 | VelvetRoom | `VelvetRoomManager` |
 | 5 | LiarsTexas | `TexasGamePlayManager` |
 | 6 | LiarsSpin | `LiarsSpinGameplayManager` |
 | 7 | Arena | `ArenaGamePlayManager` |
 
 The enum names are not the released names: 5 `LiarsTexas` is the released Liar's Poker and 6
-`LiarsSpin` is Liar's Slots. 3 `LiarsPoker` was never released; the mod calls it Two-Card Poker
-(`TwoCardPoker.cs`) and only ever reaches it by swapping 5 for 3 on the host as the match starts.
+`LiarsSpin` is Liar's Slots. 3 `LiarsPoker` was never released; the mod called it Two-Card Poker
+and reached it by swapping 5 for 3 on the host as the match started. The game's Season 6 update
+removed it, value, manager and art, so `TwoCardPoker.cs` is now a stub that answers as if the
+released Liar's Poker were chosen.
 Never pass 3 to `ChangeGameMode`: it writes `LastMode`, which the next lobby reads back.
 
 ### Deck construction (Liar's Deck)
