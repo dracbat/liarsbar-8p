@@ -776,8 +776,9 @@ internal static class MatchmakingSelfTest
                                    $"'{FullyLoadedSwitch.Shown?.text ?? "(not on screen)"}'");
                 break;
             case "roulettesolo":
-                // "roulettesolo preview on|off", "official on|off", "press", "stop", "state": the Liar's
-                // Roulette preview in this copy alone, its button pressed as a player's, its solo stopped as its watchdog does.
+                // "roulettesolo preview on|off", "official on|off", "press", "stop", "state", "life ...": the Liar's
+                // Roulette preview in this copy alone, its button pressed as a player's, its solo stopped as its watchdog does,
+                // and its characters watched (RouletteLife.ForTest).
                 Plugin.Log.LogInfo($"[matchmaking] drive: roulettesolo: {RouletteSolo.ForTest(rest)}");
                 break;
             case "pressreport":

@@ -206,6 +206,11 @@ internal static class ArenaGuard
     {
         Probe();
         if (_missing != null) { why = _missing; return false; }
+        if (!RouletteSolo.EndOn || !RouletteLife.Works || !RouletteCrowd.Ready || !RouletteBoard.On)
+        {
+            why = "a part of the preview did not go on in this version of the game";
+            return false;
+        }
         if (EacTripwire.Tripped || EacWired()) { why = "Easy Anti-Cheat is part of the game"; return false; }
         if (!SceneInBuild()) { why = "the Arena's scene is not in this game's build"; return false; }
         if (!BuildVerified(out why)) return false;

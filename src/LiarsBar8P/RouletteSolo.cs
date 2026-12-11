@@ -16,8 +16,10 @@ namespace LiarsBar8P;
 /// from the main menu instead, on the menu's own network manager, which talks to nobody but Steam:
 /// the game's mode set to the Arena, its solo switch on, its own Arena scene settings (one
 /// connection, the Arena scene, the menu again after), and a host started on this PC with nobody
-/// else in it. The Arena then fills its seats with its own bots and plays its own rounds. The mod
-/// adds nothing in the match (<see cref="ArenaGuard"/>).
+/// else in it. The Arena then fills its seats with its own bots and plays its own rounds. None of
+/// the mod's features play in the match (<see cref="ArenaGuard"/>); in a solo it only moves the
+/// characters with the game's own animations (<see cref="RouletteLife"/>, <see cref="RouletteCrowd"/>)
+/// and puts the board's count right (<see cref="RouletteBoard"/>).
 ///
 /// <b>Never the developers' Roulette.</b> Their Roulette screen, its queue, Unity's online
 /// services and the developers' door are never touched or loaded. While a solo runs, a watchdog
@@ -72,13 +74,18 @@ internal static class RouletteSolo
 
     // The session: what the network manager had, and how the solo is going.
     private static bool _saved, _seenUp;
-    private static CustomNetworkManager.GameMode _mode;
+    // The mode as a number: a field of the game's own type would tie the loading of this class, and
+    // of the mod's ticker that calls it, to that type.
+    private static int _mode;
     private static string _online, _offline;
     private static int _max;
     private static float _nextWatch, _downSince = -1f, _startedAt;
 
     /// <summary>Developer test switch: the preview on in this copy alone, without the setting.</summary>
     internal static bool PreviewForTest { get; set; }
+
+    /// <summary>Set from <c>Plugin.Load</c>: the solo's end goes back to the menu (<see cref="MatchEnd"/>). Without it the preview stays off.</summary>
+    internal static bool EndOn { get; set; }
 
     /// <summary>The setting, or the test switch in a developer copy.</summary>
     internal static bool On =>
@@ -267,7 +274,7 @@ internal static class RouletteSolo
 
     private static void Begin(CustomNetworkManager nm)
     {
-        _mode = nm.Mode;
+        _mode = (int)nm.Mode;
         _online = nm.onlineScene;
         _offline = nm.offlineScene;
         _max = nm.maxConnections;
@@ -276,7 +283,7 @@ internal static class RouletteSolo
         _downSince = -1f;
         _nextWatch = 0f;
         _startedAt = Time.unscaledTime;
-        Plugin.Log.LogInfo($"[roulette] solo against the game's bots: kept Mode {_mode}, online '{_online}', offline '{_offline}', " +
+        Plugin.Log.LogInfo($"[roulette] solo against the game's bots: kept Mode {nm.Mode}, online '{_online}', offline '{_offline}', " +
                            $"maxConnections {_max}; transport {nm.transport.GetIl2CppType().Name}");
         try
         {
@@ -410,7 +417,7 @@ internal static class RouletteSolo
     /// <summary>The mode the manager had; if that was the Arena, the lobby's remembered one, which is never the Arena.</summary>
     private static CustomNetworkManager.GameMode ModeBack()
     {
-        if (_saved && _mode != CustomNetworkManager.GameMode.Arena) return _mode;
+        if (_saved && _mode != (int)CustomNetworkManager.GameMode.Arena) return (CustomNetworkManager.GameMode)_mode;
         int last = PlayerPrefs.GetInt("LastMode", 0);
         return last == (int)CustomNetworkManager.GameMode.Arena ? (CustomNetworkManager.GameMode)0 : (CustomNetworkManager.GameMode)last;
     }
@@ -439,7 +446,7 @@ internal static class RouletteSolo
     /// <summary>
     /// The test driver's "roulettesolo": preview on|off, official on|off (as if the developers' were
     /// open), press (the button, through its own click, as a player's), stop (as the watchdog does),
-    /// state.
+    /// state, and life ... for the characters in a solo (<see cref="RouletteLife.ForTest"/>).
     /// </summary>
     internal static string ForTest(string rest)
     {
@@ -465,6 +472,8 @@ internal static class RouletteSolo
                 if (ArenaGuard.Session == ArenaGuard.Kind.None) return "no solo running";
                 Stop();
                 return "the host stops, as the watchdog stops it";
+            case "life":
+                return RouletteLife.ForTest(rest.Substring(rest.IndexOf("life", StringComparison.Ordinal) + 4));
         }
         return $"button {(_button != null && _button.activeInHierarchy ? $"shown, '{_text?.text}'" : "not shown")}; " +
                $"{ArenaGuard.Describe()}";

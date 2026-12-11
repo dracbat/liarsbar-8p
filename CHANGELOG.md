@@ -18,6 +18,24 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
+## v3.2.1 — The Liar's Roulette preview comes to life
+
+- **The bots in the Liar's Roulette preview come to life.** In this version of the game only
+  Scubby has all of Liar's Roulette's animations, so the other characters sat frozen, or slumped
+  into an empty pose whenever the game asked for one they lacked. In the preview they now use
+  Scubby's: the bots stand for the opening and sit down, press their buttons and pull their green
+  levers when they bet, and slump when they're shot. Three characters with a few animations of
+  their own keep theirs, so they don't stand up, press, lean in or celebrate, and use Scubby's
+  only to die.
+- **They keep moving all match.** Between bets the bots look round at their desks, their
+  neighbours and the wheel. While the ball runs, many of them lean in to watch it and the others
+  wait. When it drops, the winners have their moment, and the bots that can see whoever was
+  condemned turn to watch, you included. Only in your own preview.
+- **Your view stays put.** Pressing your buttons or pulling your lever no longer drops your view
+  under the desk for a moment.
+- **The leaderboard counts who is there.** Through the first round it read "100 ALIVE" with 90 at
+  the table; now it shows the real count from the start.
+
 ## v3.2.0 — Bots at every table
 
 - **Bots play Liar's Poker and Liar's Slots too**, so every table can be filled with them. At Liar's

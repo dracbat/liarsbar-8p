@@ -10,7 +10,7 @@ namespace LiarsBar8P;
 public class Plugin : BasePlugin
 {
     public const string Guid = "liarsbar.eightplayers";
-    public const string Version = "3.2.0";
+    public const string Version = "3.2.1";
 
     /// <summary>
     /// The mod's name as players see it, and the one place it is written. Only words on screen
@@ -157,7 +157,8 @@ public class Plugin : BasePlugin
         RoulettePreview = Config.Bind("Liars Roulette", "Preview", true,
             "A preview of Liar's Roulette, the game's own unreleased mode, played alone on this PC against " +
             "the game's own bots: a LIAR'S ROULETTE (PREVIEW) button on the main menu. Nothing goes to the " +
-            "developers' servers, and none of the mod's own features play in it. It stays off on a game " +
+            "developers' servers, and none of the mod's other features play in it: the mod only brings the " +
+            "bots to life, keeps your view steady when you press, and shows the real count. It stays off on a game " +
             "version it has not been checked on, and once the official Liar's Roulette opens. It is heavy: in " +
             "testing, the game used about 13 GB of memory during a preview match. On by default: set it to " +
             "false to hide the button.");
@@ -420,7 +421,24 @@ public class Plugin : BasePlugin
 
         // The Liar's Roulette preview, a prototype off unless its setting is on: a solo match ends at the
         // main menu, as the game's own solo does. Its button and its watchdog need no patch (ModTicker).
-        Apply(harmony, typeof(RouletteSolo.MatchEnd), "Liar's Roulette preview: a solo match ends at the main menu", Feature.None, needed: false);
+        // Each piece of it below that does not go on keeps the preview off (ArenaGuard), and nothing else.
+        RouletteSolo.EndOn =
+            Apply(harmony, typeof(RouletteSolo.MatchEnd), "Liar's Roulette preview: a solo match ends at the main menu", Feature.None, needed: false);
+        // In a solo only, every character moves as the game's most finished one does, and the bots
+        // press when they bet (RouletteLife).
+        RouletteLife.LendOn =
+            Apply(harmony, typeof(RouletteLife.Seated), "Liar's Roulette preview: characters get the full set of animations", Feature.None, needed: false);
+        RouletteLife.BetsOn =
+            Apply(harmony, typeof(RouletteLife.Bets), "Liar's Roulette preview: a bot's bet is pressed on its desk", Feature.None, needed: false);
+        RouletteLife.LeverOn =
+            Apply(harmony, typeof(RouletteLife.Lever), "Liar's Roulette preview: a bot's green lever is pulled", Feature.None, needed: false);
+        // Between their bets the bots look round and lean in to watch the ball (RouletteCrowd): no patch,
+        // only the game's own parts it uses, checked by name.
+        RouletteCrowd.Ready =
+            Check(RouletteCrowd.Has(), RouletteCrowd.Label, Feature.None, needed: false);
+        // The board's count of the living, right in a solo's first round (RouletteBoard).
+        RouletteBoard.On =
+            Apply(harmony, typeof(RouletteBoard.Count), "Liar's Roulette preview: the board counts who is at the table", Feature.None, needed: false);
 
         // Only does anything when the loopback harness is running.
         if (Loopback.Requested) Apply(harmony, typeof(LoopbackSteamStub), "loopback steam stub", Feature.None);
