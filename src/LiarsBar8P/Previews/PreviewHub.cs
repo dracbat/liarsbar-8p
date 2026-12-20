@@ -122,6 +122,7 @@ internal static class PreviewHub
     private static List<IPreview> _all;
     private static readonly Dictionary<string, string> _off = new(StringComparer.Ordinal);
     private static readonly HashSet<string> _patched = new(StringComparer.Ordinal);
+    private static readonly HashSet<IPreview> _lookAfterOff = new();
     private static bool _prefsOn, _prefsTried;
     private static string _saidOpenable;
 
@@ -290,6 +291,10 @@ internal static class PreviewHub
             else if (_stage == Stage.List) ListFrame(frame);
             else WindowFrame(frame);
         }
+
+        // What a preview still looks after once its window has gone (the bar walk: a bar of its own
+        // left to a connection of the game's), open or not.
+        foreach (var preview in _all) LookAfter(preview);
 
         float now = Time.unscaledTime;
         if (now < _nextEntry) return;
@@ -469,6 +474,22 @@ internal static class PreviewHub
             Plugin.Log.LogInfo($"[preview] {said}");
         }
         return can;
+    }
+
+    /// <summary>
+    /// A preview's <see cref="IPreview.LookAfter"/>, every frame, in a try of its own. Asked of a
+    /// preview that is off for the session too: what it looks after (a scene of its own) may still be
+    /// up. One that throws is off for the session and not asked again.
+    /// </summary>
+    private static void LookAfter(IPreview preview)
+    {
+        if (_lookAfterOff.Contains(preview)) return;
+        try { preview.LookAfter(); }
+        catch (Exception e)
+        {
+            _lookAfterOff.Add(preview);
+            Fail(preview, $"its look-after threw {Inner(e)}");
+        }
     }
 
     /// <summary>Off for the rest of this session, said once.</summary>

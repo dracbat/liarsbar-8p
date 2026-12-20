@@ -38,8 +38,18 @@ internal static class BarWalkSession
     /// </summary>
     internal static bool Abandoned { get; private set; }
 
+    /// <summary>
+    /// A bar of the walk's is up, quieted, and left to a connection of the game's, which brings its
+    /// own scene next (<see cref="BarWalkRun"/>'s BackToMenu). Not a hold: joins and the mod's other
+    /// parts go on as they would. While it is set, <see cref="BarWalkRun"/> watches whether that
+    /// connection ends with the bar still up, from the hub's frame (<see cref="BarWalkPreview.LookAfter"/>):
+    /// a quieted bar has no pause menu to leave by. Set and cleared by <see cref="BarWalkRun"/> only.
+    /// </summary>
+    internal static bool BarLeftToGame { get; set; }
+
     /// <summary>For the test driver and the log: what the hold is doing.</summary>
-    internal static string Describe() => Active ? _phase : Abandoned ? "a left bar may still arrive" : "idle";
+    internal static string Describe() => Active ? _phase : Abandoned ? "a left bar may still arrive"
+                                       : BarLeftToGame ? "a bar left to a connection is watched" : "idle";
 
     /// <summary>A bar has been asked for.</summary>
     internal static void Loading(string bar)

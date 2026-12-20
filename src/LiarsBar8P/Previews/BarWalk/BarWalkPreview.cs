@@ -114,6 +114,16 @@ internal sealed class BarWalkPreview : IPreview
 
     public string Drive(string line) => _run?.Drive(line);
 
+    /// <summary>
+    /// A bar the walk left to a connection of the game's, in case that connection ends with the bar
+    /// still up (<see cref="BarWalkSession.BarLeftToGame"/>). The flag first: until a walk has left a
+    /// bar that way, nothing of the walk's code is reached from here.
+    /// </summary>
+    public void LookAfter()
+    {
+        if (BarWalkSession.BarLeftToGame) BarWalkRun.LookAfterLeftBar();
+    }
+
     private static string Short(Exception e)
     {
         var inner = e is TypeInitializationException && e.InnerException != null ? e.InnerException : e;

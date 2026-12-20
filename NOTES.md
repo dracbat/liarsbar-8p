@@ -608,7 +608,11 @@ developer solo-test hook.
   its bar loads leaves the main menu usable, so the game can start a connection of its own before
   that bar arrives (JOIN, Quick Join, HOST): scenes come up in the order they were asked for, so the
   first one after is the walk's bar, and it is quieted whatever the connection; any other scene
-  first means it is not coming, and no later bar is ever taken for the walk's.
+  first means it is not coming, and no later bar is ever taken for the walk's. The connection's own
+  scene comes next; should the connection end first (a join refused, a host gone), nothing of the
+  game's would take the player out of a quieted bar, so the walk watches that bar for a minute and,
+  once no connection runs and no scene is on its way, takes them back to the main menu itself. It
+  never acts in any other scene or while a connection runs.
 - **The slot machine preview shows the game's own paytable with its coin words written over.** The
   rules, sign, paytable, countdown and lever sounds are the game's; the cabinet, reels and symbols are
   the mod's. The payouts are worked out from the rules as multiples and every text on the paytable is

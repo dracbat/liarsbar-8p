@@ -66,6 +66,18 @@ internal sealed partial class BarWalkRun
 
     private const float LoadLimit = 90f;
 
+    /// <summary>
+    /// A bar left to a connection of the game's (<see cref="BackToMenu"/>) is watched at most this
+    /// long: by then that connection has brought its own scene or ended, or the scene is the game's.
+    /// </summary>
+    private const float LeftBarSeconds = 60f;
+
+    /// <summary>
+    /// The connection gone and nothing on its way for this long before the walk takes the player back
+    /// from such a bar: any way back of the game's own goes first.
+    /// </summary>
+    private const float LeftBarSettle = 1f;
+
     // ------------------------------------------------------------------ static: the scene hook outlives a window
 
     private static BarWalkRun _current;
@@ -75,6 +87,11 @@ internal sealed partial class BarWalkRun
 
     /// <summary>A bar that came up other than this preview was checked on: the walk stays shut for the session, and says why.</summary>
     private static string _broken;
+
+    // A bar of the walk's left to a connection of the game's (BarWalkSession.BarLeftToGame): its
+    // scene, until when it is watched, and since when the connection has been gone (-1: not).
+    private static int _leftBar;
+    private static float _leftBarUntil = -1f, _leftBarClear = -1f;
 
     // ------------------------------------------------------------------ this walk
 
@@ -232,7 +249,7 @@ internal sealed partial class BarWalkRun
                 BarWalkSession.Left($"left while {_bar?.Name ?? "a bar"} was loading");
                 break;
             default:
-                BackToMenu("the walk ended");
+                BackToMenu("the walk ended", _sceneHandle);
                 break;
         }
     }
@@ -324,6 +341,15 @@ internal sealed partial class BarWalkRun
         {
             if (mode != LoadSceneMode.Single) return;
             string name = scene.name;
+
+            // Any scene up in place of a bar left to a connection: the connection's own came, or the
+            // main menu is back. That bar is gone, and nothing of the walk's watches it any more.
+            if (BarWalkSession.BarLeftToGame)
+            {
+                Plugin.Log.LogInfo($"[preview] barwalk: the scene {name} came up - the bar left to the connection is no longer watched");
+                ForgetLeftBar();
+            }
+
             if (name == MenuScene)
             {
                 if (BarWalkSession.Active || BarWalkSession.Abandoned) Plugin.Log.LogInfo("[preview] barwalk: the main menu is back");
@@ -343,14 +369,15 @@ internal sealed partial class BarWalkRun
             // walk was left while its bar loaded is that bar, even when the game has since started a
             // connection of its own (JOIN, Quick Join, HOST, or an invite already on its way): it is
             // quieted all the same, and BackToMenu then leaves the connection's own scene, which comes
-            // next, to the game. Otherwise the game never loads a bar without a connection, so a bar
-            // with none is the walk's while the hold is on.
+            // next, to the game, and watches the bar in case that connection ends first. Otherwise
+            // the game never loads a bar without a connection, so a bar with none is the walk's while
+            // the hold is on.
             bool left = BarWalkSession.Abandoned;
             if (Bar(name) != null && (left || (BarWalkSession.Active && !NetworkClient.active && !NetworkServer.active)))
             {
                 try { Quiet(scene, out _); }
                 catch (Exception e) { Plugin.Log.LogWarning($"[preview] barwalk: a left bar could not be quieted: {Short(e)}"); }
-                BackToMenu("the walk was left while its bar was loading", barJustUp: true);
+                BackToMenu("the walk was left while its bar was loading", scene.handle, barJustUp: true);
                 return;
             }
 
@@ -568,17 +595,21 @@ internal sealed partial class BarWalkRun
     /// <summary>
     /// The main menu, the game's own way (as its own code leaves a bar: the menu scene by name). Not
     /// while a connection runs: then the game has a scene change of its own under way, and the walk
-    /// stays out of it. Nothing if the menu is up already, unless <paramref name="barJustUp"/>: a bar
-    /// the walk loaded has just come up, so the menu is gone whatever the active scene still reads.
+    /// stays out of it, but the walk's bar it leaves the player in (<paramref name="bar"/>, its scene's
+    /// handle, 0 for none) is watched in case that connection ends first (<see cref="LookAfterLeftBar"/>).
+    /// Nothing if the menu is up already, unless <paramref name="barJustUp"/>: a bar the walk loaded
+    /// has just come up, so the menu is gone whatever the active scene still reads.
     /// </summary>
-    private static void BackToMenu(string why, bool barJustUp = false)
+    private static void BackToMenu(string why, int bar, bool barJustUp = false)
     {
         try
         {
             if (NetworkClient.active || NetworkServer.active)
             {
-                Plugin.Log.LogInfo($"[preview] barwalk: not loading the main menu ({why}): a connection is running, and its scene is the game's to change");
+                Plugin.Log.LogInfo($"[preview] barwalk: not loading the main menu ({why}): a connection is running, and its scene is the game's to change" +
+                                   (bar != 0 ? $"; the bar is watched for {LeftBarSeconds:0} s in case the connection ends first" : ""));
                 BarWalkSession.Over();
+                if (bar != 0) LeaveToGame(bar);
                 return;
             }
             if (!barJustUp && SceneManager.GetActiveScene().name == MenuScene)
@@ -594,6 +625,87 @@ internal sealed partial class BarWalkRun
         {
             Plugin.Log.LogError($"[preview] barwalk: could not load the main menu ({why}): {Short(e)}");
         }
+    }
+
+    // ------------------------------------------------------------------ a bar left to a connection of the game's
+
+    /// <summary>The walk's bar the game is in, left to a connection of the game's: watched from now (<see cref="LookAfterLeftBar"/>).</summary>
+    private static void LeaveToGame(int bar)
+    {
+        _leftBar = bar;
+        _leftBarUntil = Time.unscaledTime + LeftBarSeconds;
+        _leftBarClear = -1f;
+        BarWalkSession.BarLeftToGame = true;
+    }
+
+    private static void ForgetLeftBar()
+    {
+        _leftBar = 0;
+        _leftBarUntil = -1f;
+        _leftBarClear = -1f;
+        BarWalkSession.BarLeftToGame = false;
+    }
+
+    /// <summary>
+    /// From the hub's frame, every frame while a bar of the walk's is left to a connection of the
+    /// game's (<see cref="BarWalkSession.BarLeftToGame"/>). That connection brings its own scene next,
+    /// and the scene-loaded step stops the watch as any scene comes up. But a connection that ends
+    /// first (a join refused, a host gone) leaves the player in that bar, quieted, with no pause menu,
+    /// and nothing of the game's takes them out. So once that bar is still the scene, no connection
+    /// runs and no scene is on its way, and that has held for <see cref="LeftBarSettle"/>: the main
+    /// menu, the walk's own way back, once. Never in any other scene (a table's or a lobby's is
+    /// another), never while a connection runs, and no longer than <see cref="LeftBarSeconds"/>,
+    /// which it says once. The mod's own Quick Join and BOTS are not waited for: their ticks stand
+    /// aside in a bar the hub still counts as the walk's, so their flags may not move there, and the
+    /// main menu is where they run. Never throws.
+    /// </summary>
+    internal static void LookAfterLeftBar()
+    {
+        try
+        {
+            if (!BarWalkSession.BarLeftToGame) return;
+            float now = Time.unscaledTime;
+            var active = SceneManager.GetActiveScene();
+            string busy = _leftBar == 0 || active.handle != _leftBar ? $"the scene is {active.name}, not the bar"
+                        : NetworkClient.active || NetworkServer.active ? "a connection is still running"
+                        : SceneOnItsWay() ? "a scene is still on its way"
+                        : null;
+
+            // Clear only counts from before the deadline, so the watch ends by then and a second.
+            if (busy != null) _leftBarClear = -1f;
+            else if (_leftBarClear < 0f && now < _leftBarUntil) _leftBarClear = now;
+
+            if (busy == null && _leftBarClear >= 0f)
+            {
+                if (now - _leftBarClear < LeftBarSettle) return;
+                int bar = _leftBar;
+                ForgetLeftBar();
+                BackToMenu("the connection the bar was left to ended with the bar still up", bar);
+                return;
+            }
+
+            if (now < _leftBarUntil) return;
+            Plugin.Log.LogInfo($"[preview] barwalk: the bar left to a connection is no longer watched after {LeftBarSeconds:0} s " +
+                               $"({busy ?? "it was not looked at in time"})");
+            ForgetLeftBar();
+        }
+        catch (Exception e)
+        {
+            ForgetLeftBar();
+            Plugin.Log.LogWarning($"[preview] barwalk: watching the bar left to a connection failed, so it is no longer watched: {Short(e)}");
+        }
+    }
+
+    /// <summary>
+    /// A scene in the game's list that is not loaded: on its way in, or on its way out. Either way a
+    /// scene change is under way, the game's own (the network manager's offline scene, if it has one).
+    /// </summary>
+    private static bool SceneOnItsWay()
+    {
+        int count = SceneManager.sceneCount;
+        for (int i = 0; i < count; i++)
+            if (!SceneManager.GetSceneAt(i).isLoaded) return true;
+        return false;
     }
 
     // ------------------------------------------------------------------ small things
