@@ -153,6 +153,10 @@ internal static class MatchmakingSelfTest
         "menupress", "menudump", "buttons", "rect", "animinfo", "partshot", "health", "roulette",
         "poolhint", "copyinvite", "fakecomeback", "versionwords",
         "practice", "quickbots", "quicknobody", "leavematch", "logostate",
+        // The previews: main menu only and offline by their own guard, so nothing here reaches a
+        // table. "preview do" hands its line to the open preview, which may do only what its
+        // player could there (IPreview.Drive).
+        "preview",
     };
 
     private const string BareRefusal = "a bare copy hosts no public lobby and joins none (it has no modded tag, so players without the mod would see it); 'hostprivate' is its one lobby";
@@ -762,6 +766,11 @@ internal static class MatchmakingSelfTest
                 // "practice state|bots N|lobbytype N|list|pad|seat N|start": the host screen's BOTS row through its own
                 // dropdown, the screen's own lobby type, and the lobby's seating and START as the host's would go.
                 Plugin.Log.LogInfo($"[matchmaking] drive: practice: {PracticeRow.ForTest(rest)}");
+                break;
+            case "preview":
+                // "preview list|panel|open ID|close|shut|state|layout|do ...": the main menu's COMING SOON
+                // (PREVIEWS) entry, its list and a preview's window, as the player's clicks and keys would go.
+                Plugin.Log.LogInfo($"[matchmaking] drive: preview: {PreviewHub.ForTest(rest)}");
                 break;
             case "quickbots":
                 // "quickbots yes|no|state": Quick Join's question about bots, answered as its keys would.

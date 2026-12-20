@@ -265,3 +265,28 @@ That table runs v{0}. You have v{1}.\nEveryone at a table needs the same version
 YES, UPDATE   (Y / A)	EVET, GÜNCELLE   (Y / A)	ДА, ОБНОВИТЬ   (Y / A)	是, 更新   (Y / A)
 Tables on v{0} are open: restart to update	v{0} masaları açık: güncellemek için yeniden başlat	Открыты столы на v{0}: перезапусти игру, чтобы обновиться	v{0} 的牌桌已开放: 重启游戏即可更新
 Tables on v{0} are open: get it from the Nexus page	v{0} masaları açık: Nexus sayfasından indir	Открыты столы на v{0}: скачай со страницы на Nexus	v{0} 的牌桌已开放: 从 Nexus 页面下载
+#
+# The previews of the developers' unreleased content (Previews/): the main menu's entry, its list, a preview's window, and each preview's name and line. A preview that does not ship takes its two rows with it.
+COMING SOON (PREVIEWS)	YAKINDA (ÖN İZLEMELER)	СКОРО В ИГРЕ (ПРЕДПРОСМОТР)	即将推出 (预览)
+NOT RIGHT NOW	ŞU AN OLMAZ	СЕЙЧАС НЕЛЬЗЯ	现在不行
+COMING SOON: PREVIEWS	YAKINDA: ÖN İZLEMELER	СКОРО В ИГРЕ: ПРЕДПРОСМОТР	即将推出: 预览
+Previews of the developers' unannounced and coming-soon content, from the game's own files. They will change or go when the game releases them.	Geliştiricilerin henüz duyurulmamış ve yakında gelecek içeriklerinin ön izlemeleri, oyunun kendi dosyalarından. Oyun bunları yayınladığında değişecek ya da kalkacaklar.	Предпросмотр ещё не анонсированного и скоро выходящего контента разработчиков, из собственных файлов игры. Когда игра выпустит этот контент, предпросмотр изменится или исчезнет.	开发者尚未公布和即将推出的内容的预览, 来自游戏自身的文件. 游戏正式推出这些内容时, 它们会改变或消失.
+Shown by FULLY LOADED, offline, on this PC only. None of it is the developers' finished feature.	FULLY LOADED tarafından çevrimdışı ve yalnızca bu bilgisayarda gösterilir. Hiçbiri geliştiricilerin bitmiş özelliği değildir.	Показывает FULLY LOADED, офлайн и только на этом компьютере. Ничто из этого не является готовой функцией разработчиков.	由 FULLY LOADED 展示, 离线, 仅限这台电脑. 这些都不是开发者完成的功能.
+ESC / B TO GO BACK	GERİ DÖNMEK İÇİN ESC / B	ESC / B: НАЗАД	ESC / B 返回
+{0} (PREVIEW)	{0} (ÖN İZLEME)	{0} (ПРЕДПРОСМОТР)	{0} (预览)
+ESC / B TO LEAVE	ÇIKMAK İÇİN ESC / B	ESC / B: ВЫЙТИ	ESC / B 离开
+ESC / START TO LEAVE	ÇIKMAK İÇİN ESC / START	ESC / START: ВЫЙТИ	ESC / START 离开
+THE ARCADE SHOOTER	ARCADE NİŞANCI OYUNU	АРКАДНЫЙ ШУТЕР	街机射击游戏
+The developers' unreleased arcade minigame, run from the game's own code.	Geliştiricilerin henüz çıkmamış arcade mini oyunu, oyunun kendi koduyla çalışıyor.	Ещё не вышедшая аркадная мини-игра разработчиков, запущенная из собственного кода игры.	开发者尚未推出的街机小游戏, 由游戏自身的代码运行.
+THE BARTENDER GAME	BARMEN OYUNU	ИГРА ПРО БАРМЕНА	调酒师游戏
+The developers' unreleased arcade minigame about serving drinks, from the game's own code. The pictures are stand-ins by FULLY LOADED.	Geliştiricilerin içki servisi üzerine henüz çıkmamış arcade mini oyunu, oyunun kendi kodundan. Resimler FULLY LOADED'ın geçici yer tutucuları.	Ещё не вышедшая аркадная мини-игра разработчиков о подаче напитков, из собственного кода игры. Картинки временные, их нарисовал FULLY LOADED.	开发者尚未推出的关于端酒的街机小游戏, 来自游戏自身的代码. 图片是 FULLY LOADED 的临时替代品.
+THE PIANO	PİYANO	ПИАНИНО	钢琴
+The developers' unreleased piano, from the game's own code: play along to songs, or play freely.	Geliştiricilerin henüz çıkmamış piyanosu, oyunun kendi kodundan: şarkılara eşlik et ya da serbestçe çal.	Ещё не вышедшее пианино разработчиков, из собственного кода игры: играй под песни или свободно.	开发者尚未推出的钢琴, 来自游戏自身的代码: 跟着歌曲弹奏, 或自由弹奏.
+THE SLOT MACHINE	SLOT MAKİNESİ	ИГРОВОЙ АВТОМАТ	老虎机
+The developers' unannounced slot machine, from the game's own rules. Played for nothing: no bet, no winnings.	Geliştiricilerin henüz duyurulmamış slot makinesi, oyunun kendi kurallarıyla. Karşılıksız oynanır: bahis yok, kazanç yok.	Ещё не анонсированный игровой автомат разработчиков, по собственным правилам игры. Играешь просто так: без ставок и без выигрышей.	开发者尚未公布的老虎机, 使用游戏自身的规则. 纯属娱乐: 不下注, 也没有奖金.
+DARTS	DART	ДАРТС	飞镖
+The developers' unannounced darts, from the game's own code, on a board drawn by FULLY LOADED.	Geliştiricilerin henüz duyurulmamış dart oyunu, oyunun kendi kodundan, FULLY LOADED'ın çizdiği bir tahtada.	Ещё не анонсированный дартс разработчиков, из собственного кода игры, на мишени, нарисованной FULLY LOADED.	开发者尚未公布的飞镖, 来自游戏自身的代码, 镖盘由 FULLY LOADED 绘制.
+WALK THE BARS	BARLARDA GEZ	ПРОГУЛКА ПО БАРАМ	逛逛酒吧
+Walk around the game's bars, moving the way the developers' unreleased content moves. A FULLY LOADED extra, not their feature.	Oyunun barlarında, geliştiricilerin henüz çıkmamış içeriğindeki gibi hareket ederek gez. Bir FULLY LOADED eklentisi, onların özelliği değil.	Гуляй по барам игры, двигаясь так же, как в ещё не вышедшем контенте разработчиков. Дополнение от FULLY LOADED, а не их функция.	在游戏的酒吧里四处走走, 移动方式与开发者尚未推出的内容相同. 这是 FULLY LOADED 的附加功能, 不是开发者的功能.
+THE OLD REVOLVER TABLE	ESKİ TABANCA MASASI	СТАРЫЙ СТОЛ С РЕВОЛЬВЕРОМ	旧的左轮手枪牌桌
+The developers' early, unused revolver table: its characters and their animations.	Geliştiricilerin erken dönem, kullanılmamış tabanca masası: karakterleri ve animasyonları.	Ранний, неиспользованный стол с револьвером от разработчиков: его персонажи и их анимации.	开发者早期未使用的左轮手枪牌桌: 它的角色和动画.

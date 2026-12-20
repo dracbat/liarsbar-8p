@@ -243,8 +243,9 @@ internal static class WhatsNew
         }
     }
 
+    // Not over a preview or their list either: they hold the menu's keys (PreviewHub.Holding).
     private static bool AtMenu() =>
-        !UpdatePrompt.Showing && LobbyListManager.instance != null &&
+        !UpdatePrompt.Showing && !PreviewHub.Holding && LobbyListManager.instance != null &&
         !NetworkClient.active && !NetworkServer.active &&
         SceneManager.GetActiveScene().name == Matchmaking.Menu;
 

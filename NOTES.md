@@ -486,6 +486,20 @@ developer solo-test hook.
   two frames after any canvas's scaling changes.
 - **The test driver needs `LIARSBAR8P_MMTEST`, in loopback too.** Without it the copy reads no
   commands at all; `mm-launch.ps1 -Test idle` is enough for a loopback copy.
+- **A window of the mod's over the main menu holds the menu's input four ways, and never clears its
+  selection.** The previews' windows (`Previews/`, `PreviewInput`) turn the event system's
+  navigation off (Enter, Space or a pad's A would press the selected menu button underneath), switch
+  off the menu canvas's `UIInputManager` (its own Submit, Navigate and Cancel actions on the same keys)
+  and the menu's `GamepadManager` (it reads the pad itself: the triggers skip the radio's song, the
+  shoulders change the wardrobe's skin, which saves the game's PlayerPrefs), and make the mod's update
+  window and changelog wait, since a yes there restarts the game. Disabling the event system instead,
+  as the update window does, leaves `EventSystem.current` empty, and `UIInputManager.Update` reads it
+  unchecked (read in the code, not yet seen in a log); clearing the
+  selection starts a fight with the canvas's `UIAlwaysSelect`, which selects the last selection again
+  on every frame it is empty, and `UIInputManager`'s callbacks read the selection unchecked. The mod's
+  own buttons there take no part in navigation, so a click on one never moves the menu's selection,
+  and everything held comes back the frame after the window closes, so the key that closed it reaches
+  nothing.
 
 ## Known constraints
 

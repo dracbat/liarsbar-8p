@@ -63,6 +63,35 @@
     <Reference Include="UnityEngine.AnimationModule"><HintPath>$(Interop)\UnityEngine.AnimationModule.dll</HintPath></Reference>
     <!-- The language the game is set to, for the bug report's header. -->
     <Reference Include="Unity.Localization"><HintPath>$(Interop)\Unity.Localization.dll</HintPath></Reference>
+
+    <!--
+      The previews of the developers' unreleased content (Previews/), everything their code may
+      name, so that each preview stays inside its own folder. Compile time only, like every
+      reference here: an assembly nothing in the plugin names is not even written into it, so a
+      reference no preview uses changes nothing in the build.
+        MushroomMayhem.Core and .Runtime: an arcade game, and its keyboard and pad reader.
+        LostMarbles.Core: the 5x7 type another arcade game's stand-in lettering is drawn from.
+        Unity.InputSystem: the keyboard, mouse and pad as the new previews' code reads them.
+        Cinemachine, DissonanceVoip, Mirror.Components: the camera brain and virtual cameras, voice
+          chat and the network animators and transforms that a bar or a character brings with it.
+        UnityEngine.DirectorModule: animation clips played without a controller.
+        Unity.RenderPipelines.Core.Runtime and .HighDefinition.Runtime: volumes, lights, camera data.
+        UnityEngine.ParticleSystemModule: a bar's own particles (candles, snow).
+        Il2CppSystem and Il2CppSystem.Core: the game's own collections beyond mscorlib's.
+    -->
+    <Reference Include="MushroomMayhem.Core"><HintPath>$(Interop)\MushroomMayhem.Core.dll</HintPath></Reference>
+    <Reference Include="MushroomMayhem.Runtime"><HintPath>$(Interop)\MushroomMayhem.Runtime.dll</HintPath></Reference>
+    <Reference Include="LostMarbles.Core"><HintPath>$(Interop)\LostMarbles.Core.dll</HintPath></Reference>
+    <Reference Include="Unity.InputSystem"><HintPath>$(Interop)\Unity.InputSystem.dll</HintPath></Reference>
+    <Reference Include="Cinemachine"><HintPath>$(Interop)\Cinemachine.dll</HintPath></Reference>
+    <Reference Include="DissonanceVoip"><HintPath>$(Interop)\DissonanceVoip.dll</HintPath></Reference>
+    <Reference Include="Mirror.Components"><HintPath>$(Interop)\Mirror.Components.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.DirectorModule"><HintPath>$(Interop)\UnityEngine.DirectorModule.dll</HintPath></Reference>
+    <Reference Include="Unity.RenderPipelines.Core.Runtime"><HintPath>$(Interop)\Unity.RenderPipelines.Core.Runtime.dll</HintPath></Reference>
+    <Reference Include="Unity.RenderPipelines.HighDefinition.Runtime"><HintPath>$(Interop)\Unity.RenderPipelines.HighDefinition.Runtime.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(Interop)\UnityEngine.ParticleSystemModule.dll</HintPath></Reference>
+    <Reference Include="Il2CppSystem"><HintPath>$(Interop)\Il2CppSystem.dll</HintPath></Reference>
+    <Reference Include="Il2CppSystem.Core"><HintPath>$(Interop)\Il2CppSystem.Core.dll</HintPath></Reference>
   </ItemGroup>
 
   <ItemGroup>

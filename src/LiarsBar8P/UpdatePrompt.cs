@@ -76,7 +76,10 @@ internal static class UpdatePrompt
             var stage = AutoUpdate.Current;
             bool countdown = stage == AutoUpdate.Stage.Installed && AutoUpdate.AcceptedByPlayer &&
                              AutoUpdate.InPlace && !_restartTried;
-            bool show = !_broken && (stage == AutoUpdate.Stage.Asking || countdown) && AtMenu() && !WhatsNew.Holding;
+            // It waits while a preview or their list is up: a preview's own keys (Enter, Y, A) would
+            // answer it, and a yes restarts the game (PreviewHub.Holding).
+            bool show = !_broken && (stage == AutoUpdate.Stage.Asking || countdown) && AtMenu() && !WhatsNew.Holding &&
+                        !PreviewHub.Holding;
 
             Hold(show);
             Showing = show;

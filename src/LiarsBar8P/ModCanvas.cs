@@ -58,6 +58,15 @@ internal static class ModCanvas
     /// <summary>Given up for good: every line is drawn plainly from here on (<see cref="VersionHud"/>).</summary>
     internal static bool Failed => _failed;
 
+    /// <summary>
+    /// The canvas itself, for windows of the mod's own drawn on it in layers above its lines (the
+    /// previews', <see cref="PreviewUi.Layer"/>), or null while it is not up. They go with it if it fails.
+    /// </summary>
+    internal static Transform Root => Ready && _root != null ? _root.transform : null;
+
+    /// <summary>The face the lines are drawn in for the game's language now, for words drawn on this canvas outside a line.</summary>
+    internal static TMP_FontAsset TextFace => LineFace();
+
     /// <summary>One line of text on its strip. Off until it has something to say.</summary>
     internal sealed class Line
     {

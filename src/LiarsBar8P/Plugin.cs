@@ -46,6 +46,7 @@ public class Plugin : BasePlugin
     public static ConfigEntry<float> EmoteCooldownSeconds;
     public static ConfigEntry<bool> ShowUnmoddedLobbies;
     public static ConfigEntry<bool> AllowBots;
+    public static ConfigEntry<bool> ShowPreviews;
     public static ConfigEntry<bool> FullyLoaded;
     public static ConfigEntry<string> ChangelogShownFor;
     public static ConfigEntry<bool> Verbose;
@@ -148,6 +149,12 @@ public class Plugin : BasePlugin
             "an empty seat and gives it up to anyone who joins a full table. Turn this off to host without " +
             "them. Only the host's setting matters. The installer writes this file afresh, so this is on " +
             "again after reinstalling.");
+        ShowPreviews = Config.Bind("Previews", "Show", true,
+            "COMING SOON (PREVIEWS) on the main menu: previews of the developers' unannounced and coming-soon " +
+            "content, run from the game's own files, from the main menu only, offline and on this PC only. They " +
+            "are not the developers' finished features, and they will change or go when the game releases them. " +
+            "Off: no entry on the main menu, and nothing of the previews runs. The installer writes this file " +
+            "afresh, so this is on again after reinstalling.");
         // A wide display size is not a setting here: the installers start this file afresh on every
         // install, so the player's choice is kept where they cannot reach it (Ultrawide.Memory).
 
@@ -462,6 +469,15 @@ public class Plugin : BasePlugin
         Step("the Tab board", MatchBoard.Install, Feature.Board);       // and with its count of the cards in each hand
         // SeatCams patches nothing: the game's own spectator keys walk the cameras it adds, from ModTicker.
         Step("house rules", HouseRules.Install, Feature.Rules);         // and with the house rules the host has picked
+
+        // The previews of the developers' unannounced and coming-soon content (Previews/): one entry on
+        // the main menu, its list and each preview's window, on the main menu only and offline. Nothing
+        // is patched here: each preview's own patches go on through Apply the first time it opens, on a
+        // game build the previews were checked on, so a copy that never opens one has none of them.
+        if (ShowPreviews.Value)
+            Step("previews: the entry on the main menu, its list and their windows",
+                 () => PreviewHub.Install((patch, label) => Apply(harmony, patch, label, Feature.None, needed: false)),
+                 Feature.None, needed: false);
 
         // What went on and what did not, feature by feature: a piece of the core that failed holds
         // every table to four from here on (FeatureHealth, Limits.Max).
