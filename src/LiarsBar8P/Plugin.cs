@@ -10,7 +10,7 @@ namespace LiarsBar8P;
 public class Plugin : BasePlugin
 {
     public const string Guid = "liarsbar.eightplayers";
-    public const string Version = "3.2.1";
+    public const string Version = "3.3.0";
 
     /// <summary>
     /// The mod's name as players see it, and the one place it is written. Only words on screen
@@ -47,7 +47,6 @@ public class Plugin : BasePlugin
     public static ConfigEntry<bool> ShowUnmoddedLobbies;
     public static ConfigEntry<bool> AllowBots;
     public static ConfigEntry<bool> FullyLoaded;
-    public static ConfigEntry<bool> RoulettePreview;
     public static ConfigEntry<string> ChangelogShownFor;
     public static ConfigEntry<bool> Verbose;
     public static ConfigEntry<bool> DiagAutoHost;
@@ -152,16 +151,10 @@ public class Plugin : BasePlugin
         // A wide display size is not a setting here: the installers start this file afresh on every
         // install, so the player's choice is kept where they cannot reach it (Ultrawide.Memory).
 
-        // A preview, on unless turned off here (RouletteSolo). No apostrophe in the section's name:
-        // the settings file cannot hold one there, and a name with one stops the whole mod loading.
-        RoulettePreview = Config.Bind("Liars Roulette", "Preview", true,
-            "A preview of Liar's Roulette, the game's own unreleased mode, played alone on this PC against " +
-            "the game's own bots: a LIAR'S ROULETTE (PREVIEW) button on the main menu. Nothing goes to the " +
-            "developers' servers, and none of the mod's other features play in it: the mod only brings the " +
-            "bots to life, keeps your view steady when you press, and shows the real count. It stays off on a game " +
-            "version it has not been checked on, and once the official Liar's Roulette opens. It is heavy: in " +
-            "testing, the game used about 13 GB of memory during a preview match. On by default: set it to " +
-            "false to hide the button.");
+        // The Liar's Roulette preview's setting, [Liars Roulette] Preview, went with the preview once the
+        // game released Liar's Roulette itself (its 17 Dec 2026 update). BepInEx keeps a setting nobody
+        // binds in the file for ever, so it is taken out of the file instead.
+        RetireSetting("Liars Roulette", "Preview");
 
         ChangelogShownFor = Config.Bind("Debug", "ChangelogShownFor", "",
             "The version whose changes were last shown after an update. The mod keeps this itself.");
@@ -237,6 +230,8 @@ public class Plugin : BasePlugin
         Apply(harmony, typeof(RankedGuard.SearchLine), "ranked: no search from a modded copy", Feature.Ranked, needed: false);
         Apply(harmony, typeof(RankedGuard.ScreenSearchLine), "ranked: no search the ranked screen starts itself", Feature.Ranked, needed: false);
         Apply(harmony, typeof(RankedGuard.ArenaLine), "ranked: the Arena's ranked screen stays shut", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.ScreenStartLine), "ranked: a ranked screen that opens anyway: its matchmaker does not start or run", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.ScreenDatabaseLine), "ranked: a ranked screen that opens anyway: its database does not start", Feature.Ranked, needed: false);
 
         // Then the update check and the ticker, before anything a game update can break: whatever
         // fails further down, this copy can still be offered the release that fixes it. In 3.0.2 a
@@ -248,6 +243,7 @@ public class Plugin : BasePlugin
 
         // Patch each area independently so one broken hook cannot disable the rest.
         Apply(harmony, typeof(CapPatches),     "player caps", Feature.Seats);
+        Apply(harmony, typeof(LobbyCap),       "the lobby's table size, kept in step as each lobby opens", Feature.Seats);
         Apply(harmony, typeof(JoinFix),        "join limits", Feature.Seats);
         Apply(harmony, typeof(CommandGuard),   "command guards", Feature.Seats);
         Apply(harmony, typeof(SeatAssign),     "seat assignment", Feature.Seats);
@@ -267,7 +263,11 @@ public class Plugin : BasePlugin
         Apply(harmony, typeof(DeckDiag),       "deck diagnostics", Feature.None);
         Apply(harmony, typeof(DiagPatches),    "diagnostics", Feature.None);
         Apply(harmony, typeof(DiagAutoHost),   "self test: auto host", Feature.None);
-        Apply(harmony, typeof(DiagSoloStart),  "self test: solo start", Feature.None);
+        // Only when that self test is switched on. Its target is a one-instruction "return false" the
+        // compiler shares with 25 other methods on build 27511429 (16 on 26646979), spectating and
+        // Liar's Roulette ones among them, so the patch would hook all of them for every player.
+        if (DiagSoloStart != null && DiagSoloStart.Value && Loopback.Requested)
+            Apply(harmony, typeof(DiagSoloStart), "self test: solo start", Feature.None);
         Apply(harmony, typeof(TableFill),      "seat everyone StartGame missed", Feature.Seats);
         Apply(harmony, typeof(DealTrace),      "deal trace", Feature.None);
         Apply(harmony, typeof(DevLogging),     "developer logging", Feature.None);
@@ -354,8 +354,10 @@ public class Plugin : BasePlugin
             Apply(harmony, typeof(RuleEffects.NoCowardFold),  "house rules: No Coward's Fold", Feature.Rules, needed: false));
         HouseRules.Works(HouseRules.Rule.HeadStart,
             Apply(harmony, typeof(RuleEffects.HeadStart),     "house rules: Head Start", Feature.Rules, needed: false));
+        // Two classes, and the rule works only with both: the spin, found by name, and its draw.
         HouseRules.Works(HouseRules.Rule.DeadMansSpin,
-            Apply(harmony, typeof(RuleEffects.DeadMansSpin),  "house rules: Dead Man's Spin", Feature.Rules, needed: false));
+            Apply(harmony, typeof(RuleEffects.DeadMansSpin),  "house rules: Dead Man's Spin", Feature.Rules, needed: false) &&
+            Apply(harmony, typeof(RuleEffects.DeadMansSpinDraw), "house rules: Dead Man's Spin's draw", Feature.Rules, needed: false));
 
         // Blocking: the refusal at the door applies under loopback too, so the harness can test it.
         Apply(harmony, typeof(BlockList.Refuse),     "block list: blocked players refused at the door", Feature.BlockList);
@@ -419,27 +421,6 @@ public class Plugin : BasePlugin
         Apply(harmony, typeof(PracticeRow.HostScreen), "hosting with bots: BOTS on the host screen", Feature.Practice);
         Apply(harmony, typeof(Practice.OwnLobby), "hosting with bots: only HOST's own lobby gets them", Feature.Practice);
 
-        // The Liar's Roulette preview, a prototype off unless its setting is on: a solo match ends at the
-        // main menu, as the game's own solo does. Its button and its watchdog need no patch (ModTicker).
-        // Each piece of it below that does not go on keeps the preview off (ArenaGuard), and nothing else.
-        RouletteSolo.EndOn =
-            Apply(harmony, typeof(RouletteSolo.MatchEnd), "Liar's Roulette preview: a solo match ends at the main menu", Feature.None, needed: false);
-        // In a solo only, every character moves as the game's most finished one does, and the bots
-        // press when they bet (RouletteLife).
-        RouletteLife.LendOn =
-            Apply(harmony, typeof(RouletteLife.Seated), "Liar's Roulette preview: characters get the full set of animations", Feature.None, needed: false);
-        RouletteLife.BetsOn =
-            Apply(harmony, typeof(RouletteLife.Bets), "Liar's Roulette preview: a bot's bet is pressed on its desk", Feature.None, needed: false);
-        RouletteLife.LeverOn =
-            Apply(harmony, typeof(RouletteLife.Lever), "Liar's Roulette preview: a bot's green lever is pulled", Feature.None, needed: false);
-        // Between their bets the bots look round and lean in to watch the ball (RouletteCrowd): no patch,
-        // only the game's own parts it uses, checked by name.
-        RouletteCrowd.Ready =
-            Check(RouletteCrowd.Has(), RouletteCrowd.Label, Feature.None, needed: false);
-        // The board's count of the living, right in a solo's first round (RouletteBoard).
-        RouletteBoard.On =
-            Apply(harmony, typeof(RouletteBoard.Count), "Liar's Roulette preview: the board counts who is at the table", Feature.None, needed: false);
-
         // Only does anything when the loopback harness is running.
         if (Loopback.Requested) Apply(harmony, typeof(LoopbackSteamStub), "loopback steam stub", Feature.None);
         if (Loopback.Requested) Apply(harmony, typeof(LoopbackNoSteamLobbies), "loopback: a test copy never opens or joins a Steam lobby", Feature.None);
@@ -464,6 +445,10 @@ public class Plugin : BasePlugin
         LeftAsShipped(DealArrayPatch.Missed);
         Step("the deck size", DeckSizePatch.Find, Feature.Seats);   // only found here: each round writes it
         LeftAsShipped(DeckSizePatch.Missed);
+        // Last of the core, so that the table size it writes into the lobby's code is already four
+        // if anything above has held tables to four (LobbyCap also re-checks as each lobby opens).
+        Step("the lobby's table size", LobbyCap.Install, Feature.Seats);
+        LeftAsShipped(LobbyCap.Missed);
 
         // Watches the log for the fault that kills a Liar's Dice reveal above four players.
         // Not a developer tool: the bug reaches players, so the recovery has to as well.
@@ -525,6 +510,8 @@ public class Plugin : BasePlugin
         Apply(harmony, typeof(RankedGuard.SearchLine), "ranked: no search from a modded copy", Feature.Ranked, needed: false);
         Apply(harmony, typeof(RankedGuard.ScreenSearchLine), "ranked: no search the ranked screen starts itself", Feature.Ranked, needed: false);
         Apply(harmony, typeof(RankedGuard.ArenaLine), "ranked: the Arena's ranked screen stays shut", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.ScreenStartLine), "ranked: a ranked screen that opens anyway: its matchmaker does not start or run", Feature.Ranked, needed: false);
+        Apply(harmony, typeof(RankedGuard.ScreenDatabaseLine), "ranked: a ranked screen that opens anyway: its database does not start", Feature.Ranked, needed: false);
         // The driver's 'hostprivate' lobby is forced private here, the one Steam lobby a bare copy
         // may open (MatchmakingSelfTest.BareRefuses says why it opens and joins no other).
         Apply(harmony, typeof(DiagAutoHost), "self test: auto host", Feature.None);
@@ -644,6 +631,24 @@ public class Plugin : BasePlugin
             Log.LogError($"  FAILED: {label}: {inner.GetType().Name}: {inner.Message}");
             FeatureHealth.Report(feature, label, false, needed);
         }
+    }
+
+    /// <summary>
+    /// Takes a setting the mod no longer has out of the settings file. BepInEx keeps a line that
+    /// nothing binds any more for ever (its orphaned entries), which would leave players a setting
+    /// that does nothing. Quietly nothing when the line isn't there, or BepInEx keeps them otherwise.
+    /// </summary>
+    private void RetireSetting(string section, string key)
+    {
+        try
+        {
+            var orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")?.GetValue(Config)
+                          as System.Collections.Generic.IDictionary<ConfigDefinition, string>;
+            if (orphans == null || !orphans.Remove(new ConfigDefinition(section, key))) return;
+            Config.Save();
+            Log.LogInfo($"[settings] [{section}] {key} is gone from the mod, so it was taken out of the settings file");
+        }
+        catch (System.Exception e) { Log.LogWarning($"[settings] could not take [{section}] {key} out of the settings file: {e.Message}"); }
     }
 
     /// <summary>

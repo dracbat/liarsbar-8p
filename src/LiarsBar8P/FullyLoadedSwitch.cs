@@ -41,9 +41,12 @@ internal static class FullyLoadedSwitch
 
     private const string Scene = "SteamTest";
     private const string MenuPath = "state_menu";
-    private const string LikeName = "btn_sins";     // a plain button: its own click goes with the cleaning
+    // The button copied, and the one above the lowest for the gap: VELVET ROOM (btn_sins) first, a
+    // plain button whose own click goes with the cleaning. It is the developers' "coming soon" teaser,
+    // the button most likely to change when their Velvet Room ships, so the switch falls
+    // back to the menu's other plain buttons rather than vanish with it.
+    private static readonly string[] LikeNames = { "btn_sins", "btn_settings", "btn_table_stories", "btn_store" };
     private const string LastName = "btn_leave";    // the lowest of the game's buttons; this one goes under it
-    private const string AboveName = "btn_sins";    // the one above that, for the gap between them
     internal const string Name = "LB8P_FullyLoaded";
 
     /// <summary>How long the first click waits for the second.</summary>
@@ -76,11 +79,42 @@ internal static class FullyLoadedSwitch
         _offerUntil = Time.unscaledTime + seconds;
         _armedUntil = -1f;
         Show();
+
+        // A controller's next press answers it: the game leaves its selection on ENTER THE BAR when
+        // its main page comes back, so the switch takes the selection while it asks.
+        try { UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(_button); }
+        catch { /* a mouse click still answers it */ }
         return true;
     }
 
     /// <summary>The question stands, and the switch answers it with one click.</summary>
     internal static bool Offering => !Plugin.Off && !_restarting && Time.unscaledTime < _offerUntil;
+
+    /// <summary>
+    /// Brings the main menu's own page back, the game's way (the menu canvas's StateManager, as the
+    /// lobby list is opened in <see cref="QuickMatch.OpenList"/>), with the switch on it. For the
+    /// Arena's button, LIAR'S ROULETTE, which sits on ENTER THE BAR's page while the switch is on the
+    /// main page (<see cref="RouletteOffer"/>). True once the switch shows.
+    /// </summary>
+    internal static bool ShowMenu()
+    {
+        if (Shown != null) return true;
+        if (Plugin.Off || _restarting || NetworkClient.active || NetworkServer.active) return false;
+        if (SceneManager.GetActiveScene().name != Scene) return false;
+
+        var list = LobbyListManager.instance;
+        var box = list != null ? list.ConnectingScreen : null;
+        var panel = box != null ? box.transform.parent : null;
+        var canvas = panel != null ? panel.parent : null;
+        var page = canvas != null ? canvas.Find(MenuPath) : null;
+        var states = canvas != null ? canvas.GetComponent<StateManager>() : null;
+        var state = page != null ? page.GetComponent<StateController>() : null;
+        if (page == null || states == null || state == null) return false;
+
+        if (!page.gameObject.activeInHierarchy) states.GoToNextCanvas(state.canvasType);
+        Tick();   // built and placed on that page now, not at the next tick
+        return Shown != null;
+    }
 
     /// <summary>From <see cref="ModTicker"/>, in both modes.</summary>
     internal static void Tick()
@@ -113,6 +147,18 @@ internal static class FullyLoadedSwitch
         return menu != null && menu.gameObject.activeInHierarchy ? menu : null;
     }
 
+    /// <summary>The first of <see cref="LikeNames"/> the menu has, and its name.</summary>
+    private static Transform First(Transform menu, out string name)
+    {
+        foreach (string n in LikeNames)
+        {
+            var t = menu.Find(n);
+            if (t != null) { name = n; return t; }
+        }
+        name = null;
+        return null;
+    }
+
     private static void Build(Transform menu)
     {
         _button = null;
@@ -120,13 +166,14 @@ internal static class FullyLoadedSwitch
         _face = null;
         _faceMat = null;
 
-        var like = menu.Find(LikeName);
+        var like = First(menu, out string likeName);
         if (like == null)
         {
-            if (!_missing) Plugin.Log.LogWarning($"[switch] no {LikeName} on the main menu to copy - the switch is not shown");
+            if (!_missing) Plugin.Log.LogWarning($"[switch] none of {string.Join(", ", LikeNames)} on the main menu to copy - the switch is not shown");
             _missing = true;
             return;
         }
+        if (likeName != LikeNames[0]) Plugin.Log.LogInfo($"[switch] no {LikeNames[0]} on the main menu - the switch is a copy of {likeName}");
 
         // UISlide goes too: it moves a button about by itself, and this one sits where it is put.
         var copy = UiClone.Make(like.gameObject, menu, Name, Click, "UISlide");
@@ -141,7 +188,7 @@ internal static class FullyLoadedSwitch
         {
             UnityEngine.Object.Destroy(copy);
             _refusedOn = menu.Pointer;
-            Plugin.Log.LogWarning($"[switch] the copy of {LikeName} has no text - the switch is not shown");
+            Plugin.Log.LogWarning($"[switch] the copy of {likeName} has no text - the switch is not shown");
             return;
         }
 
@@ -164,7 +211,7 @@ internal static class FullyLoadedSwitch
     private static void Place(Transform menu)
     {
         var last = menu.Find(LastName)?.GetComponent<RectTransform>();
-        var above = menu.Find(AboveName)?.GetComponent<RectTransform>();
+        var above = menu.Find(LikeNames[0])?.GetComponent<RectTransform>();   // the one just above btn_leave: the gap between them
         var mine = _button.GetComponent<RectTransform>();
         if (last == null || mine == null)
         {

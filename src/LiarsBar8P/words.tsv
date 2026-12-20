@@ -236,9 +236,11 @@ This lobby seats {0}\nOn this game version FULLY LOADED holds tables to four	Bu 
 # Easy Anti-Cheat in the game: the main menu's line while the mod has switched itself off
 Easy Anti-Cheat is now part of Liar's Bar.\nFULLY LOADED has switched itself off so nothing is flagged. Watch the mod's page for news.	Easy Anti-Cheat artık Liar's Bar'ın bir parçası.\nHiçbir şey işaretlenmesin diye FULLY LOADED kendini kapattı. Haberler için modun sayfasını takip et.	Easy Anti-Cheat теперь часть Liar's Bar.\nFULLY LOADED выключился сам, чтобы ничего не было отмечено. Следи за новостями на странице мода.	Easy Anti-Cheat 现已成为 Liar's Bar 的一部分.\nFULLY LOADED 已自行关闭, 以免被标记. 请关注模组页面获取消息.
 #
-# The Arena's button, Liar's Roulette, on the main menu: the switch offers to turn the mod off for it
+# The Arena's button, LIAR'S ROULETTE on ENTER THE BAR's page: the main page comes back and the switch offers to turn the mod off for it
 Liar's Roulette runs on the developers' servers. Turn FULLY LOADED off to play it?	Liar's Roulette geliştiricilerin sunucularında oynanır. Oynamak için FULLY LOADED kapatılsın mı?	Liar's Roulette работает на серверах разработчиков. Выключить FULLY LOADED, чтобы сыграть?	Liar's Roulette 运行在开发者的服务器上. 要关闭 FULLY LOADED 来游玩吗?
 TURN OFF AND RESTART	KAPAT VE YENİDEN BAŞLAT	ВЫКЛЮЧИТЬ И ПЕРЕЗАПУСТИТЬ	关闭并重启
+# The Arena's button when the switch cannot ask: the refusal in Liar's Roulette's own words (Liar's Roulette and FULLY LOADED keep their names)
+Liar's Roulette is off while FULLY LOADED is on\nTurn FULLY LOADED off on the main menu to play it	FULLY LOADED açıkken Liar's Roulette oynanamaz\nOynamak için ana menüden FULLY LOADED'ı kapat	Пока включён FULLY LOADED, играть в Liar's Roulette нельзя\nВыключи FULLY LOADED в главном меню, чтобы сыграть	FULLY LOADED 开启时无法游玩 Liar's Roulette\n请在主菜单中关闭 FULLY LOADED 以游玩
 #
 # Hosting with bots: the BOTS row on the game's own HOST GAME screen (in Chinese without a colon, as the game's own labels there), its line, and its name in the health line
 BOTS:	BOTLAR:	БОТЫ:	机器人
@@ -263,9 +265,3 @@ That table runs v{0}. You have v{1}.\nEveryone at a table needs the same version
 YES, UPDATE   (Y / A)	EVET, GÜNCELLE   (Y / A)	ДА, ОБНОВИТЬ   (Y / A)	是, 更新   (Y / A)
 Tables on v{0} are open: restart to update	v{0} masaları açık: güncellemek için yeniden başlat	Открыты столы на v{0}: перезапусти игру, чтобы обновиться	v{0} 的牌桌已开放: 重启游戏即可更新
 Tables on v{0} are open: get it from the Nexus page	v{0} masaları açık: Nexus sayfasından indir	Открыты столы на v{0}: скачай со страницы на Nexus	v{0} 的牌桌已开放: 从 Nexus 页面下载
-#
-# The Liar's Roulette preview (a prototype, off unless its setting is on): its button on the main menu, and what it reads once the official one is open
-LIAR'S ROULETTE (PREVIEW)	LIAR'S ROULETTE (ÖN İZLEME)	LIAR'S ROULETTE (ПРЕДПРОСМОТР)	LIAR'S ROULETTE (预览)
-LOADING...	YÜKLENİYOR...	ЗАГРУЗКА...	正在加载...
-NOT RIGHT NOW	ŞU AN OLMAZ	СЕЙЧАС НЕЛЬЗЯ	现在不行
-PLAY LIAR'S ROULETTE	LIAR'S ROULETTE OYNA	ИГРАТЬ В LIAR'S ROULETTE	玩 LIAR'S ROULETTE

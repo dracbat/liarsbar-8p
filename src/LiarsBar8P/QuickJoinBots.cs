@@ -75,7 +75,8 @@ internal static class QuickJoinBots
     /// <summary>From <see cref="ModTicker"/>, every frame: a key pressed between two ticks still counts.</summary>
     internal static void Frame()
     {
-        if (_askUntil <= 0f || _answer != 0 || Typing()) return;
+        // A key pressed in the lobby's ESC menu (its A and B too) is the menu's, not an answer (LobbyPause).
+        if (_askUntil <= 0f || _answer != 0 || Typing() || LobbyPause.Open) return;
         if (Input.GetKeyDown(KeyCode.Y) || Input.GetKeyDown(KeyCode.JoystickButton0)) _answer = 1;
         else if (Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.JoystickButton1)) _answer = -1;
     }

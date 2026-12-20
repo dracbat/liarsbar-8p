@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using Mirror;
 using UnityEngine;
@@ -503,11 +504,24 @@ internal static class RuleEffects
     /// game's data and stays as it is: the drawn suit is changed where the spin shows it, and in
     /// the spin's own record of it, which is what decides the shot afterwards. Only while that spin
     /// is running, so the call is never changed anywhere else.
+    ///
+    /// The spin is a coroutine, and the compiler numbers coroutines afresh in every build of the
+    /// game (<c>d__93</c> on build 26646979, <c>d__89</c> on 27511429, which cost this rule on
+    /// v3.2.1). So it is found by name, the way <see cref="HiddenThrowReveals"/> finds the reveals,
+    /// and so is its record of the suit: a game update that only renumbers it needs no change
+    /// here. This class only marks while that spin runs; the draw is <see cref="DeadMansSpinDraw"/>,
+    /// a class of its own because a class with a found target patches only that target.
     /// </summary>
     [HarmonyPatch]
     internal static class DeadMansSpin
     {
-        private static LiarsSpinGameplayManager._CoDoSpinRoulette_d__93 _running;
+        private const string Routine = "CoDoSpinRoulette";
+
+        /// <summary>The coroutine's record of the drawn suit, <c>&lt;shotCriterion&gt;5__2</c> in the game's code.</summary>
+        private const string Record = "_shotCriterion_5__2";
+
+        private static PropertyInfo _record;
+        private static object _running;
 
         /// <summary>
         /// Developer test switch: every spin that drew a shot is turned to Hearts the same way, so
@@ -515,32 +529,58 @@ internal static class RuleEffects
         /// </summary>
         internal static bool SpareForTest { get; set; }
 
+        /// <summary>The spin's MoveNext, whatever its number. Throws, so the rule fails to load, if the spin or its record is gone.</summary>
+        private static MethodBase TargetMethod()
+        {
+            var step = HiddenThrowReveals.Coroutine(typeof(LiarsSpinGameplayManager), Routine)
+                       ?? throw new InvalidOperationException($"no LiarsSpinGameplayManager.{Routine} coroutine in this build");
+            var record = AccessTools.Property(step.DeclaringType, Record);
+            if (record == null || !record.CanWrite || record.PropertyType != typeof(LiarsSpinGameplayManager.TableCriterion))
+                throw new InvalidOperationException($"{step.DeclaringType.Name} has no {Record} suit record in this build");
+            _record = record;
+            return step;
+        }
+
         [HarmonyPrefix]
-        [HarmonyPatch(typeof(LiarsSpinGameplayManager._CoDoSpinRoulette_d__93),
-                      nameof(LiarsSpinGameplayManager._CoDoSpinRoulette_d__93.MoveNext))]
-        private static void Enter(LiarsSpinGameplayManager._CoDoSpinRoulette_d__93 __instance) => _running = __instance;
+        private static void Enter(object __instance) => _running = __instance;
 
         [HarmonyPostfix]
-        [HarmonyPatch(typeof(LiarsSpinGameplayManager._CoDoSpinRoulette_d__93),
-                      nameof(LiarsSpinGameplayManager._CoDoSpinRoulette_d__93.MoveNext))]
         private static void Leave() => _running = null;
 
+        /// <summary>
+        /// Turns the running spin's record of the suit, before the suit it shows, so a failure leaves
+        /// both as the game drew them. False with no spin running.
+        /// </summary>
+        internal static bool Turn(LiarsSpinGameplayManager.TableCriterion suit)
+        {
+            var spin = _running;
+            if (spin == null || _record == null) return false;
+            _record.SetValue(spin, suit);
+            return true;
+        }
+
+        internal static bool Running => _running != null;
+    }
+
+    /// <summary>The draw itself, while <see cref="DeadMansSpin"/> says a dead spin is running.</summary>
+    [HarmonyPatch]
+    internal static class DeadMansSpinDraw
+    {
         [HarmonyPrefix]
         [HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.SetDeadSpin))]
         private static void Harder(ref LiarsSpinGameplayManager.TableCriterion table)
         {
             try
             {
-                var spin = _running;
-                if (spin == null || !HouseRules.Host(HouseRules.Rule.DeadMansSpin)) return;
+                if (!DeadMansSpin.Running || !HouseRules.Host(HouseRules.Rule.DeadMansSpin)) return;
 
                 if (table != LiarsSpinGameplayManager.TableCriterion.Hearts)
                 {
-                    if (SpareForTest && Fair.TestsAllowed)
+                    if (DeadMansSpin.SpareForTest && Fair.TestsAllowed)
                     {
+                        if (!DeadMansSpin.Turn(LiarsSpinGameplayManager.TableCriterion.Hearts)) return;
                         Each("Dead Man's Spin", $"the spin drew {table} and the test switch turned it to Hearts, so a survival");
                         table = LiarsSpinGameplayManager.TableCriterion.Hearts;
-                        spin._shotCriterion_5__2 = table;
                         return;
                     }
                     Each("Dead Man's Spin", $"the spin drew {table}, a shot");
@@ -552,8 +592,8 @@ internal static class RuleEffects
                     return;
                 }
 
+                if (!DeadMansSpin.Turn(LiarsSpinGameplayManager.TableCriterion.Spades)) return;
                 table = LiarsSpinGameplayManager.TableCriterion.Spades;
-                spin._shotCriterion_5__2 = table;
                 Each("Dead Man's Spin", "the spin drew Hearts and it was turned to Spades, a shot");
             }
             catch (Exception e) { Failed("Dead Man's Spin", e); }

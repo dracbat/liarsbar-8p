@@ -7,16 +7,22 @@ namespace LiarsBar8P;
 /// The Arena's button, Liar's Roulette, answered with a way in instead of only a no.
 ///
 /// Liar's Roulette is played on the developers' own servers, and a copy with the mod never goes
-/// there (<see cref="RankedGuard.ArenaLine"/>). So when its button is pressed on the main menu, a
-/// line under the FULLY LOADED switch asks whether to turn the mod off to play it, and for a few
-/// seconds the switch itself is the answer: it reads TURN OFF AND RESTART, and one click turns
-/// FULLY LOADED off and restarts the game the switch's own way (<see cref="FullyLoadedSwitch"/>).
-/// The game is then the base game, Liar's Roulette included, until the switch turns the mod back
-/// on. Doing nothing leaves everything as it was.
+/// there (<see cref="RankedGuard.ArenaLine"/>). So when its button is pressed, a line under the
+/// FULLY LOADED switch asks whether to turn the mod off to play it, and for a few seconds the switch
+/// itself is the answer: it reads TURN OFF AND RESTART, and one click turns FULLY LOADED off and
+/// restarts the game the switch's own way (<see cref="FullyLoadedSwitch"/>). The game is then the
+/// base game, Liar's Roulette included, until the switch turns the mod back on. Doing nothing leaves
+/// everything as it was.
+///
+/// The button, LIAR'S ROULETTE, is on ENTER THE BAR's page and the switch on the main page, which
+/// the game never shows at once. Up to v3.2.1 the question therefore never appeared from the button
+/// itself, only the refusal in the lobby list's box (seen on the game's 19 Dec 2026 build, the first
+/// where the button could be pressed). Now the main page is brought back first
+/// (<see cref="FullyLoadedSwitch.ShowMenu"/>), the game's own way.
 ///
 /// The question is one of the mod's own lines, in the game's type (<see cref="ModCanvas"/>); the
-/// button is the switch the menu always has. Away from the main menu, or with the switch not on
-/// it, the refusal is said as before, in the lobby list's box.
+/// button is the switch the menu always has. Away from the main menu, or with the switch not able
+/// to show, the refusal is said as before, in the lobby list's box.
 /// </summary>
 internal static class RouletteOffer
 {
@@ -43,6 +49,12 @@ internal static class RouletteOffer
     {
         try
         {
+            // The button is on ENTER THE BAR's page and the switch on the main page.
+            if (FullyLoadedSwitch.Shown == null && !FullyLoadedSwitch.ShowMenu())
+            {
+                Plugin.Log.LogInfo("[roulette] the Arena's button: the main menu's page could not be brought back for the switch");
+                return false;
+            }
             if (!FullyLoadedSwitch.Offer(OfferSeconds)) return false;
             Plugin.Log.LogInfo("[roulette] the Arena's button: the switch on the main menu offers to turn the mod off for it");
             Tick();

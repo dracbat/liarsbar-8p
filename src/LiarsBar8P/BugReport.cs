@@ -454,6 +454,21 @@ internal static class BugReport
             ("Pause/Group/state_settings/footer/btn_back", false),
         };
 
+        /// <summary>The lobby's own settings page, under one of its scene's roots.</summary>
+        private const string LobbyBack = "PauseMenu/SettingsPage/Footer/Buttons/Button_Back";
+
+        /// <summary>A path under one of the scene's root objects, or null.</summary>
+        private static Transform InScene(UnityEngine.SceneManagement.Scene scene, string path)
+        {
+            if (!scene.IsValid()) return null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                var found = root != null ? root.transform.Find(path) : null;
+                if (found != null) return found;
+            }
+            return null;
+        }
+
         internal const string Name = "LB8P_SaveReport";
 
         /// <summary>On the old screens: left of Restore Defaults in the menu, and the same spot in a match, which has only Back.</summary>
@@ -471,15 +486,23 @@ internal static class BugReport
                 if (__instance == null || RankedGuard.Near) return;
 
                 Transform back = null;
-                bool menu = true;
+                string where = null;
                 foreach (var (path, inMenu) in Backs)
                 {
                     back = __instance.transform.Find(path);
-                    if (back != null) { menu = inMenu; break; }
+                    if (back != null) { where = inMenu ? "menu's" : "match's"; break; }
                 }
                 if (back == null)
                 {
-                    Plugin.Log.LogWarning("[bugreport] no Back button in these settings - no report button here");
+                    // Since the game's 19 Dec 2026 update the lobby has the same settings page in its
+                    // own ESC menu (Canvas/PauseMenu/SettingsPage), but its settings object sits at the
+                    // scene's root apart from it, so the page is looked for from the scene's roots.
+                    back = InScene(__instance.gameObject.scene, LobbyBack);
+                    if (back != null) where = "lobby's";
+                }
+                if (back == null)
+                {
+                    Plugin.Log.LogInfo("[bugreport] no Back button in these settings - no report button here");
                     return;
                 }
                 if (back.parent.Find(Name) != null) return;
@@ -524,7 +547,7 @@ internal static class BugReport
                 }
 
                 Made = copy.GetComponent<UnityEngine.UI.Button>();
-                Plugin.Log.LogInfo($"[bugreport] the report button is in the {(menu ? "menu's" : "match's")} settings");
+                Plugin.Log.LogInfo($"[bugreport] the report button is in the {where} settings");
             }
             catch (Exception e)
             {

@@ -18,6 +18,31 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
+## v3.3.0 — Works with Liar's Bar's Liar's Roulette update
+
+- **Tables of five to eight start again.** The game's December update built its four-player limit
+  into the lobby itself, so above four the host's START stayed dark and a fifth player was turned
+  away at the door. Fully Loaded puts your table size back in all three places the lobby keeps it.
+  Liar's Roulette keeps its own limit. Should a later game update move them again, the mod holds
+  tables to four rather than leave half of it working.
+- **Bots play Liar's Deck again.** The update took out a flag the bots read at Liar's Deck. The first
+  match there with a bot stopped every bot, and bots then stayed off at every table until the game
+  restarted.
+- **Dead Man's Spin is back** in Liar's Slots' house rules. The update renumbered the spin it changes,
+  so the rule switched itself off; the mod now finds the spin by name, so a renumbering can't take it
+  away again.
+- **LIAR'S ROULETTE now offers to turn the mod off.** Liar's Roulette is out, and it is played on the
+  developers' own servers, so Fully Loaded still stays out of it. Press LIAR'S ROULETTE (on ENTER THE
+  BAR's page) and the main menu comes back with the FULLY LOADED switch reading TURN OFF AND
+  RESTART: one click, or one press on a controller, and the game restarts as the base game, Liar's
+  Roulette included. Before, it only said why, in the lobby list. Doing nothing changes nothing.
+- **The Liar's Roulette preview is gone**, now that the game has its own Liar's Roulette. Its
+  `[Liars Roulette] Preview` line is taken out of your settings file.
+- **The lobby's new ESC menu comes first.** While it is open, clicking your character at a table of
+  five or more and the Y or N answer to Quick Join's offer of bots wait for it, as the game's own
+  lobby keys do.
+- **SAVE BUG REPORT is in the lobby's settings too**, now that the lobby has its own.
+
 ## v3.2.1 — The Liar's Roulette preview comes to life
 
 - **The bots in the Liar's Roulette preview come to life.** In this version of the game only

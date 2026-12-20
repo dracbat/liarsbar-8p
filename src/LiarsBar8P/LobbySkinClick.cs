@@ -66,6 +66,14 @@ internal static class LobbySkinClick
 
             Mute(__instance, true);
 
+            // The lobby's ESC menu is open (or closed this frame): the click is the menu's, as the
+            // game's own lobby input is (LobbyPause).
+            if (LobbyPause.Open)
+            {
+                if (_lit) Light(__instance, false, Vector2.zero);
+                return;
+            }
+
             var cam = LobbyPodiums.HeldCamera;
             if (_local == null) _local = GameObject.Find(LocalPlayer);
             if (cam == null || _local == null) return;

@@ -52,8 +52,25 @@ internal static class DealTrace
     [HarmonyPatch(typeof(DeckGamePlayManager), nameof(DeckGamePlayManager.ResetRound))]
     private static void RoundReset(bool first)
     {
+        if (MatchDecided()) return;
         _dealStartedAt = UnityEngine.Time.time;
         Plugin.Log.LogInfo($"[dealtrace] round reset (first={first}) - dealing, turn watchdog stands aside");
+    }
+
+    /// <summary>
+    /// The match is decided. Since the game's 19 Dec 2026 update (build 27511429) both round resets
+    /// return at once on the host once it is, and deal nothing (before, they dealt a round nobody saw,
+    /// behind the end screen). A postfix runs all the same, so the ones that would take that for a
+    /// deal ask this first.
+    /// </summary>
+    internal static bool MatchDecided()
+    {
+        try
+        {
+            var m = Manager.Instance;
+            return m != null && (m.GameEnd || m.endgamechecked);
+        }
+        catch { return false; }
     }
 
     [HarmonyPostfix]
@@ -85,7 +102,7 @@ internal static class DealTrace
     [HarmonyPatch(typeof(DeckGamePlayManager), nameof(DeckGamePlayManager.ResetRoundDeck2))]
     private static void KeptHandsRound(bool first)
     {
-        if (IgnoreKeptHands && Dev.Enabled) return;
+        if ((IgnoreKeptHands && Dev.Enabled) || MatchDecided()) return;
         _dealStartedAt = UnityEngine.Time.time;
         Plugin.Log.LogInfo($"[dealtrace] round keeps the hands (first={first}) - showing the round card, turn watchdog stands aside");
     }

@@ -200,13 +200,17 @@ internal static class BotTurnGuard
     /// Liar's Deck, Basic, Devil and Deck 2: a liar call or the Devil's Deal and its shots, the deal,
     /// or the game holding everybody's moves, as it does while it makes the call itself for the last
     /// player with cards.
+    ///
+    /// The game's own liarResolveRoutineActive was asked here too until its 19 Dec 2026 update
+    /// (build 27511429) took that flag out. The game only ever wrote it, and the stretch it marked
+    /// is covered by LiarCalled, which the same liar call raises and only the next round's reset
+    /// clears, and by BlocksBidInput.
     /// </summary>
     internal static bool Settling(DeckGamePlayManager dm)
     {
         TestCannotAsk();
         if (dm == null) return true;
-        return dm.LiarCalled || dm.spotOnResolveActive || dm.liarResolveRoutineActive || dm.BlocksBidInput ||
-               DealTrace.Dealing;
+        return dm.LiarCalled || dm.spotOnResolveActive || dm.BlocksBidInput || DealTrace.Dealing;
     }
 
     /// <summary>
@@ -283,7 +287,7 @@ internal static class BotTurnGuard
     /// <summary>The settling flags that are up, for that one line.</summary>
     internal static string Flags(DeckGamePlayManager dm) =>
         dm == null ? "no manager" :
-        $"liar called {dm.LiarCalled}, devil's deal {dm.spotOnResolveActive}, resolving {dm.liarResolveRoutineActive}, " +
+        $"liar called {dm.LiarCalled}, devil's deal {dm.spotOnResolveActive}, " +
         $"input held {dm.BlocksBidInput}, dealing {DealTrace.Dealing}";
 
     internal static string Flags(ChaosDeckGamePlayManager cm) =>

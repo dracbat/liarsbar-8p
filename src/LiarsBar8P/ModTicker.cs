@@ -55,14 +55,6 @@ internal sealed class ModTicker : MonoBehaviour
         try { Ultrawide.Frame(); }
         catch (Exception e) { Plugin.Log.LogError($"[wide] test window frame failed: {e.Message}"); }
 
-        // The Liar's Roulette preview's people, every frame: only in a solo.
-        try { RouletteLife.Frame(); }
-        catch (Exception e) { Plugin.Log.LogError($"[roulette] the characters' frame failed: {e.Message}"); }
-
-        // The preview's bots between their bets: only in a solo.
-        try { RouletteCrowd.Frame(); }
-        catch (Exception e) { Plugin.Log.LogError($"[roulette] the crowd's frame failed: {e.Message}"); }
-
         // Four times a second is far more often than any of this changes, and cheap enough
         // that it does not matter.
         if (Time.time < _next) return;
@@ -75,14 +67,7 @@ internal sealed class ModTicker : MonoBehaviour
         try { Table.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[table] tick failed: {e.Message}"); }
 
-        // The Liar's Roulette preview, in the Arena as well: its button on the main menu, and while
-        // a solo runs, its watchdog and the way back. Nothing unless its setting is on.
-        try { RouletteSolo.Tick(); }
-        catch (Exception e) { Plugin.Log.LogError($"[roulette] tick failed: {e.Message}"); }
-
-        // Asked again: a solo may have started or ended just now. The mod's channel sends nothing there.
-        try { arena = ArenaGuard.InArena; }
-        catch { arena = true; }
+        // The mod's channel sends nothing in the Arena.
         if (arena) { ArenaTick(); return; }
 
         try { ModNet.Tick(); }
@@ -348,9 +333,8 @@ internal sealed class ModTicker : MonoBehaviour
     }
 
     /// <summary>
-    /// In the Arena (<see cref="ArenaGuard.InArena"/>), after the ranked watchdog, the table's own
-    /// answer and the Roulette preview's watchdog: the tag, the words, the bug report and the test
-    /// kit's parts, and nothing of a table's.
+    /// In the Arena (<see cref="ArenaGuard.InArena"/>), after the ranked watchdog and the table's own
+    /// answer: the tag, the words, the bug report and the test kit's parts, and nothing of a table's.
     /// </summary>
     private void ArenaTick()
     {
@@ -418,14 +402,6 @@ internal sealed class ModTicker : MonoBehaviour
             try { EmoteTargets.LateTick(); }
             catch (Exception e) { Plugin.Log.LogError($"[emote] late tick failed: {e.Message}"); }
         }
-
-        // The Liar's Roulette preview's characters, once the game's animations have run: only in a solo.
-        try { RouletteLife.Late(); }
-        catch (Exception e) { Plugin.Log.LogError($"[roulette] the characters' late frame failed: {e.Message}"); }
-
-        // The preview's bots' heads, after the game's animations: only in a solo.
-        try { RouletteCrowd.Late(); }
-        catch (Exception e) { Plugin.Log.LogError($"[roulette] the crowd's late frame failed: {e.Message}"); }
 
         // The logo's line takes the sign's light once the sign has set it for this frame.
         try { LogoMark.LateTick(); }

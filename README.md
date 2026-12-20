@@ -54,19 +54,12 @@ instead. To play ranked, or the base game, click **FULLY LOADED: ON** at the bot
 menu twice: the game restarts with the mod off, exactly like the base game, and only that button
 left to turn it back on. To remove the mod, [uninstall](#uninstall) it.
 
-**Liar's Roulette is left to the game too.** It is played on the developers' own servers, so the
-mod stays out of it. Press its button on the main menu and the FULLY LOADED switch offers to turn
-the mod off and restart the game, which then plays Liar's Roulette as the base game does. Doing
-nothing changes nothing.
-
-**A Liar's Roulette preview comes with the mod.** The main menu has a LIAR'S ROULETTE (PREVIEW)
-button: Liar's Roulette played alone on your own PC against the game's own bots, by the game's own
-rules. Nothing goes to the developers' servers, and none of the mod's other features play in it:
-the mod only brings the bots to life, keeps your view steady when you press, and shows the
-leaderboard's real count. It's heavy: in testing, the game used about 13 GB of memory during a
-preview match. It stays off on a game version it hasn't been checked on, and once the official
-Liar's Roulette opens. To hide the button, set `Preview = false` under `[Liars Roulette]` in the
-[settings](#settings) file.
+**Liar's Roulette is left to the game too.** The game's 100-player mode is played on the
+developers' own servers, so the mod stays out of it. Press **LIAR'S ROULETTE** (on ENTER THE BAR's
+page): the main menu comes back and the FULLY LOADED switch offers to turn the mod off and restart
+the game, which then plays Liar's Roulette as the base game does. Its matchmaking opens for three
+minutes at the start of every hour (UTC). Doing nothing changes nothing, and the same switch turns
+the mod back on afterwards.
 
 ---
 
@@ -375,9 +368,9 @@ Or fully by hand: copy the zip's contents into your Liar's Bar folder so that `w
 This happens once. Let it reach the main menu. **FULLY LOADED** glowing under the game's neon logo,
 and the version beside the game's own at the bottom left, mean it loaded.
 
-![The main menu with FULLY LOADED in the neon LIAR'S BAR sign, the LIAR'S ROULETTE (PREVIEW) button under FULLY LOADED: ON, and FULLY LOADED v3.2.0 beside the game's version at the bottom left](docs/images/main-menu.jpg)
+![The main menu on v3.2.0 with FULLY LOADED in the neon LIAR'S BAR sign, the since-removed LIAR'S ROULETTE (PREVIEW) button under FULLY LOADED: ON, and FULLY LOADED v3.2.0 beside the game's version at the bottom left](docs/images/main-menu.jpg)
 
-*The main menu with the mod loaded: FULLY LOADED in the neon sign, the Liar's Roulette preview's button at the foot of the menu, and the mod's version beside the game's own at the bottom left.*
+*The main menu with the mod loaded: FULLY LOADED in the neon sign, the FULLY LOADED switch at the foot of the menu, and the mod's version beside the game's own at the bottom left. Pictured on v3.2.0, whose Liar's Roulette preview button sat under the switch; the preview went once the game released Liar's Roulette itself.*
 
 **Antivirus.** Some antivirus programs flag `winhttp.dll`, the BepInEx file that starts the mod,
 and block it or move it away. The game then says it *failed to load il2cpp*, or starts without the
@@ -494,7 +487,6 @@ Settings are under `[General]` unless the table names another section.
 | `ShowUnmoddedLobbies` | `false` | Turn on to put the game's normal lobby list and Quick Join back: you then see lobbies without the mod, and not the ones with it. Lobbies you host stay modded either way. |
 | `AllowBots` | `true` | When you host: bots, with ADD BOT and REMOVE BOT in the lobby, the BOTS row on HOST GAME and Quick Join's offer of bots while you wait. Turn off to host without them. Only the host's setting matters. |
 | `[Fair play] KickCheaters` | `true` | When you host: remove a player whose game sends a move no unchanged game could send, and refuse them at the door until you stop hosting. Off, your game still settles every pull itself and refuses the move, but lets the player stay. Only the host's setting matters. |
-| `[Liars Roulette] Preview` | `true` | A LIAR'S ROULETTE (PREVIEW) button on the main menu: Liar's Roulette alone on your own PC against the game's own bots, which the mod brings to life. It's heavy: about 13 GB of memory in testing. It stays off on a game version it hasn't been checked on, and once the official Liar's Roulette opens. Set it to `false` to hide the button. |
 | `[Debug] VerboseDiagnostics` | `true` | Log seat, podium and deck counts. Leave on: it is what makes a bad round diagnosable. |
 | `[Debug] ChangelogShownFor` | empty | The version whose changes the main menu last showed after an update. The mod keeps this itself. |
 | `[Developer] DeveloperMode` | `false` | Test tools for the mod's own testing. Leave off for normal play. At a real table they never change the game for anyone else or show anything hidden: those tools work only in the mod's own loopback test harness. |

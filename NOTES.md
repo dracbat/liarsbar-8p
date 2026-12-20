@@ -58,8 +58,18 @@ no ranked block.
 
 ## Architecture
 
-Internal codename for the game is "Velvet". Devs are Turkish — expect Turkish
-identifiers (`MasaCards` = table cards, `Sansur` = censor, `Sayilar` = numbers).
+The developers are Turkish, so expect Turkish identifiers (`MasaCards` = table cards, `Sansur` =
+censor, `Sayilar` = numbers). (An older line here said the game's internal codename was "Velvet";
+nothing supports that. Velvet is the developers' unreleased Velvet Room: the main menu's VELVET
+ROOM button opens their "coming soon" panel, the game's patch notes announce it as coming soon, and
+as of build 27511429 its scenes are not in the build.)
+
+**Update day:** run `tools/isil_out/updateday/preflight.ps1` (git-ignored) before anything else.
+It checks names only. Build 27511429 showed why that is not enough: it compiled
+`CustomNetworkManager.LobbyMaxPlayers` into the lobby's code (`LobbyCap`), which no name check
+can see. So also compare which methods still call what the mod patches, and read the changed
+bodies of every method the mod patches or reads. Look for new scenes in the build and for the
+Velvet Room button (`btn_sins`, which the main-menu switch is copied from) being changed.
 
 ### Networking / lobby
 
@@ -413,10 +423,13 @@ developer solo-test hook.
 - **A game member that an update renames fails the whole method that names it, as it is compiled.**
   The exception comes out of the call to that method, so a `try` inside the method never runs; only
   the caller's `try` catches it. That is why every `BotTurnGuard.Settling` overload (private flags
-  such as `liarResolveRoutineActive` and `chaosThrowResolving`) is asked inside a `try` by its callers,
-  and why ModTicker's two bot catches trip the bots. When the flags cannot be read, no bot moves and
-  the guard passes a bot's turn once its clock has sat under a second for 20 s. `botfail settle` and
-  `botfail tick` exercise both.
+  such as `chaosThrowResolving`) is asked inside a `try` by its callers, and why ModTicker's two bot
+  catches trip the bots. When the flags cannot be read, no bot moves and the guard passes a bot's
+  turn once its clock has sat under a second for 20 s. `botfail settle` and `botfail tick` exercise
+  both. This is exactly what the game's 19 Dec 2026 update (build 27511429) did to v3.2.1: it took
+  out Liar's Deck's `liarResolveRoutineActive`, so the first Liar's Deck match with a bot tripped bots
+  off in every mode until the game restarted. The flag was only ever written by the game, and
+  `LiarCalled` and `BlocksBidInput` cover the same stretch, so it is no longer asked.
 - **A bot's throw takes its own cards out of its hand.** At both deck tables a bot that throws
   without the look calls the server's hide for the cards it threw (`ServerHideCards` or
   `ServerChaosHideCards`) itself, so its hand is right however the throw was made. `botlook off`

@@ -43,6 +43,7 @@ internal static class RankedGuard
 
     // Every word a player sees from this class.
     private const string Refusal = "Ranked is off while FULLY LOADED is on\nTurn it off on the main menu to play ranked";
+    private const string ArenaRefusal = "Liar's Roulette is off while FULLY LOADED is on\nTurn FULLY LOADED off on the main menu to play it";
 
     private const string SwitchName = "LIARSBAR8P_RANKED";
 
@@ -58,6 +59,7 @@ internal static class RankedGuard
     private static bool? _variable;
     private static float _next;
     private static float _owedSince = -1f;
+    private static string _owed = Refusal;
     private static string _note;
     private static string _noteWas;
     private static float _noteUntil;
@@ -130,9 +132,9 @@ internal static class RankedGuard
         /// <summary>Find Match, from the mouse and from a controller alike.</summary>
         [HarmonyPrefix, HarmonyPriority(Priority.First)]
         [HarmonyPatch(typeof(MatchmakerTicketer), nameof(MatchmakerTicketer.OnFindMatch))]
-        private static bool NoTicket()
+        private static bool NoTicket(MatchmakerTicketer __instance)
         {
-            if (Allowed) return true;
+            if (AllowedOn(__instance)) return true;
 
             Plugin.Log.LogWarning("[ranked] a ranked search was stopped before it began");
             return false;
@@ -149,9 +151,9 @@ internal static class RankedGuard
     {
         [HarmonyPrefix, HarmonyPriority(Priority.First)]
         [HarmonyPatch(typeof(MatchmakerTicketer), nameof(MatchmakerTicketer.search))]
-        private static bool NoSearch()
+        private static bool NoSearch(MatchmakerTicketer __instance)
         {
-            if (Allowed) return true;
+            if (AllowedOn(__instance)) return true;
 
             Plugin.Log.LogWarning("[ranked] a ranked search the screen started itself was stopped");
             return false;
@@ -159,9 +161,15 @@ internal static class RankedGuard
     }
 
     /// <summary>
-    /// The Arena's ranked button (Liar's Roulette, since the game's 14 Nov 2026 update), refused like
-    /// the ranked one. On the main menu the refusal comes with a way in: the switch offers to turn
-    /// the mod off for it (<see cref="RouletteOffer"/>).
+    /// The Arena's button, LIAR'S ROULETTE on ENTER THE BAR's page: the game's 100-player mode since
+    /// its 17 Dec 2026 update, played only on the developers' servers, so refused like ranked. The
+    /// refusal comes with a way in: the main menu's page comes back and the switch offers to turn the
+    /// mod off for it (<see cref="RouletteOffer"/>). Where it cannot, the reason is said the old way,
+    /// in Liar's Roulette's own words.
+    ///
+    /// Nothing lets it through, not even the test switch that lets ranked's screen open in the test
+    /// harness (<see cref="Allowed"/>): Liar's Roulette is live, its screen starts the developers'
+    /// online services as soon as it loads, and its queue is theirs.
     /// </summary>
     [HarmonyPatch]
     internal static class ArenaLine
@@ -170,12 +178,91 @@ internal static class RankedGuard
         [HarmonyPatch(typeof(LoadingInGame), nameof(LoadingInGame.LoadArenaMatchmakingScene))]
         private static bool Refuse()
         {
-            if (Allowed || (SkipButtonForTest && Fair.TestsAllowed)) return true;
-
             Plugin.Log.LogInfo("[ranked] refused - the Arena's ranked screen stays shut while the mod is on");
             // Whatever happens in saying so, the screen stays shut.
-            try { if (!RouletteOffer.Offer()) Tell(); }
+            try { if (!RouletteOffer.Offer()) Tell(ArenaRefusal); }
             catch (Exception e) { Plugin.Log.LogWarning($"[ranked] could not say why: {e.Message}"); }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Liar's Roulette's screen (the Arena's) is the one in front of this copy: its scene, or the
+    /// screen's own flag. Yes when it cannot tell.
+    /// </summary>
+    private static bool ArenaHere(MatchmakerTicketer screen)
+    {
+        try
+        {
+            if (SceneManager.GetActiveScene().name == ArenaScene) return true;
+            return screen != null && screen.ArenaScreen;
+        }
+        catch { return true; }
+    }
+
+    /// <summary>The test switch (<see cref="Allowed"/>) for ranked's screen; never for Liar's Roulette's.</summary>
+    private static bool AllowedOn(MatchmakerTicketer screen) => Allowed && !ArenaHere(screen);
+
+    /// <summary>
+    /// A second line in front of the developers' online services, should a game update ever let a
+    /// ranked screen open anyway (a renamed loader, a new way in). The buttons keep the screens shut;
+    /// this keeps what a screen starts by itself from running until the watchdog has sent the player
+    /// back, at once: the matchmaker's own start (its services, the sign-in, the leaderboard and the
+    /// cloud save) and its every-frame step (which, on Liar's Roulette's screen, asks for the
+    /// leaderboard by itself). Its database is <see cref="ScreenDatabaseLine"/>. Other parts of a
+    /// screen may still reach the services in that moment; the buttons are the line that holds.
+    /// </summary>
+    [HarmonyPatch]
+    internal static class ScreenStartLine
+    {
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        [HarmonyPatch(typeof(MatchmakerTicketer), nameof(MatchmakerTicketer.Start))]
+        private static bool NoStart(MatchmakerTicketer __instance)
+        {
+            if (AllowedOn(__instance)) return true;
+
+            Plugin.Log.LogWarning("[ranked] a ranked screen opened anyway - its matchmaker does not start, and it goes back to the menu");
+            _next = 0f;   // the watchdog looks at once
+            return false;
+        }
+
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        [HarmonyPatch(typeof(MatchmakerTicketer), nameof(MatchmakerTicketer.Update))]
+        private static bool NoStep(MatchmakerTicketer __instance)
+        {
+            if (AllowedOn(__instance)) return true;
+            _next = 0f;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The ranked screens' database (sign-in and stats), held the same way, but only in a ranked
+    /// screen's own scene: the main menu and the bars have one too, and there it runs as the game has it.
+    /// </summary>
+    [HarmonyPatch]
+    internal static class ScreenDatabaseLine
+    {
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        [HarmonyPatch(typeof(DatabaseManager), nameof(DatabaseManager.Awake))]
+        private static bool NoAwake(DatabaseManager __instance) => Runs(__instance);
+
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        [HarmonyPatch(typeof(DatabaseManager), nameof(DatabaseManager.Start))]
+        private static bool NoStart(DatabaseManager __instance) => Runs(__instance);
+
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        [HarmonyPatch(typeof(DatabaseManager), nameof(DatabaseManager.Update))]
+        private static bool NoStep(DatabaseManager __instance) => Runs(__instance);
+
+        private static bool Runs(DatabaseManager db)
+        {
+            string scene;
+            try { scene = db != null ? db.gameObject.scene.name : null; }
+            catch { return true; }
+            if (scene == null || !IsRankedScene(scene)) return true;
+            if (Allowed && scene != ArenaScene) return true;   // ranked's screen under the test switch
+            _next = 0f;
             return false;
         }
     }
@@ -188,19 +275,22 @@ internal static class RankedGuard
         float now = Time.unscaledTime;
         PutNoteBack(now);
 
-        if (Allowed || now < _next) return;
+        if (now < _next) return;
         _next = now + WatchEvery;
 
         var ranked = UnityEngine.Object.FindObjectOfType<MatchmakerTicketer>();
+        if (ranked != null && AllowedOn(ranked)) return;   // ranked's screen under the test switch
         if (ranked != null)
         {
             Plugin.Log.LogWarning("[ranked] the ranked screen opened anyway - back to the menu");
             _owedSince = now;
+            try { _owed = SceneManager.GetActiveScene().name == ArenaScene ? ArenaRefusal : Refusal; }
+            catch { _owed = Refusal; }
             ranked.ReturnMainMenu();
             return;
         }
 
-        TellOnceBack(now);
+        if (!Allowed) TellOnceBack(now);
     }
 
     /// <summary>
@@ -215,12 +305,12 @@ internal static class RankedGuard
         if (menu && LobbyListManager.instance != null)
         {
             _owedSince = -1f;
-            Tell();
+            Tell(_owed);
         }
         else if (now - _owedSince > MenuWait)
         {
             _owedSince = -1f;
-            Note();
+            Note(_owed);
         }
     }
 
@@ -230,29 +320,29 @@ internal static class RankedGuard
     /// In the lobby list's own box, the one that says "Connecting". It only shows with the list
     /// open, so the list is opened for it. Where it cannot be, the line under the tag says it.
     /// </summary>
-    private static void Tell()
+    private static void Tell(string reason = Refusal)
     {
         try
         {
             var list = LobbyListManager.instance;
             if (list != null && QuickMatch.OpenList(list))
             {
-                Matchmaking.Say(Words.T(Refusal), SaySeconds);
+                Matchmaking.Say(Words.T(reason), SaySeconds);
                 return;
             }
         }
         catch (Exception e) { Plugin.Log.LogWarning($"[ranked] could not open the lobby list to say why: {e.Message}"); }
 
-        Note();
+        Note(reason);
     }
 
     /// <summary>The reason on the updater's line under the tag, for a few seconds, then the line as it was.</summary>
-    private static void Note()
+    private static void Note(string reason = Refusal)
     {
         try
         {
             if (_note == null) _noteWas = AutoUpdate.Note;
-            _note = Words.T(Refusal).Replace("\n", " - ");
+            _note = Words.T(reason).Replace("\n", " - ");
             AutoUpdate.Note = _note;
             _noteUntil = Time.unscaledTime + SaySeconds;
         }

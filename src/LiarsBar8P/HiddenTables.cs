@@ -319,7 +319,7 @@ internal static class HiddenTables
     {
         try
         {
-            if (!NetworkServer.active) return;
+            if (!NetworkServer.active || DealTrace.MatchDecided()) return;   // the game deals no round once the match is decided
 
             BotBehaviour.RoundKeepingHands();
             Plugin.Log.LogInfo($"[deck2] round {NextRound()} keeps the hands, nothing dealt: {Hands()}");
@@ -335,6 +335,7 @@ internal static class HiddenTables
         try
         {
             if (!NetworkServer.active || __instance == null || __instance.DeckMode != DeckGamePlayManager.deckmode.Deck2) return;
+            if (DealTrace.MatchDecided()) return;   // the game deals no round once the match is decided
             int round = NextRound();
             Plugin.Log.LogInfo($"[deck2] round {round} deals afresh: {Hands()}");
             if (round == 1 && Dev.Enabled) Plugin.Log.LogInfo($"[deck2] card objects each character holds: {Holders()}");

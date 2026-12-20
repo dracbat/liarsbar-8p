@@ -141,7 +141,7 @@ internal static class MatchmakingSelfTest
         "wait", "shot", "fps", "shotwhen", "backwhen", "state", "printdeck", "open", "rownames", "quick", "back",
         "refresh", "box", "idjoin", "join", "name", "host", "hostgame", "hostprivate", "leave", "stophost",
         "note", "warn", "fakeoffer", "fakedone", "fakeclear", "fonts", "turnline", "aimline",
-        "newpos", "newhit", "newclick", "rankedbutton", "gate", "watchnear", "emotetime", "upkeep",
+        "newpos", "newhit", "newclick", "rankedbutton", "arenabutton", "gate", "watchnear", "emotetime", "upkeep",
         "tab", "deckright", "deckleft", "padnext", "padprev", "deckstate", "deckhelp", "pageclose",
         "copyid", "clipkeep", "clipback", "clipboard", "idcheck", "ownrow", "countnow", "countshow",
         "tagspot", "scrubtest", "report", "pressreport", "reportbutton", "pause", "unpause", "settings",
@@ -152,7 +152,7 @@ internal static class MatchmakingSelfTest
         "widekeep", "widestep", "wideapply", "widereset", "wideart", "switchto", "settingspage",
         "menupress", "menudump", "buttons", "rect", "animinfo", "partshot", "health", "roulette",
         "poolhint", "copyinvite", "fakecomeback", "versionwords",
-        "practice", "quickbots", "quicknobody", "leavematch", "logostate", "roulettesolo",
+        "practice", "quickbots", "quicknobody", "leavematch", "logostate",
     };
 
     private const string BareRefusal = "a bare copy hosts no public lobby and joins none (it has no modded tag, so players without the mod would see it); 'hostprivate' is its one lobby";
@@ -564,6 +564,13 @@ internal static class MatchmakingSelfTest
             case "rankedbutton":
                 PressRanked(panel);
                 break;
+            case "arenabutton":
+                // LIAR'S ROULETTE pressed through its own Button, from wherever the menu is: first
+                // 'menupress Canvas (1)/state_menu/btn_story' (ENTER THE BAR) to be where a player is. Expect the
+                // refusal, the main page back and the switch reading TURN OFF AND RESTART, and no
+                // Roulette screen. Never answer the offer in a test: that turns the mod off.
+                PressArena(panel);
+                break;
             case "rankedskip":
                 RankedGuard.SkipButtonForTest = rest == "1";
                 break;
@@ -774,12 +781,6 @@ internal static class MatchmakingSelfTest
                 // The Arena's refusal as its button gives it, without the button: the game's own loader is never called.
                 Plugin.Log.LogInfo($"[matchmaking] drive: roulette: offered={RouletteOffer.Offer()} switch says " +
                                    $"'{FullyLoadedSwitch.Shown?.text ?? "(not on screen)"}'");
-                break;
-            case "roulettesolo":
-                // "roulettesolo preview on|off", "official on|off", "press", "stop", "state", "life ...": the Liar's
-                // Roulette preview in this copy alone, its button pressed as a player's, its solo stopped as its watchdog does,
-                // and its characters watched (RouletteLife.ForTest).
-                Plugin.Log.LogInfo($"[matchmaking] drive: roulettesolo: {RouletteSolo.ForTest(rest)}");
                 break;
             case "pressreport":
                 PressReport();
@@ -2730,6 +2731,37 @@ internal static class MatchmakingSelfTest
 
             Plugin.Log.LogInfo($"[matchmaking] drive: pressing the ranked button (on screen: {found.gameObject.activeInHierarchy})");
             button.onClick.Invoke();
+            return;
+        }
+        Plugin.Log.LogWarning($"[matchmaking] drive: no button at {path}");
+    }
+
+    /// <summary>The official LIAR'S ROULETTE button, on ENTER THE BAR's page, pressed through its own Button.</summary>
+    private static void PressArena(Transform panel)
+    {
+        const string path = "state_story/btn_arena";
+        for (var t = panel; t != null; t = t.parent)
+        {
+            var found = t.Find(path);
+            var button = found != null ? found.GetComponent<UnityEngine.UI.Button>() : null;
+            if (button == null) continue;
+
+            // Only from where a player presses it: ENTER THE BAR's page up and the main page down. With the
+            // main page still up (its change of page is animated) the switch is already there to ask, and the
+            // press would pass on a mod that cannot bring the main page back, as v3.2.1's test did.
+            var main = t.Find("state_menu");
+            bool mainUp = main != null && main.gameObject.activeInHierarchy;
+            if (!found.gameObject.activeInHierarchy || mainUp)
+            {
+                Plugin.Log.LogWarning($"[matchmaking] drive: LIAR'S ROULETTE not pressed: its page is {(found.gameObject.activeInHierarchy ? "up" : "down")} " +
+                                      $"and the main page {(mainUp ? "up" : "down")} - 'menupress Canvas (1)/state_menu/btn_story' first, and wait for the page");
+                return;
+            }
+            Plugin.Log.LogInfo($"[matchmaking] drive: pressing LIAR'S ROULETTE (takes clicks: {button.interactable})");
+            button.onClick.Invoke();
+            Plugin.Log.LogInfo($"[matchmaking] drive: after it: main page up {main != null && main.gameObject.activeInHierarchy}, " +
+                               $"switch says '{FullyLoadedSwitch.Shown?.text ?? "(not on screen)"}', offering {FullyLoadedSwitch.Offering}, " +
+                               $"scene {SceneManager.GetActiveScene().name}");
             return;
         }
         Plugin.Log.LogWarning($"[matchmaking] drive: no button at {path}");

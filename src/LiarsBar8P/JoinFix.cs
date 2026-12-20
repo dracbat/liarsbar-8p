@@ -23,7 +23,7 @@ internal static class JoinFix
     [HarmonyPatch(typeof(NetworkServer), nameof(NetworkServer.Listen))]
     private static void Listen_Prefix(ref int maxConns)
     {
-        // The Arena keeps the game's own limit: one, for a solo against its bots (ArenaGuard).
+        // The Arena keeps the game's own limit: it is the game's own from end to end (ArenaGuard).
         if (ArenaGuard.InArena) return;
         if (maxConns < Target)
         {

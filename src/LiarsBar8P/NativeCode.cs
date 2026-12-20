@@ -49,6 +49,45 @@ internal static class NativeCode
     }
 
     /// <summary>
+    /// The address of a game method's compiled code as IL2CPP's own method table holds it, looked up by
+    /// name and argument count. Harmony's patches hook a method's code at its first bytes and never
+    /// change that entry, so this is where the method's code really is even after something has
+    /// patched it: what a rewrite deep inside a patched method must read (<see cref="LobbyCap"/>).
+    /// Zero when the class or the method is not found.
+    /// </summary>
+    internal static IntPtr OriginalCodePointer(Type declaring, string method, int args)
+    {
+        try
+        {
+            var store = typeof(Il2CppInterop.Runtime.Il2CppClassPointerStore<>).MakeGenericType(declaring);
+            IntPtr klass = ClassPointer(store);
+            if (klass == IntPtr.Zero)
+            {
+                System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(declaring.TypeHandle);
+                klass = ClassPointer(store);
+            }
+            if (klass == IntPtr.Zero) return IntPtr.Zero;
+
+            IntPtr info = Il2CppInterop.Runtime.IL2CPP.il2cpp_class_get_method_from_name(klass, method, args);
+            return info == IntPtr.Zero ? IntPtr.Zero : Marshal.ReadIntPtr(info);
+        }
+        catch (Exception e)
+        {
+            Plugin.Log.LogError($"[native] could not look up {declaring.Name}.{method} in the game's method table: {e.Message}");
+            return IntPtr.Zero;
+        }
+    }
+
+    private static IntPtr ClassPointer(Type store)
+    {
+        const System.Reflection.BindingFlags Static = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
+        var field = store.GetField("NativeClassPtr", Static);
+        if (field != null) return (IntPtr)field.GetValue(null);
+        var property = store.GetProperty("NativeClassPtr", Static);
+        return property != null ? (IntPtr)property.GetValue(null) : IntPtr.Zero;
+    }
+
+    /// <summary>
     /// The game has one method of this name, found the way <see cref="CodePointer"/> finds it. When
     /// that gives no code, this tells a method whose code is not ready yet (true) from one a game
     /// update renamed, removed or gave a second of the same name (false).

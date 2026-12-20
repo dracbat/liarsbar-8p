@@ -27,7 +27,9 @@ namespace LiarsBar8P;
 /// never made. The ranked season's awards (<c>RecordSeason</c>) are left to the game: they come
 /// from its own records of ranked play, which a copy with the mod never plays.
 ///
-/// The Arena, Liar's Roulette, counts as a table with bots, should it ever run under the mod.
+/// The Arena, Liar's Roulette, counts as a table with bots, should a copy with the mod on ever be in
+/// it: a copy never goes there (RankedGuard), and this is only a second safeguard. The game records
+/// no achievement there in any case.
 ///
 /// Both halves are pieces bots cannot run without (<see cref="FeatureHealth"/>): a game update
 /// that renames either leaves no bot seated anywhere, rather than a bot at a table where
