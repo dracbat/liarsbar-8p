@@ -85,6 +85,8 @@ internal static class SettingsTab
     private const float Every = 0.25f;
     private const float ArmSeconds = 4f, ArmFloor = 0.4f, DoneSeconds = 3f, DryRestartSeconds = 2f, FailedSeconds = 4f;
     private const float HoverSeconds = 2f;
+    /// <summary>How long after our tab opens the selection is put on the screen if nothing holds it there (<see cref="Refocus"/>).</summary>
+    private const float FocusWait = 1.5f;
     private const int MostFailures = 3;
 
     private static readonly Func<string, bool> KeepRow = t => t == "SettingsRow" || t == "UIFeel";
@@ -115,9 +117,11 @@ internal static class SettingsTab
         internal readonly List<GameObject> Headers = new();
         internal readonly List<(TMP_Text Copy, TMP_Text Source, bool Title)> Texts = new();
         internal string Sources = "";
-        internal bool FooterHidden, WasActive;
+        internal bool FooterHidden, WasActive, WasOpen;
         internal int Heard, Generation = -1;
         internal float Next;
+        /// <summary>Until when <see cref="Refocus"/> may still put the selection on the screen; below 0, not now.</summary>
+        internal float FocusUntil = -1f;
         internal string HelpKey = "";
         /// <summary>The help area's English keys now, for the test driver.</summary>
         internal string HelpKeys = "";
@@ -946,8 +950,15 @@ internal static class SettingsTab
 
         float label = text.enableAutoSizing ? text.fontSizeMax : text.fontSize;
         float size = Math.Max(12f, label * 0.9f);
-        text.enableAutoSizing = false;
         text.fontSize = size;
+        // Two lines at this size fit in English. The face the game swaps in for Russian sets its
+        // lines further apart, so there a second line wanted 65 of the area's 64 units and was cut
+        // to the ellipsis (seen on build 27511429: Max Players' "This game keeps 8 until it
+        // restarts." never showed in Russian), and a failed save's third line is cut in any
+        // language. So the words shrink until they fit, to seven tenths of the size at most.
+        text.fontSizeMax = size;
+        text.fontSizeMin = Math.Max(10f, size * 0.7f);
+        text.enableAutoSizing = true;
         text.enableWordWrapping = true;
         text.overflowMode = TextOverflowModes.Ellipsis;
         text.alignment = TextAlignmentOptions.TopLeft;
@@ -1333,18 +1344,58 @@ internal static class SettingsTab
         made.WasActive = active;
 
         bool open = active && menu.CurrentTab == made.Index;
-        if (open) HideFooter(made);
+        if (open)
+        {
+            HideFooter(made);
+            if (!made.WasOpen) made.FocusUntil = now + FocusWait;
+            if (made.FocusUntil >= 0f) Refocus(made, menu, now);
+        }
         else
         {
             ShowFooter(made);
             Disarm(made);
+            made.FocusUntil = -1f;
         }
+        made.WasOpen = open;
 
         if (now < made.Next) return;
         made.Next = now + Every;
         if (made.Page == null || !made.Page.activeInHierarchy) return;
         if (made.Generation != Words.Generation) Label(made);
         Refresh(made, now);
+    }
+
+    /// <summary>
+    /// A pad's selection as our tab opens. The game's FocusPage runs as a tab opens, but when SETTINGS
+    /// came back with ours as the last tab used, the selection stayed on the main menu's hidden button
+    /// (seen on build 27511429, where a game tab used last lands on its first row): nothing on the
+    /// screen was selected, so the pad moved nothing until LB or RB. For a moment after our tab opens,
+    /// while nothing on the screen holds the selection, the game's own FocusPage is asked again; it
+    /// picks our first row the way it picks a game tab's. Never once the selection is on the screen,
+    /// so a click or the pad there is never overruled.
+    /// </summary>
+    private static void Refocus(Built made, SettingsMenu menu, float now)
+    {
+        var events = EventSystem.current;
+        if (events == null) return;   // the update window holds the game's input; it is let go when the window goes
+        var selected = events.currentSelectedGameObject;
+        if (selected != null && selected.activeInHierarchy && selected.transform.IsChildOf(menu.transform))
+        {
+            made.FocusUntil = -1f;
+            return;
+        }
+        if (now > made.FocusUntil)
+        {
+            made.FocusUntil = -1f;
+            Plugin.Log.LogInfo($"[settings] focus: nothing on {made.Whose} settings took the selection within {FocusWait:0.#} s of our tab opening");
+            return;
+        }
+        menu.FocusPage();
+        var given = events.currentSelectedGameObject;
+        if (given == null || !given.transform.IsChildOf(menu.transform)) return;   // tried again next frame
+        made.FocusUntil = -1f;
+        Plugin.Log.LogInfo($"[settings] focus: the selection was off the screen as our tab opened on {made.Whose} settings; " +
+                           $"the game's FocusPage gave it {Rel(made, given)}");
     }
 
     /// <summary>
