@@ -193,8 +193,9 @@ CHECK IT WORKED
   game's own at the bottom left of the main menu, mean it loaded.
 
 SOMETHING WENT WRONG?
-  In the game's settings, at the main menu or during a match, press Save Bug Report,
-  or press F11 anywhere but ranked. It saves a short, cleaned file in
+  In the game's settings, at the main menu, in the lobby's ESC menu or during a
+  match, press Save Bug Report, or press F11 anywhere but ranked. It saves a
+  short, cleaned file in
   BepInEx\bug-reports  in the game folder. Attach that file to an issue at
      https://github.com/dracbat/liarsbar-8p/issues
   and say how many players, which mode, and what looked wrong.
@@ -203,8 +204,8 @@ SETTINGS
   In the game: SETTINGS, then the FULLY LOADED tab (at the main menu, in the
   lobby's ESC menu, or in a match's pause menu). Changes are saved at once; Max
   Players changes when the game restarts, and the tab offers to restart it from
-  the main menu. Installing again puts them
-  back to their defaults; an update from inside the game keeps them.
+  the main menu. Installing again puts them back to their defaults; an update
+  from inside the game keeps them.
   The same settings are in BepInEx\config\liarsbar.eightplayers.cfg
   (README.md explains each one). Edit that file only with the game closed.
   Max Players must be the SAME for everyone playing together. 9 to 16 are
