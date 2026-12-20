@@ -64,13 +64,14 @@ internal static class LogScrub
         "seatmark", "arrow", "turnhud", "aimkeys", "version", "census", "mechanic", "table", "ranked",
         "modnet", "lobbyid", "lobbycount", "deck2", "aim", "aimring", "tablefill", "seatring",
         "dealcards", "dealtrace", "seatassign", "podium", "guard", "dicefix", "bugreport", "wardrobe",
-        "awards", "board", "bot", "skins", "swapanim", "lobbycap",
+        "awards", "board", "bot", "skins", "swapanim", "lobbycap", "settings",
     };
 
     /// <summary>Lines under an allowed tag that are a developer's, or that can hold typed text.</summary>
     private static readonly string[] Refused =
     {
         "[matchmaking] drive", "[matchmaking] selftest", "[matchmaking] state", "[bugreport] scrubtest",
+        "[settings] dump", "[settings] state", "[settings] test", "[settings] prefs", "[settings] words",
     };
 
     /// <summary>The loader's own lines from the mod's start, which carry no tag.</summary>

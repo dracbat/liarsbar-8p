@@ -147,6 +147,22 @@ internal static class Matchmaking
     private const string NewerWords = "This lobby runs mod v{0}\nYou have v{1}\nThe host needs to update";
     private const string OtherSeatsWords = "This lobby seats {0}\nYours are set to {1}";
     private const string HeldSeatsWords = "This lobby seats {0}\nOn this game version FULLY LOADED holds tables to four";
+    // The same refusals naming the FULLY LOADED tab in the game's settings, while it was built this session (SettingsTab.MenuReady).
+    private const string OtherSeatsTabWords = "This lobby seats {0}\nYours are set to {1}\nMax Players is in SETTINGS, on the FULLY LOADED tab";
+#if !NEXUS
+    // A newer table while Mod Updates is Off: the game will not offer the update, so these say how to get it.
+    private const string OlderOffTabWords = "This lobby runs mod v{0}\nYou have v{1}\nUpdate: set Mod Updates to Ask on the FULLY LOADED tab";
+    private const string OlderOffWords = "This lobby runs mod v{0}\nYou have v{1}\nUpdate: run the installer again";
+#endif
+
+    /// <summary>The words above that name the settings tab, for its word test (<c>flset words</c>).</summary>
+    internal static readonly string[] TabWords =
+    {
+        OtherSeatsTabWords,
+#if !NEXUS
+        OlderOffTabWords, OlderOffWords,
+#endif
+    };
     private const string NeedsTheMod = "{0} needs the mod";
 
     /// <summary>To the room after <see cref="ToTheRoom"/>, once per player a session: where to get the mod.</summary>
@@ -362,10 +378,21 @@ internal static class Matchmaking
         // The config has always said every player must match, and nothing ever checked.
         int seats = SteamMatchmaking.GetLobbyMemberLimit(lobby);
         if (seats > 0 && seats != Limits.LobbySeats)
-            return HeldToFour(seats) ? Said(shown, HeldSeatsWords, seats) : Said(shown, OtherSeatsWords, seats, Limits.LobbySeats);
+            return SeatWords(seats, shown);
 
         return null;
     }
+
+    /// <summary>The refusal for a lobby of another size: held to four, else the two numbers and, when the tab exists, where Max Players is.</summary>
+    internal static string SeatWords(int seats, bool shown)
+    {
+        if (HeldToFour(seats)) return Said(shown, HeldSeatsWords, seats);
+        return Said(shown, SettingsTab.MenuReady ? OtherSeatsTabWords : OtherSeatsWords, seats, Limits.LobbySeats);
+    }
+
+    /// <summary>Which of the refusals above a lobby of that size gets, by its name: for the test driver's log.</summary>
+    internal static string SeatWordsName(int seats) =>
+        HeldToFour(seats) ? "HeldSeatsWords" : SettingsTab.MenuReady ? "OtherSeatsTabWords" : "OtherSeatsWords";
 
     /// <summary>
     /// What to do about a table on another version: which version it is, and who has to update.
@@ -381,6 +408,9 @@ internal static class Matchmaking
         string words = their > mine ? OlderNexusWords : NewerWords;
 #else
         string words = their > mine ? OlderWords : NewerWords;
+        // With Mod Updates Off the game offers nothing at the next start: say how to get the update instead.
+        if (their > mine && Plugin.Updates != null && Plugin.Updates.Value == UpdateMode.Off)
+            words = SettingsTab.MenuReady ? OlderOffTabWords : OlderOffWords;
 #endif
         return Said(shown, words, their.ToString(3), Plugin.Version);
     }

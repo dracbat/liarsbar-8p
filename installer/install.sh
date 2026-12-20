@@ -551,9 +551,10 @@ say "     If it is not there, the launch option above is missing or mistyped."
 say ""
 printf '%sIMPORTANT:%s\n' "$C_WARN" "$C_END"
 printf '%s  Everyone you play with needs this same mod, on the same version,%s\n' "$C_WARN" "$C_END"
-printf '%s  with the same MaxPlayers value - on Windows or on Linux.%s\n' "$C_WARN" "$C_END"
+printf '%s  with the same Max Players (in the game: SETTINGS, FULLY LOADED tab) - on Windows or on Linux.%s\n' "$C_WARN" "$C_END"
 say ""
-dim "  Settings: $CFG"
+dim "  Settings: in the game, SETTINGS, then the FULLY LOADED tab"
+dim "  (file: $CFG)"
 dim "  Log:      $GAME/BepInEx/LogOutput.log"
 # Run by the online installer, this folder is a temporary one about to be deleted, and the
 # uninstaller in it goes too; that installer says how to remove the mod instead.

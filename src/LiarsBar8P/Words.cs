@@ -88,6 +88,13 @@ internal static class Words
     /// <summary>These words in the game's language, with the blanks filled in. Numbers in the invariant culture.</summary>
     internal static string F(string english, params object[] args) => Fill(T(english), english, args);
 
+    /// <summary>The table's tr, ru and zh cells for these English words (null where a cell is blank), or null when there is no row. For the test driver.</summary>
+    internal static string[] Cells(string english)
+    {
+        if (english == null || _rows == null || !_rows.TryGetValue(english, out var row)) return null;
+        return (string[])row.Clone();
+    }
+
     /// <summary>
     /// A count in words: English picks <paramref name="one"/> or <paramref name="many"/>, and the
     /// table is keyed on <paramref name="many"/>. A Russian cell holds three forms split by '|'

@@ -152,7 +152,7 @@ internal static class MatchmakingSelfTest
         "widekeep", "widestep", "wideapply", "widereset", "wideart", "switchto", "settingspage",
         "menupress", "menudump", "buttons", "rect", "animinfo", "partshot", "health", "roulette",
         "poolhint", "copyinvite", "fakecomeback", "versionwords",
-        "practice", "quickbots", "quicknobody", "leavematch", "logostate",
+        "practice", "quickbots", "quicknobody", "leavematch", "logostate", "flset",
     };
 
     private const string BareRefusal = "a bare copy hosts no public lobby and joins none (it has no modded tag, so players without the mod would see it); 'hostprivate' is its one lobby";
@@ -511,6 +511,9 @@ internal static class MatchmakingSelfTest
                 VersionHud.Mismatch = rest.Length > 0 ? rest : null;
                 break;
             case "fakeoffer":
+                // "fakeoffer off": with "Don't check for updates" already ticked, so its note can be
+                // pictured. Put away with "fakeclear", never answered: an answer writes Updates.
+                UpdatePrompt.TickOffForTest(rest == "off");
                 AutoUpdate.Pretend(AutoUpdate.Stage.Asking);
                 break;
             case "fakedone":
@@ -521,6 +524,7 @@ internal static class MatchmakingSelfTest
                 AutoUpdate.InPlace = false;
                 AutoUpdate.RestartLater();
                 AutoUpdate.Decline(null);
+                UpdatePrompt.TickOffForTest(false);
                 break;
             case "fonts":
                 foreach (var found in Resources.FindObjectsOfTypeAll(Il2CppInterop.Runtime.Il2CppType.Of<Font>()))
@@ -796,6 +800,10 @@ internal static class MatchmakingSelfTest
                 break;
             case "settings":
                 OpenSettings();
+                break;
+            case "flset":
+                // The FULLY LOADED tab in the game's settings, through its own controls (SettingsTab.ForTest).
+                Plugin.Log.LogInfo($"[matchmaking] drive: flset: {SettingsTab.ForTest(rest, OpenSettings)}");
                 break;
             // The lobby's own outfit picker, and its "skin" and "skinrace" commands, went when the game's
             // 14 Nov 2026 update gave the lobby a SKINS tab of its own.

@@ -40,6 +40,7 @@ internal enum Feature
     Wide = 22,
     BugReport = 23,
     Practice = 24,
+    Settings = 25,
 }
 
 /// <summary>
@@ -120,7 +121,11 @@ internal static class FeatureHealth
         { Feature.Wide,        "ultrawide screens" },
         { Feature.BugReport,   "Save Bug Report" },
         { Feature.Practice,    "hosting with bots" },
+        { Feature.Settings,    SettingsName },
     };
+
+    /// <summary>The settings tab's name in the menu line, also checked by the tab's word test.</summary>
+    internal const string SettingsName = "the settings tab";
 
     /// <summary>A feature that cannot run while another is off: Quick Join goes through the lobby list's pool.</summary>
     private static readonly Dictionary<Feature, Feature> Needs = new()
@@ -169,6 +174,26 @@ internal static class FeatureHealth
             Settle();
         }
         catch { /* never in the way of the load */ }
+    }
+
+    /// <summary>
+    /// A feature that went on at load and failed later, at run time: every piece of it is marked
+    /// failed, so it reads off, never "in part" (<see cref="Report"/> only ever adds a piece). Used by
+    /// the settings tab when a screen's build or upkeep fails: the menu line then names it, and every
+    /// pointer to it goes back to today's words.
+    /// </summary>
+    internal static void Withdraw(Feature feature, string why)
+    {
+        try
+        {
+            bool any = false;
+            foreach (var p in _pieces)
+                if (p.Feature == feature) { p.Ok = false; any = true; }
+            if (!any) _pieces.Add(new Piece { Feature = feature, Label = $"{Name(feature)} (run time)", Needed = true, Ok = false });
+            Plugin.Log.LogWarning($"[health] {Name(feature)} switched off at run time: {why}");
+            Settle();
+        }
+        catch { /* never in the way of the game */ }
     }
 
     /// <summary>The end of the load: the state of every feature, once, in the log.</summary>

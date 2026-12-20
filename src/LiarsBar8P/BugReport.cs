@@ -320,6 +320,7 @@ internal static class BugReport
     private static void Header(StringBuilder sb)
     {
         sb.AppendLine($"mod version: {Plugin.Version}    max players: {Read(() => Limits.Max.ToString())}" +
+                      (Limits.Pending ? $" (next start {Read(() => Limits.Chosen.ToString())})" : "") +
                       (FeatureHealth.Clamped ? $" (held to {Limits.VanillaPlayers} this session; the config says {Read(() => Plugin.MaxPlayers.Value.ToString())})" : ""));
         sb.AppendLine($"game: {Read(() => Application.version)}    build: {Read(Build)}    " +
                       $"unity: {Read(() => Application.unityVersion)}    " +
@@ -333,6 +334,7 @@ internal static class BugReport
                       $"show unmodded lobbies: {Read(() => Plugin.ShowUnmoddedLobbies.Value.ToString())}    " +
                       $"auto ready: {Read(() => Plugin.AutoReadyJoiners.Value.ToString())}    " +
                       $"developer mode: {(Dev.Enabled ? "on" : "off")}");
+        sb.AppendLine($"settings tab: {Read(SettingsTab.Describe)}");
         sb.AppendLine($"patches failed: {_failedPatches}    errors this session: {_errors}");
         sb.AppendLine($"achievement events held back while a bot sat at the table: {AchievementGate.Held}" +
                       (AchievementGate.HeldForTest > 0 ? $"    held in a test copy: {AchievementGate.HeldForTest}" : ""));

@@ -328,15 +328,19 @@ internal static class FullyLoadedSwitch
     /// command line and environment, without the loader's marks, and then this copy closes. It
     /// does not say an update happened: the updater's mark is taken out, not put in, so the next
     /// start shows no changelog and checks for updates as on any other start.
+    ///
+    /// Also the FULLY LOADED tab's Restart Now (<see cref="SettingsTab"/>), with its own log tag. With
+    /// <paramref name="dry"/> (the test harness), everything is worked out as for a real restart and
+    /// logged, and nothing is started or closed.
     /// </summary>
-    private static bool Restart()
+    internal static bool Restart(bool dry = false, string tag = "[switch]")
     {
         // An update waiting for this copy to close goes in as it closes (AutoUpdate.OnQuit). A copy
         // started now would load the old plugin and hold it, so, as the updater does, no restart:
         // the player closes the game, and the next start has both the update and the new setting.
         if (AutoUpdate.Waiting)
         {
-            Plugin.Log.LogInfo("[switch] an update is waiting for the game to close - restart the game by hand");
+            Plugin.Log.LogInfo($"{tag} an update is waiting for the game to close - restart the game by hand");
             return false;
         }
         try
@@ -344,7 +348,7 @@ internal static class FullyLoadedSwitch
             string exe = BepInEx.Paths.ExecutablePath;
             if (string.IsNullOrEmpty(exe) || !File.Exists(exe))
             {
-                Plugin.Log.LogWarning("[switch] cannot restart the game: its exe was not found - restart it by hand");
+                Plugin.Log.LogWarning($"{tag} cannot restart the game: its exe was not found - restart it by hand");
                 return false;
             }
 
@@ -363,17 +367,25 @@ internal static class FullyLoadedSwitch
             start.Environment.Remove("LIARSBAR8P_RESTARTED");
             SteamInvite.Mark(start.Environment);
 
+            int words = args.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length;
+            if (dry)
+            {
+                // The exe's place is never logged.
+                Plugin.Log.LogInfo($"{tag} restart, dry run under the test harness: would start the game's exe with {words} launch word(s), " +
+                                   $"leaving out: {(keys.Count > 0 ? string.Join(", ", keys) : "nothing")}");
+                return true;
+            }
+
             System.Diagnostics.Process.Start(start);
 
-            int words = args.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length;
-            Plugin.Log.LogInfo($"[switch] restarting the game ({words} launch word(s) passed on; " +
+            Plugin.Log.LogInfo($"{tag} restarting the game ({words} launch word(s) passed on; " +
                                $"left out of its environment: {(keys.Count > 0 ? string.Join(", ", keys) : "nothing")})");
             UnityEngine.Application.Quit();
             return true;
         }
         catch (Exception e)
         {
-            Plugin.Log.LogWarning($"[switch] could not restart the game ({e.Message}) - restart it by hand");
+            Plugin.Log.LogWarning($"{tag} could not restart the game ({e.Message}) - restart it by hand");
             return false;
         }
     }

@@ -265,7 +265,8 @@ Say "     This happens once. Let it reach the main menu."
 Say ""
 Say "IMPORTANT:" Yellow
 Say "  Everyone you play with needs this same installer," Yellow
-Say "  and everyone must use the same MaxPlayers value." Yellow
+Say "  and everyone must use the same Max Players (in the game: SETTINGS, FULLY LOADED tab)." Yellow
 Say ""
-Say "  Settings: BepInEx\config\liarsbar.eightplayers.cfg" Gray
+Say "  Settings: in the game, SETTINGS, then the FULLY LOADED tab" Gray
+Say "  (file: BepInEx\config\liarsbar.eightplayers.cfg)" Gray
 Say "  To remove: run uninstall.bat" Gray

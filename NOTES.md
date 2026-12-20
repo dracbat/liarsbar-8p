@@ -358,6 +358,30 @@ developer solo-test hook.
   an update. Anything the player chose and must keep goes under `%LOCALAPPDATA%\LiarsBar8P`, which
   no installer or uninstaller touches: the block list (`blocked.txt`) and the kept wide size and
   spent one-time pick (`display.txt`). A developer copy with a role keeps its own copy of each.
+  The FULLY LOADED tab in the game's settings writes the cfg on purpose: its choices last until
+  the next install, by the same rule. A choice that must survive an install still goes under
+  `%LOCALAPPDATA%`.
+
+- **The FULLY LOADED settings tab is appended to the game's own `SettingsMenu`, last, all or
+  nothing** (`SettingsTab.cs`, rows in `SettingsTabRows.cs`). A prefix on `SettingsMenu.Awake`
+  builds the toggle, page and rows from clean copies of the game's own (UiClone's settings mode)
+  under a switched-off holder, and only when every part exists appends one `SettingsMenu.Tab`
+  (`showApply` false); the game's own Awake then wires it like its own tabs (toggle listener, pad
+  stops, LB/RB, up/down, left/right, A/Enter, B/Esc). A verify postfix checks `_stops` against
+  `tabs`, a finalizer sees any exception from Awake, and three upkeep failures in a row take every
+  tab out; each failure calls `FeatureHealth.Withdraw(Feature.Settings)`, so only the tab goes off
+  and the cfg keeps working. The game's RESTORE DEFAULTS (found by its saved call to
+  `SettingsRestoreDefaults.Restore` on `footerStop`) is hidden while our tab is open, because it
+  resets the game's settings, never ours; a screen where it cannot be identified gets no tab. After
+  a game update, compare the shape-check lists in `SettingsTab` (`TabFields`, `MenuFields`,
+  `RowFields`, `MenuMethods`, `RowMethods`, and `SettingsRow.Kind` = Selector 0, Toggle 1, Slider 2,
+  Button 3) with the new dump, then run `flset dump`. `Limits.Pin` keeps the Max Players this
+  process started with, so caps, joins, the transport, turn order, the deal and the lobby list
+  never disagree; a change on the tab is saved at once and used from the next start, and Restart
+  Now runs `FullyLoadedSwitch.Restart` (dry under the test harness: it logs what it would start and
+  never quits). The test driver's `flset` commands (dump, open, tab, state, read, step, submit,
+  click, set, nav, back, help, restart, reset, prefs, words, seatwords, and the kit-only guard and
+  breaknext) reach the same code a pad, a keyboard or a mouse does.
 
 - **A bot is a lobby object with a connection number below zero, and its seat is spawned with no
   owner.** `BotManager.IsBot` reads `ConnectionID < 0` (a SyncVar, so a client can ask it too);

@@ -39,7 +39,7 @@ internal static class VersionTag
     /// <summary>Clear space kept between the tag and a help button's own box, in screen pixels at 1080.</summary>
     private const float HelpGap = 12f;
 
-    private static ModCanvas.Line _tag, _note, _warning, _report, _health;
+    private static ModCanvas.Line _tag, _note, _warning, _report, _health, _pending;
     private static IntPtr _helpsFor;
     private static RectTransform[] _helps;
     private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3> _corners = new(4);
@@ -67,6 +67,7 @@ internal static class VersionTag
                 _warning = ModCanvas.NewLine("warning", TopMiddle, RowHeight, LineSize, ModCanvas.Warning);
                 _report = ModCanvas.NewLine("report", TopMiddle, RowHeight, LineSize, ModCanvas.Cream);
                 _health = ModCanvas.NewLine("health", TopMiddle, RowHeight, LineSize, ModCanvas.Warning);
+                _pending = ModCanvas.NewLine("pending", TopMiddle, RowHeight, LineSize, ModCanvas.Cream);
             }
 
             string note = AutoUpdate.Note;
@@ -109,6 +110,9 @@ internal static class VersionTag
             // What is off on this game version, on the main menu only (FeatureHealth). News by itself,
             // without the tag over it: its own words start with the mod's name.
             y = Place(_health, FullyLoadedSwitch.AtMenu ? FeatureHealth.MenuLine : null, x, y);
+
+            // A Max Players change made on the FULLY LOADED tab, waiting for the next start (SettingsTab).
+            y = Place(_pending, FullyLoadedSwitch.AtMenu ? SettingsTab.PendingLine : null, x, y);
 
             y = Place(_warning, fits ? warning : null, x, y);
 

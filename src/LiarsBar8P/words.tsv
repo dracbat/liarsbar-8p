@@ -21,12 +21,14 @@ NOT NOW   (N / B)	ŞİMDİ DEĞİL   (N / B)	НЕ СЕЙЧАС   (N / B)	以后�
 Install updates automatically from now on	Bundan sonra güncellemeleri otomatik kur	Отныне устанавливать обновления автоматически	以后自动安装更新
 Don't check for updates	Güncellemeleri denetleme	Не проверять обновления	不检查更新
 Updates in the mod's config file turns checks back on, and so does reinstalling the mod.	Modun ayar dosyasındaki Updates denetimleri yeniden açar, modu yeniden kurmak da öyle.	Проверки снова включит Updates в файле настроек мода или переустановка мода.	在模组配置文件中修改 Updates 或重新安装模组都可以重新开启检查.
+Turn checks back on in SETTINGS, on the FULLY LOADED tab.	Denetimleri yeniden açmak için: AYARLAR, FULLY LOADED sekmesi.	Снова включить проверки: НАСТРОЙКИ, вкладка FULLY LOADED.	重新开启检查: 设置, FULLY LOADED 标签页.
 {0} - UPDATE INSTALLED	{0} - GÜNCELLEME KURULDU	{0} - ОБНОВЛЕНИЕ УСТАНОВЛЕНО	{0} - 更新已安装
 v{0} is installed. Restarting the game to load it in {1}...	v{0} kuruldu. Oyun {1} saniye içinde yeniden başlıyor...	v{0} установлена. Игра перезапустится через {1} с...	v{0} 已安装. {1} 秒后重启游戏以加载...
 RESTART NOW   (Y / A)	ŞİMDİ BAŞLAT   (Y / A)	ПЕРЕЗАПУСТИТЬ   (Y / A)	立即重启   (Y / A)
 RESTART LATER   (N / B)	SONRA BAŞLAT   (N / B)	ПОЗЖЕ   (N / B)	稍后重启   (N / B)
 Future updates will install by themselves.	Sonraki güncellemeler kendiliğinden kurulacak.	Следующие обновления будут устанавливаться сами.	以后的更新将自动安装.
 The mod will not check for updates again unless it is reinstalled or Updates is changed in its config.	Mod yeniden kurulmadıkça ya da ayarlarındaki Updates değiştirilmedikçe güncellemeleri bir daha denetlemeyecek.	Мод больше не будет проверять обновления, пока его не переустановят или не изменят Updates в его настройках.	除非重新安装模组或修改其配置中的 Updates, 否则模组不会再检查更新.
+The mod will not check for updates again until Mod Updates is changed in SETTINGS, on the FULLY LOADED tab, or the mod is reinstalled.	Mod güncellemeleri bir daha denetlemeyecek. Yeniden açmak için: AYARLAR, FULLY LOADED sekmesi, Mod Güncellemeleri (ya da modu yeniden kur).	Мод больше не будет проверять обновления. Включить снова: НАСТРОЙКИ, вкладка FULLY LOADED, Обновления мода (или переустанови мод).	模组将不再检查更新. 重新开启: 设置, FULLY LOADED 标签页, 模组更新 (或重新安装模组).
 Downloading {0} v{1}...	{0} v{1} indiriliyor...	Загрузка {0} v{1}...	正在下载 {0} v{1}...
 Downloading {0} v{1}... {2}%	{0} v{1} indiriliyor... %{2}	Загрузка {0} v{1}... {2}%	正在下载 {0} v{1}... {2}%
 Downloading {0} v{1}... {2} MB	{0} v{1} indiriliyor... {2} MB	Загрузка {0} v{1}... {2} МБ	正在下载 {0} v{1}... {2} MB
@@ -56,6 +58,9 @@ Could not join that lobby\nIt may be full or in a match	O lobiye katılınamadı
 This lobby does not say\nwhich mod version it runs	Bu lobi hangi mod sürümünü\nkullandığını söylemiyor	Это лобби не сообщает,\nкакая у него версия мода	该大厅没有说明\n它使用的模组版本
 This lobby runs mod v{0}\nYou have v{1}	Bu lobide mod v{0} var\nSende v{1} var	В этом лобби мод v{0}\nУ тебя v{1}	该大厅使用模组 v{0}\n你的是 v{1}
 This lobby seats {0}\nYours are set to {1}	Bu lobide {0} koltuk var\nSeninki {1} olarak ayarlı	В этом лобби мест: {0}\nУ тебя задано: {1}	该大厅有 {0} 个座位\n你设置的是 {1}
+This lobby seats {0}\nYours are set to {1}\nMax Players is in SETTINGS, on the FULLY LOADED tab	Bu lobide {0} koltuk var\nSeninki {1} olarak ayarlı\nMaks. Oyuncu: AYARLAR, FULLY LOADED sekmesi	В этом лобби мест: {0}\nУ тебя задано: {1}\nМакс. игроков: НАСТРОЙКИ, вкладка FULLY LOADED	该大厅有 {0} 个座位\n你设置的是 {1}\n最大玩家数: 设置, FULLY LOADED 标签页
+This lobby runs mod v{0}\nYou have v{1}\nUpdate: set Mod Updates to Ask on the FULLY LOADED tab	Bu lobide mod v{0} var\nSende v{1} var\nGüncelle: FULLY LOADED sekmesi, Mod Güncellemeleri: Sor	В этом лобби мод v{0}\nУ тебя v{1}\nОбнови: вкладка FULLY LOADED, Обновления мода: Спрашивать	该大厅使用模组 v{0}\n你的是 v{1}\n更新: FULLY LOADED 标签页, 模组更新: 询问
+This lobby runs mod v{0}\nYou have v{1}\nUpdate: run the installer again	Bu lobide mod v{0} var\nSende v{1} var\nGüncelle: yükleyiciyi yeniden çalıştır	В этом лобби мод v{0}\nУ тебя v{1}\nОбнови: снова запусти установщик	该大厅使用模组 v{0}\n你的是 v{1}\n更新: 重新运行安装程序
 Type or paste a lobby ID first	Önce bir lobi kimliği yaz ya da yapıştır	Сначала введи или вставь ID лобби	请先输入或粘贴大厅 ID
 That is not a lobby ID\nIt is the number after LOBBY ID in a lobby	Bu bir lobi kimliği değil\nLobide LOBBY ID yanındaki sayıdır	Это не ID лобби\nЭто число после LOBBY ID в лобби	这不是大厅 ID\n它是大厅中 LOBBY ID 后面的数字
 (Copied)	(Kopyalandı)	(Скопировано)	(已复制)
@@ -231,6 +236,7 @@ hidden cards and bullets	gizli kartlar ve mermiler	скрытые карты и 
 fair play checks	adil oyun denetimleri	проверки честной игры	公平游戏检查
 big-table fixes	büyük masa düzeltmeleri	исправления для больших столов	大牌桌修复
 ultrawide screens	ultra geniş ekranlar	сверхширокие экраны	超宽屏
+the settings tab	ayarlar sekmesi	вкладка настроек	设置标签页
 This lobby seats {0}\nOn this game version FULLY LOADED holds tables to four	Bu lobide {0} koltuk var\nBu oyun sürümünde FULLY LOADED masaları dört kişide tutuyor	В этом лобби мест: {0}\nВ этой версии игры FULLY LOADED ограничивает столы четырьмя игроками	该大厅有 {0} 个座位\n在此游戏版本中 FULLY LOADED 将牌桌限制为四人
 #
 # Easy Anti-Cheat in the game: the main menu's line while the mod has switched itself off
@@ -265,3 +271,51 @@ That table runs v{0}. You have v{1}.\nEveryone at a table needs the same version
 YES, UPDATE   (Y / A)	EVET, GÜNCELLE   (Y / A)	ДА, ОБНОВИТЬ   (Y / A)	是, 更新   (Y / A)
 Tables on v{0} are open: restart to update	v{0} masaları açık: güncellemek için yeniden başlat	Открыты столы на v{0}: перезапусти игру, чтобы обновиться	v{0} 的牌桌已开放: 重启游戏即可更新
 Tables on v{0} are open: get it from the Nexus page	v{0} masaları açık: Nexus sayfasından indir	Открыты столы на v{0}: скачай со страницы на Nexus	v{0} 的牌桌已开放: 从 Nexus 页面下载
+#
+# The FULLY LOADED tab in the game's settings: its headers, rows, values, help lines, confirms and notes; the main menu's pending line; and the pointers that name it
+# Labels and values in Title Case as the game's own rows (Russian: the first letter only). Values are translated, although the game leaves its own On/Off in English.
+Just for You	Sadece Senin İçin	Только для тебя	仅对你
+When You Host	Sen Kurduğunda	Когда ты хост	你开局时
+After a Restart	Yeniden Başlatınca	После перезапуска	重启后生效
+Lobby Search	Lobi Arama	Поиск лобби	大厅搜索
+Emote Cooldown	İfade Beklemesi	Пауза между эмоциями	表情动作冷却
+Allow Bots	Botlara İzin Ver	Разрешить ботов	允许机器人
+Auto-Ready	Otomatik Hazır	Автоготовность	自动准备
+Kick Cheaters	Hilecileri At	Выгонять читеров	踢出作弊者
+Max Players	Maks. Oyuncu	Макс. игроков	最大玩家数
+Restart Now	Şimdi Yeniden Başlat	Перезапустить сейчас	立即重启
+Mod Updates	Mod Güncellemeleri	Обновления мода	模组更新
+Reset These Settings	Bu Ayarları Sıfırla	Сбросить эти настройки	重置这些设置
+On	Açık	Вкл	开
+Off	Kapalı	Выкл	关
+Fully Loaded Lobbies	Fully Loaded Lobileri	Лобби с Fully Loaded	Fully Loaded 大厅
+Lobbies Without the Mod	Modsuz Lobiler	Лобби без мода	无模组的大厅
+{0} s	{0} sn	{0} с	{0} 秒
+{0} (Experimental)	{0} (Deneysel)	{0} (эксперимент)	{0} (实验性)
+Ask	Sor	Спрашивать	询问
+Automatic	Otomatik	Автоматически	自动
+Restart? Click Again	Yeniden Başlatılsın mı? Tekrar Tıkla	Перезапустить? Нажми ещё раз	重启? 再次点击
+Restarting...	Yeniden Başlatılıyor...	Перезапуск...	正在重启...
+Restart the Game to Finish	Bitirmek İçin Oyunu Yeniden Başlat	Перезапусти игру, чтобы завершить	请重启游戏以完成
+Reset? Click Again	Sıfırlansın mı? Tekrar Tıkla	Сбросить? Нажми ещё раз	重置? 再次点击
+Done	Tamam	Готово	完成
+What the lobby list and Quick Join look for. Lobbies you host stay Fully Loaded either way.	Lobi listesinin ve Hızlı Eşleşme'nin aradığı lobiler. Kurduğun lobiler her durumda Fully Loaded kalır.	Что ищут список лобби и Быстрый матч. Твои лобби в любом случае остаются Fully Loaded.	大厅列表和快速加入要找的大厅. 你开的大厅始终是 Fully Loaded.
+Seconds between your emotes, at tables where everyone has the mod. The game's own wait is 12.	Herkeste modun olduğu masalarda ifadelerin arasındaki saniye. Oyunun kendi beklemesi 12.	Секунды между твоими эмоциями за столами, где мод есть у всех. В самой игре пауза 12.	在所有人都装有模组的牌桌上, 你的表情动作之间的秒数. 游戏自带的等待为 12.
+When you host: ADD BOT in the lobby, the BOTS row and bots in Quick Join. Bots already seated stay.	Sen kurduğunda: lobide BOT EKLE, BOTLAR satırı ve Hızlı Eşleşme'de botlar. Oturan botlar kalır.	Когда ты хост: НОВЫЙ БОТ в лобби, строка БОТЫ и боты в Быстром матче. Уже сидящие боты остаются.	你开局时: 大厅里的 添加机器人, 机器人一栏和快速加入中的机器人. 已入座的机器人会留下.
+When you host: each player is marked ready as they join. They can still un-ready.	Sen kurduğunda: her oyuncu katılırken hazır işaretlenir. Hazırı yine geri alabilirler.	Когда ты хост: каждый вошедший игрок отмечается готовым. Он может это отменить.	你开局时: 每位玩家加入时都会被标记为准备. 他们仍可取消准备.
+When you host: removes a player whose game sends an impossible move, and keeps them out. Off, the move is still refused.	Sen kurduğunda: oyunu imkansız bir hamle gönderen oyuncuyu atar ve dışarıda tutar. Kapalıyken hamle yine reddedilir.	Когда ты хост: удаляет игрока, чья игра присылает невозможный ход, и не пускает обратно. Если выкл., ход всё равно отклоняется.	你开局时: 移除游戏发送不可能操作的玩家, 并不让其再进入. 关闭时, 该操作仍会被拒绝.
+Seats in lobbies you host and join. Everyone at a table needs the same number.	Kurduğun ve katıldığın lobilerdeki koltuk sayısı. Masadaki herkes aynı sayıyı kullanmalı.	Мест в лобби, которые ты создаёшь и в которые входишь. У всех за столом должно быть одно число.	你开设和加入的大厅的座位数. 同桌所有人必须设置相同的数字.
+9 to 16 are experimental: no table that big has been played yet.	9 ile 16 arası deneysel: bu büyüklükte bir masa henüz oynanmadı.	9-16 - экспериментально: за таким большим столом ещё не играли.	9 到 16 为实验性: 尚未有人在这么大的牌桌上玩过.
+This game keeps {0} until it restarts.	Bu oyun yeniden başlayana kadar {0} olarak kalır.	До перезапуска игра оставляет {0}.	重启前本次游戏仍为 {0}.
+Below 4, lobbies still seat four.	4'ün altında lobiler yine dört kişiliktir.	Меньше 4 - лобби всё равно на четверых.	低于 4 时, 大厅仍为四个座位.
+On this game version FULLY LOADED holds tables to four.	Bu oyun sürümünde FULLY LOADED masaları dört kişide tutuyor.	В этой версии игры FULLY LOADED ограничивает столы четырьмя игроками.	在此游戏版本中 FULLY LOADED 将牌桌限制为四人.
+Closes the game and starts it again, so Max Players becomes {0}.	Oyunu kapatıp yeniden başlatır, böylece Maks. Oyuncu {0} olur.	Закрывает и снова запускает игру, чтобы макс. игроков стало {0}.	关闭并重新启动游戏, 使最大玩家数变为 {0}.
+An update is waiting for the game to close: close it and start it again.	Bir güncelleme oyunun kapanmasını bekliyor: oyunu kapatıp yeniden başlat.	Обновление ждёт закрытия игры: закрой её и запусти снова.	有更新正在等待游戏关闭: 请关闭游戏后再启动.
+Checked when the game starts. Ask shows a window first, Automatic installs by itself, Off never checks.	Oyun açılırken denetlenir. Sor önce bir pencere gösterir, Otomatik kendiliğinden kurar, Kapalı hiç denetlemez.	Проверяется при запуске игры. Спрашивать: сначала окно. Автоматически: ставит само. Выкл: не проверяет.	游戏启动时检查. 询问: 先弹窗, 自动: 自行安装, 关: 从不检查.
+Puts every setting on this tab back to its default.	Bu sekmedeki tüm ayarları varsayılana döndürür.	Возвращает все настройки этой вкладки к значениям по умолчанию.	将此标签页上的所有设置恢复为默认.
+Saved as soon as you change them. Installing the mod again puts them back to their defaults.	Değiştirdiğin anda kaydedilir. Modu yeniden kurmak hepsini varsayılana döndürür.	Сохраняется сразу после изменения. Переустановка мода вернёт значения по умолчанию.	更改后立即保存. 重新安装模组会恢复默认设置.
+The FULLY LOADED switch on the main menu turns the whole mod off.	Ana menüdeki FULLY LOADED anahtarı modun tamamını kapatır.	Переключатель FULLY LOADED в главном меню выключает весь мод.	主菜单上的 FULLY LOADED 开关可关闭整个模组.
+Max Players is on this tab in the main menu's settings.	Maks. Oyuncu, ana menünün ayarlarında bu sekmede.	Макс. игроков - на этой вкладке в настройках главного меню.	最大玩家数位于主菜单设置的此标签页中.
+Couldn't save to the settings file: this is used until the game closes.	Ayar dosyasına kaydedilemedi: oyun kapanana kadar bu kullanılır.	Не удалось сохранить в файл настроек: это действует до закрытия игры.	无法保存到设置文件: 此设置在游戏关闭前有效.
+Couldn't save to the settings file: Max Players stays {0}.	Ayar dosyasına kaydedilemedi: Maks. Oyuncu {0} olarak kalır.	Не удалось сохранить в файл настроек: макс. игроков остаётся {0}.	无法保存到设置文件: 最大玩家数保持为 {0}.
+FULLY LOADED: Max Players becomes {0} when the game restarts	FULLY LOADED: oyun yeniden başlayınca Maks. Oyuncu {0} olacak	FULLY LOADED: после перезапуска игры макс. игроков станет {0}	FULLY LOADED: 重启游戏后最大玩家数将变为 {0}

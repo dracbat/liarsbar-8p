@@ -119,7 +119,8 @@ game's own menus. There is no server and nothing to sign up for.
   the menu a few seconds later. Start stays unlit until that is settled.
 - **The copy icon beside LOBBY ID copies the ID every time**, and **JOIN WITH ID says what is wrong**
   when what you typed or pasted can't be a lobby ID.
-- Want the game's normal list back? Turn on `ShowUnmoddedLobbies` (see [Settings](#settings)).
+- Want the game's normal list back? Set **Lobby Search** to Lobbies Without the Mod on the FULLY
+  LOADED tab in **SETTINGS** (see [Settings](#settings)).
 
 ![The lobby list with a FULLY LOADED row reading 1/8, QUICK and +3 BOTS](docs/images/lobby-list.jpg)
 
@@ -168,7 +169,7 @@ claim and calls out the ones it doesn't believe.
 - Bots live entirely inside the host's own game. Nothing else is started on your PC for them.
 - **Steam achievements don't count while a bot is at the table**, for anybody at it, host or not. A
   table of only people counts them exactly as the game does.
-- To host without bots, turn off `AllowBots`.
+- To host without bots, turn off **Allow Bots** on the FULLY LOADED tab in **SETTINGS**.
 
 ![Bots in their seats at a Liar's Dice table, with Bot Ace's bid at the top left](docs/images/bots-at-liars-dice.jpg)
 
@@ -188,7 +189,7 @@ Nobody about? **HOST GAME** has a **BOTS** row under the lobby type: pick 0 to 7
 bots take seats as soon as your lobby opens. The lobby is the type you picked, Public or Friends
 Only, and anyone who joins, friend or stranger, takes a bot's seat. Pick the table and the house
 rules in the lobby as usual and press Start when you're ready. Nothing starts by itself. BOTS
-remembers your choice, and 0 hosts exactly as the game does. It isn't there with `AllowBots` off,
+remembers your choice, and 0 hosts exactly as the game does. It isn't there with Allow Bots off,
 or when an update to the game has switched bots off.
 
 Steam achievements don't count while a bot is at the table, and the BOTS row says so whenever it
@@ -291,8 +292,8 @@ nobody starts into rules they have not seen.
   impossible, such as a player still alive after more pulls than the revolver has chambers, or a
   player who was out coming back. If it sees one, it tells you why, leaves the table and puts that
   host on your BLOCKED list.
-- To keep a caught player at your table, turn off `KickCheaters`: your game still settles every
-  pull itself and refuses the move.
+- To keep a caught player at your table, turn off **Kick Cheaters** on the FULLY LOADED tab in
+  **SETTINGS**: your game still settles every pull itself and refuses the move.
 
 ### Ultrawide screens
 
@@ -333,6 +334,8 @@ leave out until a fix is released.
   BOT if bots can't sit, no rule arrows if house rules can't run. The main menu shows one line,
   such as *FULLY LOADED: 2 features are off on this game version: bots, house rules*, and Save Bug
   Report lists every part and whether it loaded.
+- **The FULLY LOADED tab in SETTINGS is one of those parts.** If an update switches it off, the
+  settings file keeps working (see [Settings](#settings)).
 - **More than four seats only with everything they need.** If any part that seats more than four
   didn't go on, your game keeps every table to four for that session, hosting and joining alike,
   and the version beside the game's own reads MAX 4.
@@ -393,8 +396,8 @@ run them again.
   [latest release](../../releases/latest) and run it once. From v3.1.0 on, the update check starts
   before anything a game update can break.
 - **On v3.1.0 or newer:** nothing to download. When the game starts, the mod offers the
-  update in a window; say yes and it installs it and restarts the game. If you set `Updates` to
-  `Off`, run the installer again instead. While Fully Loaded is switched off the mod doesn't look
+  update in a window; say yes and it installs it and restarts the game. If you set Mod Updates
+  to Off, set it back to Ask on the FULLY LOADED tab in SETTINGS, or run the installer again. While Fully Loaded is switched off the mod doesn't look
   for updates, so switch it back on to get them.
 - **On v1.1.2 or older:** those versions can't update themselves. Download
   `Install-LiarsBar8P.bat` again from the [latest release](../../releases/latest) and run it.
@@ -469,29 +472,51 @@ set the launch option.
 
 ## Settings
 
-`BepInEx/config/liarsbar.eightplayers.cfg`, in the game folder. The installer's copy holds only
-`MaxPlayers` and `VerboseDiagnostics`. **The other settings are added to the file the first time
-you start the game with the mod: start it once, then edit the file with the game closed.**
+In the game: **SETTINGS**, then the **FULLY LOADED** tab, the last tab (LB/RB or Q/E reach it), at
+the main menu or in a match's pause menu. Changes are saved as soon as you make them. Max Players is
+on the main menu's tab only and changes when the game restarts; the tab offers **Restart Now**. Mod
+Updates is in the GitHub download only.
 
-The installer writes the file afresh on every install, so a setting changed by hand does not
-survive a reinstall; an update from inside the game replaces only the plugin and keeps it.
-Settings are under `[General]` unless the table names another section.
+| On the tab | What it does | Default | When it applies |
+|---|---|---|---|
+| Lobby Search | What the lobby list and Quick Join look for: Fully Loaded Lobbies, or Lobbies Without the Mod. Lobbies you host stay Fully Loaded either way. | Fully Loaded Lobbies | At once |
+| Emote Cooldown | Seconds between your emotes, at tables where everyone has the mod. | 10 s | At once |
+| Allow Bots | When you host: ADD BOT, the BOTS row and bots in Quick Join. Bots already seated stay. | On | At once |
+| Auto-Ready | When you host: each player is marked ready as they join. | On | At once |
+| Kick Cheaters | When you host: removes a player whose game sends an impossible move. | On | At once |
+| Max Players | Seats in lobbies you host and join; everyone at a table needs the same number. 9 to 16 are experimental. Main menu only. | 8 | At the next start (Restart Now) |
+| Mod Updates | Ask, Automatic or Off: checked when the game starts. GitHub download only. | Ask | At the next start |
+| Reset These Settings | Puts every setting on that tab back to its default. | | Pressed twice |
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `FullyLoaded` | `true` | Everything the mod adds. Off, the game plays exactly like the base game, ranked included, and only the **FULLY LOADED** switch on the main menu is left to turn it back on. The switch restarts the game for you; a change made here loads at the next start. |
-| `MaxPlayers` | `8` | Lobby size, 2 to 16. **Must match across all players.** 9 to 16 are **experimental**: the file accepts them, but no table above eight has ever been played. |
-| `AutoReadyJoiners` | `true` | When you host, each player is marked ready as they join and when everyone comes back from a match, so you only have to press Start. They can un-ready with the game's button. Only the host's setting matters. |
-| `Updates` | `Ask` | What to do when a newer version of the mod is out, checked each time the game starts. `Ask`: a window asks whether to install it, and yes restarts the game with it. `Automatic`: install it without asking; it loads the next time the game starts. `Off`: never check. The Nexus Mods download never checks, whatever this says. |
-| `EmoteCooldownSeconds` | `10` | Seconds between your own emotes, at tables where everyone has the mod; the game's own wait is 12 (1 to 60). |
-| `ShowUnmoddedLobbies` | `false` | Turn on to put the game's normal lobby list and Quick Join back: you then see lobbies without the mod, and not the ones with it. Lobbies you host stay modded either way. |
-| `AllowBots` | `true` | When you host: bots, with ADD BOT and REMOVE BOT in the lobby, the BOTS row on HOST GAME and Quick Join's offer of bots while you wait. Turn off to host without them. Only the host's setting matters. |
-| `[Fair play] KickCheaters` | `true` | When you host: remove a player whose game sends a move no unchanged game could send, and refuse them at the door until you stop hosting. Off, your game still settles every pull itself and refuses the move, but lets the player stay. Only the host's setting matters. |
-| `[Debug] VerboseDiagnostics` | `true` | Log seat, podium and deck counts. Leave on: it is what makes a bad round diagnosable. |
-| `[Debug] ChangelogShownFor` | empty | The version whose changes the main menu last showed after an update. The mod keeps this itself. |
-| `[Developer] DeveloperMode` | `false` | Test tools for the mod's own testing. Leave off for normal play. At a real table they never change the game for anyone else or show anything hidden: those tools work only in the mod's own loopback test harness. |
-| `[Developer] ScreenshotEverySeconds` | `0` | Developer only: with developer mode on, a screenshot this often. Leave it at 0. |
-| `[Debug] SelfTest*`, `[Developer] AutoTest*` | `false` / `0` | Developer only: they appear only with developer mode on, and at a real table they never play anybody's turn but your own. |
+### The settings file
+
+The same settings are in `BepInEx/config/liarsbar.eightplayers.cfg`, in the game folder, which
+still works. The installer's copy holds only `MaxPlayers` and `VerboseDiagnostics`. **The other
+settings are added to the file the first time you start the game with the mod: start it once, then
+edit the file with the game closed.** The tab writes this file, so an edit made while the game runs
+is overwritten by the next change on the tab.
+
+The installer writes the file afresh on every install and puts every setting back to its default,
+so a choice does not survive a reinstall; an update from inside the game replaces only the plugin
+and keeps it. If a game update switches the tab off (the main menu's red line then names "the
+settings tab"), the file still works. Settings are under `[General]` unless the table names another
+section.
+
+| Setting | In the game | Default | Meaning |
+|---|---|---|---|
+| `FullyLoaded` | the main menu's switch | `true` | Everything the mod adds. Off, the game plays exactly like the base game, ranked included, and only the **FULLY LOADED** switch on the main menu is left to turn it back on. The switch restarts the game for you; a change made here loads at the next start. |
+| `MaxPlayers` | Max Players | `8` | Lobby size, 2 to 16. **Must match across all players.** 9 to 16 are **experimental**: the file accepts them, but no table above eight has ever been played. |
+| `AutoReadyJoiners` | Auto-Ready | `true` | When you host, each player is marked ready as they join and when everyone comes back from a match, so you only have to press Start. They can un-ready with the game's button. Only the host's setting matters. |
+| `Updates` | Mod Updates | `Ask` | What to do when a newer version of the mod is out, checked each time the game starts. `Ask`: a window asks whether to install it, and yes restarts the game with it. `Automatic`: install it without asking; it loads the next time the game starts. `Off`: never check. The Nexus Mods download never checks, whatever this says. |
+| `EmoteCooldownSeconds` | Emote Cooldown | `10` | Seconds between your own emotes, at tables where everyone has the mod; the game's own wait is 12 (1 to 60). |
+| `ShowUnmoddedLobbies` | Lobby Search | `false` | Turn on to put the game's normal lobby list and Quick Join back: you then see lobbies without the mod, and not the ones with it. Lobbies you host stay modded either way. |
+| `AllowBots` | Allow Bots | `true` | When you host: bots, with ADD BOT and REMOVE BOT in the lobby, the BOTS row on HOST GAME and Quick Join's offer of bots while you wait. Turn off to host without them. Only the host's setting matters. |
+| `[Fair play] KickCheaters` | Kick Cheaters | `true` | When you host: remove a player whose game sends a move no unchanged game could send, and refuse them at the door until you stop hosting. Off, your game still settles every pull itself and refuses the move, but lets the player stay. Only the host's setting matters. |
+| `[Debug] VerboseDiagnostics` | (file only) | `true` | Log seat, podium and deck counts. Leave on: it is what makes a bad round diagnosable. |
+| `[Debug] ChangelogShownFor` | (file only) | empty | The version whose changes the main menu last showed after an update. The mod keeps this itself. |
+| `[Developer] DeveloperMode` | (file only) | `false` | Test tools for the mod's own testing. Leave off for normal play. At a real table they never change the game for anyone else or show anything hidden: those tools work only in the mod's own loopback test harness. |
+| `[Developer] ScreenshotEverySeconds` | (file only) | `0` | Developer only: with developer mode on, a screenshot this often. Leave it at 0. |
+| `[Debug] SelfTest*`, `[Developer] AutoTest*` | (file only) | `false` / `0` | Developer only: they appear only with developer mode on, and at a real table they never play anybody's turn but your own. |
 
 A wide display size and the BOTS choice are not settings here: they are kept in
 `%LOCALAPPDATA%\LiarsBar8P` (`display.txt` and `practice.txt`), so a reinstall never loses them.
@@ -578,7 +603,7 @@ Steam layouts, in Git Bash or on Linux. `release.ps1` does the whole release in 
 - `docs/PLAYER-LIMITS.md`: every hard-coded four in the game, and what was done about it
 
 No game assets or binaries are included in this repository. The only thing the mod contacts is
-GitHub, to see whether a newer version is out, and `Updates = Off` stops that. Finding a game goes
+GitHub, to see whether a newer version is out, and Mod Updates = Off on the FULLY LOADED tab stops that. Finding a game goes
 through Steam and nothing else.
 
 ## Licence

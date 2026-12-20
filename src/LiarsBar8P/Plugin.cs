@@ -116,13 +116,16 @@ public class Plugin : BasePlugin
 
         MaxPlayers = Config.Bind("General", "MaxPlayers", 8,
             new ConfigDescription("Maximum players per lobby. Every player must run the same value. 9 to 16 " +
-                "are experimental: they are accepted, but no table above 8 has ever been played.",
+                "are experimental: they are accepted, but no table above 8 has ever been played." +
+                " Also in the game: SETTINGS, then the FULLY LOADED tab. A change there is used from the next start.",
                 new AcceptableValueRange<int>(2, 16)));
+        // This process keeps the number it starts with: a change on the tab waits for the next start (Limits.Pin).
+        Limits.Pin();
         AutoReadyJoiners = Config.Bind("General", "AutoReadyJoiners", true,
             "When you host: mark each player ready once as they arrive in your lobby - when they join, and " +
             "again when everyone comes back to the lobby after a match - so you only have to press Start. " +
             "They can still un-ready with the game's own button, and being ready locks nothing in the lobby. " +
-            "Never applies to you, the host. Only the host's setting matters.");
+            "Never applies to you, the host. Only the host's setting matters. Also in the game: SETTINGS, then the FULLY LOADED tab.");
         Updates = Config.Bind("General", "Updates", UpdateMode.Ask,
 #if NEXUS
             "Not used by the Nexus Mods build, which never checks for updates: new versions are on the mod's " +
@@ -130,24 +133,25 @@ public class Plugin : BasePlugin
 #else
             "What to do when a newer version of this mod is out, checked each time the game starts. Ask: a " +
             "window in the game asks whether to install it. Automatic: install it without asking. Off: never " +
-            "check. Either way it loads the next time the game starts. Everyone at a table must run the same version.");
+            "check. Either way it loads the next time the game starts. Everyone at a table must run the same version." +
+            " Also in the game: SETTINGS, then the FULLY LOADED tab.");
 #endif
         EmoteCooldownSeconds = Config.Bind("General", "EmoteCooldownSeconds", 10f,
             new ConfigDescription("Seconds between your emotes - the game's own wait is 12. It is counted on " +
                 "your own machine, as the game counts it, and applies at every table size, but only at a " +
-                "table where everyone has the mod. Anywhere else your emotes keep the game's own wait.",
+                "table where everyone has the mod. Anywhere else your emotes keep the game's own wait. Also in the game: SETTINGS, then the FULLY LOADED tab.",
                 new AcceptableValueRange<float>(1f, 60f)));
         ShowUnmoddedLobbies = Config.Bind("General", "ShowUnmoddedLobbies", false,
             "The lobby list and Quick Join only look at lobbies hosted with this mod, which is where " +
             "eight-player tables are. Turn this on to put the game's normal list and Quick Join back: " +
             "you then see lobbies without the mod, and not the ones with it. Lobbies you host stay " +
-            "modded either way, and friend invites and the lobby ID box work the same either way.");
+            "modded either way, and friend invites and the lobby ID box work the same either way. Also in the game: SETTINGS, then the FULLY LOADED tab.");
         AllowBots = Config.Bind("General", "AllowBots", true,
             "When you host: bots, with ADD BOT and REMOVE BOT in the lobby, the BOTS row on the HOST GAME " +
             "screen and Quick Join's offer of bots while you wait. A bot takes " +
             "an empty seat and gives it up to anyone who joins a full table. Turn this off to host without " +
             "them. Only the host's setting matters. The installer writes this file afresh, so this is on " +
-            "again after reinstalling.");
+            "again after reinstalling. Also in the game: SETTINGS, then the FULLY LOADED tab.");
         // A wide display size is not a setting here: the installers start this file afresh on every
         // install, so the player's choice is kept where they cannot reach it (Ultrawide.Memory).
 
@@ -288,6 +292,16 @@ public class Plugin : BasePlugin
         Apply(harmony, typeof(PokerPlate),     "the Poker tab's plate reads LIAR'S POKER", Feature.None);
         Apply(harmony, typeof(LobbyId.Copy),   "lobby ID: the copy icon copies and says so", Feature.LobbyId, needed: false);
         Apply(harmony, typeof(BugReport.SettingsButton), "bug report: a button in the settings", Feature.BugReport, needed: false);
+
+        // The FULLY LOADED tab in the game's own settings. The game's settings classes are new, so
+        // their shape is checked first, inside a try: a renamed one fails here, as the check is
+        // compiled, and costs only the tab. The settings file works whatever happens to the tab.
+        bool shapeOk;
+        string shapeWhy;
+        try { shapeOk = SettingsTab.ShapeOk(out shapeWhy); }
+        catch (System.Exception e) { shapeOk = false; shapeWhy = e.GetType().Name; }
+        if (shapeOk) Apply(harmony, typeof(SettingsTab.Hooks), SettingsTab.TabLabel, Feature.Settings, needed: false);
+        else Check(false, $"{SettingsTab.TabLabel} ({shapeWhy})", Feature.Settings, needed: false);
 
         // Wide screens, each part on its own. The save guard first: a test copy is only allowed
         // its window with the guard on, so it can never write the game's display settings. The
