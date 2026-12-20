@@ -57,8 +57,15 @@ internal sealed class BarWalkBar
     /// <summary>The decorations' roots (a root's name, or root/child for one deeper), switched off in the scene as it ships.</summary>
     internal readonly string[] Christmas, Halloween;
 
+    /// <summary>
+    /// The round table's middle and radius where the bar's own table has no collider switched on
+    /// (radius 0 where it has: the walker meets the game's own).
+    /// </summary>
+    internal readonly float TableX, TableZ, TableRadius;
+
     internal BarWalkBar(string id, string name, int buildIndex, string scene, float startX, float startZ, float startYaw,
-                        BarWalkArea[] areas, string[] christmas, string[] halloween)
+                        BarWalkArea[] areas, string[] christmas, string[] halloween,
+                        float tableX = 0f, float tableZ = 0f, float tableRadius = 0f)
     {
         Id = id;
         Name = name;
@@ -70,6 +77,9 @@ internal sealed class BarWalkBar
         Areas = areas;
         Christmas = christmas;
         Halloween = halloween;
+        TableX = tableX;
+        TableZ = tableZ;
+        TableRadius = tableRadius;
     }
 
     /// <summary>The lowest floor of the bar, for the safety floor under everything.</summary>
@@ -113,6 +123,7 @@ internal sealed class BarWalkBar
 
         // Fengdu (scene Game_CinBar\u0131 in the code): the hall between the garage wall and the stair rail, and the
         // raised VIP room the game's own waiting camera stands in (0.19 m up: a step the walker climbs).
+        // Its table's own collider is switched off in the scene, so the walk stands one in for it.
         new("fengdu", "FENGDU", 7, "Game_CinBar\u0131", 0.35f, -11.74f, 0f,
             new[]
             {
@@ -120,7 +131,8 @@ internal sealed class BarWalkBar
                 new BarWalkArea(-2.77f, 3.87f, -3.95f, 0.51f, 0.33f),
             },
             new[] { "Christmass " },
-            new[] { "Hallowen" }),
+            new[] { "Hallowen" },
+            tableX: 0.355f, tableZ: -8.905f, tableRadius: 1.07f),
 
         // Tocka (scene RusBari): the train carriage. Its Christmas brings the snow the scene keeps
         // switched off: the snowy ground outside and three more snowfalls.

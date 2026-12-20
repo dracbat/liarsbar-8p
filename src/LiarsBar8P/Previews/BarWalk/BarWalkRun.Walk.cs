@@ -101,6 +101,20 @@ internal sealed partial class BarWalkRun
         midX /= _bar.Areas.Length;
         midZ /= _bar.Areas.Length;
         Floor(floors.transform, midX, _bar.LowestFloor - NetDepth, midZ, NetSize, NetSize);
+
+        // A bar whose round table has no collider switched on gets a stand-in: an upright capsule as
+        // wide as the table, its round part well under the floor and over the walker's head.
+        if (_bar.TableRadius > 0f)
+        {
+            var table = new GameObject("table");
+            table.transform.SetParent(floors.transform, false);
+            table.transform.position = new Vector3(_bar.TableX, StartFloor(), _bar.TableZ);
+            var round = table.AddComponent<CapsuleCollider>();
+            round.direction = 1;
+            round.radius = _bar.TableRadius;
+            round.height = 6f;
+            round.center = new Vector3(0f, 0.5f, 0f);
+        }
     }
 
     /// <summary>Beyond an area's edge, so two areas meet with no seam: the walker's middle never goes past the edge.</summary>
