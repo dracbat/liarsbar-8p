@@ -296,15 +296,23 @@ internal static class PreviewHub
         // left to a connection of the game's), open or not.
         foreach (var preview in _all) LookAfter(preview);
 
+        // While the switch asks whether to turn the mod off for Liar's Roulette, its question stands
+        // where the entry is: the entry goes at the first frame here with the question up (the click
+        // that asks it may come later in that frame: then the next), not at the entry's next tick.
+        try { if (FullyLoadedSwitch.Offering && _entry != null && _entry.activeSelf) _entry.SetActive(false); }
+        catch (Exception e) { EntryFailed(e); }
+
         float now = Time.unscaledTime;
         if (now < _nextEntry) return;
         _nextEntry = now + 0.25f;
         try { EntryTick(now); }
-        catch (Exception e)
-        {
-            if (!_saidEntryError) Plugin.Log.LogWarning($"[preview] the entry on the main menu failed: {Inner(e)}");
-            _saidEntryError = true;
-        }
+        catch (Exception e) { EntryFailed(e); }
+    }
+
+    private static void EntryFailed(Exception e)
+    {
+        if (!_saidEntryError) Plugin.Log.LogWarning($"[preview] the entry on the main menu failed: {Inner(e)}");
+        _saidEntryError = true;
     }
 
     /// <summary>From <see cref="ModTicker"/>'s LateUpdate, every frame, outside the Arena: the open preview's Late, then the window's.</summary>
@@ -542,7 +550,8 @@ internal static class PreviewHub
         }
 
         // While the switch asks whether to turn the mod off for Liar's Roulette, its question stands
-        // where the entry is, and the entry could not open then anyway (Busy): back at the tick after.
+        // where the entry is, and the entry could not open then anyway (Busy): hidden from the hub's
+        // first frame with the question up (Frame), and back at the tick after it has gone.
         if (!_anyOpenable || !ModCanvas.Ready || FullyLoadedSwitch.Offering)
         {
             if (_entry != null && _entry.activeSelf) _entry.SetActive(false);
