@@ -43,8 +43,9 @@ namespace LiarsBar8P;
 ///     (<see cref="DartsScreen"/>).
 ///
 /// Nothing else of theirs runs: no sound (their throw and hit sounds are not in the game), no
-/// horseman, no spot light, no seat, no server. Their darts have nothing to do with coins, the
-/// game's settings, Steam or quitting (checked in their code: none of those is named in it).
+/// figures round the board, no spot light, no seat, no server. Their darts have nothing to do with
+/// coins, the game's settings, Steam or quitting (checked in their code: none of those is named in
+/// it).
 /// </summary>
 internal sealed partial class DartsStage
 {
@@ -232,7 +233,7 @@ internal sealed partial class DartsStage
         _window.Own(_root);
 
         // The board: a slab the size of theirs, facing the line (+z), its face at its own origin.
-        var boardGo = Child("SM_dart_board", _root.transform, new Vector3(0f, BoardHeight, 0f));
+        var boardGo = Child("LB8P_DartsBoard", _root.transform, new Vector3(0f, BoardHeight, 0f));
         _board = boardGo.transform;
         var slab = Slab(DartsBoard.Radius, BoardDepth);
         boardGo.AddComponent<MeshFilter>().sharedMesh = slab;
@@ -242,10 +243,10 @@ internal sealed partial class DartsStage
         renderer.receiveShadows = false;
         var bull = Capsule(_board, "Bullseye", DartsBoard.InnerBull);
 
-        var line = Child("TownSeat_Darts", _root.transform, new Vector3(0f, 0f, LineDistance));
+        var line = Child("LB8P_DartsLine", _root.transform, new Vector3(0f, 0f, LineDistance));
 
         // Their darts, asleep: Unity never runs them; the preview calls their frames.
-        var dartsGo = Child("TownDarts", _root.transform, Vector3.zero);
+        var dartsGo = Child("LB8P_Darts", _root.transform, Vector3.zero);
         _darts = dartsGo.AddComponent<TownDarts>();
         _own = _darts.Pointer;
         _darts.enabled = false;
@@ -260,7 +261,6 @@ internal sealed partial class DartsStage
         _darts.font = face;
         _darts.throwClip = null;                        // their sounds are not in the game: silent, as the arcade shooter is
         _darts.hitClip = null;
-        _darts.horseman = null;
         _darts.spotLight = null;
 
         // The stand-in for their screen, under their darts as theirs would be.
