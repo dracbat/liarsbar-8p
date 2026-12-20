@@ -124,7 +124,9 @@ internal sealed partial class PianoRig
         var song = PianoSongBook.Get(_piano.song);
         var run = _piano.run ?? _piano.lastRun;
         var result = default(PianoResult);
-        if (song != null && run != null) result = PianoScoring.Compute(song, run.Judged, run.Broken, run.Strays);
+        // Only a run of this song is scored (one that never started leaves the last song's run behind).
+        if (song != null && run != null && run.Song != null && run.Song.Pointer == song.Pointer)
+            result = PianoScoring.Compute(song, run.Judged, run.Broken, run.Strays);
         result.Prize = 0;   // nothing is won here
         if (stopped)
         {
