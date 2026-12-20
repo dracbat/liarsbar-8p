@@ -32,7 +32,9 @@ internal static class BarWalkSession
 
     /// <summary>
     /// The walk was left while its bar was still loading. A load cannot be stopped, so the bar is sent
-    /// back the moment it arrives. Kept past every deadline until a bar or the menu has arrived.
+    /// back the moment it arrives, quieted even if the game has started a connection since. Kept past
+    /// every deadline until the next scene has arrived: scenes come up in the order they were asked
+    /// for, so that one is the bar, or the bar is not coming.
     /// </summary>
     internal static bool Abandoned { get; private set; }
 
@@ -111,10 +113,22 @@ internal static class BarWalkSession
         [HarmonyPrefix, HarmonyPriority(Priority.First)]
         private static bool Refuse()
         {
-            bool active;
-            try { active = Active; }
+            bool active, left;
+            try
+            {
+                active = Active;
+                left = Abandoned;
+            }
             catch { return true; }
             if (!active) return true;
+
+            // The walk itself is over already: its bar, still on its way, is sent back as it arrives.
+            if (left)
+            {
+                Plugin.Log.LogInfo("[preview] barwalk: a Steam join request came in while the bar of a walk that was left is still loading - " +
+                                   "not joined; it can be accepted again once that bar has come and gone");
+                return false;
+            }
 
             Plugin.Log.LogInfo("[preview] barwalk: a Steam join request came in during the walk - not joined; the walk ends, " +
                                "so it can be accepted again from the main menu");

@@ -301,7 +301,10 @@ internal sealed partial class BarWalkRun
         ShowLoading();
         try
         {
-            SceneManager.LoadSceneAsync(_bar.BuildIndex, LoadSceneMode.Single);
+            // No operation back means nothing is loading: as a failure, never a bar left on its way
+            // (one is taken as the walk's whenever it arrives, connection or not: OnSceneLoaded).
+            if (SceneManager.LoadSceneAsync(_bar.BuildIndex, LoadSceneMode.Single) == null)
+                throw new InvalidOperationException("the game started no load");
             Plugin.Log.LogInfo($"[preview] barwalk: loading {_bar.Name} (build index {_bar.BuildIndex}, scene {_bar.Scene}); " +
                                $"christmas {OnOff(_christmas)}, halloween {OnOff(_halloween)}");
         }
@@ -336,13 +339,27 @@ internal sealed partial class BarWalkRun
             }
 
             // A bar the walk asked for, arriving after the walk was left: quieted, and the menu asked
-            // for at once. The game itself never loads a bar without a connection, so a bar with none
-            // is the walk's.
-            if (Bar(name) != null && (BarWalkSession.Active || BarWalkSession.Abandoned) && !NetworkClient.active && !NetworkServer.active)
+            // for at once. Scenes come up in the order they were asked for, so the first one after a
+            // walk was left while its bar loaded is that bar, even when the game has since started a
+            // connection of its own (JOIN, Quick Join, HOST, or an invite already on its way): it is
+            // quieted all the same, and BackToMenu then leaves the connection's own scene, which comes
+            // next, to the game. Otherwise the game never loads a bar without a connection, so a bar
+            // with none is the walk's while the hold is on.
+            bool left = BarWalkSession.Abandoned;
+            if (Bar(name) != null && (left || (BarWalkSession.Active && !NetworkClient.active && !NetworkServer.active)))
             {
                 try { Quiet(scene, out _); }
                 catch (Exception e) { Plugin.Log.LogWarning($"[preview] barwalk: a left bar could not be quieted: {Short(e)}"); }
                 BackToMenu("the walk was left while its bar was loading", barJustUp: true);
+                return;
+            }
+
+            // Any other scene first: the left bar is not coming (see above), and no bar after this
+            // one may be taken for the walk's.
+            if (left)
+            {
+                Plugin.Log.LogInfo($"[preview] barwalk: the scene {name} came up before the left bar did - the walk's hold is over");
+                BarWalkSession.Over();
             }
         }
         catch (Exception e)
