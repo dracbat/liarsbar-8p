@@ -266,7 +266,7 @@ YES, UPDATE   (Y / A)	EVET, GÜNCELLE   (Y / A)	ДА, ОБНОВИТЬ   (Y / A)
 Tables on v{0} are open: restart to update	v{0} masaları açık: güncellemek için yeniden başlat	Открыты столы на v{0}: перезапусти игру, чтобы обновиться	v{0} 的牌桌已开放: 重启游戏即可更新
 Tables on v{0} are open: get it from the Nexus page	v{0} masaları açık: Nexus sayfasından indir	Открыты столы на v{0}: скачай со страницы на Nexus	v{0} 的牌桌已开放: 从 Nexus 页面下载
 #
-# The previews of the developers' unreleased content (Previews/): the main menu's entry, its list, a preview's window, and each preview's name and line. A preview that does not ship takes its two rows with it.
+# The previews of the developers' unreleased content: the main menu's entry, its list and a preview's window; then each preview's name, its line and its own words. A preview that does not ship takes its rows with it, from its comment line to the next.
 COMING SOON (PREVIEWS)	YAKINDA (ÖN İZLEMELER)	СКОРО В ИГРЕ (ПРЕДПРОСМОТР)	即将推出 (预览)
 NOT RIGHT NOW	ŞU AN OLMAZ	СЕЙЧАС НЕЛЬЗЯ	现在不行
 COMING SOON: PREVIEWS	YAKINDA: ÖN İZLEMELER	СКОРО В ИГРЕ: ПРЕДПРОСМОТР	即将推出: 预览
@@ -276,17 +276,79 @@ ESC / B TO GO BACK	GERİ DÖNMEK İÇİN ESC / B	ESC / B: НАЗАД	ESC / B 返
 {0} (PREVIEW)	{0} (ÖN İZLEME)	{0} (ПРЕДПРОСМОТР)	{0} (预览)
 ESC / B TO LEAVE	ÇIKMAK İÇİN ESC / B	ESC / B: ВЫЙТИ	ESC / B 离开
 ESC / START TO LEAVE	ÇIKMAK İÇİN ESC / START	ESC / START: ВЫЙТИ	ESC / START 离开
+# THE ARCADE SHOOTER. The game's own lettering in it stays English.
 THE ARCADE SHOOTER	ARCADE NİŞANCI OYUNU	АРКАДНЫЙ ШУТЕР	街机射击游戏
 The developers' unreleased arcade minigame, run from the game's own code.	Geliştiricilerin henüz çıkmamış arcade mini oyunu, oyunun kendi koduyla çalışıyor.	Ещё не вышедшая аркадная мини-игра разработчиков, запущенная из собственного кода игры.	开发者尚未推出的街机小游戏, 由游戏自身的代码运行.
+P / SELECT: PAUSE	DURAKLATMAK İÇİN P / SELECT	P / SELECT: ПАУЗА	P / SELECT 暂停
+# THE BARTENDER GAME. The game's own lettering in it stays English.
 THE BARTENDER GAME	BARMEN OYUNU	ИГРА ПРО БАРМЕНА	调酒师游戏
 The developers' unreleased arcade minigame about serving drinks, from the game's own code. The pictures are stand-ins by FULLY LOADED.	Geliştiricilerin içki servisi üzerine henüz çıkmamış arcade mini oyunu, oyunun kendi kodundan. Resimler FULLY LOADED'ın geçici yer tutucuları.	Ещё не вышедшая аркадная мини-игра разработчиков о подаче напитков, из собственного кода игры. Картинки временные, их нарисовал FULLY LOADED.	开发者尚未推出的关于端酒的街机小游戏, 来自游戏自身的代码. 图片是 FULLY LOADED 的临时替代品.
+# THE PIANO. The developers' own screens keep their own words; these stand where theirs are not true offline.
 THE PIANO	PİYANO	ПИАНИНО	钢琴
 The developers' unreleased piano, from the game's own code: play along to songs, or play freely.	Geliştiricilerin henüz çıkmamış piyanosu, oyunun kendi kodundan: şarkılara eşlik et ya da serbestçe çal.	Ещё не вышедшее пианино разработчиков, из собственного кода игры: играй под песни или свободно.	开发者尚未推出的钢琴, 来自游戏自身的代码: 跟着歌曲弹奏, 或自由弹奏.
+NO COINS	JETON YOK	БЕЗ МОНЕТ	无需金币
+NO PRIZES	ÖDÜL YOK	БЕЗ ПРИЗОВ	没有奖品
+NO PRIZES IN THIS PREVIEW	BU ÖN İZLEMEDE ÖDÜL YOK	В ЭТОМ ПРЕДПРОСМОТРЕ НЕТ ПРИЗОВ	此预览中没有奖品
+FREE PLAY: ONLY YOU HEAR IT	SERBEST ÇALMA: YALNIZCA SEN DUYARSIN	СВОБОДНАЯ ИГРА: СЛЫШИШЬ ТОЛЬКО ТЫ	自由弹奏: 只有你能听到
+BACKSPACE / B: BACK	BACKSPACE / B: GERİ	BACKSPACE / B: НАЗАД	BACKSPACE / B 返回
+TURN UP THE MUSIC VOLUME TO HEAR THE PIANO	PİYANOYU DUYMAK İÇİN MÜZİK SESİNİ AÇ	ПРИБАВЬ ГРОМКОСТЬ МУЗЫКИ, ЧТОБЫ СЛЫШАТЬ ПИАНИНО	调高音乐音量才能听到钢琴
+# THE SLOT MACHINE. The sign's words and the keys under its buttons stay English and have no rows.
 THE SLOT MACHINE	SLOT MAKİNESİ	ИГРОВОЙ АВТОМАТ	老虎机
-The developers' unannounced slot machine, from the game's own rules. Played for nothing: no bet, no winnings.	Geliştiricilerin henüz duyurulmamış slot makinesi, oyunun kendi kurallarıyla. Karşılıksız oynanır: bahis yok, kazanç yok.	Ещё не анонсированный игровой автомат разработчиков, по собственным правилам игры. Играешь просто так: без ставок и без выигрышей.	开发者尚未公布的老虎机, 使用游戏自身的规则. 纯属娱乐: 不下注, 也没有奖金.
+The developers' unannounced slot machine, from the game's own rules, sign and paytable, with reels drawn by FULLY LOADED. Played for nothing: no bet, no winnings.	Geliştiricilerin henüz duyurulmamış slot makinesi, oyunun kendi kuralları, tabelası ve ödeme tablosuyla; makaraları FULLY LOADED çizdi. Karşılıksız oynanır: bahis yok, kazanç yok.	Ещё не анонсированный игровой автомат разработчиков: правила, табло и таблица выплат из самой игры, барабаны нарисовал FULLY LOADED. Играешь просто так: без ставок и без выигрышей.	开发者尚未公布的老虎机, 使用游戏自身的规则, 灯牌和赔率表, 转轮由 FULLY LOADED 绘制. 纯属娱乐: 不下注, 也没有奖金.
+HOLD SPACE / A: PULL      HOLD TAB / LB: PAYTABLE	ÇEKMEK İÇİN SPACE / A BASILI TUT      ÖDEME TABLOSU İÇİN TAB / LB BASILI TUT	ДЕРЖИ SPACE / A: ПОТЯНУТЬ      ДЕРЖИ TAB / LB: ТАБЛИЦА ВЫПЛАТ	按住 SPACE / A: 拉杆      按住 TAB / LB: 赔率表
+HOLD SPACE / A: PULL	ÇEKMEK İÇİN SPACE / A BASILI TUT	ДЕРЖИ SPACE / A: ПОТЯНУТЬ	按住 SPACE / A: 拉杆
+KEEP	TUT	ЗАБРАТЬ	保留
+DOUBLE?	İKİYE KATLA?	УДВОИТЬ?	翻倍?
+Hold SPACE, S or A to pull the lever (or hold the mouse on the machine). Let go to stop the reels.	Kolu çekmek için SPACE, S ya da A tuşunu basılı tut (ya da fareyi makinenin üstünde basılı tut). Makaraları durdurmak için bırak.	Держи SPACE, S или A, чтобы потянуть рычаг (или зажми мышь на автомате). Отпусти, чтобы остановить барабаны.	按住 SPACE, S 或 A 拉动拉杆 (或在机器上按住鼠标). 松开即可停止转轮.
+Keep holding and the reels spin faster. Let go to stop them.	Basılı tutmaya devam edersen makaralar daha hızlı döner. Durdurmak için bırak.	Продолжай держать, и барабаны закрутятся быстрее. Отпусти, чтобы их остановить.	继续按住, 转轮会转得更快. 松开即可让它们停下.
+The reels are stopping...	Makaralar duruyor...	Барабаны останавливаются...	转轮正在停下...
+No line this time. Pull again!	Bu sefer sıra tutmadı. Bir daha çek!	В этот раз ни одной линии. Тяни ещё!	这次没有中线. 再拉一次!
+{0}: x{1}. KEEP it, or DOUBLE OR NOTHING: three bullets in six chambers.	{0}: x{1}. TUT ya da İKİYE KATLA (ya iki katı ya hiç): altı haznede üç mermi.	{0}: x{1}. ЗАБРАТЬ или УДВОИТЬ (всё или ничего): три пули в шести гнёздах.	{0}: x{1}. 保留, 或者翻倍 (要么翻倍, 要么归零): 六个弹巢里有三颗子弹.
+{0}: x{1}. No more doubling now: KEEP it.	{0}: x{1}. Artık ikiye katlamak yok: TUT.	{0}: x{1}. Удваивать больше нельзя: ЗАБРАТЬ.	{0}: x{1}. 已经不能再翻倍了: 保留吧.
+Double or nothing...	Ya iki katı ya hiç...	Всё или ничего...	要么翻倍, 要么归零...
+Click! An empty chamber: x{0}.	Klik! Boş hazne: x{0}.	Щёлк! Пустое гнездо: x{0}.	咔嗒! 空弹巢: x{0}.
+Bang! Back to nothing.	Bang! Hepsi gitti.	Бах! Всё сгорело.	砰! 一切归零.
+Kept at x{0}. Pull again for another go.	x{0} olarak tutuldu. Bir tur daha için yeniden çek.	Забрано на x{0}. Тяни снова, чтобы сыграть ещё.	已保留 x{0}. 再拉一次, 再玩一局.
+The sign, the rules, the paytable, the countdown and the lever's sounds are the game's own. The cabinet, the reels, the symbols and the cylinder are drawn by FULLY LOADED. Nothing is bet or won.	Tabela, kurallar, ödeme tablosu, geri sayım ve kolun sesleri oyunun kendisine ait. Kabin, makaralar, semboller ve silindir FULLY LOADED tarafından çizildi. Hiçbir şeye bahis yapılmaz, hiçbir şey kazanılmaz.	Табло, правила, таблица выплат, обратный отсчёт и звуки рычага взяты из самой игры. Корпус, барабаны, символы и барабан револьвера нарисовал FULLY LOADED. Никаких ставок и выигрышей.	灯牌, 规则, 赔率表, 倒计时和拉杆的声音都来自游戏本身. 机身, 转轮, 符号和弹巢由 FULLY LOADED 绘制. 不下注, 也不赢取任何东西.
+Played for nothing. Pays on the middle line, as a multiple.	Karşılıksız oynanır. Orta sırada, kat olarak öder.	Игра просто так. Выплата по средней линии, в виде множителя.	纯属娱乐. 按中间线计算, 以倍数显示.
+# DARTS. The developers' own darts screen keeps its own words.
 DARTS	DART	ДАРТС	飞镖
-The developers' unannounced darts, from the game's own code, on a board drawn by FULLY LOADED.	Geliştiricilerin henüz duyurulmamış dart oyunu, oyunun kendi kodundan, FULLY LOADED'ın çizdiği bir tahtada.	Ещё не анонсированный дартс разработчиков, из собственного кода игры, на мишени, нарисованной FULLY LOADED.	开发者尚未公布的飞镖, 来自游戏自身的代码, 镖盘由 FULLY LOADED 绘制.
+The developers' unannounced darts, from the game's own code, with a board and darts drawn by FULLY LOADED.	Geliştiricilerin henüz duyurulmamış dart oyunu, oyunun kendi kodundan; tahtayı ve okları FULLY LOADED çizdi.	Ещё не анонсированный дартс разработчиков, из собственного кода игры; мишень и дротики нарисованы FULLY LOADED.	开发者尚未公布的飞镖, 来自游戏自身的代码, 镖盘和飞镖由 FULLY LOADED 绘制.
+THIS ROUND: {0}	BU TUR: {0}	ЭТОТ РАУНД: {0}	本轮: {0}
+BEST ROUND: {0}	EN İYİ TUR: {0}	ЛУЧШИЙ РАУНД: {0}	最佳一轮: {0}
+BULLSEYE	TAM İSABET	В ЯБЛОЧКО	正中靶心
+LAST DART: {0}	SON OK: {0}	ПОСЛЕДНИЙ ДРОТИК: {0}	上一镖: {0}
+# WALK THE BARS. The bars' names stay as the game's own lobby shows them, in English, and have no rows.
 WALK THE BARS	BARLARDA GEZ	ПРОГУЛКА ПО БАРАМ	逛逛酒吧
 Walk around the game's bars, moving the way the developers' unreleased content moves. A FULLY LOADED extra, not their feature.	Oyunun barlarında, geliştiricilerin henüz çıkmamış içeriğindeki gibi hareket ederek gez. Bir FULLY LOADED eklentisi, onların özelliği değil.	Гуляй по барам игры, двигаясь так же, как в ещё не вышедшем контенте разработчиков. Дополнение от FULLY LOADED, а не их функция.	在游戏的酒吧里四处走走, 移动方式与开发者尚未推出的内容相同. 这是 FULLY LOADED 的附加功能, 不是开发者的功能.
+PICK A BAR	BİR BAR SEÇ	ВЫБЕРИ БАР	选择一个酒吧
+Walk around one of the game's bars, offline, on this PC only. The way you move and the name card on arrival come from the developers' unreleased content. The holiday decorations are theirs too, switched off in the game.	Oyunun barlarından birinde çevrimdışı ve yalnızca bu bilgisayarda dolaş. Hareket şeklin ve varışta çıkan isim kartı, geliştiricilerin henüz çıkmamış içeriğinden geliyor. Özel gün süsleri de onların, oyunda kapalı duruyorlar.	Гуляй по одному из баров игры, офлайн и только на этом компьютере. То, как ты двигаешься, и табличка с названием при входе взяты из ещё не вышедшего контента разработчиков. Праздничные украшения тоже их, в игре они выключены.	在游戏的一个酒吧里四处走走, 离线, 仅限这台电脑. 移动方式和进入时的名称卡来自开发者尚未推出的内容. 节日装饰也是他们的, 在游戏中是关闭的.
+In TOCKA, Christmas brings the snow as well.	TOCKA barında Noel, karı da getirir.	В баре TOCKA Рождество приносит ещё и снег.	在 TOCKA, 圣诞节还会带来雪.
+CHRISTMAS DECORATIONS: {0}	NOEL SÜSLERİ: {0}	РОЖДЕСТВЕНСКИЕ УКРАШЕНИЯ: {0}	圣诞装饰: {0}
+HALLOWEEN DECORATIONS: {0}	CADILAR BAYRAMI SÜSLERİ: {0}	УКРАШЕНИЯ НА ХЭЛЛОУИН: {0}	万圣节装饰: {0}
+ON	AÇIK	ВКЛ	开
+OFF	KAPALI	ВЫКЛ	关
+LOADING THE BAR...	BAR YÜKLENİYOR...	БАР ЗАГРУЖАЕТСЯ...	正在加载酒吧...
+1-4 OR CLICK: PICK   C: CHRISTMAS   H: HALLOWEEN	1-4 YA DA TIKLA: SEÇ   C: NOEL   H: CADILAR BAYRAMI	1-4 ИЛИ КЛИК: ВЫБРАТЬ   C: РОЖДЕСТВО   H: ХЭЛЛОУИН	1-4 或点击: 选择   C: 圣诞   H: 万圣节
+WASD: WALK   MOUSE: LOOK   C: CHRISTMAS   H: HALLOWEEN	WASD: YÜRÜ   FARE: BAK   C: NOEL   H: CADILAR BAYRAMI	WASD: ИДТИ   МЫШЬ: ОБЗОР   C: РОЖДЕСТВО   H: ХЭЛЛОУИН	WASD: 行走   鼠标: 环顾   C: 圣诞   H: 万圣节
+With a pad: the D-pad and A pick, the sticks walk and look, X and Y switch the decorations, B leaves.	Oyun kumandasıyla: yön tuşları ve A seçer, çubuklar yürür ve bakar, X ve Y süsleri açıp kapatır, B çıkar.	С геймпадом: крестовина и A выбирают, стики отвечают за ходьбу и обзор, X и Y переключают украшения, B выходит.	使用手柄: 十字键和 A 选择, 摇杆行走和环顾, X 和 Y 开关装饰, B 离开.
+# THE OLD REVOLVER TABLE. The characters' names are the game's own and stay as they are: blank cells.
 THE OLD REVOLVER TABLE	ESKİ TABANCA MASASI	СТАРЫЙ СТОЛ С РЕВОЛЬВЕРОМ	旧的左轮手枪牌桌
 The developers' early, unused revolver table: its characters and their animations.	Geliştiricilerin erken dönem, kullanılmamış tabanca masası: karakterleri ve animasyonları.	Ранний, неиспользованный стол с револьвером от разработчиков: его персонажи и их анимации.	开发者早期未使用的左轮手枪牌桌: 它的角色和动画.
+Q / E: CHARACTER    A / D OR DRAG: TURN	KARAKTER İÇİN Q / E    ÇEVİRMEK İÇİN A / D YA DA SÜRÜKLE	Q / E: ПЕРСОНАЖ    A / D ИЛИ ПЕРЕТАЩИ: ПОВЕРНУТЬ	Q / E 角色    A / D 或拖动 旋转
+Only its characters and their animations are left in the game: the table they played at is gone. Its blood effects are not shown.	Oyunda yalnızca karakterleri ve animasyonları kaldı: oynandığı masa artık yok. Kan efektleri gösterilmiyor.	В игре остались только его персонажи и их анимации: стола, за которым они играли, больше нет. Эффекты крови не показаны.	游戏中只留下了它的角色和动画: 他们玩过的牌桌已经不在了. 血液效果不予显示.
+BRISTLE			
+FOXY			
+TOAR			
+AIM AT SELF	KENDİNE NİŞAN AL	ЦЕЛИТЬСЯ В СЕБЯ	瞄准自己
+AIM LEFT	SOLA NİŞAN AL	ЦЕЛИТЬСЯ ВЛЕВО	瞄准左边
+AIM ACROSS	KARŞIYA NİŞAN AL	ЦЕЛИТЬСЯ ЧЕРЕЗ СТОЛ	瞄准对面
+AIM RIGHT	SAĞA NİŞAN AL	ЦЕЛИТЬСЯ ВПРАВО	瞄准右边
+FIRE	ATEŞ ET	ВЫСТРЕЛИТЬ	开枪
+EMPTY CLICK	BOŞ TETİK	ЩЕЛЧОК ВХОЛОСТУЮ	空膛扣扳机
+RELOAD	YENİDEN DOLDUR	ПЕРЕЗАРЯДИТЬ	装弹
+PUT THE GUN DOWN	SİLAHI İNDİR	ОПУСТИТЬ РЕВОЛЬВЕР	放下枪
+TAKE COVER	KORUN	ЗАКРЫТЬСЯ	护住自己
+HIT IN THE ARM	KOLUNDAN VURUL	РАНЕНИЕ В РУКУ	手臂中枪
+DIE	ÖL	УМЕРЕТЬ	死亡
+START AGAIN	BAŞTAN BAŞLA	НАЧАТЬ СНАЧАЛА	重新开始

@@ -501,6 +501,46 @@ developer solo-test hook.
   (a click anywhere empties it for a frame, as on the menu itself, and `UIAlwaysSelect` puts it back),
   and everything held comes back the frame after the window closes, so the key that closed it reaches
   nothing.
+- **A class of the developers' unreleased code is asked for by name before its interop type is
+  touched.** The first touch of most interop types, their class pointer store included, looks the
+  class up and has the game set it up at once, unchecked, its own static set-up included. So a class
+  a later build lacks would crash the game there instead of keeping one preview shut, and a preview
+  that only says whether it can open could run the developers' code for every player who sees the
+  main menu. (The interop leaves that step out for the networked classes, as for the game's
+  `Manager`: their static set-up, which registers their network calls with Mirror, runs the first
+  time their own code does, such as reading their `Instance`.) Each preview finds its classes in the
+  game's own tables first (`IL2CPP.GetIl2CppClass`, then methods by name and argument count) and
+  touches an interop type only after that, and `PreviewHub` asks the previews at all only on a game
+  build they were checked on.
+- **The two arcade previews are hosted by the mod, never by the developers' own hosts for them.**
+  Those keep the records in the game's PlayerPrefs, written on every new record, and one of them quits
+  the game from the arcade's EXIT. The previews make the arcades' engine-free machines themselves,
+  keep the records in the mod's own storage (`PreviewStore`) and close their window on EXIT.
+- **A struct the game's code takes by reference must sit on the stack.** Il2CppInterop passes a `ref`
+  or `in` struct argument as a raw pointer to the caller's variable, without pinning it, so a field of
+  a managed object passed that way can be moved by a garbage collection during the native call. The
+  bar walk copies its state into a local, passes that, and copies it back.
+- **The bar walk is the one preview that loads scenes.** The bar comes up in place of the main menu
+  (loaded in the background by its build index, then checked by name) and is quieted in `sceneLoaded`,
+  after the bar's Awake and OnEnable and before any Start: its settings script, pause menus, voice
+  chat and anything else that could leave, quit, save the game's settings or open the microphone are
+  switched off there, and every collider on its camera too. It is walked with the developers'
+  unreleased movement code at its own tick rate and default tuning around a character controller, on
+  floors and walk areas of the mod's own, since the bars have few colliders of theirs. It goes back
+  with `LoadScene("SteamTest")`, the game's own way back from a bar. While it holds a bar, and until
+  the main menu is back after it, `PreviewHub.OwnsScene` keeps the mod's table, lobby and bot parts
+  out, and a Steam join request is turned down.
+- **The slot machine preview shows the game's own paytable with its coin words written over.** The
+  rules, sign, paytable, countdown and lever sounds are the game's; the cabinet, reels and symbols are
+  the mod's. The payouts are worked out from the rules as multiples and every text on the paytable is
+  read back: one that still says coins is not shown.
+- **A preview that shows the game's own 3D characters films them itself.** The previews' window covers
+  the menu with its dark backing, so THE OLD REVOLVER TABLE draws its characters with a camera and
+  lights of its own into a picture the window shows, far above the menu's scene (out of the menu's
+  cameras' view and above the game's ground fog). Its copies are made under a switched-off holder
+  and every one of the game's scripts is taken off before they are ever switched on, so none of the
+  game's code runs on them and Mirror never sees them. The camera keeps the menu's own volumes, so the
+  picture waits about a second and a half for the game's automatic exposure.
 
 ## Known constraints
 

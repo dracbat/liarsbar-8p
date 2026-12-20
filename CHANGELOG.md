@@ -43,6 +43,39 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   lobby keys do.
 - **SAVE BUG REPORT is in the lobby's settings too**, now that the lobby has its own.
 
+### Coming soon: previews
+
+- **COMING SOON (PREVIEWS)** is a new entry on the main menu, under the FULLY LOADED switch. It lists
+  previews of the developers' unannounced and coming-soon content: things the game already has in its
+  files but hasn't released. Each opens in a window over the main menu and runs from the game's own
+  code and files, offline and on your PC only. They're shown by Fully Loaded and none of them is the
+  developers' finished feature: they will change or go when the game releases them.
+- **Nothing in them goes online.** No coins, no Steam lobbies, nothing sent anywhere, and the game's
+  own settings are never written: high scores and choices are kept by the mod, in
+  `%LOCALAPPDATA%\LiarsBar8P\previews`. They open only on the main menu and close the moment anything
+  else starts. ESC leaves a preview, and so does a controller's B (or START, where B is the
+  preview's own).
+- **THE ARCADE SHOOTER**: the developers' unreleased arcade game, played from their own code. Silent;
+  P or SELECT pauses.
+- **THE BARTENDER GAME**: their unreleased arcade game about serving drinks, from their own code, with
+  stand-in pictures drawn by Fully Loaded. Silent.
+- **THE PIANO**: their unreleased piano. Play along to its songs, or play freely with the mouse, the
+  keyboard or a MIDI keyboard you pick. No coins, no prizes, and only you hear it.
+- **THE SLOT MACHINE**: their unreleased slot machine's own rules, sign, paytable and lever sounds, in
+  a cabinet with reels drawn by Fully Loaded. Played for nothing: no bet and no winnings, only the
+  line's multiple.
+- **DARTS**: their unannounced darts, from their own code, with a board and darts drawn by Fully
+  Loaded. Silent.
+- **WALK THE BARS**: walk around the game's four bars, moving the way the developers' unreleased
+  content moves, with their switched-off Christmas and Halloween decorations put up if you like. A
+  Fully Loaded extra built from their parts, not their feature.
+- **THE OLD REVOLVER TABLE**: the developers' early, unused revolver table. Its three characters,
+  Bristle, Foxy and Toar, and the animations made for it, with the game's own revolver sounds. The
+  table itself is no longer in the game, so it can't be played, and its blood isn't shown.
+- **The entry shows only on a game version the previews have been checked on**: after a game update
+  it stays hidden until an update of Fully Loaded has checked them again. To hide it yourself, set
+  `Show = false` under `[Previews]` in the settings file.
+
 ## v3.2.1 — The Liar's Roulette preview comes to life
 
 - **The bots in the Liar's Roulette preview come to life.** In this version of the game only

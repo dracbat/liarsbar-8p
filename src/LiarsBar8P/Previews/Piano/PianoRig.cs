@@ -139,24 +139,29 @@ internal sealed partial class PianoRig
 
     /// <summary>
     /// Why the piano's code cannot be used in this game, or null: each class the preview builds or
-    /// asks must be there in the game itself. Only their class records are asked, which runs none of
-    /// their code.
+    /// asks must be there in the game itself. Each is asked for by its name in the game's own tables,
+    /// which runs none of their code.
     /// </summary>
     private static string Code()
     {
-        if (Il2CppClassPointerStore<TownPiano>.NativeClassPtr == IntPtr.Zero ||
-            Il2CppClassPointerStore<TownPianoUi>.NativeClassPtr == IntPtr.Zero ||
-            Il2CppClassPointerStore<TownAvatar>.NativeClassPtr == IntPtr.Zero ||
-            Il2CppClassPointerStore<PianoAudio>.NativeClassPtr == IntPtr.Zero ||
-            Il2CppClassPointerStore<PianoRun>.NativeClassPtr == IntPtr.Zero ||
-            Il2CppClassPointerStore<PianoFreePlay>.NativeClassPtr == IntPtr.Zero ||
-            !Static("PianoSynth") || !Static("PianoSongBook") || !Static("PianoScoring") || !Static("PianoMidiInput"))
+        if (!Named(TownSpace, "TownPiano") || !Named(PianoSpace, "TownPianoUi") || !Named(TownSpace, "TownAvatar") ||
+            !Named(PianoSpace, "PianoAudio") || !Named(PianoSpace, "PianoRun") || !Named(PianoSpace, "PianoFreePlay") ||
+            !Named(PianoSpace, "PianoSynth") || !Named(PianoSpace, "PianoSongBook") || !Named(PianoSpace, "PianoScoring") || !Named(PianoSpace, "PianoMidiInput"))
             return "the developers' piano code is not in this copy of the game";
         return null;
     }
 
-    /// <summary>One of the piano's static classes is in the game: asked by name, which runs nothing of it.</summary>
-    private static bool Static(string name) => IL2CPP.GetIl2CppClass("Assembly-CSharp.dll", "Town.Piano", name) != IntPtr.Zero;
+    private const string TownSpace = "Town", PianoSpace = "Town.Piano";
+
+    /// <summary>
+    /// One of the piano's classes is in the game: asked by its name, which runs nothing of it. Never
+    /// through the interop's own type for it (its class pointer store included): touching most of
+    /// those types has the game set the class up at once, unchecked, static set-up and all (the
+    /// screens' and free play's here), which is for the first opening, not for every player who sees
+    /// the main menu; and a class a later build lacked would take the game down there instead of
+    /// keeping the piano shut.
+    /// </summary>
+    private static bool Named(string space, string name) => IL2CPP.GetIl2CppClass("Assembly-CSharp.dll", space, name) != IntPtr.Zero;
 
     /// <summary>What the piano needs from the game and cannot be found, or null when all is there.</summary>
     private static string Missing()

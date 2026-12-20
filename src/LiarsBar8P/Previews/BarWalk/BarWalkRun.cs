@@ -117,8 +117,8 @@ internal sealed partial class BarWalkRun
     // ------------------------------------------------------------------ can it run here
 
     /// <summary>
-    /// Why the walk cannot open now, or null. Cheap: the developers' classes are asked for by their
-    /// class records once (which runs none of their code), and the rest is a flag.
+    /// Why the walk cannot open now, or null. Cheap: the developers' classes are asked for by name
+    /// once (which runs none of their code), and the rest is a flag.
     /// </summary>
     internal static string CannotOpen()
     {
@@ -144,17 +144,20 @@ internal sealed partial class BarWalkRun
 
     private static string Code()
     {
-        if (Il2CppClassPointerStore<TownLocomotionSettings>.NativeClassPtr == IntPtr.Zero ||
-            Il2CppClassPointerStore<TownAvatarState>.NativeClassPtr == IntPtr.Zero ||
-            Il2CppClassPointerStore<TownInputFrame>.NativeClassPtr == IntPtr.Zero ||
-            Il2CppClassPointerStore<TownScreenFade>.NativeClassPtr == IntPtr.Zero ||
-            !Static("TownLocomotion") || !Static("TownLocalInput"))
+        if (!Named("TownLocomotionSettings") || !Named("TownAvatarState") || !Named("TownInputFrame") ||
+            !Named("TownScreenFade") || !Named("TownLocomotion") || !Named("TownLocalInput"))
             return "the developers' movement code is not in this copy of the game";
         return null;
     }
 
-    /// <summary>One of their static classes is in the game: asked by name, which runs nothing of it.</summary>
-    private static bool Static(string name) => IL2CPP.GetIl2CppClass("Assembly-CSharp.dll", "Town", name) != IntPtr.Zero;
+    /// <summary>
+    /// One of their classes is in the game: asked by name, which runs nothing of it. Never through
+    /// the interop's own type for it (its class pointer store included) before that: the first touch
+    /// of that type has the game set its class up at once, unchecked, so a class a later build lacked
+    /// would take the game down there instead of keeping the walk shut. The types are touched as the
+    /// walk opens.
+    /// </summary>
+    private static bool Named(string name) => IL2CPP.GetIl2CppClass("Assembly-CSharp.dll", "Town", name) != IntPtr.Zero;
 
     // ------------------------------------------------------------------ opening and closing
 

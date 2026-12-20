@@ -29,8 +29,8 @@ languages.
 
 Built with [BepInEx 6 (IL2CPP)](https://github.com/BepInEx/BepInEx) and Harmony. **No game files
 are modified on disk**: everything is patched at runtime, and the uninstaller takes the mod out of
-the game folder. It leaves your block list, saved screen size and BOTS choice in
-`%LOCALAPPDATA%\LiarsBar8P` (see [Uninstall](#uninstall)).
+the game folder. It leaves your block list, saved screen size, BOTS choice and the previews' high
+scores in `%LOCALAPPDATA%\LiarsBar8P` (see [Uninstall](#uninstall)).
 
 > **Official downloads.** Fully Loaded is published in three places only: its
 > [GitHub releases](../../releases/latest), [Nexus Mods](https://www.nexusmods.com/liarsbar/mods/31)
@@ -306,6 +306,35 @@ and it is kept in `%LOCALAPPDATA%\LiarsBar8P\display.txt`, so updating the mod k
 
 *A Chaos deck table of eight at 2560x1080, the whole width of a 21:9 screen.*
 
+### Coming soon: previews
+
+**COMING SOON (PREVIEWS)**, on the main menu under the FULLY LOADED switch, lists previews of the
+developers' unannounced and coming-soon content: things the game already has in its files but hasn't
+released. Each opens in a window over the main menu and runs from the game's own code and files,
+offline and on your PC only. They're shown by Fully Loaded, none of them is the developers' finished
+feature, and they will change or go when the game releases them.
+
+| Preview | What it is |
+|---|---|
+| THE ARCADE SHOOTER | The developers' unreleased arcade game, played from their own code. Silent. |
+| THE BARTENDER GAME | Their unreleased arcade game about serving drinks, from their own code, with stand-in pictures drawn by Fully Loaded. Silent. |
+| THE PIANO | Their unreleased piano: play along to its songs, or play freely with the mouse, the keyboard or a MIDI keyboard you pick. No coins, no prizes, and only you hear it. |
+| THE SLOT MACHINE | Their unreleased slot machine's rules, sign, paytable and lever sounds, with reels drawn by Fully Loaded. Played for nothing: no bet, no winnings. |
+| DARTS | Their unannounced darts, from their own code, with a board and darts drawn by Fully Loaded. Silent. |
+| WALK THE BARS | Walk around the game's four bars, moving the way the developers' unreleased content moves, with their switched-off Christmas and Halloween decorations put up if you like. A Fully Loaded extra, not their feature. |
+| THE OLD REVOLVER TABLE | The developers' early, unused revolver table: its three characters and the animations made for it, with the game's own revolver sounds. The table itself is gone, so it can't be played, and its blood isn't shown. |
+
+- **Nothing in them goes online.** No coins, no Steam lobbies, nothing sent anywhere, and the game's
+  own settings are never written: high scores and choices are kept by the mod, in
+  `%LOCALAPPDATA%\LiarsBar8P\previews`.
+- **Main menu only.** They never open at a table, and close the moment a connection, an invite or
+  the Arena comes along. ESC leaves a preview, and so does a controller's B (or START, where B is the
+  preview's own).
+- **Only on a game version they have been checked on.** After a game update the entry stays hidden
+  until an update of Fully Loaded has checked them again. A preview that fails switches only itself
+  off.
+- To hide the entry, set `Show = false` under `[Previews]` in the settings file.
+
 ### Languages
 
 The mod's own words follow the language chosen in the game's settings: English, Turkish, Russian
@@ -545,9 +574,10 @@ Run `uninstall.bat` from the zip (on Linux, `bash uninstall.sh`), or delete `win
 folders.
 
 The uninstaller leaves the folder `%LOCALAPPDATA%\LiarsBar8P`, which holds your block list, your
-saved screen size, your BOTS choice and the mod's logs, so a reinstall keeps them. To remove those
-as well, delete that folder by hand: type `%LOCALAPPDATA%` in the Explorer address bar and delete
-`LiarsBar8P` (on Linux the same folder is inside the game's Proton prefix).
+saved screen size, your BOTS choice, the previews' high scores and choices, and the mod's logs, so a
+reinstall keeps them. To remove those as well, delete that folder by hand: type `%LOCALAPPDATA%` in
+the Explorer address bar and delete `LiarsBar8P` (on Linux the same folder is inside the game's
+Proton prefix).
 
 On Linux, take the `WINEDLLOVERRIDES` launch option out as well. Left in, it does nothing once the
 loader is gone. To play without the mod for a while, the **FULLY LOADED** switch on the main menu

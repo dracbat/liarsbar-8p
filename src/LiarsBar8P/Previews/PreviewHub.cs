@@ -129,6 +129,12 @@ internal static class PreviewHub
     private static PreviewWindow _window;
     private static IPreview _lastClosed;
     private static float _prefsUntil = -1f;
+
+    // The last preview with scenes of its own to close, while one of its scenes may still be up
+    // (OwnsScene): until the main menu is back after one was, or SceneBackSeconds at most.
+    private static IPreview _sceneOwner;
+    private static float _sceneBackUntil = -1f;
+    private static bool _sceneLeftUp;
     private static int _quietFrame = -10, _closedFrame = -10, _releaseFrame = -1;
 
     private static GameObject _entry;
@@ -169,12 +175,37 @@ internal static class PreviewHub
     internal static bool Holding => _stage != Stage.Shut || Time.frameCount <= _closedFrame + 1;
 
     /// <summary>
-    /// A preview is open in a scene of its own (<see cref="IPreview.Scenes"/>), not the main menu:
-    /// the mod's table, lobby and bot parts stand aside (<see cref="ModTicker"/>).
+    /// A preview has the game in a scene of its own (<see cref="IPreview.Scenes"/>, a bar), not the
+    /// main menu, with no connection running: the mod's table, lobby and bot parts stand aside
+    /// (<see cref="ModTicker"/>), and so does anything else that must never act in it (the settings
+    /// tab's guard). True while that preview is open there; and after it has closed, while one of
+    /// its scenes is still up: the game takes a frame or more to bring the main menu back, and a bar
+    /// asked for just before it closed may still arrive. That ends when the main menu is back after
+    /// one of its scenes was, or <see cref="SceneBackSeconds"/> after it closed. Never with a
+    /// connection: a bar with one is a real table. Callers decide what an exception means.
     /// </summary>
-    internal static bool OwnsScene =>
-        _stage == Stage.Window && _window != null && _window.Preview.Scenes != null &&
-        SceneManager.GetActiveScene().name != MenuScene;
+    public static bool OwnsScene
+    {
+        get
+        {
+            if (NetworkClient.active || NetworkServer.active) return false;
+            string scene = SceneManager.GetActiveScene().name;
+            bool menu = scene == MenuScene;
+            if (_sceneOwner != null && (Time.unscaledTime >= _sceneBackUntil || (menu && _sceneLeftUp))) _sceneOwner = null;
+            if (menu) return false;
+            if (_stage == Stage.Window && _window != null && OwnScene(_window.Preview, scene)) return true;
+            if (_sceneOwner == null || !OwnScene(_sceneOwner, scene)) return false;
+            _sceneLeftUp = true;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// How long a scene-loading preview's scene still counts as its after it closes, at most. The
+    /// main menu it asked for is back long before this; the bar walk's own hold on Steam joins
+    /// lasts as long (<see cref="BarWalkSession"/>).
+    /// </summary>
+    private const float SceneBackSeconds = 60f;
 
     /// <summary>
     /// From <c>Plugin.Load</c>, with the previews' setting on: every preview made, and the way their
@@ -995,6 +1026,20 @@ internal static class PreviewHub
             var preview = window.Preview;
             try { preview.Close(); }
             catch (Exception e) { Fail(preview, $"its close threw {Inner(e)}"); }
+
+            // A preview with scenes of its own has asked for the main menu back, or may still have a
+            // bar on its way: until the menu is back, a scene of its still counts as its (OwnsScene).
+            try
+            {
+                if (preview.Scenes is { Length: > 0 })
+                {
+                    _sceneOwner = preview;
+                    _sceneBackUntil = Time.unscaledTime + SceneBackSeconds;
+                    _sceneLeftUp = SceneManager.GetActiveScene().name != MenuScene;
+                }
+            }
+            catch (Exception e) { Plugin.Log.LogWarning($"[preview] {preview.Id}'s scenes could not be read as it closed: {Inner(e)}"); }
+
             try { window.Destroy(); }
             catch (Exception e) { Plugin.Log.LogWarning($"[preview] {preview.Id}'s window could not be put away: {Inner(e)}"); }
             try { PreviewStore.SaveAll(); }
@@ -1170,8 +1215,19 @@ internal static class PreviewHub
                $"stage {_stage}; guard: {Why(open) ?? "clear"}; mod windows: {Busy() ?? "none"}; holding {Holding}; " +
                $"entry: {entry}; list: {(_list != null ? $"{_rows.Count} row(s), row {_row} lit" : "none")}; " +
                $"window: {(_window != null ? _window.Describe() : "none")}{(own != "" ? $"; it says: {own}" : "")}; " +
-               $"input: {PreviewInput.Describe()}; sound: {PreviewSound.Describe()}; " +
+               $"input: {PreviewInput.Describe()}; sound: {PreviewSound.Describe()}; scene owned: {SceneSaid()}; " +
                $"off this session: {(_off.Count > 0 ? string.Join(", ", _off.Keys) : "none")}; patched: {(_patched.Count > 0 ? string.Join(", ", _patched) : "none")}";
+    }
+
+    /// <summary><see cref="OwnsScene"/> for the driver, with whose it is once that preview has closed.</summary>
+    private static string SceneSaid()
+    {
+        try
+        {
+            if (!OwnsScene) return "no";
+            return _stage == Stage.Window ? "yes, by the open preview" : $"yes, by {_sceneOwner?.Id}, closed, until the main menu is back";
+        }
+        catch (Exception e) { return $"could not tell ({Inner(e)})"; }
     }
 
     /// <summary>
