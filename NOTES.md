@@ -486,6 +486,24 @@ developer solo-test hook.
   two frames after any canvas's scaling changes.
 - **The test driver needs `LIARSBAR8P_MMTEST`, in loopback too.** Without it the copy reads no
   commands at all; `mm-launch.ps1 -Test idle` is enough for a loopback copy.
+- **The game numbers its own four seats 0, 2, 3, 1 down `Manager.Slots`, and aims by number.**
+  `StartGame` seats players down the list and gives each the number on the seat (`Slot.SlotID`), so
+  two players get 0 and 2, across the table, and three get 0, 2 and 3. The Chaos deck's aim is a
+  table by number (aim 1 = number + 1, aim 0 = number + 2, aim -1 = number + 3, mod 4) with three
+  canned poses made for those chairs (`AnimHash.LookDirection` 1, 0, -1); its keys walk -1..1 and
+  skip nothing. The mod renumbers every seat by list place as the table loads, because its ring for
+  five or more is laid out by number. Until v3.3.0 the ring also re-spaced two and three players,
+  and at three two of the players looked at one person and shot another or an empty chair. So at
+  four or fewer `BaseTable` puts the game's own table back, poses and numbers - as the table loads
+  when the lobby is that small, on the host just before `StartGame` seats anybody, and from the seat
+  ring on every machine - and `RosterFix` leaves a gap in the game's own numbers alone. Anything that
+  looks a seat up by number asks `BaseTable.SeatOf`, never `Slots[number]`: at the game's table the
+  two differ. The driver's `aimmap` prints, on each copy, where every seat sits and, for every aim
+  the keys reach, who the shot would go to beside who the pose looks at; a developer copy prints it
+  once per Chaos match as well (`[aimmap] ... -> PASS`).
+  An aim phase opens on the game's own pick (ahead if somebody sits there, else right, else left, or
+  the forced target), and the view only turns there once the revolver is drawn, about two seconds in:
+  `aimmap watch` measures the screen once the view has settled (`held X.Xs`), never at one second.
 
 ## Known constraints
 

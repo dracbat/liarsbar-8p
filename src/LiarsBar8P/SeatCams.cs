@@ -18,7 +18,9 @@ namespace LiarsBar8P;
 /// Copies, never the seats' own cameras, because the win still needs those where they are. They
 /// are made once a match, the first moment this copy is spectating, switched off, in seat order
 /// from the seat after yours, and placed straight after whichever camera is showing, so the next
-/// press goes to the next seat. They are scene objects and leave with the scene.
+/// press goes to the next seat. They are scene objects and leave with the scene. A seat is found
+/// by the number it carries, as the game finds a winner's camera, because at a table of four or
+/// fewer the game's own numbering is in place and is not the order of the seat list.
 ///
 /// They show what that seat's winner camera shows: a face and the table, with everyone's cards,
 /// dice, reels and hole cards as hidden as they are from any chair. Nothing is sent or read for
@@ -87,9 +89,10 @@ internal static class SeatCams
         var parent = m.SpectatorCameraParrent != null ? m.SpectatorCameraParrent.transform : null;
         if (parent == null || parent.childCount == 0 || m.Slots == null || me.playerStats == null) return;
 
-        int seats = Math.Min(DiceTable.Seats, m.Slots.Count);
         int mine = me.playerStats.Slot;
-        if (seats < 2 || mine < 0 || mine >= seats) return;
+        var others = Others(mine);
+        int seats = others.Count + 1;
+        if (mine < 0 || others.Count == 0) return;
 
         // A Texas seat carries the mode's gameplay component; no other mode's does. Asked of
         // TexasSwap rather than worked out here, so a table it could not read gets no cameras.
@@ -110,10 +113,9 @@ internal static class SeatCams
         int added = 0;
         try
         {
-            for (int k = 1; k < seats; k++)
+            foreach (int s in others)
             {
-                int s = (mine + k) % seats;
-                var seat = m.Slots[s];
+                var seat = BaseTable.SeatOf(m, s);
                 var slot = seat != null ? seat.GetComponent<Slot>() : null;
                 var from = slot != null ? slot.Cameraa : null;
                 if (from == null) continue;
@@ -131,5 +133,35 @@ internal static class SeatCams
         Added = added;
         Plugin.Log.LogInfo($"[seatcam] {added} seat camera(s) added after the game's own {vanilla} " +
                            $"(this copy is seat {mine} of {seats})");
+    }
+
+    /// <summary>
+    /// Everybody else at the table by seat number, round from the seat after yours.
+    ///
+    /// The numbers of the players who are there, not 0 to n-1: at the game's own table of four or
+    /// fewer (<see cref="BaseTable"/>) two players are 0 and 2 and three are 0, 2 and 3, so counting
+    /// up to the table's size skipped real seats and could hand you your own. Each seat is then
+    /// found by the number it carries (<see cref="BaseTable.SeatOf"/>), which at the ring is
+    /// simply its place in the list.
+    /// </summary>
+    private static System.Collections.Generic.List<int> Others(int mine)
+    {
+        var found = new System.Collections.Generic.List<int>();
+        if (mine < 0) return found;
+
+        var all = UnityEngine.Object.FindObjectsOfType<PlayerStats>();
+        for (int i = 0; all != null && i < all.Count; i++)
+        {
+            var p = all[i];
+            if (p == null) continue;
+            int s = p.Slot;
+            if (s < 0 || s == mine || found.Contains(s)) continue;
+            found.Add(s);
+        }
+
+        // Round the table from the seat after yours: the next number up first, wrapping past the top.
+        const int Wrap = 64;
+        found.Sort((a, b) => ((a - mine + Wrap) % Wrap).CompareTo((b - mine + Wrap) % Wrap));
+        return found;
     }
 }

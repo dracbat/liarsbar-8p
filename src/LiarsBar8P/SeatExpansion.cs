@@ -13,8 +13,10 @@ namespace LiarsBar8P;
 /// Captured from a live match, the seats sit on an exact circle:
 ///   centre (0.353, 0.111, -8.909), radius 1.330, 90 degrees apart, each facing centre.
 /// Rather than hardcode that, the circle is fitted from whatever seats exist and new
-/// seats are inserted into the widest gaps, so the ring stays even for any player count
-/// and the original four never move.
+/// seats are inserted into the widest gaps, then the whole ring is laid out evenly by list
+/// place for a table of five or more. The game's own table - its four seats where and as the
+/// game numbered them, before any of this - is written down first, because a table of four
+/// or fewer gets it back (<see cref="BaseTable"/>).
 /// </summary>
 internal static class SeatExpansion
 {
@@ -26,9 +28,17 @@ internal static class SeatExpansion
         {
             // The Arena seats its own (Table.Arena).
             if (Table.Arena) return;
+
+            // The game's own table first, before anything here adds, moves or renumbers a seat:
+            // a table of four or fewer gets it back (BaseTable).
+            BaseTable.Note(__instance);
+
             int want = Limits.Max;
             ExpandSeats(__instance, want);
             ExpandNameplates(__instance, want);
+
+            BaseTable.NoteMod(__instance);
+            BaseTable.Early(__instance);
         }
         catch (System.Exception e)
         {
@@ -81,6 +91,7 @@ internal static class SeatExpansion
 
             var seat = Markers.Create(template, $"Spawn{have + k + 1}_8P", pos, yaw);
             GiveSlotComponent(seat, template, slots.Count);
+            BaseTable.NoteGap(seat, pos, yaw, slots.Count);
             slots.Add(seat);
 
             Plugin.Log.LogInfo(
@@ -101,12 +112,17 @@ internal static class SeatExpansion
     /// makes the turn search step over a seat that is occupied. Both have happened.
     ///
     /// Anything wrong here is reported rather than quietly corrected in silence, because a
-    /// seat numbering that needs correcting means something upstream is wrong too.
+    /// seat numbering that needs correcting means something upstream is wrong too - with one
+    /// exception that is not wrong at all. The game numbers its own four seats 0, 2, 3, 1 down
+    /// the list, on purpose: two players are seated across the table from each other. The ring
+    /// for five or more is laid out by number, so those four are numbered by list place here, and
+    /// a table of four or fewer gets the game's own numbers back (<see cref="BaseTable"/>).
     /// </summary>
     private static void VerifySeatNumbers(Il2CppSystem.Collections.Generic.List<Transform> slots)
     {
         var seen = new System.Collections.Generic.Dictionary<int, int>();
         int problems = 0;
+        int game = 0;
 
         for (int i = 0; i < slots.Count; i++)
         {
@@ -125,10 +141,21 @@ internal static class SeatExpansion
 
             if (slot.SlotID != i)
             {
-                Plugin.Log.LogWarning(
-                    $"[seats] seat {i} ('{t.gameObject.name}') was numbered {slot.SlotID} - corrected to {i}");
+                if (i < Limits.VanillaPlayers)
+                {
+                    // One of the game's own: its numbering is deliberate, see above.
+                    Plugin.Log.LogInfo(
+                        $"[seats] seat {i} ('{t.gameObject.name}') is the game's number {slot.SlotID} - " +
+                        $"numbered {i} for the ring above four");
+                    game++;
+                }
+                else
+                {
+                    Plugin.Log.LogWarning(
+                        $"[seats] seat {i} ('{t.gameObject.name}') was numbered {slot.SlotID} - corrected to {i}");
+                    problems++;
+                }
                 slot.SlotID = i;
-                problems++;
             }
 
             if (seen.TryGetValue(slot.SlotID, out int other))
@@ -142,7 +169,8 @@ internal static class SeatExpansion
         }
 
         if (problems == 0)
-            Plugin.Log.LogInfo($"[seats] all {slots.Count} seats numbered 0..{slots.Count - 1}, none shared");
+            Plugin.Log.LogInfo($"[seats] all {slots.Count} seats numbered 0..{slots.Count - 1}, none shared" +
+                               (game > 0 ? $" ({game} of the game's own renumbered by list place)" : ""));
     }
 
     /// <summary>

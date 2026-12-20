@@ -28,8 +28,8 @@ namespace LiarsBar8P;
 /// which is only true in LateUpdate), a few times a second of bookkeeping, and the facts each
 /// part needs - which match, how many seats, which body is this computer's, where the table is.
 ///
-/// Every part leaves a table of four exactly as shipped. All of it is local presentation: no
-/// state that other machines read is touched, so each peer can do it for itself.
+/// Every part leaves a table of four or fewer exactly as shipped. All of it is local presentation:
+/// no state that other machines read is touched, so each peer can do it for itself.
 /// </summary>
 internal static class DiceTable
 {
@@ -220,11 +220,11 @@ internal static class DiceTable
 /// The four poses are one rule, written out four times: the panel's roll is 90 degrees minus
 /// the bearing of your seat from the panel. So that rule is applied to wherever you actually
 /// sit, after the animator has written its pose each frame. At the four vanilla bearings it
-/// gives exactly the shipped 180, 90, 0 and 270 - but at exactly four seats this does nothing
-/// at all and the game's own animation is left to do it. A table of two or three is turned
-/// too: the seat ring spaces those evenly as well, so their seats are no longer where the
-/// game's poses point either - at two players seat 1 sits opposite seat 0 and its pose is a
-/// quarter turn out.
+/// gives exactly the shipped 180, 90, 0 and 270 - but at four seats or fewer this does nothing
+/// at all and the game's own animation is left to do it. A table of two or three used to be
+/// turned too, when the seat ring spaced those evenly; it is the game's own table now, every
+/// seat on the game's chair for its number (<see cref="BaseTable"/>), so the game's poses
+/// point at it again.
 ///
 /// The animator is left running rather than switched off: the game sets its parameter every
 /// frame and the panel needs nothing else from it, so overwriting its one output is the
@@ -303,9 +303,9 @@ internal static class DiceCentrePanel
 
     /// <summary>
     /// Whether a table this size is turned: any table the seat ring has re-spaced, which is
-    /// every one but the four the game was built for.
+    /// five or more. Four or fewer is the game's own table (<see cref="BaseTable"/>).
     /// </summary>
-    private static bool Turns(int seats) => seats >= 2 && seats != Limits.VanillaPlayers;
+    private static bool Turns(int seats) => seats > Limits.VanillaPlayers;
 
     /// <summary>
     /// Every frame while on: write the angle the bookkeeping worked out over the one the
@@ -345,10 +345,10 @@ internal static class DiceCentrePanel
 
     /// <summary>
     /// Developer mode only: once a match, the angle the game's animation chose next to the one
-    /// the rule gives. At four players the two must agree (180, 90, 0, 270 for seats 0-3) -
-    /// that is the test that the rule is the game's own. At any other size they differ, and the
-    /// second is what the panel is turned to. Read in LateUpdate before this class writes, so
-    /// the first number is the game's.
+    /// the rule gives. At four players or fewer the two must agree (180, 90, 0, 270 for seats
+    /// 0-3) - that is the test that the rule is the game's own, and that every seat is on the
+    /// game's chair for its number. Above four they differ, and the second is what the panel is
+    /// turned to. Read in LateUpdate before this class writes, so the first number is the game's.
     /// </summary>
     private static void CheckAgainstTheGame(int seats)
     {
@@ -365,7 +365,7 @@ internal static class DiceCentrePanel
             Plugin.Log.LogInfo(
                 $"[dicetable] centre panel check, seat {slot} of {seats}: the game's animation set " +
                 $"{game:F1}deg, the rule gives {rule:F1}deg " +
-                (Turns(seats) ? "(the mod turns it to the rule)" : "(four seats: left as shipped, these should match)"));
+                (Turns(seats) ? "(the mod turns it to the rule)" : "(four or fewer: left as shipped, these should match)"));
         }
         catch (Exception e) { Plugin.Log.LogWarning($"[dicetable] centre panel check failed: {e.Message}"); }
     }

@@ -207,8 +207,13 @@ internal static class AimKeys
             _lastFrame = frame;
 
             // Four or fewer is the shipped keys' table; the rest of the shipped gate is a seat
-            // with somebody alive in it.
-            if (!_wide || _stats.Dead) return;
+            // with somebody alive in it. A harness press there is made the way those keys make it.
+            if (_stats.Dead) return;
+            if (!_wide)
+            {
+                if (injected != 0) ShippedPress(__instance, _me, _n, injected);
+                return;
+            }
 
             // Up first, so that whatever happens below, the shipped copy does not also act on
             // this frame's keys.
@@ -302,6 +307,32 @@ internal static class AimKeys
     private static void LogPress(int me, int from, int to, int n, bool harness)
         => Plugin.Log.LogInfo($"[aimkeys] seat {me} aim {from} -> {to} of a {n} seat ring" +
                               (harness ? " (harness press)" : ""));
+
+    /// <summary>
+    /// A harness press at a table of four or fewer, made exactly as the game's own keys make it.
+    ///
+    /// Those keys are compiled into <c>UpdateCall</c>, so nothing outside can press them; until
+    /// now the harness left every aim at four or fewer to the countdown, and the size of table the
+    /// reported bug was at went untested. This is the shipped key block line for line: left steps
+    /// the aim 1 to 0 to -1 and stops, right steps -1 to 0 to 1 and stops, no chair is skipped,
+    /// and then - moved or not - the pose is set to the aim and the aim goes to the server through
+    /// the game's own <c>SyncAimToServer</c>. Developer mode only (<see cref="Inject"/>), and only
+    /// for this computer's own seat; the shipped keys run as well, untouched.
+    /// </summary>
+    private static void ShippedPress(ChaosDeckGameplay self, int me, int n, int direction)
+    {
+        int from = self.Aim, to = from;
+        if (direction < 0) { if (from == 1) to = 0; else if (from == 0) to = -1; }
+        else { if (from == 0) to = 1; else if (from == -1) to = 0; }
+
+        if (to != from) self.NetworkAim = to;
+        var anim = self.animator;
+        if (anim != null) anim.SetInteger("LookDirection", self.Aim);
+        self.SyncAimToServer(self.Aim);
+
+        Plugin.Log.LogInfo($"[aimkeys] seat {me} aim {from} -> {to} at a table of {n}, the game's own keys " +
+                           "(harness press)");
+    }
 
     /// <summary>
     /// The shipped key reading, line for line: the D-pad counts on the frame it crosses half
