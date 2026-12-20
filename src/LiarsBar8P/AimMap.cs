@@ -37,7 +37,8 @@ namespace LiarsBar8P;
 ///
 /// <c>aimmap watch</c> also measures what each copy's own screen shows: whenever this copy's own
 /// seat holds an aim still for a second, the camera's direction is turned into the seat it is
-/// looking at and set beside the seat the shot would go to. <c>aimmap off</c> stops it.
+/// looking at and set beside the seat the shot would go to, and a picture of the screen is taken
+/// (the kit's mmshots folder). <c>aimmap off</c> stops it.
 ///
 /// Logs name seats by number only (seat 0 is the first), never a player.
 /// </summary>
@@ -411,10 +412,23 @@ internal static class AimMap
 
     private static bool _watch;
     private static float _nextLook;
+    private static int _shots;
     private static IntPtr _seat;
     private static int _aim = int.MinValue;
     private static float _since;
     private static bool _measured;
+
+    /// <summary>This copy's role in the test kit, for the picture's name.</summary>
+    private static string Role() => Environment.GetEnvironmentVariable("LIARSBAR8P_ROLE") ?? "game";
+
+    /// <summary>Where the driver's pictures go: the kit's mmshots folder.</summary>
+    private static string ShotFolder()
+    {
+        string dir = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LiarsBar8P", "mmshots");
+        System.IO.Directory.CreateDirectory(dir);
+        return dir;
+    }
 
     /// <summary>"watch" or "off" for the screen measurement; anything else maps the table now.</summary>
     internal static void Command(string rest)
@@ -483,10 +497,15 @@ internal static class AimMap
             int shotSeat = shot != null ? shot.Slot : -1;
             bool ok = n > Limits.VanillaPlayers || sees == shotSeat;
 
+            // A picture of it too, for the eye: what this player sees while holding that aim.
+            string picture = $"{Role()}-aim-n{n}-seat{me.Slot}-aim{aim}-{++_shots}.png";
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(ShotFolder(), picture));
+
             Plugin.Log.LogInfo($"{Tag} on {(NetworkServer.active ? "host" : "this client")}, seat {me.Slot} aim {aim} " +
                                $"({PoseName(PoseOf(n, aim))}) at a table of {n}: this screen looks {yaw:+0;-0;0}deg, at " +
                                $"{(sees >= 0 ? $"seat {sees} ({off:F0}deg off)" : "nobody")}; the shot would go to {Who(shotSeat)} -> " +
-                               (n > Limits.VanillaPlayers ? "the readout names it above four" : ok ? "ok" : "WRONG"));
+                               (n > Limits.VanillaPlayers ? "the readout names it above four" : ok ? "ok" : "WRONG") +
+                               $" (picture {picture})");
         }
         catch (Exception e)
         {
