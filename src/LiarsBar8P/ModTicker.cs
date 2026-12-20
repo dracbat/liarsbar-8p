@@ -54,6 +54,17 @@ internal sealed class ModTicker : MonoBehaviour
 
             try { QuickJoinBots.Frame(); }
             catch (Exception e) { Plugin.Log.LogError($"[quickjoin] key failed: {e.Message}"); }
+
+            // The previews of the developers' unreleased content: the entry on the main menu, its
+            // list and an open preview, every frame so no key is missed. Main menu only, by its own guard.
+            try { PreviewHub.Frame(); }
+            catch (Exception e) { Plugin.Log.LogError($"[preview] frame failed: {e.Message}"); }
+        }
+        else
+        {
+            // Never in the Arena: anything of the previews' still open closes.
+            try { PreviewHub.Shut("the Arena is up"); }
+            catch (Exception e) { Plugin.Log.LogError($"[preview] could not close for the Arena: {e.Message}"); }
         }
 
         // A wide test copy's window, held where the harness put it. Nothing outside a test.
@@ -74,6 +85,13 @@ internal sealed class ModTicker : MonoBehaviour
 
         // The mod's channel sends nothing in the Arena.
         if (arena) { ArenaTick(); return; }
+
+        // A preview that has loaded a scene of its own (a bar, with no table and no connection): none
+        // of the table's, the lobby's or the bots' parts run there either. No when unsure.
+        bool previewScene;
+        try { previewScene = PreviewHub.OwnsScene; }
+        catch { previewScene = false; }
+        if (previewScene) { PreviewSceneTick(); return; }
 
         try { ModNet.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[modnet] tick failed: {e.Message}"); }
@@ -376,6 +394,35 @@ internal sealed class ModTicker : MonoBehaviour
     }
 
     /// <summary>
+    /// While a preview has a scene of its own (<see cref="PreviewHub.OwnsScene"/>), after the ranked
+    /// watchdog and the table's own answer: the words, the screen's fit, the version lines, the bug
+    /// report and the test kit's driver and pictures, and nothing of a table's, a lobby's or the bots'.
+    /// </summary>
+    private void PreviewSceneTick()
+    {
+        try { BugReport.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[bugreport] tick failed: {e.Message}"); }
+
+        try { Words.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[words] tick failed: {e.Message}"); }
+
+        try { UltrawideArt.FitCanvases(); }
+        catch (Exception e) { Plugin.Log.LogError($"[wide] canvas tick failed: {e.Message}"); }
+
+        try { VersionLines.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[version] lines tick failed: {e.Message}"); }
+
+        try { VersionTag.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[version] tag tick failed: {e.Message}"); }
+
+        try { DevShots.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[shots] tick failed: {e.Message}"); }
+
+        try { MatchmakingSelfTest.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[matchmaking] self test tick failed: {e.Message}"); }
+    }
+
+    /// <summary>
     /// Every frame, after the game's animations have been applied. A few things the game
     /// animates have to be corrected after the animator writes them, or the animator simply
     /// writes over the correction - the Liar's Dice centre panel's angle is one. Update is too
@@ -406,6 +453,11 @@ internal sealed class ModTicker : MonoBehaviour
 
             try { EmoteTargets.LateTick(); }
             catch (Exception e) { Plugin.Log.LogError($"[emote] late tick failed: {e.Message}"); }
+
+            // An open preview's own late frame, and its window's: the pointer it holds is set again
+            // here, after the main menu shows it in its own Update.
+            try { PreviewHub.Late(); }
+            catch (Exception e) { Plugin.Log.LogError($"[preview] late frame failed: {e.Message}"); }
         }
 
         // The logo's line takes the sign's light once the sign has set it for this frame.
