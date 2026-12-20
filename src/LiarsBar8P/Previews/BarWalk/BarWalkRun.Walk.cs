@@ -178,12 +178,6 @@ internal sealed partial class BarWalkRun
     {
         if (_controller == null || _settings == null) return;   // set-up failed: on the way out
 
-        if (!_firstFrameDone)
-        {
-            _firstFrameDone = true;
-            ShowCard();
-        }
-
         Keys();
         Watch();
 

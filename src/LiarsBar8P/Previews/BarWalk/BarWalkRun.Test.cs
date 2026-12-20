@@ -21,7 +21,8 @@ internal sealed partial class BarWalkRun
             ? $"; at {Xz(_state.Position.x, _state.Position.z)} y {_state.Position.y:0.00}, {(_state.Grounded ? "grounded" : "in the air")}, " +
               $"speed {_state.Speed:0.00} m/s, {(_state.Mode == TownMoveMode.Walk ? "walking" : "turning on the spot")}, facing {_state.FacingYaw:0}, " +
               $"view {_viewYaw:0}/{_pitch:0}, area {Area()}; {_tick} tick(s), pushed back inside {_clamped} time(s), {_restarts} restart(s), " +
-              $"{_cards} name card(s); step {(_stepWas > 0f ? _stepWas.ToString("0.0", CultureInfo.InvariantCulture) : "Unity's")}; {_held}"
+              $"{_cards} name card(s), {Time.frameCount - _arrivedFrame} frame(s) since arriving; " +
+              $"step {(_stepWas > 0f ? _stepWas.ToString("0.0", CultureInfo.InvariantCulture) : "Unity's")}; {_held}"
             : "";
         return $"{PhaseWords()}; christmas {OnOff(_christmas)} ({_christmasParts.Count} part(s)), halloween {OnOff(_halloween)} " +
                $"({_halloweenParts.Count}); hold: {BarWalkSession.Describe()}; settings: {_settingsFrom}{where}" +

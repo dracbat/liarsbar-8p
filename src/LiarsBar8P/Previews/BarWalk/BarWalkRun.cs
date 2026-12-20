@@ -86,7 +86,6 @@ internal sealed partial class BarWalkRun
     private bool _christmas, _halloween;
     private float _loadingSince;
     private int _arrivedFrame = -1;
-    private bool _firstFrameDone;
 
     // The bar as it came up.
     private int _sceneHandle;
@@ -406,12 +405,13 @@ internal sealed partial class BarWalkRun
         MakeWalker(scene);
 
         _arrivedFrame = Time.frameCount;
-        _firstFrameDone = false;
 
-        // The bar, not the menu's backing, from the first frame it is drawn.
+        // The bar, not the menu's backing, from the first frame it is drawn, behind the developers'
+        // arrival card from that same frame.
         _window.Backing = false;
         ShowWalking();
         PlaceCamera(1f);
+        ShowCard();
 
         var table = settingsRoot.transform.Find("RoundTable (1)");
         Plugin.Log.LogInfo($"[preview] barwalk: in {_bar.Name} (scene {name}): {_held}; " +
