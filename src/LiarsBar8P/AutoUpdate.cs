@@ -188,6 +188,15 @@ internal static class AutoUpdate
             string url = ZipOf(json);
             if (url == null) { Plugin.Log.LogWarning($"[update] v{newest} has no {ZipName} from this mod's releases - not updating"); return; }
 
+            // Read again: Mod Updates on the FULLY LOADED tab may have changed while the check ran.
+            // Off then wins, and Ask chosen after Automatic offers instead of installing.
+            mode = Plugin.Updates != null ? Plugin.Updates.Value : mode;
+            if (mode == UpdateMode.Off)
+            {
+                Plugin.Log.LogInfo("[update] Updates was set to Off while the check ran - nothing offered or installed");
+                return;
+            }
+
             if (mode == UpdateMode.Automatic)
             {
                 Plugin.Log.LogInfo($"[update] v{newest} is out (running v{Plugin.Version}) - installing it (Updates = Automatic)");

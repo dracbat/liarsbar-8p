@@ -67,7 +67,7 @@ internal static class Fair
             "When you host: remove a player whose game sends a move no unchanged game could send " +
             "(cards it was never dealt, a bid or move the rules never allow), and refuse them at the door " +
             "until you stop hosting. Off, your game still settles every pull itself and refuses the move, " +
-            "but lets the player stay. Only the host's setting matters.");
+            "but lets the player stay. Only the host's setting matters. Also in the game: SETTINGS, then the FULLY LOADED tab.");
 
         var classes = new List<(Type Type, FairPatchAttribute Mark)>();
         foreach (var type in typeof(Fair).Assembly.GetTypes())

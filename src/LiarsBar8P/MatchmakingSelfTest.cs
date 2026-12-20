@@ -153,6 +153,7 @@ internal static class MatchmakingSelfTest
         "menupress", "menudump", "buttons", "rect", "animinfo", "partshot", "health", "roulette",
         "poolhint", "copyinvite", "fakecomeback", "versionwords",
         "practice", "quickbots", "quicknobody", "leavematch", "logostate", "lobbypause", "lobbycap", "switchstate",
+        "flset",
     };
 
     private const string BareRefusal = "a bare copy hosts no public lobby and joins none (it has no modded tag, so players without the mod would see it); 'hostprivate' is its one lobby";
@@ -512,6 +513,9 @@ internal static class MatchmakingSelfTest
                 VersionHud.Mismatch = rest.Length > 0 ? rest : null;
                 break;
             case "fakeoffer":
+                // "fakeoffer off": with "Don't check for updates" already ticked, so its note can be
+                // pictured. Put away with "fakeclear", never answered: an answer writes Updates.
+                UpdatePrompt.TickOffForTest(rest == "off");
                 AutoUpdate.Pretend(AutoUpdate.Stage.Asking);
                 break;
             case "fakedone":
@@ -522,6 +526,7 @@ internal static class MatchmakingSelfTest
                 AutoUpdate.InPlace = false;
                 AutoUpdate.RestartLater();
                 AutoUpdate.Decline(null);
+                UpdatePrompt.TickOffForTest(false);
                 break;
             case "fonts":
                 foreach (var found in Resources.FindObjectsOfTypeAll(Il2CppInterop.Runtime.Il2CppType.Of<Font>()))
@@ -803,6 +808,10 @@ internal static class MatchmakingSelfTest
                 break;
             case "settings":
                 OpenSettings();
+                break;
+            case "flset":
+                // The FULLY LOADED tab in the game's settings, through its own controls (SettingsTab.ForTest).
+                Plugin.Log.LogInfo($"[matchmaking] drive: flset: {SettingsTab.ForTest(rest, OpenSettings)}");
                 break;
             // The lobby's own outfit picker, and its "skin" and "skinrace" commands, went when the game's
             // 14 Nov 2026 update gave the lobby a SKINS tab of its own.
@@ -2315,9 +2324,9 @@ internal static class MatchmakingSelfTest
     /// <summary>
     /// Opens the settings the way their own button would: in a match, <c>pause</c> first, then the
     /// pause menu's own SETTINGS (since the game's 14 Nov 2026 update the pause menu is a new
-    /// screen with no switcher); in the menu, through the visible switcher that leads to a
-    /// settings screen. Every switcher on screen is named, to find the way when it is not the
-    /// expected one.
+    /// screen with no switcher); in the lobby, its ESC menu, then its SETTINGS (since the game's
+    /// 19 Dec 2026 update); in the menu, through the visible switcher that leads to a settings
+    /// screen. Every switcher on screen is named, to find the way when it is not the expected one.
     /// </summary>
     private static void OpenSettings()
     {
@@ -2334,10 +2343,18 @@ internal static class MatchmakingSelfTest
         }
         else if (LobbyController.Instance != null)
         {
-            // Since the game's 19 Dec 2026 update (build 27511429) the lobby has the game's pause menu on
-            // ESC, with the same SETTINGS page as a match's. From its 14 Nov 2026 update until then the
-            // lobby's scene held no settings at all, and F11 saved a report there.
-            LobbyMenu("settings");
+            // The game's 14 Nov 2026 update left the lobby with no settings screen at all; its 19 Dec
+            // 2026 update (build 27511429) gave it the game's ESC menu, with the same settings screen
+            // as a match's pause menu. Without that menu, the report button is in the menu's and a
+            // match's settings, and F11 saves a report in the lobby. (`flset open` comes this way too;
+            // `lobbypause settings` does the same through LobbyMenu and says whether the menu holds
+            // the lobby's input.)
+            string why;
+            try { why = OpenLobbySettings(); }
+            catch (Exception e) { why = $"this game's lobby has no ESC menu ({e.GetType().Name})"; }
+            if (why != null)
+                Plugin.Log.LogInfo($"[matchmaking] drive: no settings opened in the lobby: {why} - " +
+                                   "the report button is in the menu's and a match's settings, and F11 saves one here");
             return;
         }
 
@@ -2377,6 +2394,25 @@ internal static class MatchmakingSelfTest
         if (what == "close") menu.Close();
         Plugin.Log.LogInfo($"[matchmaking] drive: lobbypause {what}: the menu open {menu.menu.IsOpen}, page {menu.menu.CurrentPage}, " +
                            $"it holds the lobby's input {LobbyPause.Open}");
+    }
+
+    /// <summary>
+    /// The lobby's ESC menu opened the way ESC opens it (<c>LobbyPauseMenu.Open</c>), then its own
+    /// SETTINGS, as in a match. Null once asked, else why not. A method of its own, called inside a
+    /// try: a game without the lobby's ESC menu cannot name it, and fails here as it is compiled
+    /// (<see cref="LobbyPause"/>).
+    /// </summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static string OpenLobbySettings()
+    {
+        var lobbyMenu = UnityEngine.Object.FindObjectOfType<LobbyPauseMenu>();
+        var pause = lobbyMenu != null ? lobbyMenu.menu : null;
+        if (pause == null) return "no ESC menu in this lobby";
+        if (!pause.IsOpen) lobbyMenu.Open();
+        if (!pause.IsOpen) return "its ESC menu did not open";
+        pause.ShowSettings();
+        Plugin.Log.LogInfo($"[matchmaking] drive: opening the lobby's settings through its ESC menu (open {pause.IsOpen}, page {pause.CurrentPage})");
+        return null;
     }
 
     /// <summary>

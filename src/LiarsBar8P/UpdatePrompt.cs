@@ -57,6 +57,32 @@ internal static class UpdatePrompt
     private const string RestartLaterWords = "RESTART LATER   (N / B)";
     private const string FutureAutomatic = "Future updates will install by themselves.";
     private const string FutureOff = "The mod will not check for updates again unless it is reinstalled or Updates is changed in its config.";
+#if !NEXUS
+    // The same two lines naming the FULLY LOADED tab in the game's settings, used while it was built this session (SettingsTab.MenuReady).
+    private const string OffNoteTab = "Turn checks back on in SETTINGS, on the FULLY LOADED tab.";
+    private const string FutureOffTab = "The mod will not check for updates again until Mod Updates is changed in SETTINGS, on the FULLY LOADED tab, or the mod is reinstalled.";
+#endif
+
+    /// <summary>The words above that name the settings tab, for its word test (<c>flset words</c>).</summary>
+    internal static readonly string[] TabWords =
+    {
+#if !NEXUS
+        OffNoteTab, FutureOffTab,
+#endif
+    };
+
+    private static string OffNoteNow() =>
+#if !NEXUS
+        SettingsTab.MenuReady ? OffNoteTab :
+#endif
+        OffNote;
+
+    private static string FutureOffNow() =>
+#if !NEXUS
+        SettingsTab.MenuReady ? FutureOffTab :
+#endif
+        FutureOff;
+
     private static bool _restartTried;
 
     private static int _polled = -1, _answer;
@@ -99,7 +125,11 @@ internal static class UpdatePrompt
             Showing = false;
             try { Hold(false); } catch { }
             Plugin.Log.LogWarning($"[update] the update window failed and has been put away ({e.Message}) - " +
+#if NEXUS
                                   "set Updates in the config to Automatic or Off instead");
+#else
+                                  "set Mod Updates on the FULLY LOADED tab in SETTINGS, or Updates in the config, to Automatic or Off instead");
+#endif
         }
     }
 
@@ -202,7 +232,7 @@ internal static class UpdatePrompt
                 bool off = Tick(new Rect(cx, cy, cw, 26f), _off, Words.T(OffWords));
                 if (off != _off) { _off = off; if (off) _automatic = false; }
                 if (_off)
-                    GUI.Label(new Rect(cx + 24f, cy + 26f, cw - 24f, 22f), Words.T(OffNote), _small);
+                    GUI.Label(new Rect(cx + 24f, cy + 26f, cw - 24f, 22f), Words.T(OffNoteNow()), _small);
                 return;
             }
 
@@ -246,13 +276,20 @@ internal static class UpdatePrompt
 
     private static UpdateMode? Choice() => _automatic ? UpdateMode.Automatic : _off ? UpdateMode.Off : null;
 
+    /// <summary>For the self test (<c>fakeoffer off</c>, <c>fakeclear</c>): "Don't check for updates" ticked or not, so its note can be pictured.</summary>
+    internal static void TickOffForTest(bool on)
+    {
+        _off = on;
+        if (on) _automatic = false;
+    }
+
     private static UpdateMode Mode() => Plugin.Updates != null ? Plugin.Updates.Value : UpdateMode.Ask;
 
     /// <summary>A line for what the tick boxes changed, if they changed anything.</summary>
     private static string Future() => Mode() switch
     {
         UpdateMode.Automatic => "\n" + Words.T(FutureAutomatic),
-        UpdateMode.Off => "\n" + Words.T(FutureOff),
+        UpdateMode.Off => "\n" + Words.T(FutureOffNow()),
         _ => "",
     };
 

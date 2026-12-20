@@ -41,6 +41,11 @@ internal sealed class ModTicker : MonoBehaviour
         try { BugReport.Frame(); }
         catch (Exception e) { Plugin.Log.LogError($"[bugreport] key failed: {e.Message}"); }
 
+        // The FULLY LOADED tab in the game's settings: its upkeep, and taking it out wherever it
+        // must not be, the Arena included. Nothing while no screen has the tab.
+        try { SettingsTab.Frame(); }
+        catch (Exception e) { Plugin.Log.LogError($"[settings] frame failed: {e.Message}"); }
+
         // Tab is the Arena's own board there, and its keys are its own.
         if (!arena)
         {

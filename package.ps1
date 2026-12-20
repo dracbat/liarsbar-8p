@@ -53,7 +53,7 @@ New-Item -ItemType Directory -Force -Path $cfgDir | Out-Null
 
 [General]
 
-## Maximum players per lobby. Every player must use the same value. 9 to 16 are experimental: no table above 8 has ever been played.
+## Maximum players per lobby. Every player must use the same value. 9 to 16 are experimental: no table above 8 has ever been played. Change it in the game: SETTINGS, FULLY LOADED tab.
 ## The other settings are added to this file the first time the game starts with the mod.
 # Setting type: Int32
 # Default value: 8
@@ -145,8 +145,9 @@ the game.
 UPDATING
   From now on: nothing to download. When the game starts, the mod offers the
   update in a window; say yes and it installs it and restarts the game. After
-  an update the main menu shows what changed, once. If you set Updates to Off,
-  run the installer from the latest release again instead.
+  an update the main menu shows what changed, once. If you set Mod Updates to
+  Off, set it back on the FULLY LOADED tab, or run the installer from the latest
+  release again.
   The Nexus Mods download never updates itself: get each new version from its
   Nexus Mods page and install it as above.
   Liar's Bar's Season 6 update (14 November 2026) stopped v3.0.2 and older from
@@ -199,11 +200,14 @@ SOMETHING WENT WRONG?
   and say how many players, which mode, and what looked wrong.
 
 SETTINGS
-  BepInEx\config\liarsbar.eightplayers.cfg  (README.md explains every setting)
-  This zip's copy holds only MaxPlayers and VerboseDiagnostics. The other
-  settings are added to the file the first time you start the game with the
-  mod: start it once, then edit the file with the game closed.
-  MaxPlayers must be the SAME for everyone playing together. 9 to 16 are
+  In the game: SETTINGS, then the FULLY LOADED tab (at the main menu, in the
+  lobby's ESC menu, or in a match's pause menu). Changes are saved at once; Max
+  Players changes when the game restarts, and the tab offers to restart it from
+  the main menu. Installing again puts them
+  back to their defaults; an update from inside the game keeps them.
+  The same settings are in BepInEx\config\liarsbar.eightplayers.cfg
+  (README.md explains each one). Edit that file only with the game closed.
+  Max Players must be the SAME for everyone playing together. 9 to 16 are
   experimental: no table above 8 has ever been played.
 
 UNINSTALL

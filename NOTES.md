@@ -358,6 +358,48 @@ developer solo-test hook.
   an update. Anything the player chose and must keep goes under `%LOCALAPPDATA%\LiarsBar8P`, which
   no installer or uninstaller touches: the block list (`blocked.txt`) and the kept wide size and
   spent one-time pick (`display.txt`). A developer copy with a role keeps its own copy of each.
+  The FULLY LOADED tab in the game's settings writes the cfg on purpose: its choices last until
+  the next install, by the same rule. A choice that must survive an install still goes under
+  `%LOCALAPPDATA%`.
+
+- **The FULLY LOADED settings tab is appended to the game's own `SettingsMenu`, last, all or
+  nothing** (`SettingsTab.cs`, rows in `SettingsTabRows.cs`). A prefix on `SettingsMenu.Awake`
+  builds the toggle, page and rows from clean copies of the game's own (UiClone's settings mode)
+  under a switched-off holder, and only when every part exists appends one `SettingsMenu.Tab`
+  (`showApply` false); the game's own Awake then wires it like its own tabs (toggle listener, pad
+  stops, LB/RB, up/down, left/right, A/Enter, B/Esc). The same screen is in three places: the main
+  menu, the lobby's ESC menu (since the game's 19 Dec 2026 update, build 27511429) and a match's
+  pause menu. Which one is decided by the screen's own scene when it wakes: with a pause menu above
+  it, `SteamLobby` is the lobby and any other scene a match. The lobby and a match get every row but
+  Max Players and Restart Now, so neither ever offers a restart; Mod Updates (GitHub build) is on
+  those pages too and, as everywhere, is read at the next start. The previews' own setting,
+  `[Previews] Show`, has a row on the main menu's page only, and only in a build whose previews bind
+  it: the row finds it in the cfg by section and key, so this file builds without them. The previews
+  set themselves up at load only when it is on, so turned on after a start with it off, its help
+  says COMING SOON comes back at the next start. The Arena and ranked guards are asked when
+  their screen wakes and each time it opens; the game's own ESC menu keeps the lobby's keys and
+  clicks off the lobby underneath while it is open. The screen is only ever found from its own
+  component: the tab never reads or calls the game's `ChangeSettings`, which in the lobby sits on
+  the scene's root object `LobbySettings`, apart from the screen, and gained a field in that update,
+  and it holds no raw field offsets. A verify postfix checks `_stops` against
+  `tabs`, a finalizer sees any exception from Awake, and three upkeep failures in a row take every
+  tab out; each failure calls `FeatureHealth.Withdraw(Feature.Settings)`, so only the tab goes off
+  and the cfg keeps working. The game's RESTORE DEFAULTS (found by its saved call to
+  `SettingsRestoreDefaults.Restore` on `footerStop`) is hidden while our tab is open, because it
+  resets the game's settings, never ours; a screen where it cannot be identified gets no tab. After
+  a game update, compare the shape-check lists in `SettingsTab` (`TabFields`, `MenuFields`,
+  `RowFields`, `MenuMethods`, `RowMethods`, and `SettingsRow.Kind` = Selector 0, Toggle 1, Slider 2,
+  Button 3) with the new dump, then run `flset dump`. `Limits.Pin` keeps the Max Players this
+  process started with, so caps, joins, the transport, the lobby's table size (`LobbyCap`), turn
+  order, the deal and the lobby list never disagree; a change on the tab is saved at once and used
+  from the next start, and Restart Now runs `FullyLoadedSwitch.Restart` (dry under the test
+  harness: it logs what it would start and never quits). The test driver's `flset` commands (dump,
+  open, tab, state, read, step, submit, click, set, nav, back, help, restart, reset, prefs, words,
+  seatwords, and the kit-only guard, breaknext and fit) reach the same code a pad, a keyboard or a mouse
+  does; `settings` and `flset open` open the lobby's settings through its ESC menu, as ESC does. The
+  main menu's SETTINGS comes up through the game's own canvas transition, so `flset open` and
+  `flset open look` (which leaves the tabs alone) answer there in the log once the screen is up and
+  again a second later; `flset fit` lays out every help a page can show and names any cut short.
 
 - **A bot is a lobby object with a connection number below zero, and its seat is spawned with no
   owner.** `BotManager.IsBot` reads `ConnectionID < 0` (a SyncVar, so a client can ask it too);
