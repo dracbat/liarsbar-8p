@@ -407,6 +407,12 @@ developer solo-test hook.
   main menu's SETTINGS comes up through the game's own canvas transition, so `flset open` and
   `flset open look` (which leaves the tabs alone) answer there in the log once the screen is up and
   again a second later; `flset fit` lays out every help a page can show and names any cut short.
+  The help area shrinks its words to fit, to 0.7 of its size at most: the face the game swaps in for
+  Russian sets lines further apart, and at one fixed size a second line was cut to an ellipsis there
+  (the in-game proof, 20 Dec 2026). When SETTINGS (or the lobby's or a match's) comes back with our
+  tab as the last one used, the game's `FocusPage` runs before our rows are live and the selection
+  stays on the menu behind it; for 1.5 s after our tab opens, while nothing on the screen holds the
+  selection, the upkeep asks `FocusPage` again (`SettingsTab.Refocus`), and never once it does.
 
 - **A bot is a lobby object with a connection number below zero, and its seat is spawned with no
   owner.** `BotManager.IsBot` reads `ConnectionID < 0` (a SyncVar, so a client can ask it too);
