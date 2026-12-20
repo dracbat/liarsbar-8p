@@ -152,7 +152,7 @@ internal static class MatchmakingSelfTest
         "widekeep", "widestep", "wideapply", "widereset", "wideart", "switchto", "settingspage",
         "menupress", "menudump", "buttons", "rect", "animinfo", "partshot", "health", "roulette",
         "poolhint", "copyinvite", "fakecomeback", "versionwords",
-        "practice", "quickbots", "quicknobody", "leavematch", "logostate", "lobbypause", "lobbycap",
+        "practice", "quickbots", "quicknobody", "leavematch", "logostate", "lobbypause", "lobbycap", "switchstate",
     };
 
     private const string BareRefusal = "a bare copy hosts no public lobby and joins none (it has no modded tag, so players without the mod would see it); 'hostprivate' is its one lobby";
@@ -1065,6 +1065,19 @@ internal static class MatchmakingSelfTest
                 // "lobbypause open|close|state": the lobby's own ESC menu (since the game's 19 Dec 2026 update), as ESC opens it.
                 LobbyMenu(rest);
                 break;
+            case "switchstate":
+            {
+                // The FULLY LOADED switch as a player sees it: its words, whether it answers the Roulette
+                // question, the line under it, whether a controller's selection is on it, and its template.
+                var menuCanvas = FullyLoadedSwitch.Menu()?.parent;
+                var storyPage = menuCanvas != null ? menuCanvas.Find("state_story") : null;
+                Plugin.Log.LogInfo($"[matchmaking] drive: switch says '{FullyLoadedSwitch.Shown?.text ?? "(not on screen)"}', " +
+                                   $"offering {FullyLoadedSwitch.Offering}, selected {FullyLoadedSwitch.Selected}, " +
+                                   $"copied from {FullyLoadedSwitch.Template ?? "nothing yet"}; the line under it '{RouletteOffer.Showing ?? "(none)"}'; " +
+                                   $"ENTER THE BAR's page up {storyPage != null && storyPage.gameObject.activeInHierarchy}; " +
+                                   $"scene {SceneManager.GetActiveScene().name}");
+                break;
+            }
             case "lobbycap":
             {
                 // The table size in the lobby's code (LobbyCap), Mirror's two limits, who is here and whether START is lit.

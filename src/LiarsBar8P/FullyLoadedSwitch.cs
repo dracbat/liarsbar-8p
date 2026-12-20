@@ -69,6 +69,20 @@ internal static class FullyLoadedSwitch
     /// <summary>The switch's words on the main menu, while it shows, for a line that goes beside it.</summary>
     internal static TMP_Text Shown => _button != null && _button.activeInHierarchy && Menu() != null ? _text : null;
 
+    /// <summary>The menu button the switch was last copied from, for the test driver: VELVET ROOM's (btn_sins) while the menu has it.</summary>
+    internal static string Template { get; private set; }
+
+    /// <summary>For the test driver: whether the game's selection (a controller's) is on the switch.</summary>
+    internal static bool Selected
+    {
+        get
+        {
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            var at = events != null ? events.currentSelectedGameObject : null;
+            return at != null && _button != null && at.Pointer == _button.Pointer;
+        }
+    }
+
     /// <summary>
     /// The menu asks whether to turn the mod off (<see cref="RouletteOffer"/>): for these seconds one
     /// click on the switch does it. False where the switch is not on the screen, or cannot do it.
@@ -174,6 +188,7 @@ internal static class FullyLoadedSwitch
             return;
         }
         if (likeName != LikeNames[0]) Plugin.Log.LogInfo($"[switch] no {LikeNames[0]} on the main menu - the switch is a copy of {likeName}");
+        Template = likeName;
 
         // UISlide goes too: it moves a button about by itself, and this one sits where it is put.
         var copy = UiClone.Make(like.gameObject, menu, Name, Click, "UISlide");

@@ -41,6 +41,10 @@ internal static class RouletteOffer
     private static ModCanvas.Line _line;
     private static bool _saidPlace;
 
+    /// <summary>For the test driver: the question's words while they are on the screen, or null.</summary>
+    internal static string Showing =>
+        _line != null && _line.Box != null && _line.Box.gameObject.activeInHierarchy && _line.Text != null ? _line.Text.text : null;
+
     /// <summary>
     /// From the Arena's refusal. True when the question is up; false leaves the refusal to be said
     /// the old way.
