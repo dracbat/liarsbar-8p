@@ -125,8 +125,9 @@ internal sealed class LuckTable
         {
             var row = rows[r];
             if (row == null || row.pays == null) return $"its row {r} has no payout to write over";
-            if (pays[r] <= 0) return $"no line of the rules lands on its row {r}";
-            row.pays.text = "x" + pays[r];
+            // A row no line of the rules lands on (none should) keeps no payout at all rather than its coins.
+            if (pays[r] <= 0) Plugin.Log.LogWarning($"[preview] luck: no line of the rules lands on the paytable's row {r}: its payout is left blank");
+            row.pays.text = pays[r] > 0 ? "x" + pays[r] : "";
         }
 
         // Read back: not a word of coins anywhere on it.
