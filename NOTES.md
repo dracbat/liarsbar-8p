@@ -501,6 +501,9 @@ developer solo-test hook.
   two differ. The driver's `aimmap` prints, on each copy, where every seat sits and, for every aim
   the keys reach, who the shot would go to beside who the pose looks at; a developer copy prints it
   once per Chaos match as well (`[aimmap] ... -> PASS`).
+  An aim phase opens on the game's own pick (ahead if somebody sits there, else right, else left, or
+  the forced target), and the view only turns there once the revolver is drawn, about two seconds in:
+  `aimmap watch` measures the screen once the view has settled (`held X.Xs`), never at one second.
 
 ## Known constraints
 

@@ -36,9 +36,9 @@ namespace LiarsBar8P;
 /// compare with.
 ///
 /// <c>aimmap watch</c> also measures what each copy's own screen shows: whenever this copy's own
-/// seat holds an aim still for a second, the camera's direction is turned into the seat it is
-/// looking at and set beside the seat the shot would go to, and a picture of the screen is taken
-/// (the kit's mmshots folder). <c>aimmap off</c> stops it.
+/// seat holds an aim long enough for the view to settle (see <see cref="Tick"/>), the camera's
+/// direction is turned into the seat it is looking at and set beside the seat the shot would go
+/// to, and a picture of the screen is taken (the kit's mmshots folder). <c>aimmap off</c> stops it.
 ///
 /// Logs name seats by number only (seat 0 is the first), never a player.
 /// </summary>
@@ -367,7 +367,8 @@ internal static class AimMap
             if (small)
             {
                 ok = posed && look == shotSeat;
-                why = shotSeat < 0 && look < 0 ? "an empty chair, as in the game" : ok ? "ok" : "WRONG";
+                // Both an empty chair: the line already says "looks at an empty chair".
+                why = shotSeat < 0 && look < 0 ? "too, as in the game" : ok ? "ok" : "WRONG";
             }
             else
             {
@@ -418,6 +419,18 @@ internal static class AimMap
     private static float _since;
     private static bool _measured;
 
+    // Where the camera pointed at the last look, and since when it has stayed there. The pose an
+    // aim plays only turns the view once the revolver is drawn: when the game opens an aim phase
+    // on an aim to one side, the view still looks straight ahead a second later and has turned by
+    // about three seconds in (seen 20 Dec 2026, a table of three: the seat whose own number
+    // across is an empty chair). Measured at one second, every such opening read WRONG while
+    // the pictures a few seconds on showed the view on the very seat the shot went to.
+    private static float _lastYaw = float.NaN;
+    private static float _steadySince;
+
+    /// <summary>How long an aim must be held, and how long the view must stay put, before it is measured.</summary>
+    private const float HeldAtLeast = 2f, SteadyFor = 0.5f, HeldAtMost = 4f, StillWithin = 1.5f;
+
     /// <summary>This copy's role in the test kit, for the picture's name.</summary>
     private static string Role() => Environment.GetEnvironmentVariable("LIARSBAR8P_ROLE") ?? "game";
 
@@ -437,7 +450,7 @@ internal static class AimMap
         {
             _watch = true;
             _seat = IntPtr.Zero;
-            Plugin.Log.LogInfo($"{Tag} watching this screen: each aim this copy's own seat holds for a second is measured");
+            Plugin.Log.LogInfo($"{Tag} watching this screen: each aim this copy's own seat holds until the view settles is measured");
             return;
         }
         if (rest == "off")
@@ -451,7 +464,9 @@ internal static class AimMap
 
     /// <summary>
     /// From the driver's watch, every frame while watching: once this copy's own seat has held an
-    /// aim for a second, where its camera points, as a seat, beside the seat the shot would go to.
+    /// aim long enough for the view to settle, where its camera points, as a seat, beside the seat
+    /// the shot would go to. Settled is two seconds held and the view still for half a second, or
+    /// four seconds held whatever the view is doing; an aim let go sooner is not measured.
     /// </summary>
     internal static void Tick()
     {
@@ -474,24 +489,35 @@ internal static class AimMap
                 _seat = own.Pointer;
                 _aim = aim;
                 _since = Time.time;
+                _steadySince = Time.time;
+                _lastYaw = float.NaN;
                 _measured = false;
                 return;
             }
-            if (_measured || Time.time - _since < 1f) return;
-            _measured = true;
+            if (_measured) return;
 
             var me = own.playerStats;
             var cam = Camera.main;
             if (me == null || cam == null || !Centre(m, out var c, out _))
             {
+                _measured = true;
                 Plugin.Log.LogInfo($"{Tag} this screen: nothing to measure (no seat, camera or table)");
                 return;
             }
 
-            var seated = Seated();
-            int n = AimRing.Seats(m);
             var body = Body(me);
             float yaw = Bearing(c, body.position, body.position + cam.transform.forward);
+
+            // Still turning: start the steady clock again.
+            if (float.IsNaN(_lastYaw) || Mathf.Abs(Mathf.DeltaAngle(yaw, _lastYaw)) > StillWithin) _steadySince = Time.time;
+            _lastYaw = yaw;
+
+            float held = Time.time - _since;
+            if (held < HeldAtMost && (held < HeldAtLeast || Time.time - _steadySince < SteadyFor)) return;
+            _measured = true;
+
+            var seated = Seated();
+            int n = AimRing.Seats(m);
             int sees = Nearest(c, me, yaw, seated, Tolerance(n), out float off);
             var shot = AimDrive.AskGetAim(own, aim, false) ?? AimDrive.AskGetAim(own, aim, true);
             int shotSeat = shot != null ? shot.Slot : -1;
@@ -502,7 +528,7 @@ internal static class AimMap
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(ShotFolder(), picture));
 
             Plugin.Log.LogInfo($"{Tag} on {(NetworkServer.active ? "host" : "this client")}, seat {me.Slot} aim {aim} " +
-                               $"({PoseName(PoseOf(n, aim))}) at a table of {n}: this screen looks {yaw:+0;-0;0}deg, at " +
+                               $"({PoseName(PoseOf(n, aim))}) at a table of {n}, held {held:F1}s: this screen looks {yaw:+0;-0;0}deg, at " +
                                $"{(sees >= 0 ? $"seat {sees} ({off:F0}deg off)" : "nobody")}; the shot would go to {Who(shotSeat)} -> " +
                                (n > Limits.VanillaPlayers ? "the readout names it above four" : ok ? "ok" : "WRONG") +
                                $" (picture {picture})");
