@@ -520,7 +520,9 @@ internal static class PreviewHub
             _anyOpenable = Plugin.ShowPreviews.Value && BuildChecked(out _) && OpenableNow().Count > 0;
         }
 
-        if (!_anyOpenable || !ModCanvas.Ready)
+        // While the switch asks whether to turn the mod off for Liar's Roulette, its question stands
+        // where the entry is, and the entry could not open then anyway (Busy): back at the tick after.
+        if (!_anyOpenable || !ModCanvas.Ready || FullyLoadedSwitch.Offering)
         {
             if (_entry != null && _entry.activeSelf) _entry.SetActive(false);
             return;
