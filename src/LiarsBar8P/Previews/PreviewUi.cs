@@ -140,7 +140,7 @@ internal static class PreviewUi
 
     /// <summary>
     /// A button on <paramref name="target"/> that does <paramref name="click"/>. It takes no part in the
-    /// keyboard's or a pad's navigation, so a click on it never moves the menu's selection.
+    /// keyboard's or a pad's navigation, so a click on it never takes the menu's selection.
     /// </summary>
     internal static Button ButtonOn(Graphic target, Action click)
     {

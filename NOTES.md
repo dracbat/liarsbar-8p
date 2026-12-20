@@ -497,7 +497,8 @@ developer solo-test hook.
   unchecked (read in the code, not yet seen in a log); clearing the
   selection starts a fight with the canvas's `UIAlwaysSelect`, which selects the last selection again
   on every frame it is empty, and `UIInputManager`'s callbacks read the selection unchecked. The mod's
-  own buttons there take no part in navigation, so a click on one never moves the menu's selection,
+  own buttons there take no part in navigation, so a click on one never takes the menu's selection
+  (a click anywhere empties it for a frame, as on the menu itself, and `UIAlwaysSelect` puts it back),
   and everything held comes back the frame after the window closes, so the key that closed it reaches
   nothing.
 

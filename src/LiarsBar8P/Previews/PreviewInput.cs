@@ -23,11 +23,12 @@ namespace LiarsBar8P;
 ///   4. The mod's own update window and changelog, which answer Enter, Y and A: they wait
 ///      (<see cref="PreviewHub.Holding"/>).
 ///
-/// The selection itself is left exactly where it is, never cleared. The menu canvas's
-/// UIAlwaysSelect selects the last selection again on every frame the selection is empty, so
-/// clearing it starts a fight every frame, and UIInputManager's callbacks read the selection
-/// without a check. The mod's own buttons take no part in navigation, so a click on one never moves
-/// the selection either.
+/// The selection itself is left where it is, never cleared. The menu canvas's UIAlwaysSelect
+/// selects the last selection again on every frame the selection is empty, so clearing it starts a
+/// fight every frame, and UIInputManager's callbacks read the selection without a check. The mod's
+/// own buttons take no part in navigation, so a click on one never takes the selection either. (A
+/// mouse click anywhere empties it for a frame, as it does on the menu itself, and UIAlwaysSelect
+/// puts it back; with UIInputManager switched off nothing reads it in between.)
 ///
 /// The event system and both managers belong to the scene: a scene change destroys them, and
 /// another scene brings its own. So whatever is found is looked for again once a second while held,
