@@ -1,0 +1,121 @@
+using HarmonyLib;
+using UnityEngine;
+
+namespace LiarsBar8P;
+
+/// <summary>
+/// The walk's hold on the game, from the moment a bar starts to load until the main menu is back:
+/// longer than the window, which closes as soon as the player leaves while the game still has a
+/// scene change to make. While it is <see cref="Active"/>, a Steam join request is turned down
+/// (<see cref="JoinGuard"/>), because joining would start a connection and a scene change of the
+/// game's own in the middle of the walk's.
+///
+/// It never stays on by mistake: each step sets a deadline (a bar that never arrives, a menu that
+/// never comes back), and past it the hold is gone and the game is the game's again. Nothing here
+/// names a type of the game's except the patch class, which only Harmony reads.
+/// </summary>
+internal static class BarWalkSession
+{
+    /// <summary>A bar that has not arrived by then never will.</summary>
+    private const float LoadSeconds = 300f;
+
+    /// <summary>The main menu, asked for as the walk ends, is back long before this.</summary>
+    private const float BackSeconds = 60f;
+
+    private static bool _walking;
+    private static float _until = -1f;
+    private static string _phase = "idle";
+    private static string _leave;
+
+    /// <summary>A bar is loading, the walk is in it, or the game is on its way back to the main menu.</summary>
+    internal static bool Active => _walking || Time.unscaledTime < _until;
+
+    /// <summary>
+    /// The walk was left while its bar was still loading. A load cannot be stopped, so the bar is sent
+    /// back the moment it arrives. Kept past every deadline until a bar or the menu has arrived.
+    /// </summary>
+    internal static bool Abandoned { get; private set; }
+
+    /// <summary>For the test driver and the log: what the hold is doing.</summary>
+    internal static string Describe() => Active ? _phase : Abandoned ? "a left bar may still arrive" : "idle";
+
+    /// <summary>A bar has been asked for.</summary>
+    internal static void Loading(string bar)
+    {
+        _walking = false;
+        _until = Time.unscaledTime + LoadSeconds;
+        _phase = $"loading {bar}";
+        Abandoned = false;
+    }
+
+    /// <summary>The bar is up and the walk is in it.</summary>
+    internal static void Walking(string bar)
+    {
+        _walking = true;
+        _phase = $"walking in {bar}";
+        Abandoned = false;
+    }
+
+    /// <summary>The walk closed while its bar was still loading.</summary>
+    internal static void Left(string why)
+    {
+        _walking = false;
+        _phase = why;
+        Abandoned = true;
+    }
+
+    /// <summary>The main menu has been asked for.</summary>
+    internal static void Leaving(string why)
+    {
+        _walking = false;
+        _until = Time.unscaledTime + BackSeconds;
+        _phase = $"back to the main menu ({why})";
+        Abandoned = false;
+    }
+
+    /// <summary>The main menu is back, or no scene change is coming: the hold is over.</summary>
+    internal static void Over()
+    {
+        _walking = false;
+        _until = -1f;
+        _phase = "idle";
+        _leave = null;
+        Abandoned = false;
+    }
+
+    /// <summary>Something outside the walk's frame wants it to end (a join request, a failed set-up). Taken by its next frame.</summary>
+    internal static void AskLeave(string why) => _leave ??= why;
+
+    /// <summary>Why the walk should end now, once, or null.</summary>
+    internal static string TakeLeave()
+    {
+        string why = _leave;
+        _leave = null;
+        return why;
+    }
+
+    /// <summary>
+    /// A Steam join request (an invite accepted, or JOIN GAME on a friend) while the walk holds the
+    /// game: not joined, and the walk ends, so the player can accept it again from the main menu.
+    /// Joining from inside the walk would start a connection and the lobby's scene change on top of
+    /// the walk's own way back. Any other time the game's own code runs as it ships. The mod's other
+    /// patches on it are postfixes that only note and log the request, and are left as they are.
+    /// </summary>
+    [HarmonyPatch(typeof(SteamLobby), nameof(SteamLobby.OnJoinRequest))]
+    internal static class JoinGuard
+    {
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        private static bool Refuse()
+        {
+            bool active;
+            try { active = Active; }
+            catch { return true; }
+            if (!active) return true;
+
+            Plugin.Log.LogInfo("[preview] barwalk: a Steam join request came in during the walk - not joined; the walk ends, " +
+                               "so it can be accepted again from the main menu");
+            AskLeave("a Steam join request came in");
+            return false;
+        }
+    }
+}
