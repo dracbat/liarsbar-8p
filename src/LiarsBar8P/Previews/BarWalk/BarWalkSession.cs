@@ -56,10 +56,14 @@ internal static class BarWalkSession
         Abandoned = false;
     }
 
-    /// <summary>The walk closed while its bar was still loading.</summary>
+    /// <summary>
+    /// The walk closed while its bar was still loading. Joins wait at most <see cref="BackSeconds"/>
+    /// more; the bar is still sent back whenever it arrives (<see cref="Abandoned"/>).
+    /// </summary>
     internal static void Left(string why)
     {
         _walking = false;
+        _until = Mathf.Min(_until, Time.unscaledTime + BackSeconds);
         _phase = why;
         Abandoned = true;
     }
