@@ -602,7 +602,8 @@ internal sealed class BartenderRun
         if (was == ArcadeMachine.Screen.Initials) KeepInitials();
         if (screen == ArcadeMachine.Screen.GameOver)
             Plugin.Log.LogInfo($"[preview] bartender: game over: score {_machine.FinalScore}, round {_machine.FinalRound}");
-        else if (screen == ArcadeMachine.Screen.Playing || was == ArcadeMachine.Screen.Playing || screen == ArcadeMachine.Screen.Initials)
+        else if (screen == ArcadeMachine.Screen.Playing || was == ArcadeMachine.Screen.Playing ||
+                 screen == ArcadeMachine.Screen.Initials || was == ArcadeMachine.Screen.Initials)
             Plugin.Log.LogInfo($"[preview] bartender: {was} -> {screen}");
         KeepRecords();
     }
