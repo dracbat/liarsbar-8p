@@ -231,7 +231,7 @@ internal sealed class DartsDrawing
         {
             var view = new DartView { Root = PreviewUi.Part("dart", parent) };
             view._tip = Line(view.Root, "tip", TipColour, null);
-            view._barrel = Line(view.Root, "barrel", BarrelColour, null);
+            view._barrel = Line(view.Root, "barrel", BarrelColour, disc);   // round: end on (a stuck dart) a disc round the shaft, tipped a rounded barrel
             view._shaft = Line(view.Root, "shaft", ShaftColour, null);
             for (int k = 0; k < 4; k++) view._edges[k] = Line(view.Root, $"flight edge {k}", FinEdgeColour, null);
             for (int k = 0; k < 4; k++) view._fins[k] = Line(view.Root, $"flight {k}", FinColour, null);
