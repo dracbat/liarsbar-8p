@@ -72,13 +72,29 @@ internal static class QuickJoinBots
         catch (Exception e) { Plugin.Log.LogWarning($"[quickjoin] could not ask about bots: {e.Message}"); }
     }
 
+    /// <summary>
+    /// For the test driver ("quickbots key y"): one key, pressed on the next frame in place of the
+    /// keyboard's or a pad's, and gone after that frame whatever came of it, as a real press is. A
+    /// test copy on the kit's own desktop has no keyboard to press with.
+    /// </summary>
+    private static KeyCode _pretendKey = KeyCode.None;
+
     /// <summary>From <see cref="ModTicker"/>, every frame: a key pressed between two ticks still counts.</summary>
     internal static void Frame()
     {
+        var pretend = _pretendKey;
+        _pretendKey = KeyCode.None;
+
         // A key pressed in the lobby's ESC menu (its A and B too) is the menu's, not an answer (LobbyPause).
-        if (_askUntil <= 0f || _answer != 0 || Typing() || LobbyPause.Open) return;
-        if (Input.GetKeyDown(KeyCode.Y) || Input.GetKeyDown(KeyCode.JoystickButton0)) _answer = 1;
-        else if (Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.JoystickButton1)) _answer = -1;
+        if (_askUntil <= 0f || _answer != 0 || Typing() || LobbyPause.Open)
+        {
+            if (pretend != KeyCode.None)
+                Plugin.Log.LogInfo($"[quickjoin] test key {pretend}: {(_askUntil > 0f && LobbyPause.Open ? "the lobby's ESC menu is open, so the key is the menu's - no answer" : "not an answer now")}");
+            return;
+        }
+        if (Input.GetKeyDown(KeyCode.Y) || Input.GetKeyDown(KeyCode.JoystickButton0) || pretend == KeyCode.Y || pretend == KeyCode.JoystickButton0) _answer = 1;
+        else if (Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.JoystickButton1) || pretend == KeyCode.N || pretend == KeyCode.JoystickButton1) _answer = -1;
+        if (pretend != KeyCode.None) Plugin.Log.LogInfo($"[quickjoin] test key {pretend}: {(_answer > 0 ? "yes" : _answer < 0 ? "no" : "not an answer")}");
     }
 
     /// <summary>A Y or an N typed into the lobby's chat is a letter, not an answer.</summary>
@@ -194,13 +210,34 @@ internal static class QuickJoinBots
 
     // ------------------------------------------------------------------ for the test driver
 
-    /// <summary>"quickbots yes|no|fill|state": answers as the keys would; fill does what yes does, with no question up (the loopback harness has no Quick Join).</summary>
+    /// <summary>
+    /// "quickbots yes|no|fill|ask|key K|state": answers as the keys would; fill does what yes does, with no
+    /// question up (the loopback harness has no Quick Join); ask puts the question up as Quick Join does
+    /// when nobody came; key presses Y, N, A or B on the next frame, through the same check as the keys.
+    /// </summary>
     internal static string ForTest(string what)
     {
         if (what == "fill")
         {
             Fill();
             return $"filled: {BotManager.Count} bot(s)";
+        }
+        if (what == "ask")
+        {
+            NobodyCame();
+            return $"asking: {Asking}, the lobby's ESC menu open: {LobbyPause.Open}";
+        }
+        if (what.StartsWith("key ", StringComparison.Ordinal))
+        {
+            _pretendKey = what.Substring(4).Trim().ToLowerInvariant() switch
+            {
+                "y" => KeyCode.Y,
+                "n" => KeyCode.N,
+                "a" => KeyCode.JoystickButton0,
+                "b" => KeyCode.JoystickButton1,
+                _ => KeyCode.None,
+            };
+            return _pretendKey == KeyCode.None ? "key y, n, a or b" : $"{_pretendKey} on the next frame, the lobby's ESC menu open: {LobbyPause.Open}";
         }
         if (what == "yes" || what == "no")
         {

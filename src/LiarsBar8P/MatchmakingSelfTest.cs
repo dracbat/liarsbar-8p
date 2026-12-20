@@ -152,7 +152,7 @@ internal static class MatchmakingSelfTest
         "widekeep", "widestep", "wideapply", "widereset", "wideart", "switchto", "settingspage",
         "menupress", "menudump", "buttons", "rect", "animinfo", "partshot", "health", "roulette",
         "poolhint", "copyinvite", "fakecomeback", "versionwords",
-        "practice", "quickbots", "quicknobody", "leavematch", "logostate",
+        "practice", "quickbots", "quicknobody", "leavematch", "logostate", "lobbypause", "lobbycap",
     };
 
     private const string BareRefusal = "a bare copy hosts no public lobby and joins none (it has no modded tag, so players without the mod would see it); 'hostprivate' is its one lobby";
@@ -1042,6 +1042,46 @@ internal static class MatchmakingSelfTest
                     : (Vector2)Input.mousePosition;
                 Plugin.Log.LogInfo($"[matchmaking] drive: skinhit {LobbySkinClick.Probe(hitSpot)}");
                 break;
+            case "skinclick":
+            {
+                // "skinclick body": one left click on the middle of this copy's own character on the lobby's
+                // next frame, as the mouse would make it; "skinclick x y" at that point. What came of it is
+                // the [skinclick] line after it.
+                var clickAt = rest.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                Vector2 spot;
+                if (clickAt.Length >= 2)
+                    spot = new Vector2(float.Parse(clickAt[0], CultureInfo.InvariantCulture), float.Parse(clickAt[1], CultureInfo.InvariantCulture));
+                else if (!LobbySkinClick.BodyCentre(out spot))
+                {
+                    Plugin.Log.LogWarning("[matchmaking] drive: skinclick: this copy's character is not in the lobby's held shot");
+                    break;
+                }
+                LobbySkinClick.PretendClick = spot;
+                Plugin.Log.LogInfo($"[matchmaking] drive: skinclick at {spot.x:0},{spot.y:0} on the next frame: {LobbySkinClick.Probe(spot)}; " +
+                                   $"the lobby's ESC menu open: {LobbyPause.Open}");
+                break;
+            }
+            case "lobbypause":
+                // "lobbypause open|close|state": the lobby's own ESC menu (since the game's 19 Dec 2026 update), as ESC opens it.
+                LobbyMenu(rest);
+                break;
+            case "lobbycap":
+            {
+                // The table size in the lobby's code (LobbyCap), Mirror's two limits, who is here and whether START is lit.
+                var capNm = NetworkManager.singleton != null ? NetworkManager.singleton.TryCast<CustomNetworkManager>() : null;
+                var capRoom = LobbyController.Instance;
+                int capPeople = 0, capBots = 0;
+                if (capNm != null && capNm.GamePlayers != null)
+                    foreach (var p in capNm.GamePlayers)
+                        if (p != null) { if (BotManager.IsBot(p)) capBots++; else capPeople++; }
+                Plugin.Log.LogInfo($"[matchmaking] drive: lobbycap: the lobby's code holds {LobbyCap.Written} (allowed {Limits.LobbySeats}, " +
+                                   $"{LobbyCap.Missed.Count} place(s) left as shipped); Mirror's limit {NetworkServer.maxConnections}, " +
+                                   $"the manager's {(capNm != null ? capNm.maxConnections.ToString(CultureInfo.InvariantCulture) : "-")}; " +
+                                   $"connections {NetworkServer.connections?.Count ?? 0}; in the lobby {capPeople} player(s) and {capBots} bot(s); " +
+                                   $"mode {(capRoom != null ? capRoom.Mode.ToString() : "-")}; " +
+                                   $"START lit {(capRoom != null && capRoom.StartButtonActive != null && capRoom.StartButtonActive.activeInHierarchy)}");
+                break;
+            }
             case "texasmove":
                 TexasMove(rest);
                 break;
@@ -2271,11 +2311,10 @@ internal static class MatchmakingSelfTest
         }
         else if (LobbyController.Instance != null)
         {
-            // Read from the game's files: since its 14 Nov 2026 update the lobby's scene holds no
-            // settings screen, pause menu or switcher at all, so there is no report button to find
-            // there. The menu's and a match's settings have it, and F11 saves a report in the lobby.
-            Plugin.Log.LogInfo("[matchmaking] drive: the lobby has no settings screen in this game build - " +
-                               "the report button is in the menu's and a match's settings, and F11 saves one here");
+            // Since the game's 19 Dec 2026 update (build 27511429) the lobby has the game's pause menu on
+            // ESC, with the same SETTINGS page as a match's. From its 14 Nov 2026 update until then the
+            // lobby's scene held no settings at all, and F11 saved a report there.
+            LobbyMenu("settings");
             return;
         }
 
@@ -2293,6 +2332,28 @@ internal static class MatchmakingSelfTest
         if (pick == null) { Plugin.Log.LogWarning("[matchmaking] drive: no switcher to the settings on screen"); return; }
         Plugin.Log.LogInfo($"[matchmaking] drive: opening the settings through '{pick.gameObject.name}'");
         pick.OnButtonClicked();
+    }
+
+    /// <summary>
+    /// The lobby's own ESC menu (the game's LobbyPauseMenu, new in its 19 Dec 2026 update): "open" as
+    /// ESC opens it, "close", "settings" (open, then its SETTINGS page), "state". Each says whether the
+    /// menu holds the lobby's input now (<see cref="LobbyPause.Open"/>), the question the mod's own lobby
+    /// input asks. A method of its own, because on a game without that menu naming it throws here.
+    /// </summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void LobbyMenu(string what)
+    {
+        var menu = UnityEngine.Object.FindObjectOfType<LobbyPauseMenu>();
+        if (menu == null || menu.menu == null)
+        {
+            Plugin.Log.LogWarning("[matchmaking] drive: lobbypause: no lobby ESC menu here");
+            return;
+        }
+        if (what == "open" || what == "settings") menu.Open();
+        if (what == "settings") menu.menu.ShowSettings();
+        if (what == "close") menu.Close();
+        Plugin.Log.LogInfo($"[matchmaking] drive: lobbypause {what}: the menu open {menu.menu.IsOpen}, page {menu.menu.CurrentPage}, " +
+                           $"it holds the lobby's input {LobbyPause.Open}");
     }
 
     /// <summary>

@@ -48,10 +48,20 @@ internal static class LobbySkinClick
     private static bool _lit;
     private static bool _reported;
 
+    /// <summary>
+    /// For the test driver ("skinclick"): one left click at this point on the screen, made on the
+    /// lobby's next frame in place of the mouse's, and gone after that frame whatever came of it, as
+    /// a real click is. A test copy on the kit's own desktop has no mouse to click with.
+    /// </summary>
+    internal static Vector2? PretendClick { get; set; }
+
     [HarmonyPostfix]
     [HarmonyPatch(typeof(LobbyController), nameof(LobbyController.Update))]
     private static void Tick(LobbyController __instance)
     {
+        // This frame's only, like the mouse button it stands in for.
+        var pretend = PretendClick;
+        PretendClick = null;
         try
         {
             if (__instance == null || Table.Arena) return;   // the Arena is the game's own
@@ -61,6 +71,7 @@ internal static class LobbySkinClick
                 // Back to four: the game's own target is over the character again.
                 if (_lit) Light(__instance, false, Vector2.zero);
                 Mute(__instance, false);
+                if (pretend.HasValue) Plugin.Log.LogInfo("[skinclick] test click: four or fewer in the lobby - the game's own target takes clicks there");
                 return;
             }
 
@@ -71,6 +82,7 @@ internal static class LobbySkinClick
             if (LobbyPause.Open)
             {
                 if (_lit) Light(__instance, false, Vector2.zero);
+                if (pretend.HasValue) Plugin.Log.LogInfo("[skinclick] test click: the lobby's ESC menu is open, so the click is the menu's - the character stays");
                 return;
             }
 
@@ -78,19 +90,27 @@ internal static class LobbySkinClick
             if (_local == null) _local = GameObject.Find(LocalPlayer);
             if (cam == null || _local == null) return;
 
-            Vector2 mouse = Input.mousePosition;
+            Vector2 mouse = pretend ?? (Vector2)Input.mousePosition;
             bool onBody = OnBody(cam, _local.transform.position, mouse);
             // The game's SKINS drawer is drawn over the lobby: where it covers the character, the
             // drawer has the mouse, background and all, as it does with four.
             if (onBody && OnDrawer(TopHit(mouse))) onBody = false;
             Light(__instance, onBody, mouse);
 
-            bool next = Input.GetMouseButtonDown(0);
+            bool next = Input.GetMouseButtonDown(0) || pretend.HasValue;
             bool back = Input.GetMouseButtonDown(1);
-            if (!onBody || (!next && !back)) return;
+            if (!onBody || (!next && !back))
+            {
+                if (pretend.HasValue) Plugin.Log.LogInfo($"[skinclick] test click at {mouse.x:0},{mouse.y:0}: not on this copy's character");
+                return;
+            }
 
             var top = TopHit(mouse);
-            if (IsSelectTarget(top) || IsControl(top)) return;
+            if (IsSelectTarget(top) || IsControl(top))
+            {
+                if (pretend.HasValue) Plugin.Log.LogInfo($"[skinclick] test click at {mouse.x:0},{mouse.y:0}: a control of the game's is on top there and keeps it");
+                return;
+            }
 
             var player = _local.GetComponent<PlayerObjectController>();
             if (player == null) return;
@@ -102,6 +122,7 @@ internal static class LobbySkinClick
 
             if (next) player.SetSkin();
             else player.SetSkinBack();
+            if (pretend.HasValue) Plugin.Log.LogInfo("[skinclick] test click: the character changed");
 
             if (!_reported)
             {
@@ -243,6 +264,17 @@ internal static class LobbySkinClick
     /// <summary>Anywhere on the game's SKINS drawer, its background included (new in its 14 Nov 2026 update).</summary>
     private static bool OnDrawer(GameObject go) =>
         go != null && go.GetComponentInParent<LobbySkinDrawer>() != null;
+
+    /// <summary>For the test driver: the middle of this copy's own character on the screen, while the wide shot is held.</summary>
+    internal static bool BodyCentre(out Vector2 at)
+    {
+        at = default;
+        var cam = LobbyPodiums.HeldCamera;
+        var local = _local != null ? _local : GameObject.Find(LocalPlayer);
+        if (cam == null || local == null || !BodyBox(cam, local.transform.position, out var box)) return false;
+        at = box.center;
+        return true;
+    }
 
     /// <summary>For the test driver: what this would make of the mouse at a point on screen.</summary>
     internal static string Probe(Vector2 at)
