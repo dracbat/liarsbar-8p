@@ -42,11 +42,11 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   five or more and the Y or N answer to Quick Join's offer of bots wait for it, as the game's own
   lobby keys do.
 - **SAVE BUG REPORT is in the lobby's settings too**, now that the lobby has its own.
-- **Settings in the game: a FULLY LOADED tab in SETTINGS.** At the main menu and in a match's
-  pause menu, the game's own SETTINGS screen has a FULLY LOADED tab, last in its row (LB/RB or
-  Q/E reach it). Every player setting is there, so the settings file no longer needs editing:
-  Lobby Search, Emote Cooldown, Allow Bots, Auto-Ready, Kick Cheaters, Max Players and Mod Updates
-  (not in the Nexus Mods download). Each change is saved at once.
+- **Settings in the game: a FULLY LOADED tab in SETTINGS.** At the main menu, in the lobby's ESC
+  menu and in a match's pause menu, the game's own SETTINGS screen has a FULLY LOADED tab, last in
+  its row (LB/RB or Q/E reach it). Every player setting is there, so the settings file no longer
+  needs editing: Lobby Search, Emote Cooldown, Allow Bots, Auto-Ready, Kick Cheaters, Max Players
+  and Mod Updates (not in the Nexus Mods download). Each change is saved at once.
 - **Max Players changes when the game restarts.** This game keeps the number it started with,
   so a table is never set up for two sizes at once; Restart Now restarts the game for you. It's
   on the main menu's tab only.

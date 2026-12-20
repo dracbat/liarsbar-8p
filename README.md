@@ -473,9 +473,9 @@ set the launch option.
 ## Settings
 
 In the game: **SETTINGS**, then the **FULLY LOADED** tab, the last tab (LB/RB or Q/E reach it), at
-the main menu or in a match's pause menu. Changes are saved as soon as you make them. Max Players is
-on the main menu's tab only and changes when the game restarts; the tab offers **Restart Now**. Mod
-Updates is in the GitHub download only.
+the main menu, in the lobby's ESC menu or in a match's pause menu. Changes are saved as soon as you
+make them. Max Players is on the main menu's tab only and changes when the game restarts; the tab
+offers **Restart Now**. Mod Updates is in the GitHub download only.
 
 | On the tab | What it does | Default | When it applies |
 |---|---|---|---|

@@ -2260,9 +2260,9 @@ internal static class MatchmakingSelfTest
     /// <summary>
     /// Opens the settings the way their own button would: in a match, <c>pause</c> first, then the
     /// pause menu's own SETTINGS (since the game's 14 Nov 2026 update the pause menu is a new
-    /// screen with no switcher); in the menu, through the visible switcher that leads to a
-    /// settings screen. Every switcher on screen is named, to find the way when it is not the
-    /// expected one.
+    /// screen with no switcher); in the lobby, its ESC menu, then its SETTINGS (since the game's
+    /// 19 Dec 2026 update); in the menu, through the visible switcher that leads to a settings
+    /// screen. Every switcher on screen is named, to find the way when it is not the expected one.
     /// </summary>
     private static void OpenSettings()
     {
@@ -2279,11 +2279,16 @@ internal static class MatchmakingSelfTest
         }
         else if (LobbyController.Instance != null)
         {
-            // Read from the game's files: since its 14 Nov 2026 update the lobby's scene holds no
-            // settings screen, pause menu or switcher at all, so there is no report button to find
-            // there. The menu's and a match's settings have it, and F11 saves a report in the lobby.
-            Plugin.Log.LogInfo("[matchmaking] drive: the lobby has no settings screen in this game build - " +
-                               "the report button is in the menu's and a match's settings, and F11 saves one here");
+            // The game's 14 Nov 2026 update left the lobby with no settings screen at all; its 19 Dec
+            // 2026 update (build 27511429) gave it the game's ESC menu, with the same settings screen
+            // as a match's pause menu. Without that menu, the report button is in the menu's and a
+            // match's settings, and F11 saves a report in the lobby.
+            string why;
+            try { why = OpenLobbySettings(); }
+            catch (Exception e) { why = $"this game's lobby has no ESC menu ({e.GetType().Name})"; }
+            if (why != null)
+                Plugin.Log.LogInfo($"[matchmaking] drive: no settings opened in the lobby: {why} - " +
+                                   "the report button is in the menu's and a match's settings, and F11 saves one here");
             return;
         }
 
@@ -2301,6 +2306,25 @@ internal static class MatchmakingSelfTest
         if (pick == null) { Plugin.Log.LogWarning("[matchmaking] drive: no switcher to the settings on screen"); return; }
         Plugin.Log.LogInfo($"[matchmaking] drive: opening the settings through '{pick.gameObject.name}'");
         pick.OnButtonClicked();
+    }
+
+    /// <summary>
+    /// The lobby's ESC menu opened the way ESC opens it (<c>LobbyPauseMenu.Open</c>), then its own
+    /// SETTINGS, as in a match. Null once asked, else why not. A method of its own, called inside a
+    /// try: a game without the lobby's ESC menu cannot name it, and fails here as it is compiled
+    /// (<see cref="LobbyPause"/>).
+    /// </summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static string OpenLobbySettings()
+    {
+        var lobbyMenu = UnityEngine.Object.FindObjectOfType<LobbyPauseMenu>();
+        var pause = lobbyMenu != null ? lobbyMenu.menu : null;
+        if (pause == null) return "no ESC menu in this lobby";
+        if (!pause.IsOpen) lobbyMenu.Open();
+        if (!pause.IsOpen) return "its ESC menu did not open";
+        pause.ShowSettings();
+        Plugin.Log.LogInfo($"[matchmaking] drive: opening the lobby's settings through its ESC menu (open {pause.IsOpen}, page {pause.CurrentPage})");
+        return null;
     }
 
     /// <summary>

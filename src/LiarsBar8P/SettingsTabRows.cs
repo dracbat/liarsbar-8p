@@ -18,7 +18,9 @@ namespace LiarsBar8P;
 /// Host, After a Restart); a group's header is built only on a page that has one of its rows.
 ///
 /// Max Players is read once per start (<see cref="Limits.Pin"/>): a change here is saved at once and
-/// used from the next start, and Restart Now offers that start. Mod Updates is in the GitHub build only.
+/// used from the next start, and Restart Now offers that start. Both are on the main menu's page only:
+/// the lobby's ESC menu and a match's pause menu get the rows that apply at once, so nothing waits for
+/// a restart there and no restart is offered. Mod Updates is in the GitHub build only.
 /// </summary>
 internal static class SettingsTabRows
 {
@@ -137,7 +139,8 @@ internal static class SettingsTabRows
         /// <summary>A list row's values, in order, and their words.</summary>
         internal object[] Choices;
         internal string[] ChoiceWords;
-        internal bool InMenu = true, InMatch = true;
+        /// <summary>Where the row is built: the main menu's page, and a pause menu's page (the lobby's ESC menu and a match's).</summary>
+        internal bool InMenu = true, InPause = true;
         /// <summary>An action row's words while armed and once done.</summary>
         internal string ArmedWord, DoneWord;
         /// <summary>Extra help lines for the value shown, in order, after the row's own.</summary>
@@ -186,12 +189,12 @@ internal static class SettingsTabRows
             Key = "MaxPlayers", Label = MaxPlayersLabel, Help = MaxPlayersHelp,
             Kind = Kind.Numbers, Group = Group.AfterRestart, Entry = () => Plugin.MaxPlayers,
             Numbers = new[] { 4f, 5f, 6f, 7f, 8f, 9f, 10f, 11f, 12f, 13f, 14f, 15f, 16f }, ExperimentalFrom = 9f,
-            InMatch = false, RevertOnFail = true, Extras = MaxPlayersExtras,
+            InPause = false, RevertOnFail = true, Extras = MaxPlayersExtras,
         },
         new Row
         {
             Key = "Restart", Label = RestartLabel, Help = RestartHelp, HelpArg = () => Limits.Chosen,
-            Kind = Kind.Action, Group = Group.AfterRestart, InMatch = false,
+            Kind = Kind.Action, Group = Group.AfterRestart, InPause = false,
             ArmedWord = RestartAgain, DoneWord = Restarting, Visible = () => Limits.Pending,
 #if !NEXUS
             Extras = _ => Lines(AutoUpdate.Waiting ? new Line(UpdateWaiting) : default),
@@ -429,10 +432,11 @@ internal static class SettingsTabRows
 
     /// <summary>
     /// Reset These Settings, pressed twice: every row on this page back to its default, in one save of
-    /// the file. Max Players only at the main menu, Mod Updates only in the GitHub build. False if the
-    /// save failed, which changes nothing on the disk.
+    /// the file. Max Players only at the main menu (<paramref name="paused"/> is the lobby's or a
+    /// match's page), Mod Updates only in the GitHub build. False if the save failed, which changes
+    /// nothing on the disk.
     /// </summary>
-    internal static bool Reset(bool match, out int count)
+    internal static bool Reset(bool paused, out int count)
     {
         count = 0;
         ConfigFile file = null;
@@ -441,7 +445,7 @@ internal static class SettingsTabRows
         {
             foreach (var row in All)
             {
-                if (row.Kind == Kind.Action || !(match ? row.InMatch : row.InMenu)) continue;
+                if (row.Kind == Kind.Action || !(paused ? row.InPause : row.InMenu)) continue;
                 var entry = row.Entry != null ? row.Entry() : null;
                 if (entry == null) continue;
                 if (file == null)

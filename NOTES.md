@@ -367,7 +367,16 @@ developer solo-test hook.
   builds the toggle, page and rows from clean copies of the game's own (UiClone's settings mode)
   under a switched-off holder, and only when every part exists appends one `SettingsMenu.Tab`
   (`showApply` false); the game's own Awake then wires it like its own tabs (toggle listener, pad
-  stops, LB/RB, up/down, left/right, A/Enter, B/Esc). A verify postfix checks `_stops` against
+  stops, LB/RB, up/down, left/right, A/Enter, B/Esc). The same screen is in three places: the main
+  menu, the lobby's ESC menu (since the game's 19 Dec 2026 update, build 27511429) and a match's
+  pause menu. Which one is decided by the screen's own scene when it wakes: with a pause menu above
+  it, `SteamLobby` is the lobby and any other scene a match. The lobby and a match get only the rows
+  that apply at once (no Max Players or Restart Now), and the Arena and ranked guards are asked when
+  their screen wakes and each time it opens; the game's own ESC menu keeps the lobby's keys and
+  clicks off the lobby underneath while it is open. The screen is only ever found from its own
+  component: the tab never reads or calls the game's `ChangeSettings`, which in the lobby sits on
+  the scene's root object `LobbySettings`, apart from the screen, and gained a field in that update,
+  and it holds no raw field offsets. A verify postfix checks `_stops` against
   `tabs`, a finalizer sees any exception from Awake, and three upkeep failures in a row take every
   tab out; each failure calls `FeatureHealth.Withdraw(Feature.Settings)`, so only the tab goes off
   and the cfg keeps working. The game's RESTORE DEFAULTS (found by its saved call to
@@ -376,12 +385,13 @@ developer solo-test hook.
   a game update, compare the shape-check lists in `SettingsTab` (`TabFields`, `MenuFields`,
   `RowFields`, `MenuMethods`, `RowMethods`, and `SettingsRow.Kind` = Selector 0, Toggle 1, Slider 2,
   Button 3) with the new dump, then run `flset dump`. `Limits.Pin` keeps the Max Players this
-  process started with, so caps, joins, the transport, turn order, the deal and the lobby list
-  never disagree; a change on the tab is saved at once and used from the next start, and Restart
-  Now runs `FullyLoadedSwitch.Restart` (dry under the test harness: it logs what it would start and
-  never quits). The test driver's `flset` commands (dump, open, tab, state, read, step, submit,
-  click, set, nav, back, help, restart, reset, prefs, words, seatwords, and the kit-only guard and
-  breaknext) reach the same code a pad, a keyboard or a mouse does.
+  process started with, so caps, joins, the transport, the lobby's table size (`LobbyCap`), turn
+  order, the deal and the lobby list never disagree; a change on the tab is saved at once and used
+  from the next start, and Restart Now runs `FullyLoadedSwitch.Restart` (dry under the test
+  harness: it logs what it would start and never quits). The test driver's `flset` commands (dump,
+  open, tab, state, read, step, submit, click, set, nav, back, help, restart, reset, prefs, words,
+  seatwords, and the kit-only guard and breaknext) reach the same code a pad, a keyboard or a mouse
+  does; `settings` and `flset open` open the lobby's settings through its ESC menu, as ESC does.
 
 - **A bot is a lobby object with a connection number below zero, and its seat is spawned with no
   owner.** `BotManager.IsBot` reads `ConnectionID < 0` (a SyncVar, so a client can ask it too);

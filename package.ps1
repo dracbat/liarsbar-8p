@@ -200,9 +200,10 @@ SOMETHING WENT WRONG?
   and say how many players, which mode, and what looked wrong.
 
 SETTINGS
-  In the game: SETTINGS, then the FULLY LOADED tab (at the main menu, or in a
-  match's pause menu). Changes are saved at once; Max Players changes when the
-  game restarts, and the tab offers to restart it. Installing again puts them
+  In the game: SETTINGS, then the FULLY LOADED tab (at the main menu, in the
+  lobby's ESC menu, or in a match's pause menu). Changes are saved at once; Max
+  Players changes when the game restarts, and the tab offers to restart it from
+  the main menu. Installing again puts them
   back to their defaults; an update from inside the game keeps them.
   The same settings are in BepInEx\config\liarsbar.eightplayers.cfg
   (README.md explains each one). Edit that file only with the game closed.

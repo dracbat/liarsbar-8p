@@ -15,8 +15,8 @@ using UnityEngine.UI;
 namespace LiarsBar8P;
 
 /// <summary>
-/// The FULLY LOADED tab in the game's own SETTINGS screen, at the main menu and in a match's pause
-/// menu, so a player never has to edit the settings file.
+/// The FULLY LOADED tab in the game's own SETTINGS screen, at the main menu, in the lobby's ESC menu
+/// and in a match's pause menu, so a player never has to edit the settings file.
 ///
 /// <b>How it is added.</b> Since the game's 14 Nov 2026 update its settings are one screen,
 /// <c>SettingsMenu</c>, holding a list of tabs: a toggle in the tab bar, a page, the row the pad
@@ -28,13 +28,21 @@ namespace LiarsBar8P;
 /// left and right, A/Enter and B/Esc are all the game's own code. Each row writes its setting the
 /// moment it changes (<see cref="SettingsTabRows"/>); there is no APPLY on this tab.
 ///
+/// <b>The lobby.</b> Since the game's 19 Dec 2026 update (build 27511429) the lobby has the same
+/// screen in its own ESC menu, and while that menu is open the game keeps its own lobby keys and
+/// clicks from the lobby underneath (<see cref="LobbyPause"/>). The tab is there too, with a match's
+/// rows: nothing in the lobby or a match needs a restart, so Max Players and Restart Now stay on the
+/// main menu's page. Only the screen is found from the game's objects, never its settings object
+/// (<c>ChangeSettings</c>, which in the lobby sits apart from the screen and gained a field in that
+/// update): the tab neither reads nor calls it.
+///
 /// <b>RESTORE DEFAULTS.</b> The game's own button resets the game's settings, never ours, so it is
 /// hidden while this tab is open and shown again at every other moment. A screen where it cannot be
 /// told apart gets no tab at all.
 ///
 /// <b>Where it is never added.</b> The Arena (Liar's Roulette), the ranked screens, near ranked, and
 /// with the mod switched off: decided by the menu's own scene when it wakes, and asked again each time
-/// a match's screen opens.
+/// the lobby's or a match's screen opens.
 ///
 /// <b>When a game update breaks it.</b> The game's classes are checked at load (<see cref="ShapeOk"/>);
 /// the build is all or nothing; a postfix checks the game wired it, a finalizer sees any exception
@@ -50,11 +58,12 @@ internal static class SettingsTab
 
     private const string NoteSaved = "Saved as soon as you change them. Installing the mod again puts them back to their defaults.";
     private const string NoteSwitch = "The FULLY LOADED switch on the main menu turns the whole mod off.";
-    private const string NoteMatch = "Max Players is on this tab in the main menu's settings.";
+    // The lobby's page and a match's: neither has Max Players.
+    private const string NotePaused = "Max Players is on this tab in the main menu's settings.";
     private const string PendingWords = "FULLY LOADED: Max Players becomes {0} when the game restarts";
 
     /// <summary>Every English key above, for the test driver's check of the word table (<c>flset words</c>).</summary>
-    private static readonly string[] EveryWord = { NoteSaved, NoteSwitch, NoteMatch, PendingWords };
+    private static readonly string[] EveryWord = { NoteSaved, NoteSwitch, NotePaused, PendingWords };
 
     // ------------------------------------------------------------------ names and timings
 
@@ -68,6 +77,9 @@ internal static class SettingsTab
     private const string PressName = "LB8P_Press";
     private const string From = "FULLY LOADED tab";
 
+    /// <summary>The lobby's scene, whose ESC menu has had the game's settings since its 19 Dec 2026 update.</summary>
+    private const string LobbyScene = "SteamLobby";
+
     private const float Every = 0.25f;
     private const float ArmSeconds = 4f, ArmFloor = 0.4f, DoneSeconds = 3f, DryRestartSeconds = 2f, FailedSeconds = 4f;
     private const float HoverSeconds = 2f;
@@ -78,13 +90,18 @@ internal static class SettingsTab
     private static readonly Func<string, bool> KeepPage = t => t == "UIScrollToSelection";
     private static readonly Func<string, bool> KeepNone = _ => false;
 
-    private enum Place { None, Menu, Match }
+    /// <summary>Which settings screen: the main menu's, the lobby's ESC menu's, or a match's pause menu's.</summary>
+    private enum Place { None, Menu, Lobby, Match }
 
     /// <summary>One settings screen with the tab on it.</summary>
     private sealed class Built
     {
         internal MonoBehaviour Menu;
-        internal bool Match;
+        internal Place Where = Place.Menu;
+        /// <summary>Under a pause menu (the lobby's or a match's): no Max Players, and the guards asked at each opening.</summary>
+        internal bool Paused => Where != Place.Menu;
+        /// <summary>Whose settings, for the log.</summary>
+        internal string Whose => Of(Where);
         internal string Scene = "?";
         internal int Index = -1, Count;
         internal GameObject Toggle, Page, Footer;
@@ -135,7 +152,7 @@ internal static class SettingsTab
     private static readonly Dictionary<int, string> _seen = new();
     private static string _guard;
     private static int _failures;
-    private static bool _menuBuilt, _matchBuilt, _breakNext;
+    private static bool _menuBuilt, _lobbyBuilt, _matchBuilt, _breakNext;
     private static string _offWhy;
     private static string _container;
     private static int _insertAt;
@@ -154,8 +171,13 @@ internal static class SettingsTab
     {
         bool on = FeatureHealth.On(Feature.Settings);
         string state = on ? "on" : $"off ({_offWhy ?? "at load: the game's settings classes are not the shape the tab was written for, or it was failed on purpose"})";
-        return $"{state}, built at the main menu: {(_menuBuilt ? "yes" : "no")}, built in a match: {(_matchBuilt ? "yes" : "no")}";
+        return $"{state}, built at the main menu: {(_menuBuilt ? "yes" : "no")}, built in the lobby: {(_lobbyBuilt ? "yes" : "no")}, " +
+               $"built in a match: {(_matchBuilt ? "yes" : "no")}";
     }
+
+    /// <summary>Whose settings a screen is, for the log: the main menu's, the lobby's or a match's.</summary>
+    private static string Of(Place where) =>
+        where == Place.Menu ? "the main menu's" : where == Place.Lobby ? "the lobby's" : "a match's";
 
     /// <summary>The feature off for the session: every pointer goes back to the file's words.</summary>
     private static void Withdraw(string why, string shortWhy)
@@ -263,9 +285,12 @@ internal static class SettingsTab
     // ------------------------------------------------------------------ where it belongs
 
     /// <summary>
-    /// Main menu: the screen's own scene is the main menu's, with no pause menu above it. Match: a
-    /// pause menu above it, in neither the Arena's nor a ranked scene, and ranked not near. The menu's
-    /// own scene is asked, never the active one, which can still be the last scene during a load.
+    /// Main menu: the screen's own scene is the main menu's, with no pause menu above it. Lobby or
+    /// match: a pause menu above it (the lobby's ESC menu, or a match's pause menu), in neither the
+    /// Arena's nor a ranked scene, and neither the Arena nor ranked near (<see cref="GuardSays"/>, yes
+    /// when unsure: an Arena lobby is still the lobby's scene). The menu's own scene is asked, never the
+    /// active one, which can still be the last scene during a load. A pause menu in a scene other than
+    /// the lobby's is a match's, so an unknown scene gets the rows that need no restart.
     /// </summary>
     private static Place Where(SettingsMenu menu, out string why)
     {
@@ -289,11 +314,9 @@ internal static class SettingsTab
             return Place.None;
         }
         if (scene == Table.ArenaScene || RankedGuard.IsRankedScene(scene)) { why = $"the scene is {scene}"; return Place.None; }
-        bool near;
-        try { near = RankedGuard.Near; }
-        catch { near = true; }
-        if (near) { why = "ranked is near"; return Place.None; }
-        return Place.Match;
+        string guard = GuardSays();
+        if (guard != null) { why = guard; return Place.None; }
+        return scene == LobbyScene ? Place.Lobby : Place.Match;
     }
 
     private static bool PauseAbove(Transform t)
@@ -366,16 +389,17 @@ internal static class SettingsTab
                 return;
             }
 
-            made = new Built { Menu = menu, Match = place == Place.Match, Scene = scene };
+            made = new Built { Menu = menu, Where = place, Scene = scene };
             hold = new GameObject(HoldName);
             hold.SetActive(false);
             Make(menu, made, hold);
 
             _live.Add(made);
             _seen[id] = $"built, index {made.Index}";
-            if (made.Match) _matchBuilt = true;
-            else _menuBuilt = true;
-            Plugin.Log.LogInfo($"[settings] tab added to {(made.Match ? "a match's" : "the main menu's")} settings: index {made.Index} of {made.Count}, " +
+            if (place == Place.Menu) _menuBuilt = true;
+            else if (place == Place.Lobby) _lobbyBuilt = true;
+            else _matchBuilt = true;
+            Plugin.Log.LogInfo($"[settings] tab added to {made.Whose} settings: index {made.Index} of {made.Count}, " +
                                $"{made.Views.Count} row(s), from {made.Sources}{made.Fit}");
         }
         catch (Exception e)
@@ -384,7 +408,8 @@ internal static class SettingsTab
             try { RollBack(menu, made); }
             catch (Exception r) { Plugin.Log.LogWarning($"[settings] roll-back: {r.GetType().Name}: {r.Message}"); }
             if (id != 0) _seen[id] = "rolled back: " + why;
-            Plugin.Log.LogWarning($"[settings] no tab on {(paused ? "a match's" : "the main menu's")} settings ({scene}): {why} - rolled back, the screen is as shipped");
+            string whose = made != null ? made.Whose : !paused ? Of(Place.Menu) : Of(scene == LobbyScene ? Place.Lobby : Place.Match);
+            Plugin.Log.LogWarning($"[settings] no tab on {whose} settings ({scene}): {why} - rolled back, the screen is as shipped");
             Withdraw($"a settings screen could not take the tab ({why})",
                      $"a settings screen could not take the tab: {(e is Missing ? e.Message : e.GetType().Name)}");
             TakeOutAll("the settings tab was switched off");
@@ -451,8 +476,8 @@ internal static class SettingsTab
             foreach (var row in page.GetComponentsInChildren<SettingsRow>(true))
             {
                 // Never one of the pause list's player cells (their rows are the game's too): only
-                // the stretch between the row and its page is asked, because in a match the whole
-                // settings page sits under the pause menu's own link to the game.
+                // the stretch between the row and its page is asked, because in a match and in the
+                // lobby the whole settings page sits under the pause menu's own link to the game.
                 if (row == null || Within(row.transform, page.transform, "PauseMenuGameLink")) continue;
                 if (row.kind == SettingsRow.Kind.Toggle) toggles.Add(row);
                 else if (row.kind == SettingsRow.Kind.Selector) selectors.Add(row);
@@ -465,7 +490,7 @@ internal static class SettingsTab
         var group = SettingsTabRows.Group.None;
         foreach (var spec in SettingsTabRows.All)
         {
-            if (made.Match ? !spec.InMatch : !spec.InMenu) continue;
+            if (made.Paused ? !spec.InPause : !spec.InMenu) continue;
             if (spec.Entry != null && spec.Entry() == null) continue;
 
             if (spec.Group != SettingsTabRows.Group.None && spec.Group != group)
@@ -1206,7 +1231,7 @@ internal static class SettingsTab
         {
             try { Remove(made); }
             catch (Exception e) { Plugin.Log.LogWarning($"[settings] taking the tab out: {e.GetType().Name}: {e.Message}"); }
-            Plugin.Log.LogWarning($"[settings] tab taken out of {(made.Match ? "a match's" : "the main menu's")} settings: {why}");
+            Plugin.Log.LogWarning($"[settings] tab taken out of {made.Whose} settings: {why}");
         }
     }
 
@@ -1253,9 +1278,9 @@ internal static class SettingsTab
 
     /// <summary>
     /// From <see cref="ModTicker"/>. Nothing while no screen has the tab. Screens gone with their scene
-    /// are dropped; RESTORE DEFAULTS follows the open tab; a match's screen asks the guards again each
-    /// time it opens; four times a second the rows show the file's values and the help follows the
-    /// selection. Three failures in a row take every tab out.
+    /// are dropped; RESTORE DEFAULTS follows the open tab; the lobby's or a match's screen asks the
+    /// guards again each time it opens; four times a second the rows show the file's values and the
+    /// help follows the selection. Three failures in a row take every tab out.
     /// </summary>
     internal static void Frame()
     {
@@ -1292,7 +1317,7 @@ internal static class SettingsTab
         if (menu == null) return;
 
         bool active = menu.isActiveAndEnabled;
-        if (active && !made.WasActive && made.Match)
+        if (active && !made.WasActive && made.Paused)
         {
             string why = GuardSays();
             if (why != null)
@@ -1319,7 +1344,10 @@ internal static class SettingsTab
         Refresh(made, now);
     }
 
-    /// <summary>A match's screen opening where the tab must not be: the Arena, or ranked near. Yes when unsure.</summary>
+    /// <summary>
+    /// The lobby's or a match's screen waking or opening where the tab must not be: the Arena (an Arena
+    /// lobby included), or ranked near. Yes when unsure.
+    /// </summary>
     private static string GuardSays()
     {
         if (_guard != null) return $"treated as {_guard} by the test driver";
@@ -1482,7 +1510,7 @@ internal static class SettingsTab
         else
         {
             lines.Add(new SettingsTabRows.Line(NoteSaved));
-            lines.Add(new SettingsTabRows.Line(made.Match ? NoteMatch : NoteSwitch));
+            lines.Add(new SettingsTabRows.Line(made.Paused ? NotePaused : NoteSwitch));
         }
         if (lines.Count > 2) lines.RemoveRange(2, lines.Count - 2);
 
@@ -1496,7 +1524,8 @@ internal static class SettingsTab
         string id = string.Join("|", keys);
         if (id == made.HelpKey) return;
         made.HelpKey = id;
-        made.HelpKeys = (view != null ? $"the {view.Spec.Key} row's" : made.Match ? "the match page's note" : "the main menu page's note") +
+        made.HelpKeys = (view != null ? $"the {view.Spec.Key} row's" :
+                         made.Where == Place.Lobby ? "the lobby page's note" : made.Paused ? "the match page's note" : "the main menu page's note") +
                         ": '" + string.Join("' + '", keys) + "'";
         made.Help.text = string.Join("\n", said);
         try { FullyLoadedSwitch.FitFace(made.Help, made.Help.font, made.Help.fontSharedMaterial, made.Help.text); }
@@ -1604,7 +1633,7 @@ internal static class SettingsTab
                 if (view.Spec.Key == "Restart") Restart(view, now);
                 else
                 {
-                    Wrote(view, SettingsTabRows.Reset(made.Match, out _));
+                    Wrote(view, SettingsTabRows.Reset(made.Paused, out _));
                     view.DoneUntil = now + DoneSeconds;
                     foreach (var other in made.Views) other.Shown = "";
                 }
@@ -1926,7 +1955,7 @@ internal static class SettingsTab
     {
         var menu = made.Menu.TryCast<SettingsMenu>();
         bool open = menu.isActiveAndEnabled && menu.CurrentTab == made.Index;
-        Plugin.Log.LogInfo($"[settings] state: {(made.Match ? "a match's" : "the main menu's")} settings ({made.Scene}), index {made.Index} of {menu.tabs.Count}, " +
+        Plugin.Log.LogInfo($"[settings] state: {made.Whose} settings ({made.Scene}), index {made.Index} of {menu.tabs.Count}, " +
                            $"screen active {menu.isActiveAndEnabled}, CurrentTab {menu.CurrentTab}, ours open {open}, " +
                            $"RESTORE DEFAULTS {(made.Footer != null && made.Footer.activeSelf ? "shown" : "hidden")}, MenuReady {MenuReady}, " +
                            $"Limits.Max {Limits.Max}, Chosen {Limits.Chosen}, Pending {Limits.Pending}, pending line {(PendingLine != null ? "shown" : "none")}");
@@ -2080,7 +2109,8 @@ internal static class SettingsTab
 
     /// <summary>
     /// What B or Esc does. At the main menu Last UI's own Cancel (its UIInputManager), which goes back
-    /// when the screen allows it; in a match the screen's own Back, which B and Esc invoke there.
+    /// when the screen allows it; under a pause menu (the lobby's or a match's) the screen's own Back,
+    /// which B and Esc invoke there.
     /// </summary>
     private static string Back()
     {
@@ -2099,7 +2129,7 @@ internal static class SettingsTab
         if (PauseAbove(menu.transform))
         {
             menu.Back();
-            return "back: a match's settings, SettingsMenu.Back() (what B or Esc invokes there)";
+            return $"back: {Of(menu.gameObject.scene.name == LobbyScene ? Place.Lobby : Place.Match)} settings, SettingsMenu.Back() (what B or Esc invokes there)";
         }
         var input = UnityEngine.Object.FindObjectOfType<UIInputManager>();
         if (input == null) return "back: the main menu has no UIInputManager";
