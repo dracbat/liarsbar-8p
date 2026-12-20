@@ -196,8 +196,9 @@ internal sealed class AimHud : MonoBehaviour
             return;
         }
 
+        // A nameless target by the number the Tab board shows for its seat.
         string name = _target.PlayerName;
-        if (string.IsNullOrEmpty(name)) name = Words.F(SeatName, _target.Slot + 1);
+        if (string.IsNullOrEmpty(name)) name = Words.F(SeatName, MatchBoard.SeatNumber(_target.Slot));
 
         _line = Sentence(name, (_target.Slot - mySlot + n) % n, n, locked);
     }

@@ -546,9 +546,11 @@ developer solo-test hook.
   when the lobby is that small, on the host just before `StartGame` seats anybody, and from the seat
   ring on every machine - and `RosterFix` leaves a gap in the game's own numbers alone. Anything that
   looks a seat up by number asks `BaseTable.SeatOf`, never `Slots[number]`: at the game's table the
-  two differ. The driver's `aimmap` prints, on each copy, where every seat sits and, for every aim
-  the keys reach, who the shot would go to beside who the pose looks at; a developer copy prints it
-  once per Chaos match as well (`[aimmap] ... -> PASS`).
+  two differ. Anything that shows a player a seat's number shows `MatchBoard.SeatNumber`, the seat's
+  place among the match's seats (1 and 2 at two players, not 1 and 3), never the number + 1; at four
+  and above the two agree. The driver's `aimmap` prints, on each copy, where every seat sits and, for
+  every aim the keys reach, who the shot would go to beside who the pose looks at; a developer copy
+  prints it once per Chaos match as well (`[aimmap] ... -> PASS`).
   An aim phase opens on the game's own pick (ahead if somebody sits there, else right, else left, or
   the forced target), and the view only turns there once the revolver is drawn, about two seconds in:
   `aimmap watch` measures the screen once the view has settled (`held X.Xs`), never at one second.
