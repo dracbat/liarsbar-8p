@@ -222,7 +222,11 @@ internal sealed partial class BarWalkRun
     /// </summary>
     private void Simulate(ref TownInputFrame input, float dt)
     {
-        var motion = TownLocomotion.Step(ref _state, ref input, _settings, dt);
+        // Their step works on the state in place through a raw pointer, which the interop takes
+        // without pinning: so on a copy on the stack, which never moves, and the copy kept after.
+        var state = _state;
+        var motion = TownLocomotion.Step(ref state, ref input, _settings, dt);
+        _state = state;
         bool wasGrounded = _state.Grounded;
         _controller.Move(motion);
         bool grounded = _controller.isGrounded;
@@ -342,7 +346,9 @@ internal sealed partial class BarWalkRun
     private void PlaceCamera(float alpha)
     {
         if (_cameraT == null || _settings == null) return;
-        var shown = TownAvatarState.Lerp(ref _previous, ref _state, alpha);
+        var from = _previous;   // on the stack, as in Simulate: the interop passes them as raw pointers
+        var to = _state;
+        var shown = TownAvatarState.Lerp(ref from, ref to, alpha);
         float scale = _settings.AvatarScale > 0f ? _settings.AvatarScale : 1f;
         var face = Quaternion.Euler(0f, shown.FacingYaw, 0f) * Vector3.forward;
         var eyes = shown.Position + Vector3.up * (EyeHeight * scale) + face * (EyesForward * scale);
