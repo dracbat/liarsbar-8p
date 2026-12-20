@@ -234,8 +234,10 @@ internal static class UpdatePrompt
                 cy += 30f;
                 bool off = Tick(new Rect(cx, cy, cw, 26f), _off, Words.T(OffWords));
                 if (off != _off) { _off = off; if (off) _automatic = false; }
+                // 26 high: in 22 the game's face, at 15, lost the bottom of its letters (pictured
+                // 20 Dec 2026). The window has room below.
                 if (_off)
-                    GUI.Label(new Rect(cx + 24f, cy + 26f, cw - 24f, 22f), Words.T(OffNoteNow()), _small);
+                    GUI.Label(new Rect(cx + 24f, cy + 26f, cw - 24f, 26f), Words.T(OffNoteNow()), _small);
                 return;
             }
 
