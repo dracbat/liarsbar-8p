@@ -124,7 +124,7 @@ internal static class MatchBoard
     /// <summary>The language the hint's word was last written in, as <see cref="LiarsBar8P.Words.Generation"/> counts them.</summary>
     private static int _hintWords = -1;
 
-    /// <summary>The seats ever seen this match, so a player who leaves stays on the board.</summary>
+    /// <summary>The seats ever seen this match, so a player who leaves stays on the board, each with its name (null when it has none to show).</summary>
     private static readonly Dictionary<int, string> _seen = new();
 
     /// <summary>Developer test switch: behave as if the key were held.</summary>
@@ -478,7 +478,8 @@ internal static class MatchBoard
 
     private struct Line
     {
-        internal int Seat;
+        /// <summary>The game's seat number, and the number the board shows for it (<see cref="Lines"/>).</summary>
+        internal int Seat, Number;
         internal string Name, A, B;
         internal bool Here, Out, Turn, Mine;
     }
@@ -518,7 +519,7 @@ internal static class MatchBoard
             if (!used) continue;
 
             var line = lines[i];
-            row.Seat.text = (line.Seat + 1).ToString();
+            row.Seat.text = line.Number.ToString();
             row.Name.text = line.Name;
             row.A.text = line.A;
             row.B.text = line.B;
@@ -540,7 +541,7 @@ internal static class MatchBoard
         {
             if (p == null) continue;
             bySeat[p.Slot] = p;
-            _seen[p.Slot] = Plain(p.PlayerName, p.Slot);
+            _seen[p.Slot] = Plain(p.PlayerName);
         }
 
         // Seats with nobody this copy can see sitting in them, named from the lobby: a bot on a client.
@@ -550,7 +551,7 @@ internal static class MatchBoard
             if (nm != null && nm.GamePlayers != null)
                 foreach (var g in nm.GamePlayers)
                     if (g != null && g.InGameSlot >= 0 && g.InGameSlot < 64 && !bySeat.ContainsKey(g.InGameSlot))
-                        _seen[g.InGameSlot] = Plain(g.PlayerName, g.InGameSlot);
+                        _seen[g.InGameSlot] = Plain(g.PlayerName);
         }
         catch { }
 
@@ -558,10 +559,18 @@ internal static class MatchBoard
         int mine = MySeat();
         order.Sort((a, b) => ((a - mine + 64) % 64).CompareTo((b - mine + 64) % 64));
 
+        // The number shown for a seat is its place among the seats seen, 1 to n: at four or fewer the
+        // game's own seat numbers leave gaps (two players are 0 and 2, three are 0, 2 and 3), and
+        // "1, 3" reads as a missing seat. Above four, where the numbers run on, it is the seat + 1.
+        var numbers = new List<int>(_seen.Keys);
+        numbers.Sort();
+
         var lines = new List<Line>(order.Count);
         foreach (int seat in order)
         {
-            var line = new Line { Seat = seat, Name = _seen[seat], A = NoValue, B = NoValue, Mine = seat == mine };
+            int number = numbers.IndexOf(seat) + 1;
+            string name = _seen[seat] ?? LiarsBar8P.Words.F(SeatName, number);
+            var line = new Line { Seat = seat, Number = number, Name = name, A = NoValue, B = NoValue, Mine = seat == mine };
             if (bySeat.TryGetValue(seat, out var p))
             {
                 line.Here = true;
@@ -617,10 +626,11 @@ internal static class MatchBoard
         }
     }
 
-    private static string Plain(string name, int seat)
+    /// <summary>The name as the board can draw it, or null when nothing of it is left (the line says SEAT and its number then).</summary>
+    private static string Plain(string name)
     {
         string clean = ModReader.Plain(name, 24);
-        return string.IsNullOrWhiteSpace(clean) ? LiarsBar8P.Words.F(SeatName, seat + 1) : clean;
+        return string.IsNullOrWhiteSpace(clean) ? null : clean;
     }
 
     // ------------------------------------------------------------------ hands, from the host
@@ -891,7 +901,7 @@ internal static class MatchBoard
         var sb = new System.Text.StringBuilder($"{kind}, allowed={Allowed(m, out _) != Kind.None}, up={Up}, " +
                                                $"hint={(_hint != null && _hint.activeInHierarchy)} ({key}):");
         foreach (var line in Lines(m, kind))
-            sb.Append($" [seat {line.Seat}{(line.Mine ? " you" : "")}{(line.Turn ? " turn" : "")}{(line.Here ? "" : " unseen")} {line.A}|{line.B}]");
+            sb.Append($" [seat {line.Seat} shown {line.Number}{(line.Mine ? " you" : "")}{(line.Turn ? " turn" : "")}{(line.Here ? "" : " unseen")} {line.A}|{line.B}]");
 
         // The host alone holds every hand: what the board says against the server's deal and the
         // host's own count of what is left of it.
