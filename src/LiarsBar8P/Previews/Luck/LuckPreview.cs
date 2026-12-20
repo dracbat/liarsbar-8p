@@ -58,5 +58,5 @@ internal sealed class LuckPreview : IPreview
     /// (<see cref="LuckPrefsWatch"/>). It changes nothing the game does, and no player's copy has it.
     /// </summary>
     public (Type Patch, string Label)[] Patches =>
-        Dev.FromHarness ? new[] { (typeof(LuckPrefsWatch), "a test copy counts the game's own settings writes while it is open") } : null;
+        Dev.FromHarness ? new[] { (typeof(LuckPrefsWatch), "a test copy counts every settings write while it is open") } : null;
 }
