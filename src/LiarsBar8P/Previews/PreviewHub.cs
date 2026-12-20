@@ -953,7 +953,13 @@ internal static class PreviewHub
         string why = Why(null) ?? Busy();
         if (why != null) return why;
         if (!Openable(preview, out why)) return why;
-        if (!Patched(preview, out why)) return why;
+        if (!Patched(preview, out why))
+        {
+            // It is off for the session now, so its row goes from the list, as a row does when its
+            // window fails; left there, it would be a row that does nothing when it is picked.
+            if (_stage == Stage.List) AfterClose(back: true);
+            return why;
+        }
 
         if (_stage == Stage.Shut)
         {
