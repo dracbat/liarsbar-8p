@@ -8,7 +8,8 @@ namespace LiarsBar8P;
 /// longer than the window, which closes as soon as the player leaves while the game still has a
 /// scene change to make. While it is <see cref="Active"/>, a Steam join request is turned down
 /// (<see cref="JoinGuard"/>), because joining would start a connection and a scene change of the
-/// game's own in the middle of the walk's.
+/// game's own in the middle of the walk's; except once the walk has been left while its bar loads,
+/// when that bar is quieted whatever the connection and the join goes ahead.
 ///
 /// It never stays on by mistake: each step sets a deadline (a bar that never arrives, a menu that
 /// never comes back), and past it the hold is gone and the game is the game's again. Nothing here
@@ -69,8 +70,9 @@ internal static class BarWalkSession
     }
 
     /// <summary>
-    /// The walk closed while its bar was still loading. Joins wait at most <see cref="BackSeconds"/>
-    /// more; the bar is still sent back whenever it arrives (<see cref="Abandoned"/>).
+    /// The walk closed while its bar was still loading. The bar is still sent back whenever it arrives
+    /// (<see cref="Abandoned"/>), and a Steam join in the meantime goes ahead (<see cref="JoinGuard"/>);
+    /// the hold itself lasts at most <see cref="BackSeconds"/> more.
     /// </summary>
     internal static void Left(string why)
     {
@@ -114,8 +116,11 @@ internal static class BarWalkSession
     /// A Steam join request (an invite accepted, or JOIN GAME on a friend) while the walk holds the
     /// game: not joined, and the walk ends, so the player can accept it again from the main menu.
     /// Joining from inside the walk would start a connection and the lobby's scene change on top of
-    /// the walk's own way back. Any other time the game's own code runs as it ships. The mod's other
-    /// patches on it are postfixes that only note and log the request, and are left as they are.
+    /// the walk's own way back. Once the walk has been left while its bar loads (<see cref="Abandoned"/>)
+    /// the join goes ahead: the main menu is usable then, and that bar is quieted as it comes up
+    /// whatever the connection, as for the menu's own JOIN. Any other time the game's own code runs
+    /// as it ships. The mod's other patches on it are postfixes that only note and log the request,
+    /// and are left as they are.
     /// </summary>
     [HarmonyPatch(typeof(SteamLobby), nameof(SteamLobby.OnJoinRequest))]
     internal static class JoinGuard
@@ -132,12 +137,14 @@ internal static class BarWalkSession
             catch { return true; }
             if (!active) return true;
 
-            // The walk itself is over already: its bar, still on its way, is sent back as it arrives.
+            // The walk itself is over already, and its bar, still on its way, is quieted as it comes up
+            // whatever the connection (BarWalkRun): a join now takes the path the main menu's own JOIN
+            // takes meanwhile, so it goes ahead.
             if (left)
             {
                 Plugin.Log.LogInfo("[preview] barwalk: a Steam join request came in while the bar of a walk that was left is still loading - " +
-                                   "not joined; it can be accepted again once that bar has come and gone");
-                return false;
+                                   "let through: that bar is quieted as it comes up, whatever the connection");
+                return true;
             }
 
             Plugin.Log.LogInfo("[preview] barwalk: a Steam join request came in during the walk - not joined; the walk ends, " +
