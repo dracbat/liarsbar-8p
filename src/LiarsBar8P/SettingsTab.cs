@@ -289,8 +289,9 @@ internal static class SettingsTab
     /// <summary>
     /// Main menu: the screen's own scene is the main menu's, with no pause menu above it. Lobby or
     /// match: a pause menu above it (the lobby's ESC menu, or a match's pause menu), in neither the
-    /// Arena's nor a ranked scene, and neither the Arena nor ranked near (<see cref="GuardSays"/>, yes
-    /// when unsure: an Arena lobby is still the lobby's scene). The menu's own scene is asked, never the
+    /// Arena's nor a ranked scene, and neither the Arena nor ranked near nor a preview's own scene
+    /// (<see cref="GuardSays"/>, yes when unsure: an Arena lobby is still the lobby's scene, and the bar
+    /// walk's bar is a match's scene with no connection). The menu's own scene is asked, never the
     /// active one, which can still be the last scene during a load. A pause menu in a scene other than
     /// the lobby's is a match's, so an unknown scene gets the rows that need no restart.
     /// </summary>
@@ -316,7 +317,7 @@ internal static class SettingsTab
             return Place.None;
         }
         if (scene == Table.ArenaScene || RankedGuard.IsRankedScene(scene)) { why = $"the scene is {scene}"; return Place.None; }
-        string guard = GuardSays();
+        string guard = GuardSays(scene);
         if (guard != null) { why = guard; return Place.None; }
         return scene == LobbyScene ? Place.Lobby : Place.Match;
     }
@@ -1348,16 +1349,22 @@ internal static class SettingsTab
 
     /// <summary>
     /// The lobby's or a match's screen waking or opening where the tab must not be: the Arena (an Arena
-    /// lobby included), or ranked near. Yes when unsure.
+    /// lobby included), ranked near, or a scene a preview has loaded (the bar walk's bar: a match's
+    /// scene with no table and no connection, <see cref="PreviewHub.OwnsScene"/>). A screen waking as
+    /// its scene loads names that scene (<paramref name="scene"/>), since the active scene can still be
+    /// the main menu then. Yes when unsure.
     /// </summary>
-    private static string GuardSays()
+    private static string GuardSays(string scene = null)
     {
         if (_guard != null) return $"treated as {_guard} by the test driver";
-        bool arena, near;
+        bool arena, near, preview;
         try { arena = ArenaGuard.InArena; } catch { arena = true; }
         if (arena) return "the Arena";
         try { near = RankedGuard.Near; } catch { near = true; }
-        return near ? "ranked is near" : null;
+        if (near) return "ranked is near";
+        try { preview = PreviewHub.OwnsScene || (scene != null && PreviewHub.OwnsSceneNamed(scene)); }
+        catch { preview = true; }
+        return preview ? "a preview's own scene" : null;
     }
 
     /// <summary>Every word on the tab, again: at the build and after a language change.</summary>

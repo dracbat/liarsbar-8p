@@ -23,9 +23,8 @@ namespace LiarsBar8P;
 /// but the previews'. Mod Updates, in the GitHub build only, is on every page and is read when the
 /// game starts, as its help says, so it waits for the next start wherever it is changed.
 ///
-/// The previews' own setting (<c>[Previews] Show</c>) has a row too, but only in a build whose
-/// previews bind it: the row finds it in the settings file by its section and key, and a build
-/// without the previews has no such setting, so it gets no such row.
+/// The previews' own setting (<c>[Previews] Show</c>, <see cref="Plugin.ShowPreviews"/>) has a row
+/// too, on the main menu's page only, as the previews are on the main menu only.
 /// </summary>
 internal static class SettingsTabRows
 {
@@ -171,13 +170,13 @@ internal static class SettingsTabRows
     {
         new Row
         {
-            // The previews' own setting, only in a build that has them (PreviewsSetting): their entry on
-            // the main menu, and every preview with it. Off hides the entry at once; on again, it is
-            // back at once if the game started with it on, else from the next start. Main menu only,
-            // as the previews are. Its key here is ShowPreviews, the previews' own name for it: the
-            // file's key, Show, would say too little in a log line.
+            // The previews' own setting: their entry on the main menu, and every preview with it. Off
+            // hides the entry at once; on again, it is back at once if the previews were set up at this
+            // start, else from the next start. Main menu only, as the previews are. Its key here is
+            // ShowPreviews, the previews' own name for it: the file's key, Show, would say too little in
+            // a log line.
             Key = "ShowPreviews", Label = PreviewsLabel, Help = PreviewsHelp,
-            Kind = Kind.Toggle, Group = Group.JustForYou, Entry = PreviewsSetting,
+            Kind = Kind.Toggle, Group = Group.JustForYou, Entry = () => Plugin.ShowPreviews,
             InPause = false, Extras = PreviewsExtras, CanShow = new[] { new Line(PreviewsLater) },
         },
         new Row
@@ -250,36 +249,13 @@ internal static class SettingsTabRows
         return list;
     }
 
-    /// <summary>The previews' setting's place in the settings file, where the previews bind it.</summary>
-    private const string PreviewsSection = "Previews", PreviewsKey = "Show";
-
-    /// <summary>The previews' setting as this game started with it, from its first sighting (null until then).</summary>
-    private static bool? _previewsAtStart;
-
     /// <summary>
-    /// The previews' setting, found in the settings file by its section and key; null in a build
-    /// without the previews, and then the row is not built. Looked up rather than named, so this file
-    /// builds with or without them. Its first sighting is the main menu's first settings screen,
-    /// before the tab could have changed it, so the value kept then is the one the game started with.
-    /// </summary>
-    private static ConfigEntryBase PreviewsSetting()
-    {
-        try
-        {
-            var file = Plugin.MaxPlayers != null ? Plugin.MaxPlayers.ConfigFile : null;
-            if (file == null || !file.TryGetEntry(PreviewsSection, PreviewsKey, out ConfigEntry<bool> entry) || entry == null) return null;
-            _previewsAtStart ??= entry.Value;
-            return entry;
-        }
-        catch { return null; }   // a setting of another type: no row, rather than no tab
-    }
-
-    /// <summary>
-    /// On, when the game started with it off: the previews set themselves up at load only when it is
-    /// on, so their entry comes back only at the next start. Off needs no line: it goes at once.
+    /// On, when the previews were not set up at this start (<see cref="PreviewHub.Installed"/>): they set
+    /// themselves up at load only when their setting is on, so their entry comes back only at the next
+    /// start. Off needs no line: it goes at once.
     /// </summary>
     private static List<Line> PreviewsExtras(object value) =>
-        Lines(value is bool on && on && _previewsAtStart == false ? new Line(PreviewsLater) : default);
+        Lines(value is bool on && on && !PreviewHub.Installed ? new Line(PreviewsLater) : default);
 
     private static List<Line> MaxPlayersExtras(object value)
     {

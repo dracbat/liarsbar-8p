@@ -201,6 +201,26 @@ internal static class PreviewHub
     }
 
     /// <summary>
+    /// <see cref="OwnsScene"/> for a scene the caller names, read only. A screen that wakes while its
+    /// scene is loading asks with its own scene (the settings tab's guard): the active scene can still be
+    /// the main menu then, and <see cref="OwnsScene"/> says no on the main menu. Never with a connection.
+    /// </summary>
+    internal static bool OwnsSceneNamed(string scene)
+    {
+        if (NetworkClient.active || NetworkServer.active) return false;
+        if (string.IsNullOrEmpty(scene) || scene == MenuScene) return false;
+        if (_stage == Stage.Window && _window != null && OwnScene(_window.Preview, scene)) return true;
+        return _sceneOwner != null && Time.unscaledTime < _sceneBackUntil && OwnScene(_sceneOwner, scene);
+    }
+
+    /// <summary>
+    /// The previews were set up at this start (<see cref="Install"/>, from <c>Plugin.Load</c> with
+    /// their setting on). Turned on later, their entry comes only from the next start: the settings
+    /// tab's row says so.
+    /// </summary>
+    internal static bool Installed => _all != null;
+
+    /// <summary>
     /// How long a scene-loading preview's scene still counts as its after it closes, at most. The
     /// main menu it asked for is back long before this; the bar walk's own hold on Steam joins
     /// lasts as long (<see cref="BarWalkSession"/>).

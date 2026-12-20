@@ -373,11 +373,13 @@ developer solo-test hook.
   it, `SteamLobby` is the lobby and any other scene a match. The lobby and a match get every row but
   Max Players and Restart Now, so neither ever offers a restart; Mod Updates (GitHub build) is on
   those pages too and, as everywhere, is read at the next start. The previews' own setting,
-  `[Previews] Show`, has a row on the main menu's page only, and only in a build whose previews bind
-  it: the row finds it in the cfg by section and key, so this file builds without them. The previews
-  set themselves up at load only when it is on, so turned on after a start with it off, its help
-  says COMING SOON comes back at the next start. The Arena and ranked guards are asked when
-  their screen wakes and each time it opens; the game's own ESC menu keeps the lobby's keys and
+  `[Previews] Show` (`Plugin.ShowPreviews`), has a row on the main menu's page only. The previews
+  set themselves up at load only when it is on (`PreviewHub.Installed`), so turned on after a start
+  with it off, its help says COMING SOON comes back at the next start. The Arena, ranked and preview
+  guards are asked when their screen wakes and each time it opens: no tab in the Arena, with ranked
+  near, or in a scene a preview has loaded (the bar walk's bar, a match's scene with no connection:
+  `PreviewHub.OwnsScene`, and `OwnsSceneNamed` with the screen's own scene as it wakes, since the
+  active scene can still be the main menu then); the game's own ESC menu keeps the lobby's keys and
   clicks off the lobby underneath while it is open. The screen is only ever found from its own
   component: the tab never reads or calls the game's `ChangeSettings`, which in the lobby sits on
   the scene's root object `LobbySettings`, apart from the screen, and gained a field in that update,
@@ -589,7 +591,7 @@ developer solo-test hook.
   floors and walk areas of the mod's own, since the bars have few colliders of theirs. It goes back
   with `LoadScene("SteamTest")`, the game's own way back from a bar. While it holds a bar, and until
   the main menu is back after it, `PreviewHub.OwnsScene` keeps the mod's table, lobby and bot parts
-  out, and a Steam join request is turned down.
+  and the FULLY LOADED settings tab out, and a Steam join request is turned down.
 - **The slot machine preview shows the game's own paytable with its coin words written over.** The
   rules, sign, paytable, countdown and lever sounds are the game's; the cabinet, reels and symbols are
   the mod's. The payouts are worked out from the rules as multiples and every text on the paytable is
