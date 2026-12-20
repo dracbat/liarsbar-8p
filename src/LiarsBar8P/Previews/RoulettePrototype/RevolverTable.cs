@@ -531,15 +531,15 @@ internal sealed class RevolverTable
             Highlight();
         }
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space) ||
-            Input.GetKeyDown(KeyCode.JoystickButton0))
+            PreviewPad.Down(KeyCode.JoystickButton0))
         {
             Play(_row, "the list");
             return;
         }
 
         // The character.
-        if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton4)) Pick(_current - 1, "its key");
-        else if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton5)) Pick(_current + 1, "its key");
+        if (Input.GetKeyDown(KeyCode.Q) || PreviewPad.Down(KeyCode.JoystickButton4)) Pick(_current - 1, "its key");
+        else if (Input.GetKeyDown(KeyCode.E) || PreviewPad.Down(KeyCode.JoystickButton5)) Pick(_current + 1, "its key");
 
         // Turning it, and bringing it nearer.
         float turn = 0f;
@@ -578,7 +578,7 @@ internal sealed class RevolverTable
         return degrees < 0f ? degrees + 360f : degrees;
     }
 
-    /// <summary>Up (-1) or down (1) this frame: the arrows, W and S, or the stick and the pad's arrows through the game's Vertical axis, on its edge only.</summary>
+    /// <summary>Up (-1) or down (1) this frame: the arrows, W and S, or a pad's stick (the game's Vertical axis) or its arrows, on their edge only.</summary>
     private int Steer()
     {
         float axis = 0f;
@@ -588,6 +588,7 @@ internal sealed class RevolverTable
             catch { _noVertical = true; }
         }
         int dir = axis > 0.5f ? -1 : axis < -0.5f ? 1 : 0;
+        if (dir == 0) dir = -PreviewPad.ArrowsY();   // the Vertical axis has the keys and the stick, not the pad's arrows
         bool edge = dir != _axisWas;
         _axisWas = dir;
 

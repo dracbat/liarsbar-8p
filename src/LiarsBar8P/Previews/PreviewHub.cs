@@ -858,7 +858,7 @@ internal static class PreviewHub
         int move = Steer();
         if (frame <= _quietFrame) return;   // the key that opened the list, or closed a preview, belongs to that frame
 
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.JoystickButton1))
+        if (Input.GetKeyDown(KeyCode.Escape) || PreviewPad.Down(KeyCode.JoystickButton1))
         {
             Shut("closed by the player");
             return;
@@ -869,15 +869,16 @@ internal static class PreviewHub
             Highlight();
         }
         if ((Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space) ||
-             Input.GetKeyDown(KeyCode.JoystickButton0)) && _row >= 0 && _row < _rows.Count)
+             PreviewPad.Down(KeyCode.JoystickButton0)) && _row >= 0 && _row < _rows.Count)
             OpenFromList(_rows[_row].Preview.Id);
     }
 
-    /// <summary>Up (-1) or down (1) this frame: the arrows, W and S, or the stick and the arrows through the game's Vertical axis, on its edge only.</summary>
+    /// <summary>Up (-1) or down (1) this frame: the arrows, W and S, or a pad's stick (the game's Vertical axis) or its arrows, on their edge only.</summary>
     private static int Steer()
     {
         float axis = Axis();
         int dir = axis > 0.5f ? -1 : axis < -0.5f ? 1 : 0;
+        if (dir == 0) dir = -PreviewPad.ArrowsY();   // the Vertical axis has the keys and the stick, not the pad's arrows
         bool edge = dir != _axisWas;
         _axisWas = dir;
 

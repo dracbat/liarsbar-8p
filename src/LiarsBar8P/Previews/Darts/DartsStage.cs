@@ -553,7 +553,7 @@ internal sealed partial class DartsStage
         }
 
         // Their key line names E (a pad's X) to leave the line: here that leaves the window, as ESC does.
-        if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton2))
+        if (Input.GetKeyDown(KeyCode.E) || PreviewPad.Down(KeyCode.JoystickButton2))
         {
             Plugin.Log.LogInfo("[preview] darts: the player left the line (their own leave key)");
             _window.Leave();
