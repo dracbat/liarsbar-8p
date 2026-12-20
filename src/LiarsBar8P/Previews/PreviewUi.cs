@@ -21,7 +21,12 @@ internal static class PreviewUi
     internal static readonly Color Faint = new(0.95f, 0.92f, 0.82f, 0.62f);
     internal static readonly Color Strip = new(0.03f, 0.025f, 0.02f, 0.9f);
     internal static readonly Color Rule = new(0.98f, 0.82f, 0.33f, 0.85f);
-    internal static readonly Color Shade = new(0.012f, 0.01f, 0.008f, 0.96f);
+
+    // The window's backing is solid. The game blends in linear colour, so the 4% a 0.96 left let
+    // the menu's white words read through at about a fifth of their brightness, across a preview's
+    // own lines: the radio's song under the slot machine's countdown, the menu's buttons through
+    // the game's own see-through paytable.
+    internal static readonly Color Shade = new(0.012f, 0.01f, 0.008f, 1f);
 
     /// <summary>
     /// A full-screen layer on the mod's canvas, sorted at <paramref name="order"/>, taking clicks
