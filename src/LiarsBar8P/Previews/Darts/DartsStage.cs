@@ -553,7 +553,7 @@ internal sealed partial class DartsStage
         }
 
         // Their key line names E (a pad's X) to leave the line: here that leaves the window, as ESC does.
-        if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton2))
+        if (Input.GetKeyDown(KeyCode.E) || PreviewPad.Down(KeyCode.JoystickButton2))
         {
             Plugin.Log.LogInfo("[preview] darts: the player left the line (their own leave key)");
             _window.Leave();
@@ -730,6 +730,7 @@ internal sealed partial class DartsStage
             store.Set("rounds", _rounds);
             store.Set("darts", store.GetInt("darts") + _roundDarts);
             if (record) store.Set("best", _best);
+            store.Save();   // now, as the other previews keep a record: a game quit with the darts open never saves them
             Plugin.Log.LogInfo($"[preview] darts: round {_round}: {_roundPoints} point(s) with {_roundDarts} dart(s)" +
                                $"{(record ? " - the best round on this PC" : $"; best {_best}")} ({why})");
         }
@@ -812,6 +813,34 @@ internal sealed partial class DartsStage
     // ------------------------------------------------------------------ closing
 
     /// <summary>
+    /// Their own plain screen, when it was the one, made its pictures in code (a ring for the
+    /// crosshair, a white for the meter), and their darts' OnDestroy takes the screen's objects but
+    /// not those, so each open would have left them behind: they are listed to go with the preview's
+    /// own. Only pictures their code made then: a sprite with no name that is not the preview's.
+    /// Never throws.
+    /// </summary>
+    private void KeepPlainScreen()
+    {
+        try
+        {
+            var root = _darts != null ? _darts.uiRoot : null;
+            if (root == null) return;
+            var known = new HashSet<IntPtr>();
+            foreach (var thing in _made)
+                if (thing != null) known.Add(thing.Pointer);
+            foreach (var image in root.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+            {
+                var sprite = image != null ? image.sprite : null;
+                if (sprite == null || !string.IsNullOrEmpty(sprite.name) || !known.Add(sprite.Pointer)) continue;
+                var texture = sprite.texture;
+                if (texture != null && !known.Add(texture.Pointer)) { _made.Add(sprite); continue; }
+                DartsArt.Keep(sprite, _made);
+            }
+        }
+        catch (Exception e) { Plugin.Log.LogInfo($"[preview] darts: their plain screen's pictures could not all be listed to go: {e.Message}"); }
+    }
+
+    /// <summary>
     /// Everything undone: nobody seated, the town's camera and darts statics clear, the preview's own
     /// pictures and shapes freed. The window destroys the root right after this
     /// (<see cref="PreviewWindow.Own"/>), and with it their darts (their own clean-up runs: the
@@ -839,6 +868,7 @@ internal sealed partial class DartsStage
         }
         catch (Exception e) { Plugin.Log.LogWarning($"[preview] darts: the town's darts state did not clear: {e.Message}"); }
 
+        if (_screen == null) KeepPlainScreen();
         int freed = DartsArt.Destroy(_made);
         Plugin.Log.LogInfo($"[preview] darts: closed after {open:0} s; {_thrownAll} dart(s) thrown, {_bulls} in the bull; best round {_best}; " +
                            $"{freed} picture(s) and shape(s) of the preview's freed");

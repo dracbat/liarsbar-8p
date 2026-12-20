@@ -124,7 +124,7 @@ internal static class MatchBoard
     /// <summary>The language the hint's word was last written in, as <see cref="LiarsBar8P.Words.Generation"/> counts them.</summary>
     private static int _hintWords = -1;
 
-    /// <summary>The seats ever seen this match, so a player who leaves stays on the board.</summary>
+    /// <summary>The seats ever seen this match, so a player who leaves stays on the board, each with its name (null when it has none to show).</summary>
     private static readonly Dictionary<int, string> _seen = new();
 
     /// <summary>Developer test switch: behave as if the key were held.</summary>
@@ -478,7 +478,8 @@ internal static class MatchBoard
 
     private struct Line
     {
-        internal int Seat;
+        /// <summary>The game's seat number, and the number the board shows for it (<see cref="Lines"/>).</summary>
+        internal int Seat, Number;
         internal string Name, A, B;
         internal bool Here, Out, Turn, Mine;
     }
@@ -518,7 +519,7 @@ internal static class MatchBoard
             if (!used) continue;
 
             var line = lines[i];
-            row.Seat.text = (line.Seat + 1).ToString();
+            row.Seat.text = line.Number.ToString();
             row.Name.text = line.Name;
             row.A.text = line.A;
             row.B.text = line.B;
@@ -535,33 +536,20 @@ internal static class MatchBoard
     /// <summary>One line per seat, in seat order from your own, everyone this match has seen.</summary>
     private static List<Line> Lines(Manager m, Kind kind)
     {
-        var bySeat = new Dictionary<int, PlayerStats>();
-        foreach (var p in Seated())
-        {
-            if (p == null) continue;
-            bySeat[p.Slot] = p;
-            _seen[p.Slot] = Plain(p.PlayerName, p.Slot);
-        }
-
-        // Seats with nobody this copy can see sitting in them, named from the lobby: a bot on a client.
-        try
-        {
-            var nm = NetworkManager.singleton != null ? NetworkManager.singleton.TryCast<CustomNetworkManager>() : null;
-            if (nm != null && nm.GamePlayers != null)
-                foreach (var g in nm.GamePlayers)
-                    if (g != null && g.InGameSlot >= 0 && g.InGameSlot < 64 && !bySeat.ContainsKey(g.InGameSlot))
-                        _seen[g.InGameSlot] = Plain(g.PlayerName, g.InGameSlot);
-        }
-        catch { }
+        var bySeat = Note();
 
         var order = new List<int>(_seen.Keys);
         int mine = MySeat();
         order.Sort((a, b) => ((a - mine + 64) % 64).CompareTo((b - mine + 64) % 64));
 
+        // Each seat's number is its place among the match's seats, as everywhere else (SeatNumber):
+        // with the seats in view just noted, the board's list is that whole set.
         var lines = new List<Line>(order.Count);
         foreach (int seat in order)
         {
-            var line = new Line { Seat = seat, Name = _seen[seat], A = NoValue, B = NoValue, Mine = seat == mine };
+            int number = Place(seat, _seen.Keys);
+            string name = _seen[seat] ?? LiarsBar8P.Words.F(SeatName, number);
+            var line = new Line { Seat = seat, Number = number, Name = name, A = NoValue, B = NoValue, Mine = seat == mine };
             if (bySeat.TryGetValue(seat, out var p))
             {
                 line.Here = true;
@@ -576,6 +564,78 @@ internal static class MatchBoard
             lines.Add(line);
         }
         return lines;
+    }
+
+    /// <summary>
+    /// The seats this copy can see now, each with the name it can show: every player seated in the
+    /// scene (with that player), then every seat in the lobby's list with nobody this copy can see
+    /// sitting in it (a bot, on a client; no player).
+    /// </summary>
+    private static List<(int Seat, string Name, PlayerStats Player)> InView()
+    {
+        var found = new List<(int, string, PlayerStats)>();
+        var seated = new HashSet<int>();
+        foreach (var p in Seated())
+        {
+            if (p == null) continue;
+            seated.Add(p.Slot);
+            found.Add((p.Slot, Plain(p.PlayerName), p));
+        }
+
+        try
+        {
+            var nm = NetworkManager.singleton != null ? NetworkManager.singleton.TryCast<CustomNetworkManager>() : null;
+            if (nm != null && nm.GamePlayers != null)
+                foreach (var g in nm.GamePlayers)
+                    if (g != null && g.InGameSlot >= 0 && g.InGameSlot < 64 && !seated.Contains(g.InGameSlot))
+                        found.Add((g.InGameSlot, Plain(g.PlayerName), null));
+        }
+        catch { }
+        return found;
+    }
+
+    /// <summary>The seats in view added to the match's (<see cref="_seen"/>), with their names. The seated ones, by seat.</summary>
+    private static Dictionary<int, PlayerStats> Note()
+    {
+        var bySeat = new Dictionary<int, PlayerStats>();
+        foreach (var (seat, name, player) in InView())
+        {
+            _seen[seat] = name;
+            if (player != null) bySeat[seat] = player;
+        }
+        return bySeat;
+    }
+
+    /// <summary>
+    /// The number a player is shown for a seat, everywhere the mod names one: the board's rows and its
+    /// nameless lines, and a nameless player's SEAT in the awards, the turn line and the aim line. It is
+    /// the seat's place among the seats this match has, 1 to n (<see cref="Place"/>): those the board
+    /// has seen (a player who left keeps theirs) and those seated or in the lobby's list now, which is
+    /// the board's own list as it draws. At four or fewer the game's own seat numbers leave gaps (two
+    /// players are 0 and 2, three are 0, 2 and 3), and "SEAT 3" at a table of two reads as a missing
+    /// seat. At four, and above four where the numbers run on, it is the seat + 1. With no match, or
+    /// one the board has not met yet (a frame at most), the seat + 1 too. Changes nothing.
+    /// </summary>
+    internal static int SeatNumber(int seat)
+    {
+        try
+        {
+            var m = Manager.Instance;
+            if (m == null || !ReferenceEquals(_for, m)) return seat + 1;
+            var seats = new HashSet<int>(_seen.Keys);
+            foreach (var (s, _, _) in InView()) seats.Add(s);
+            return Place(seat, seats);
+        }
+        catch { return seat + 1; }
+    }
+
+    /// <summary>A seat's place among <paramref name="seats"/>, 1 to n: one more than the seats below it.</summary>
+    private static int Place(int seat, IEnumerable<int> seats)
+    {
+        int below = 0;
+        foreach (int s in seats)
+            if (s < seat) below++;
+        return below + 1;
     }
 
     private static readonly HashSet<int> _wasHere = new();
@@ -617,10 +677,11 @@ internal static class MatchBoard
         }
     }
 
-    private static string Plain(string name, int seat)
+    /// <summary>The name as the board can draw it, or null when nothing of it is left (the line says SEAT and its number then).</summary>
+    private static string Plain(string name)
     {
         string clean = ModReader.Plain(name, 24);
-        return string.IsNullOrWhiteSpace(clean) ? LiarsBar8P.Words.F(SeatName, seat + 1) : clean;
+        return string.IsNullOrWhiteSpace(clean) ? null : clean;
     }
 
     // ------------------------------------------------------------------ hands, from the host
@@ -891,7 +952,7 @@ internal static class MatchBoard
         var sb = new System.Text.StringBuilder($"{kind}, allowed={Allowed(m, out _) != Kind.None}, up={Up}, " +
                                                $"hint={(_hint != null && _hint.activeInHierarchy)} ({key}):");
         foreach (var line in Lines(m, kind))
-            sb.Append($" [seat {line.Seat}{(line.Mine ? " you" : "")}{(line.Turn ? " turn" : "")}{(line.Here ? "" : " unseen")} {line.A}|{line.B}]");
+            sb.Append($" [seat {line.Seat} shown {line.Number}{(line.Mine ? " you" : "")}{(line.Turn ? " turn" : "")}{(line.Here ? "" : " unseen")} {line.A}|{line.B}]");
 
         // The host alone holds every hand: what the board says against the server's deal and the
         // host's own count of what is left of it.

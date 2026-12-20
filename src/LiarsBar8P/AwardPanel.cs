@@ -222,7 +222,10 @@ internal static class AwardPanel
         return LiarsBar8P.Words.N(one, many, value);
     }
 
-    /// <summary>A seat's name as this copy knows it, plain, or the seat number when it knows none.</summary>
+    /// <summary>
+    /// A seat's name as this copy knows it, plain, or SEAT and the number the Tab board shows for that
+    /// seat when it knows none (<see cref="MatchBoard.SeatNumber"/>).
+    /// </summary>
     internal static string NameOf(int seat)
     {
         try
@@ -237,7 +240,7 @@ internal static class AwardPanel
                     if (g != null && g.InGameSlot == seat && !string.IsNullOrEmpty(g.PlayerName)) return ModReader.Plain(g.PlayerName, 24);
         }
         catch { }
-        return LiarsBar8P.Words.F(SeatName, seat + 1);
+        return LiarsBar8P.Words.F(SeatName, MatchBoard.SeatNumber(seat));
     }
 
     // ------------------------------------------------------------------ parts

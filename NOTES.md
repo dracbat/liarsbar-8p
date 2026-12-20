@@ -61,15 +61,14 @@ no ranked block.
 The developers are Turkish, so expect Turkish identifiers (`MasaCards` = table cards, `Sansur` =
 censor, `Sayilar` = numbers). (An older line here said the game's internal codename was "Velvet";
 nothing supports that. Velvet is the developers' unreleased Velvet Room: the main menu's VELVET
-ROOM button opens their "coming soon" panel, the game's patch notes announce it as coming soon, and
-as of build 27511429 its scenes are not in the build.)
+ROOM button opens their "coming soon" panel, and the game's patch notes announce it as coming soon.)
 
 **Update day:** run `tools/isil_out/updateday/preflight.ps1` (git-ignored) before anything else.
 It checks names only. Build 27511429 showed why that is not enough: it compiled
 `CustomNetworkManager.LobbyMaxPlayers` into the lobby's code (`LobbyCap`), which no name check
 can see. So also compare which methods still call what the mod patches, and read the changed
 bodies of every method the mod patches or reads. Look for new scenes in the build and for the
-Velvet Room button (`btn_sins`, which the main-menu switch is copied from) being changed.
+VELVET ROOM button, which the main-menu switch is copied from, being changed.
 The settings tab checks the game's settings classes' shape at load (its bullet below has the
 lists to compare). The previews stay off on any build missing from `PreviewHub.Verified` until
 they are checked again, and the preflight does not cover them: each preview finds the developers'
@@ -553,27 +552,38 @@ developer solo-test hook.
   when the lobby is that small, on the host just before `StartGame` seats anybody, and from the seat
   ring on every machine - and `RosterFix` leaves a gap in the game's own numbers alone. Anything that
   looks a seat up by number asks `BaseTable.SeatOf`, never `Slots[number]`: at the game's table the
-  two differ. The driver's `aimmap` prints, on each copy, where every seat sits and, for every aim
-  the keys reach, who the shot would go to beside who the pose looks at; a developer copy prints it
-  once per Chaos match as well (`[aimmap] ... -> PASS`).
+  two differ. Anything that shows a player a seat's number shows `MatchBoard.SeatNumber`, the seat's
+  place among the match's seats (1 and 2 at two players, not 1 and 3), never the number + 1; at four
+  and above the two agree. The driver's `aimmap` prints, on each copy, where every seat sits and, for
+  every aim the keys reach, who the shot would go to beside who the pose looks at; a developer copy
+  prints it once per Chaos match as well (`[aimmap] ... -> PASS`).
   An aim phase opens on the game's own pick (ahead if somebody sits there, else right, else left, or
   the forced target), and the view only turns there once the revolver is drawn, about two seconds in:
   `aimmap watch` measures the screen once the view has settled (`held X.Xs`), never at one second.
-- **A window of the mod's over the main menu holds the menu's input four ways, and never clears its
+- **A window of the mod's over the main menu holds the menu's input five ways, and never clears its
   selection.** The previews' windows (`Previews/`, `PreviewInput`) turn the event system's
   navigation off (Enter, Space or a pad's A would press the selected menu button underneath), switch
-  off the menu canvas's `UIInputManager` (its own Submit, Navigate and Cancel actions on the same keys)
-  and the menu's `GamepadManager` (it reads the pad itself: the triggers skip the radio's song, the
-  shoulders change the wardrobe's skin, which saves the game's PlayerPrefs), and make the mod's update
-  window and changelog wait, since a yes there restarts the game. Disabling the event system instead,
-  as the update window does, leaves `EventSystem.current` empty, and `UIInputManager.Update` reads it
-  unchecked (read in the code, not yet seen in a log); clearing the
+  off the menu canvas's `UIInputManager` (its own Submit, Navigate and Cancel actions on the same keys),
+  the menu's `GamepadManager` (it reads the pad itself: the triggers skip the radio's song, the
+  shoulders change the wardrobe's skin, which saves the game's PlayerPrefs) and the main menu's own
+  `ChangeSettings` (its only frame resets every setting of the game on F7 while the main menu is up),
+  and make the mod's update window and changelog wait, since a yes there restarts the game.
+  Disabling the event system instead, as the update window does, leaves `EventSystem.current` empty,
+  and `UIInputManager.Update` reads it unchecked (read in the code, not yet seen in a log); clearing the
   selection starts a fight with the canvas's `UIAlwaysSelect`, which selects the last selection again
   on every frame it is empty, and `UIInputManager`'s callbacks read the selection unchecked. The mod's
   own buttons there take no part in navigation, so a click on one never takes the menu's selection
   (a click anywhere empties it for a frame, as on the menu itself, and `UIAlwaysSelect` puts it back),
   and everything held comes back the frame after the window closes, so the key that closed it reaches
   nothing.
+- **A pad's buttons in the previews are read by their place on the pad, not their number.** The
+  developers' code inside the previews and the game's menu read the pad through the Input System by
+  place (the bottom button, the right one); Unity's older input numbers buttons as an Xbox pad does,
+  and on a pad numbered otherwise (a PlayStation pad without Steam's Xbox emulation numbers Cross 1)
+  the bottom button was the developers' pour and throw and the window's B at once. `PreviewPad` takes
+  a button by its Xbox number and reads that place on any pad the Input System knows, and the number
+  only when there is none. The game's Vertical axis has the left stick but not the pad's arrows,
+  which are an axis of their own, so the previews' lists read the arrows there too.
 - **A class of the developers' unreleased code is asked for by name before its interop type is
   touched.** The first touch of most interop types, their class pointer store included, looks the
   class up and has the game set it up at once, unchecked, its own static set-up included. So a class
@@ -602,7 +612,16 @@ developer solo-test hook.
   floors and walk areas of the mod's own, since the bars have few colliders of theirs. It goes back
   with `LoadScene("SteamTest")`, the game's own way back from a bar. While it holds a bar, and until
   the main menu is back after it, `PreviewHub.OwnsScene` keeps the mod's table, lobby and bot parts
-  and the FULLY LOADED settings tab out, and a Steam join request is turned down.
+  and the FULLY LOADED settings tab out, and a Steam join request is turned down. A walk left while
+  its bar loads leaves the main menu usable, so the game can start a connection of its own before
+  that bar arrives (JOIN, Quick Join, HOST, or a Steam invite, which is let through then): scenes
+  come up in the order they were asked for, so the first one after is the walk's bar, and it is
+  quieted whatever the connection; any other scene first means it is not coming, and no later bar is
+  ever taken for the walk's. The connection's own scene comes next; should the connection end first
+  (a join refused, a host gone), nothing of the game's would take the player out of a quieted bar,
+  so the walk watches that bar for a minute and, once no connection runs and no scene is on its way,
+  takes them back to the main menu itself. It never acts in any other scene or while a connection
+  runs.
 - **The slot machine preview shows the game's own paytable with its coin words written over.** The
   rules, sign, paytable, countdown and lever sounds are the game's; the cabinet, reels and symbols are
   the mod's. The payouts are worked out from the rules as multiples and every text on the paytable is

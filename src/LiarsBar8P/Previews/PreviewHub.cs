@@ -122,6 +122,7 @@ internal static class PreviewHub
     private static List<IPreview> _all;
     private static readonly Dictionary<string, string> _off = new(StringComparer.Ordinal);
     private static readonly HashSet<string> _patched = new(StringComparer.Ordinal);
+    private static readonly HashSet<IPreview> _lookAfterOff = new();
     private static bool _prefsOn, _prefsTried;
     private static string _saidOpenable;
 
@@ -291,15 +292,27 @@ internal static class PreviewHub
             else WindowFrame(frame);
         }
 
+        // What a preview still looks after once its window has gone (the bar walk: a bar of its own
+        // left to a connection of the game's), open or not.
+        foreach (var preview in _all) LookAfter(preview);
+
+        // While the switch asks whether to turn the mod off for Liar's Roulette, its question stands
+        // where the entry is: the entry goes at the first frame here with the question up (the click
+        // that asks it may come later in that frame: then the next), not at the entry's next tick.
+        try { if (FullyLoadedSwitch.Offering && _entry != null && _entry.activeSelf) _entry.SetActive(false); }
+        catch (Exception e) { EntryFailed(e); }
+
         float now = Time.unscaledTime;
         if (now < _nextEntry) return;
         _nextEntry = now + 0.25f;
         try { EntryTick(now); }
-        catch (Exception e)
-        {
-            if (!_saidEntryError) Plugin.Log.LogWarning($"[preview] the entry on the main menu failed: {Inner(e)}");
-            _saidEntryError = true;
-        }
+        catch (Exception e) { EntryFailed(e); }
+    }
+
+    private static void EntryFailed(Exception e)
+    {
+        if (!_saidEntryError) Plugin.Log.LogWarning($"[preview] the entry on the main menu failed: {Inner(e)}");
+        _saidEntryError = true;
     }
 
     /// <summary>From <see cref="ModTicker"/>'s LateUpdate, every frame, outside the Arena: the open preview's Late, then the window's.</summary>
@@ -471,6 +484,22 @@ internal static class PreviewHub
         return can;
     }
 
+    /// <summary>
+    /// A preview's <see cref="IPreview.LookAfter"/>, every frame, in a try of its own. Asked of a
+    /// preview that is off for the session too: what it looks after (a scene of its own) may still be
+    /// up. One that throws is off for the session and not asked again.
+    /// </summary>
+    private static void LookAfter(IPreview preview)
+    {
+        if (_lookAfterOff.Contains(preview)) return;
+        try { preview.LookAfter(); }
+        catch (Exception e)
+        {
+            _lookAfterOff.Add(preview);
+            Fail(preview, $"its look-after threw {Inner(e)}");
+        }
+    }
+
     /// <summary>Off for the rest of this session, said once.</summary>
     private static void Fail(IPreview preview, string why)
     {
@@ -520,7 +549,10 @@ internal static class PreviewHub
             _anyOpenable = Plugin.ShowPreviews.Value && BuildChecked(out _) && OpenableNow().Count > 0;
         }
 
-        if (!_anyOpenable || !ModCanvas.Ready)
+        // While the switch asks whether to turn the mod off for Liar's Roulette, its question stands
+        // where the entry is, and the entry could not open then anyway (Busy): hidden from the hub's
+        // first frame with the question up (Frame), and back at the tick after it has gone.
+        if (!_anyOpenable || !ModCanvas.Ready || FullyLoadedSwitch.Offering)
         {
             if (_entry != null && _entry.activeSelf) _entry.SetActive(false);
             return;
@@ -858,7 +890,7 @@ internal static class PreviewHub
         int move = Steer();
         if (frame <= _quietFrame) return;   // the key that opened the list, or closed a preview, belongs to that frame
 
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.JoystickButton1))
+        if (Input.GetKeyDown(KeyCode.Escape) || PreviewPad.Down(KeyCode.JoystickButton1))
         {
             Shut("closed by the player");
             return;
@@ -869,15 +901,16 @@ internal static class PreviewHub
             Highlight();
         }
         if ((Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space) ||
-             Input.GetKeyDown(KeyCode.JoystickButton0)) && _row >= 0 && _row < _rows.Count)
+             PreviewPad.Down(KeyCode.JoystickButton0)) && _row >= 0 && _row < _rows.Count)
             OpenFromList(_rows[_row].Preview.Id);
     }
 
-    /// <summary>Up (-1) or down (1) this frame: the arrows, W and S, or the stick and the arrows through the game's Vertical axis, on its edge only.</summary>
+    /// <summary>Up (-1) or down (1) this frame: the arrows, W and S, or a pad's stick (the game's Vertical axis) or its arrows, on their edge only.</summary>
     private static int Steer()
     {
         float axis = Axis();
         int dir = axis > 0.5f ? -1 : axis < -0.5f ? 1 : 0;
+        if (dir == 0) dir = -PreviewPad.ArrowsY();   // the Vertical axis has the keys and the stick, not the pad's arrows
         bool edge = dir != _axisWas;
         _axisWas = dir;
 
@@ -1101,7 +1134,7 @@ internal static class PreviewHub
     {
         if (key == null) return null;
         var preview = _stage == Stage.Window && _window != null ? _window.Preview
-                    : _lastClosed != null && Time.unscaledTime < _prefsUntil ? _lastClosed
+                    : _lastClosed != null && Time.unscaledTime < _prefsUntil && !MenuBackAfter(_lastClosed) ? _lastClosed
                     : null;
         if (preview == null) return null;
 
@@ -1112,6 +1145,20 @@ internal static class PreviewHub
         foreach (string start in prefixes)
             if (start != null && key.StartsWith(start, StringComparison.Ordinal)) return preview;
         return null;
+    }
+
+    /// <summary>
+    /// A closed preview with scenes of its own, and the main menu up: the second's hold after it closed
+    /// is over. It is there for the preview's own objects as they go, and the main menu loaded again
+    /// after a bar saves the game's settings as it starts (its settings script, the DLSS setting a
+    /// moment later), which belong in the game's PlayerPrefs.
+    /// </summary>
+    private static bool MenuBackAfter(IPreview closed)
+    {
+        string[] scenes;
+        try { scenes = closed.Scenes; }
+        catch { return false; }
+        return scenes is { Length: > 0 } && SceneManager.GetActiveScene().name == MenuScene;
     }
 
     // ------------------------------------------------------------------ small things

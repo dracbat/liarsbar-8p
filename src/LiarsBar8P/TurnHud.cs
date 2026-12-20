@@ -125,14 +125,15 @@ internal sealed class TurnHud : MonoBehaviour
             if (up == null)
             {
                 // A seat this machine has no player object for, such as one whose body has not
-                // arrived yet. Name the seat rather than show nothing.
+                // arrived yet. Name the seat rather than show nothing, by the number the Tab board
+                // shows for it (its place among the match's seats, not the game's own number).
                 _isYou = false;
-                _line = slot >= 0 ? Words.F(SeatTurn, slot + 1) : null;
+                _line = slot >= 0 ? Words.F(SeatTurn, MatchBoard.SeatNumber(slot)) : null;
                 return;
             }
 
             string name = up.PlayerName;
-            if (string.IsNullOrEmpty(name)) name = Words.F(SeatWord, up.Slot + 1);
+            if (string.IsNullOrEmpty(name)) name = Words.F(SeatWord, MatchBoard.SeatNumber(up.Slot));
 
             _isYou = IsLocal(up);
             _line = _isYou ? Words.T(YourTurn) : Words.F(NameTurn, name);

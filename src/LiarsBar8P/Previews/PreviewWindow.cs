@@ -265,10 +265,10 @@ internal sealed class PreviewWindow
     /// <summary>The window's parts are all still there: a scene change or the mod's canvas failing takes them.</summary>
     internal bool Whole => !_gone && _back != null && _chrome != null && Content != null;
 
-    /// <summary>ESC, or the pad's leave button, this frame.</summary>
+    /// <summary>ESC, or the pad's leave button (by its place on the pad: <see cref="PreviewPad"/>), this frame.</summary>
     internal bool LeaveKey() =>
         Input.GetKeyDown(KeyCode.Escape) ||
-        Input.GetKeyDown(_padLeave == PadKey.Start ? KeyCode.JoystickButton7 : KeyCode.JoystickButton1);
+        PreviewPad.Down(_padLeave == PadKey.Start ? KeyCode.JoystickButton7 : KeyCode.JoystickButton1);
 
     /// <summary>From the hub every frame, after the preview's own Late: the pointer, the words, the pictures' fit.</summary>
     internal void Late()

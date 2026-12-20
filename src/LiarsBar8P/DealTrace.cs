@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 
 namespace LiarsBar8P;
@@ -61,16 +62,24 @@ internal static class DealTrace
     /// The match is decided. Since the game's 19 Dec 2026 update (build 27511429) both round resets
     /// return at once on the host once it is, and deal nothing (before, they dealt a round nobody saw,
     /// behind the end screen). A postfix runs all the same, so the ones that would take that for a
-    /// deal ask this first.
+    /// deal ask this first. No when it cannot tell, as before that update.
     /// </summary>
     internal static bool MatchDecided()
     {
-        try
-        {
-            var m = Manager.Instance;
-            return m != null && (m.GameEnd || m.endgamechecked);
-        }
+        try { return Decided(); }
         catch { return false; }
+    }
+
+    /// <summary>
+    /// In a method of its own: a game update that renames either field fails the method that names
+    /// it as it is compiled, at its call, so only the try around the call can catch it. Inside
+    /// <see cref="MatchDecided"/> itself it would have thrown out of every Liar's Deck round reset.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool Decided()
+    {
+        var m = Manager.Instance;
+        return m != null && (m.GameEnd || m.endgamechecked);
     }
 
     [HarmonyPostfix]

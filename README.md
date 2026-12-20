@@ -577,6 +577,11 @@ and one Steam account cannot join its own lobby.
   door and the way back to it, a block refusing a real player at the door, hidden hands over a real
   network and a real host migration are still to come.
 - **A Windows player and a Linux player at the same table** has not happened.
+- **The previews have been tried only by the mod's own testing.** That testing runs copies of the
+  game hidden, where no real keyboard, mouse, controller or MIDI keyboard reaches them, so the
+  previews were worked through the test tools' own commands. Their keys, clicks and controller
+  buttons pressed by a person, a MIDI keyboard on THE PIANO and a Steam invite accepted during WALK
+  THE BARS are still to come.
 - **The translations are machine made**, and no native speaker has read them yet.
 
 If you play a game with it, a bug report is genuinely useful, whether it went well or badly.

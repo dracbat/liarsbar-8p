@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 namespace LiarsBar8P;
 
@@ -9,7 +10,7 @@ namespace LiarsBar8P;
 /// The main menu, deaf underneath while the previews' list or a preview is up, and itself again the
 /// moment they go (<see cref="PreviewHub"/>).
 ///
-/// The menu hears the keyboard and a pad four ways, and each is held its own way:
+/// The menu hears the keyboard and a pad five ways, and each is held its own way:
 ///
 ///   1. The event system's navigation: Enter, Space and a pad's A press the selected button (ENTER
 ///      THE BAR, say), the arrows and the stick move the selection. Its sendNavigationEvents goes
@@ -22,6 +23,10 @@ namespace LiarsBar8P;
 ///      skin (which saves the game's PlayerPrefs). Switched off, it reads nothing.
 ///   4. The mod's own update window and changelog, which answer Enter, Y and A: they wait
 ///      (<see cref="PreviewHub.Holding"/>).
+///   5. The main menu's settings script (ChangeSettings), whose only frame resets every setting of
+///      the game on F7 while the main menu is up, and saves them. Switched off, it hears nothing; it
+///      has nothing of its own to do on being switched off or on. Only the main menu's own: a bar's
+///      is the bar walk's to quiet before it ever starts.
 ///
 /// The selection itself is left where it is, never cleared. The menu canvas's UIAlwaysSelect
 /// selects the last selection again on every frame the selection is empty, so clearing it starts a
@@ -37,6 +42,7 @@ namespace LiarsBar8P;
 internal static class PreviewInput
 {
     private const float LookEvery = 1f;
+    private const string MenuScene = "SteamTest";
 
     private static bool _on;
     private static float _nextLook;
@@ -79,6 +85,9 @@ internal static class PreviewInput
             Silence(manager);
         foreach (var pad in UnityEngine.Object.FindObjectsOfType<GamepadManager>())
             Silence(pad);
+        if (SceneManager.GetActiveScene().name == MenuScene)
+            foreach (var settings in UnityEngine.Object.FindObjectsOfType<ChangeSettings>())
+                if (settings != null && settings.gameObject.scene.name == MenuScene) Silence(settings);
     }
 
     private static void Silence(Behaviour part)
@@ -131,13 +140,15 @@ internal static class PreviewInput
             alive++;
             if (!held.sendNavigationEvents) navOff++;
         }
-        int inputs = 0, pads = 0;
+        int inputs = 0, pads = 0, settings = 0;
         foreach (var part in _off)
         {
             if (part == null) continue;
             if (part.TryCast<UIInputManager>() != null) inputs++;
+            else if (part.TryCast<ChangeSettings>() != null) settings++;
             else pads++;
         }
-        return $"{alive} event system(s), navigation off on {navOff}; {inputs} menu input manager(s) and {pads} pad manager(s) switched off";
+        return $"{alive} event system(s), navigation off on {navOff}; {inputs} menu input manager(s), {pads} pad manager(s) " +
+               $"and {settings} settings script(s) switched off";
     }
 }

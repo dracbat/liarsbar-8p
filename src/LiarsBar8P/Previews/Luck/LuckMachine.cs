@@ -349,7 +349,10 @@ internal sealed class LuckMachine
 
     private void ReadInput(float now)
     {
-        bool keys = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.JoystickButton0) || PadTrigger();
+        // The words name A (pull), X (keep) and Y (double), meaning a pad's, but in every language they
+        // read as keys too (the Turkish line says "the A key"): the keyboard's A, X and Y do the same.
+        bool keys = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.A) ||
+                    PreviewPad.Held(KeyCode.JoystickButton0) || PadTrigger();
 
         // The mouse pulls only from a press on the reels or the lever, never from one on a button.
         if (Input.GetMouseButtonDown(0) && _cabinet.Grabs(Input.mousePosition)) _mouseGrab = true;
@@ -363,10 +366,10 @@ internal sealed class LuckMachine
         _held = held;
 
         _keep = _clickKeep || _driveKeep || Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1) ||
-                Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.JoystickButton2);
+                Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.X) || PreviewPad.Down(KeyCode.JoystickButton2);
         _double = _clickDouble || _driveDouble || Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2) ||
-                  Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.JoystickButton3);
-        _tableHeld = _driveTable || Input.GetKey(KeyCode.Tab) || Input.GetKey(KeyCode.JoystickButton4);
+                  Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.Y) || PreviewPad.Down(KeyCode.JoystickButton3);
+        _tableHeld = _driveTable || Input.GetKey(KeyCode.Tab) || PreviewPad.Held(KeyCode.JoystickButton4);
     }
 
     /// <summary>A pad's right trigger, which pulls the lever on the developers' machine. Read through the Input System; off for good if that fails.</summary>

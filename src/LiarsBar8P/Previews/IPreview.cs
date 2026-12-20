@@ -122,4 +122,13 @@ internal interface IPreview
     /// Such a preview's <see cref="Close"/> takes the game back to the main menu the game's own way.
     /// </summary>
     string[] Scenes => null;
+
+    /// <summary>
+    /// Every frame, open or not, from the hub's frame outside the Arena: what this preview still
+    /// looks after once its window has gone. Only the bar walk has any: a bar of its own that it left
+    /// to a connection of the game's, in case that connection ends with the bar still up. Cheap (a
+    /// flag first), and never acting at a table, in a lobby or while a connection runs. Throwing
+    /// switches the preview off for the session. Nothing by default.
+    /// </summary>
+    void LookAfter() { }
 }

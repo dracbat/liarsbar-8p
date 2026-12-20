@@ -291,9 +291,12 @@ if ($dirty) {
     Info "working tree already clean"
 }
 
+# What is checked out goes to GitHub's main, whatever the local branch is called: run from a
+# worktree on another branch, `push origin main` pushed the local main, which had none of it,
+# and said "pushed" all the same. A push that is not a fast-forward is refused.
 $ahead = (git log origin/main..HEAD --oneline | Measure-Object).Count
 if ($ahead -gt 0) {
-    $r = Invoke-Git push origin main
+    $r = Invoke-Git push origin HEAD:main
     if ($r.Code -ne 0) { Bad "push failed"; Info $r.Out; exit 1 }
     if ($r.Out) { $r.Out -split "`n" | ForEach-Object { Info $_ } }
     Good "pushed $ahead commit(s)"
@@ -354,7 +357,9 @@ if ($exists) {
     $notesFile = Join-Path $env:TEMP "lb8p-notes-$([guid]::NewGuid().ToString('N').Substring(0,6)).md"
     # ...and write it back without a BOM, which would otherwise open the release body.
     [IO.File]::WriteAllText($notesFile, $Notes, (New-Object Text.UTF8Encoding $false))
-    $r = Invoke-Gh release create $Tag $Zip $Bat $Sh --repo $Repo --title "Liar's Bar: Fully Loaded $Tag" --notes-file $notesFile
+    # The tag goes on the commit just pushed and built, never on whatever the default branch was.
+    $head = (git rev-parse HEAD).Trim()
+    $r = Invoke-Gh release create $Tag $Zip $Bat $Sh --repo $Repo --title "Liar's Bar: Fully Loaded $Tag" --notes-file $notesFile --target $head
     if ($r.Code -ne 0) { Bad "release creation failed"; Info $r.Out; exit 1 }
     Good "release created"
 }
