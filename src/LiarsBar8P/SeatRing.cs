@@ -33,6 +33,13 @@ namespace LiarsBar8P;
 /// seats pushed out to 2.4x the radius the table inflated by exactly that factor per round:
 /// 1.33m, 3.19m, 7.66m, 18.38m, players strewn across the level. Reading a stored circle makes
 /// that impossible by construction rather than by careful ordering.
+///
+/// **Four or fewer is the game's own table, not a ring.** At that size the game's own aiming is in
+/// charge, and it aims by seat number at the game's own four chairs. Spreading two or three
+/// players evenly moved them off those chairs, so a pose looked at one player while the shot went
+/// to another or to an empty chair. So below five this only puts the game's own table back
+/// (<see cref="BaseTable"/>: its chairs and its numbering) and keeps each body on the chair its
+/// number names; the ring is for five and more.
 /// </summary>
 internal static class SeatRing
 {
@@ -51,6 +58,12 @@ internal static class SeatRing
 
     /// <summary>How many ways the ring was last divided, so the check can judge against it.</summary>
     private static int _ringSeats;
+
+    /// <summary>
+    /// The table was last laid out as the game's own (four or fewer): every body belongs on the
+    /// seat that carries its number, which is not the seat at that place in the list.
+    /// </summary>
+    private static bool _small;
 
     private static int _lastCount = -1;
 
@@ -245,10 +258,24 @@ internal static class SeatRing
         {
             var m = Manager.Instance;
             if (m == null || m.Slots == null || m.Slots.Count == 0) return;
-            if (!HaveRing(m)) return;
 
             int players = PlayerCount();
             if (players < 2) return;
+
+            // Four or fewer: the game's own table, not a ring. Without a record of it (it could
+            // not be read as the table loaded) the ring below is the fallback, as before.
+            if (BaseTable.Small(players) && BaseTable.Have(m))
+            {
+                LayoutGame(m, players);
+                return;
+            }
+
+            if (!HaveRing(m)) return;
+
+            // A machine that took the table for four or fewer too early puts the mod's own back
+            // before the ring is laid out by number. Normally there is nothing to undo.
+            BaseTable.ApplyMod(m, $"{players} players");
+            _small = false;
 
             var slots = m.Slots;
             int n = RingSize(players, slots.Count);
@@ -322,6 +349,74 @@ internal static class SeatRing
     }
 
     /// <summary>
+    /// A table of four or fewer: the game's own table in place, and every body on the seat that
+    /// carries its number.
+    ///
+    /// Normally nobody moves. On the host the game's table went in before the match seated
+    /// anybody, and a client's bodies arrive where the host put them, so this only puts the
+    /// client's own seat markers and numbers in step with them. It still holds and checks the
+    /// table the way the ring does, so a body that is not where its number says shows up in the
+    /// seat check like any other.
+    /// </summary>
+    private static void LayoutGame(Manager m, int players)
+    {
+        HaveRing(m);   // the circle, for the check's bearings only: the game's table needs none
+        if (!BaseTable.ApplyGame(m, $"{players} players")) return;
+
+        _small = true;
+        _ringSeats = players;
+
+        if (players != _lastCount)
+        {
+            _lastCount = players;
+            Plugin.Log.LogInfo(
+                $"[seatring] {players} players -> the game's own table: its four seats where the game " +
+                "puts them, numbered as it numbers them; the ring is for five or more");
+        }
+
+        ShowGamePlates(m);
+        SnapPlayersToSeats(m);
+
+        _holdUntil = Time.time + HoldSeconds;
+        _measureAt = Time.time + 2.5f;
+    }
+
+    /// <summary>
+    /// The game's own table's name plates: the game's four as the table loaded, and the ones the
+    /// mod added - which hang on the empty seats in the gaps - switched off.
+    /// </summary>
+    private static void ShowGamePlates(Manager m)
+    {
+        try
+        {
+            var plates = m.NameTexts;
+            if (plates == null) return;
+
+            for (int i = 0; i < plates.Count; i++)
+            {
+                var plate = plates[i];
+                if (plate == null) continue;
+                var go = plate.gameObject;
+                if (go == null) continue;
+
+                bool wanted = i < Limits.VanillaPlayers && BaseTable.PlateOn(i);
+                if (go.activeSelf != wanted) go.SetActive(wanted);
+            }
+        }
+        catch (Exception e) { Plugin.Log.LogWarning($"[seatring] name plates: {e.Message}"); }
+    }
+
+    /// <summary>
+    /// The seat a player belongs on: at the game's own table the one carrying their number, at
+    /// the ring the one at that place in the list - the same thing there, by construction.
+    /// </summary>
+    private static Transform SeatFor(Manager m, int slot)
+    {
+        if (_small) return BaseTable.SeatOf(m, slot);
+        return slot >= 0 && slot < m.Slots.Count ? m.Slots[slot] : null;
+    }
+
+    /// <summary>
     /// Switch off the name plates belonging to seats nobody is playing in.
     ///
     /// The class comment used to claim an empty seat was invisible because "the only thing
@@ -379,14 +474,15 @@ internal static class SeatRing
                 if (p == null) continue;
 
                 int slot = p.Slot;
-                if (slot < 0 || slot >= m.Slots.Count)
+                var seat = SeatFor(m, slot);
+                if (seat == null)
                 {
-                    Plugin.Log.LogWarning(
-                        $"[seatring] a player holds slot {slot}, outside 0..{m.Slots.Count - 1}");
+                    if (!quiet)
+                        Plugin.Log.LogWarning(
+                            $"[seatring] a player holds slot {slot}, which no seat of 0..{m.Slots.Count - 1} carries");
                     continue;
                 }
 
-                var seat = m.Slots[slot];
                 var root = p.transform != null ? p.transform.root : null;
                 if (seat == null || root == null) continue;
 
@@ -637,13 +733,21 @@ internal static class SeatRing
                 float dist = Vector2.Distance(new Vector2(w.x, w.z), _centre);
                 if (Mathf.Abs(dist - _radius) > furthest) furthest = Mathf.Abs(dist - _radius);
 
-                // How far this body is from the seat its own slot maps to on the stored circle.
+                // How far this body is from the seat its own slot maps to on the stored circle -
+                // or, at the game's own table, from the seat carrying its number.
                 float offset = -1f;
                 if (_ringSeats >= 2 && p.Slot >= 0)
                 {
-                    Vector3 want = p.Slot < _ringSeats
-                        ? SeatPosition(p.Slot, _ringSeats)
-                        : root.position;                  // a spare seat; judged by the ring test
+                    Vector3 want;
+                    if (_small)
+                    {
+                        var own = BaseTable.SeatOf(m, p.Slot);
+                        want = own != null ? own.position : root.position;
+                    }
+                    else
+                        want = p.Slot < _ringSeats
+                            ? SeatPosition(p.Slot, _ringSeats)
+                            : root.position;              // a spare seat; judged by the ring test
                     offset = Vector3.Distance(w, want);
                     if (offset > worstOffset) worstOffset = offset;
                 }
@@ -676,8 +780,11 @@ internal static class SeatRing
             // the first time. Distance from your own seat needs no agreement about population.
             bool good = worstOffset < 0.25f;
 
+            // Worded so tools/matrix-test.ps1 still reads it: "seat N.NNm, from the table edge",
+            // "gaps A..Bdeg" and "-> GOOD" or "-> WRONG" stay as they were.
             Plugin.Log.LogInfo(
-                $"[seatcheck] {bearings.Count} of {_ringSeats} visible here; furthest from its own " +
+                $"[seatcheck] {bearings.Count} of {_ringSeats} visible here" +
+                (_small ? " at the game's own table" : "") + "; furthest from its own " +
                 $"seat {worstOffset:F2}m, from the table edge {furthest:F2}m; " +
                 $"gaps {narrowest:F1}..{widest:F1}deg -> {(good ? "GOOD" : "WRONG")}, r={_radius:F2}");
             foreach (var l in lines) Plugin.Log.LogInfo(l);
@@ -697,9 +804,11 @@ internal static class SeatRing
                         if (t == null) continue;
                         float sdeg = Mathf.Repeat(
                             Mathf.Atan2(t.position.z - _centre.y, t.position.x - _centre.x) * Mathf.Rad2Deg, 360f);
+                        var number = t.GetComponent<Slot>();
                         Plugin.Log.LogInfo(
-                            $"    seat[{i}] '{t.name}' at {sdeg,6:F1}deg  {t.position.ToString("F2")}" +
-                            (i < _ringSeats ? "" : "  (spare)"));
+                            $"    seat[{i}] '{t.name}' numbered {(number != null ? number.SlotID : -1)} at " +
+                            $"{sdeg,6:F1}deg  {t.position.ToString("F2")}" +
+                            (_small || i < _ringSeats ? "" : "  (spare)"));
                     }
                 }
                 catch { }

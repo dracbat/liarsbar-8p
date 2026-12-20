@@ -63,7 +63,10 @@ namespace LiarsBar8P;
 /// actually being aimed at is said in words instead, by <see cref="AimHud"/>.
 ///
 /// Below five players none of this does anything. The shipped code is already right for the
-/// table it was written for, and the arithmetic above would only reproduce it.
+/// table it was written for, and the arithmetic above would only reproduce it - provided the
+/// table really is the one it was written for. At four or fewer the game's own four chairs, with
+/// the game's own seat numbers, are put back (<see cref="BaseTable"/>), because the shipped aim
+/// picks its target by number and its three poses look at those chairs.
 /// </summary>
 [HarmonyPatch]
 internal static class AimRing
@@ -118,7 +121,7 @@ internal static class AimRing
     /// returns 1, 0 and -1 for the three aims that exist, so the animator is asked for exactly
     /// what it was always asked for.
     /// </summary>
-    private static int Pose(int n, int aim)
+    internal static int Pose(int n, int aim)
     {
         int off = Offset(n, aim);
         int across = n / 2;

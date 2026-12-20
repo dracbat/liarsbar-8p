@@ -176,12 +176,26 @@ internal static class RosterFix
         Plugin.Log.LogInfo($"[roster] StartPlayerCount now reads {m.StartPlayerCount} and is synced");
     }
 
-    /// <summary>Renumber seats to 0..n-1, keeping the players' order around the table.</summary>
+    /// <summary>
+    /// Renumber seats to 0..n-1, keeping the players' order around the table.
+    ///
+    /// Not at a table of four or fewer whose numbers are all the game's own (0 to 3). There every
+    /// player sits in one of the game's four chairs under the number the game gave it
+    /// (<see cref="BaseTable"/>) - two players are 0 and 2 from the start - and a gap left by
+    /// somebody leaving is the game's own too: its turn order and its aim step over an empty chair
+    /// as they always have. Renumbering would point the game's aim, which goes by number, at
+    /// chairs other than the ones the players sit in. A table that started above four and shrank
+    /// still holds a number past three, and is compacted as before.
+    /// </summary>
     private static void CompactSeatIndices(Manager m, int count)
     {
         var order = new System.Collections.Generic.List<PlayerStats>();
         for (int i = 0; i < count; i++)
             if (m.Players[i] != null) order.Add(m.Players[i]);
+
+        int highest = -1;
+        foreach (var p in order) if (p.Slot > highest) highest = p.Slot;
+        if (count <= Limits.VanillaPlayers && highest < Limits.VanillaPlayers) return;
 
         order.Sort((a, b) => a.Slot.CompareTo(b.Slot));
 

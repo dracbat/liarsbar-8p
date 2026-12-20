@@ -255,6 +255,8 @@ public class Plugin : BasePlugin
         Apply(harmony, typeof(TurnOrderFix),   "turn order", Feature.Seats);
         Apply(harmony, typeof(SeatExpansion),  "table seat expansion", Feature.Seats);
         Apply(harmony, typeof(SeatRing),       "seat spacing", Feature.Seats);
+        // Its own piece: without it the seat ring still puts the game's chairs back a moment later.
+        Apply(harmony, typeof(BaseTable.BeforeSeating), "tables of four or fewer seated at the game's own table", Feature.Aim, needed: false);
         Apply(harmony, typeof(RosterFix),      "roster + seat indices", Feature.Seats);
         Apply(harmony, typeof(CardTypeFix),    "card type wrapping", Feature.Seats);
         Apply(harmony, typeof(DeckFix),        "deck top-up", Feature.Seats);

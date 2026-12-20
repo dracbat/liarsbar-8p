@@ -314,6 +314,7 @@ internal static class MatchmakingSelfTest
     {
         WatchEnd();
         WatchAim();
+        AimMap.Tick();
         WatchReveals();
         WatchMoments();
         WatchShots();
@@ -545,6 +546,12 @@ internal static class MatchmakingSelfTest
             case "aimshot":
                 _aimShot = rest;
                 _aimSeenAt = 0f;
+                break;
+            case "aimmap":
+                // Every seat's aim, direction by direction: who the shot would go to, who the pose
+                // looks at, and where everybody sits ("[aimmap] ... -> PASS"). "aimmap watch" also
+                // measures this copy's own screen while its seat aims; "aimmap off" stops that.
+                AimMap.Command(rest);
                 break;
             case "nextmatch":
                 Plugin.Log.LogInfo($"[matchmaking] drive: next match at {Loopback.NextMatch(rest)}");

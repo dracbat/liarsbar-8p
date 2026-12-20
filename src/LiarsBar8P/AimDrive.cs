@@ -273,16 +273,6 @@ internal static class AimDrive
             return;
         }
 
-        if (n <= Limits.VanillaPlayers)
-        {
-            // At four the shipped keys are in charge, and they cannot be pressed from here -
-            // they are compiled into the game. The shipped range already reaches all three.
-            w.Done = true;
-            Plugin.Log.LogWarning($"[aim] {Name(p, me)} is aiming at a table of {n}; the shipped keys are not " +
-                                  "the mod's and cannot be pressed by the harness - left to the countdown");
-            return;
-        }
-
         if (AimKeys.Pending(deck))
         {
             if (Time.time - w.PressedAt < PressTimeoutSeconds) return;
@@ -295,7 +285,7 @@ internal static class AimDrive
 
         if (w.Want < 0 || m.GetTargetPlayer(w.Want, true) == null)
         {
-            w.Want = PickTarget(m, me, n);
+            w.Want = n <= Limits.VanillaPlayers ? PickShipped(deck, me) : PickTarget(m, me, n);
             if (w.Want < 0) { w.Done = true; return; }
         }
 
@@ -313,8 +303,9 @@ internal static class AimDrive
         }
 
         // Every live seat is in the range and the step carries on round past either end, so
-        // twice round the table is more than any target needs.
-        if (w.Presses >= n * 2)
+        // twice round the table is more than any target needs. At four or fewer the game's own
+        // keys need two presses at most, from one end of their three aims to the other.
+        if (w.Presses >= (n <= Limits.VanillaPlayers ? 4 : n * 2))
         {
             w.Done = true;
             Plugin.Log.LogError(
@@ -323,7 +314,8 @@ internal static class AimDrive
             return;
         }
 
-        if (AimKeys.Inject(deck, Direction(me, n, at, aim, w.Want)))
+        int press = n <= Limits.VanillaPlayers ? ShippedDirection(deck, aim, w.Want) : Direction(me, n, at, aim, w.Want);
+        if (press != 0 && AimKeys.Inject(deck, press))
         {
             w.Presses++;
             w.PressedAt = Time.time;
@@ -344,6 +336,39 @@ internal static class AimDrive
         int plainPresses = Math.Abs(wantOffset - atOffset);
         int roundPresses = (n - 1) - plainPresses;
         return roundPresses < plainPresses ? -plain : plain;
+    }
+
+    /// <summary>
+    /// Who to shoot at a table of four or fewer: somebody the game's own aim can name from this
+    /// seat, asked of the game aim by aim, turning with the phase so that a match works its way
+    /// round the table. At the game's own table the numbers in use have gaps (two players are 0
+    /// and 2), so counting round from this seat would land on empty chairs.
+    /// </summary>
+    private static int PickShipped(ChaosDeckGameplay deck, int me)
+    {
+        var named = new List<int>();
+        for (int a = -1; a <= 1; a++)
+        {
+            var t = AskGetAim(deck, a, true);
+            if (t != null && !t.Dead && t.Slot != me && !named.Contains(t.Slot)) named.Add(t.Slot);
+        }
+        if (named.Count == 0) return -1;
+        named.Sort();
+        return named[Math.Abs(_phase + me) % named.Count];
+    }
+
+    /// <summary>
+    /// Which key to press at four or fewer: towards whichever of the game's own three aims names
+    /// the target, asked of the game rather than worked out here. Zero when none does.
+    /// </summary>
+    private static int ShippedDirection(ChaosDeckGameplay deck, int aim, int want)
+    {
+        for (int a = -1; a <= 1; a++)
+        {
+            var t = AskGetAim(deck, a, true);
+            if (t != null && t.Slot == want) return a > aim ? 1 : a < aim ? -1 : 0;
+        }
+        return 0;
     }
 
     /// <summary>
@@ -385,11 +410,26 @@ internal static class AimDrive
         string got = target != null ? Name(target, target.Slot) + (target.Dead ? " (already dead)" : "") : "nobody";
         string chamber = live ? "live chamber" : "empty chamber - nobody dies whoever it is";
 
+        // At four or fewer the game's own pose says who is being aimed at, and the shot has to land
+        // there: who the pose looks at, from where the bodies really are (AimMap). The bug this
+        // catches - the pose on one player and the shot on another - is the one a table of three
+        // had. Above four the readout names the target instead (AimHud).
+        bool small = n <= Limits.VanillaPlayers;
+        int look = small && forced < 0 ? AimMap.LookAt(Dev.Mgr, ps, aim, AimMap.Seated()) : -1;
+        string looks = small && forced < 0 ? $"; its pose looks at {(look >= 0 ? $"seat {look}" : "an empty chair")}" : "";
+        if (small && forced < 0 && (target != null ? target.Slot : -1) != look)
+        {
+            _chose.Remove(me);
+            Plugin.Log.LogError($"[aim] {Name(ps, me)} meant to shoot {(look >= 0 ? $"seat {look}" : "an empty chair")}, " +
+                                $"where its pose looks, but the server fires at {got} ({chamber}, aim {aim}, {n} seats)");
+            return;
+        }
+
         if (!_chose.TryGetValue(me, out int want))
         {
             Plugin.Log.LogInfo(forced >= 0
                 ? $"[aim] the server fires {Name(ps, me)}'s forced shot at seat {forced} ({chamber})"
-                : $"[aim] the server fires {Name(ps, me)}'s aim {aim} at {got} ({chamber}, {n} seats)");
+                : $"[aim] the server fires {Name(ps, me)}'s aim {aim} at {got} ({chamber}, {n} seats){looks}");
             return;
         }
         _chose.Remove(me);
@@ -403,7 +443,7 @@ internal static class AimDrive
                                   $"of seat {want} does not apply ({chamber})");
         else if (target != null && target.Slot == want)
             Plugin.Log.LogWarning($"[aim] {Name(ps, me)} aims at {got} with the keys and fires - the server " +
-                                  $"fires at the seat the keys chose ({chamber}, aim {aim}, {n} seats)");
+                                  $"fires at the seat the keys chose ({chamber}, aim {aim}, {n} seats){looks}");
         else
             Plugin.Log.LogError($"[aim] {Name(ps, me)} meant to shoot seat {want} with the keys but the server " +
                                 $"fires at {got} ({chamber}, aim {aim}, {n} seats)");
@@ -565,6 +605,10 @@ internal static class AimDrive
             Plugin.Log.LogWarning($"[aimring] on {where}, every seat at this table of {n} can point at every other");
         else
             Plugin.Log.LogError($"[aimring] on {where}, {bad} seat(s) at this table of {n} cannot reach the whole table");
+
+        // And the whole map, once a match: each aim's shot beside where its pose looks, and where
+        // everybody sits (the driver's "aimmap" asks for the same at any moment).
+        AimMap.Log("once a match");
     }
 
     private static Manager _probeFor;
@@ -639,7 +683,7 @@ internal static class AimDrive
     /// game rather than computing the answer here is the point: a probe that used the mod's
     /// own arithmetic would agree with the mod whether or not the mod was right.
     /// </summary>
-    private static PlayerStats AskGetAim(CharController cc, int aim, bool excludeFinished)
+    internal static PlayerStats AskGetAim(CharController cc, int aim, bool excludeFinished)
     {
         try
         {

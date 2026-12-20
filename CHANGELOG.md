@@ -28,6 +28,13 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 - **Bots play Liar's Deck again.** The update took out a flag the bots read at Liar's Deck. The first
   match there with a bot stopped every bot, and bots then stayed off at every table until the game
   restarted.
+- **At a table of two, three or four, your shot goes to the player you're aiming at.** Fully Loaded
+  used to spread two or three players evenly round the table, but the game's own aiming in the Chaos
+  deck is made for its four chairs, so a player could look at one person and shoot another, or an
+  empty chair. At four or fewer the table is now exactly the base game's: its own four chairs, two
+  players face to face, three in three of the four chairs. The game's aim, its look left, ahead and
+  right, and the finger all point at whoever sits there. Tables of five to eight keep the mod's own
+  aiming, unchanged.
 - **Dead Man's Spin is back** in Liar's Slots' house rules. The update renumbered the spin it changes,
   so the rule switched itself off; the mod now finds the spin by name, so a renumbering can't take it
   away again.
