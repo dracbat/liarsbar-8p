@@ -18,9 +18,14 @@ namespace LiarsBar8P;
 /// Host, After a Restart); a group's header is built only on a page that has one of its rows.
 ///
 /// Max Players is read once per start (<see cref="Limits.Pin"/>): a change here is saved at once and
-/// used from the next start, and Restart Now offers that start. Both are on the main menu's page only:
-/// the lobby's ESC menu and a match's pause menu get the rows that apply at once, so nothing waits for
-/// a restart there and no restart is offered. Mod Updates is in the GitHub build only.
+/// used from the next start, and Restart Now offers that start. Both are on the main menu's page only,
+/// so the lobby's ESC menu and a match's pause menu never offer a restart; they get every other row
+/// but the previews'. Mod Updates, in the GitHub build only, is on every page and is read when the
+/// game starts, as its help says, so it waits for the next start wherever it is changed.
+///
+/// The previews' own setting (<c>[Previews] Show</c>) has a row too, but only in a build whose
+/// previews bind it: the row finds it in the settings file by its section and key, and a build
+/// without the previews has no such setting, so it gets no such row.
 /// </summary>
 internal static class SettingsTabRows
 {
@@ -30,6 +35,7 @@ internal static class SettingsTabRows
     internal const string WhenYouHost = "When You Host";
     internal const string AfterRestart = "After a Restart";
 
+    private const string PreviewsLabel = "Coming Soon (Previews)";
     private const string LobbySearchLabel = "Lobby Search";
     private const string EmoteLabel = "Emote Cooldown";
     private const string AllowBotsLabel = "Allow Bots";
@@ -52,6 +58,8 @@ internal static class SettingsTabRows
     private const string ResetAgain = "Reset? Click Again";
     private const string ResetDone = "Done";
 
+    private const string PreviewsHelp = "COMING SOON on the main menu. Off hides it, and no preview runs.";
+    private const string PreviewsLater = "COMING SOON comes back when the game restarts.";
     private const string LobbySearchHelp = "What the lobby list and Quick Join look for. Lobbies you host stay Fully Loaded either way.";
     private const string EmoteHelp = "Seconds between your emotes, at tables where everyone has the mod. The game's own wait is 12.";
     private const string AllowBotsHelp = "When you host: ADD BOT in the lobby, the BOTS row and bots in Quick Join. Bots already seated stay.";
@@ -78,10 +86,10 @@ internal static class SettingsTabRows
     internal static readonly string[] EveryWord =
     {
         JustForYou, WhenYouHost, AfterRestart,
-        LobbySearchLabel, EmoteLabel, AllowBotsLabel, AutoReadyLabel, KickLabel, MaxPlayersLabel, RestartLabel, ResetLabel,
+        PreviewsLabel, LobbySearchLabel, EmoteLabel, AllowBotsLabel, AutoReadyLabel, KickLabel, MaxPlayersLabel, RestartLabel, ResetLabel,
         On, Off, ModdedLobbies, PlainLobbies, Seconds, Experimental,
         RestartAgain, Restarting, RestartRefused, ResetAgain, ResetDone,
-        LobbySearchHelp, EmoteHelp, AllowBotsHelp, AutoReadyHelp, KickHelp,
+        PreviewsHelp, PreviewsLater, LobbySearchHelp, EmoteHelp, AllowBotsHelp, AutoReadyHelp, KickHelp,
         MaxPlayersHelp, MaxExperimental, MaxKeeps, MaxBelowFour, MaxHeld, RestartHelp, ResetHelp, SaveFailed, MaxSaveFailed,
 #if !NEXUS
         UpdatesLabel, Ask, Automatic, UpdatesHelp, UpdateWaiting,
@@ -145,6 +153,8 @@ internal static class SettingsTabRows
         internal string ArmedWord, DoneWord;
         /// <summary>Extra help lines for the value shown, in order, after the row's own.</summary>
         internal Func<object, List<Line>> Extras;
+        /// <summary>Every line <see cref="Extras"/> can give, its blank filled with the widest number: for the test driver's fit check.</summary>
+        internal Line[] CanShow;
         /// <summary>A save that fails puts the value back in memory too (Max Players: never half chosen).</summary>
         internal bool RevertOnFail;
         /// <summary>What else a change does, once it is written.</summary>
@@ -153,9 +163,23 @@ internal static class SettingsTabRows
         internal Func<bool> Visible;
     }
 
+    /// <summary>The widest number a help line's blank holds (Max Players' top), for the fit check.</summary>
+    internal const int Widest = 16;
+
     /// <summary>The rows, top to bottom.</summary>
     internal static readonly Row[] All =
     {
+        new Row
+        {
+            // The previews' own setting, only in a build that has them (PreviewsSetting): their entry on
+            // the main menu, and every preview with it. Off hides the entry at once; on again, it is
+            // back at once if the game started with it on, else from the next start. Main menu only,
+            // as the previews are. Its key here is ShowPreviews, the previews' own name for it: the
+            // file's key, Show, would say too little in a log line.
+            Key = "ShowPreviews", Label = PreviewsLabel, Help = PreviewsHelp,
+            Kind = Kind.Toggle, Group = Group.JustForYou, Entry = PreviewsSetting,
+            InPause = false, Extras = PreviewsExtras, CanShow = new[] { new Line(PreviewsLater) },
+        },
         new Row
         {
             Key = "ShowUnmoddedLobbies", Label = LobbySearchLabel, Help = LobbySearchHelp,
@@ -190,6 +214,7 @@ internal static class SettingsTabRows
             Kind = Kind.Numbers, Group = Group.AfterRestart, Entry = () => Plugin.MaxPlayers,
             Numbers = new[] { 4f, 5f, 6f, 7f, 8f, 9f, 10f, 11f, 12f, 13f, 14f, 15f, 16f }, ExperimentalFrom = 9f,
             InPause = false, RevertOnFail = true, Extras = MaxPlayersExtras,
+            CanShow = new[] { new Line(MaxKeeps, Widest), new Line(MaxExperimental), new Line(MaxBelowFour), new Line(MaxHeld) },
         },
         new Row
         {
@@ -198,6 +223,7 @@ internal static class SettingsTabRows
             ArmedWord = RestartAgain, DoneWord = Restarting, Visible = () => Limits.Pending,
 #if !NEXUS
             Extras = _ => Lines(AutoUpdate.Waiting ? new Line(UpdateWaiting) : default),
+            CanShow = new[] { new Line(UpdateWaiting) },
 #endif
         },
 #if !NEXUS
@@ -223,6 +249,37 @@ internal static class SettingsTabRows
         foreach (var line in lines) if (line.Key != null) list.Add(line);
         return list;
     }
+
+    /// <summary>The previews' setting's place in the settings file, where the previews bind it.</summary>
+    private const string PreviewsSection = "Previews", PreviewsKey = "Show";
+
+    /// <summary>The previews' setting as this game started with it, from its first sighting (null until then).</summary>
+    private static bool? _previewsAtStart;
+
+    /// <summary>
+    /// The previews' setting, found in the settings file by its section and key; null in a build
+    /// without the previews, and then the row is not built. Looked up rather than named, so this file
+    /// builds with or without them. Its first sighting is the main menu's first settings screen,
+    /// before the tab could have changed it, so the value kept then is the one the game started with.
+    /// </summary>
+    private static ConfigEntryBase PreviewsSetting()
+    {
+        try
+        {
+            var file = Plugin.MaxPlayers != null ? Plugin.MaxPlayers.ConfigFile : null;
+            if (file == null || !file.TryGetEntry(PreviewsSection, PreviewsKey, out ConfigEntry<bool> entry) || entry == null) return null;
+            _previewsAtStart ??= entry.Value;
+            return entry;
+        }
+        catch { return null; }   // a setting of another type: no row, rather than no tab
+    }
+
+    /// <summary>
+    /// On, when the game started with it off: the previews set themselves up at load only when it is
+    /// on, so their entry comes back only at the next start. Off needs no line: it goes at once.
+    /// </summary>
+    private static List<Line> PreviewsExtras(object value) =>
+        Lines(value is bool on && on && _previewsAtStart == false ? new Line(PreviewsLater) : default);
 
     private static List<Line> MaxPlayersExtras(object value)
     {
@@ -366,17 +423,44 @@ internal static class SettingsTabRows
 
     // ------------------------------------------------------------------ help
 
-    /// <summary>The row's help and its extra lines, in order: the help area shows the first two.</summary>
+    /// <summary>
+    /// The row's help and its extra lines, in order: the help area shows the first two. A save that
+    /// just failed comes straight after the row's own line, ahead of every extra line, because it is
+    /// the one that says why the press seemed to do nothing. Max Players names the number it stays
+    /// at: the value the row shows again (<paramref name="value"/>, already put back), which is not
+    /// always the number this game runs with.
+    /// </summary>
     internal static List<Line> HelpLines(Row row, object value, bool saveFailed)
     {
         var lines = new List<Line> { new Line(row.Help, row.HelpArg != null ? row.HelpArg() : null) };
+        if (saveFailed) lines.Add(FailedLine(row, value ?? Limits.Chosen));
         if (row.Extras != null)
         {
             try { lines.AddRange(row.Extras(value)); }
             catch { /* the row's own line */ }
         }
-        if (saveFailed) lines.Add(row.RevertOnFail ? new Line(MaxSaveFailed, Limits.Running) : new Line(SaveFailed));
         return lines;
+    }
+
+    private static Line FailedLine(Row row, object stays) =>
+        row.RevertOnFail ? new Line(MaxSaveFailed, stays) : new Line(SaveFailed);
+
+    /// <summary>A row that writes the settings file, so a failed save can show under it: every row but Restart Now.</summary>
+    private static bool Saves(Row row) => row.Key != "Restart";
+
+    /// <summary>
+    /// For the test driver's fit check: every help the row can show, as the help area puts it. Its own
+    /// line alone, after a failed save, and with each line in <see cref="Row.CanShow"/>; a blank holds
+    /// the widest number.
+    /// </summary>
+    internal static List<List<Line>> EveryHelp(Row row)
+    {
+        var own = new Line(row.Help, row.HelpArg != null ? (object)Widest : null);
+        var all = new List<List<Line>> { new() { own } };
+        if (Saves(row)) all.Add(new() { own, FailedLine(row, Widest) });
+        if (row.CanShow != null)
+            foreach (var line in row.CanShow) all.Add(new() { own, line });
+        return all;
     }
 
     // ------------------------------------------------------------------ writing

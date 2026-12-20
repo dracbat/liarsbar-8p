@@ -277,6 +277,7 @@ Tables on v{0} are open: get it from the Nexus page	v{0} masaları açık: Nexus
 Just for You	Sadece Senin İçin	Только для тебя	仅对你
 When You Host	Sen Kurduğunda	Когда ты хост	你开局时
 After a Restart	Yeniden Başlatınca	После перезапуска	重启后生效
+Coming Soon (Previews)	Yakında (Ön İzlemeler)	Скоро в игре (предпросмотр)	即将推出 (预览)
 Lobby Search	Lobi Arama	Поиск лобби	大厅搜索
 Emote Cooldown	İfade Beklemesi	Пауза между эмоциями	表情动作冷却
 Allow Bots	Botlara İzin Ver	Разрешить ботов	允许机器人
@@ -299,6 +300,8 @@ Restarting...	Yeniden Başlatılıyor...	Перезапуск...	正在重启...
 Restart the Game to Finish	Bitirmek İçin Oyunu Yeniden Başlat	Перезапусти игру, чтобы завершить	请重启游戏以完成
 Reset? Click Again	Sıfırlansın mı? Tekrar Tıkla	Сбросить? Нажми ещё раз	重置? 再次点击
 Done	Tamam	Готово	完成
+COMING SOON on the main menu. Off hides it, and no preview runs.	Ana menüdeki YAKINDA düğmesi. Kapalıyken gizlenir ve hiçbir ön izleme çalışmaz.	Кнопка СКОРО В ИГРЕ в главном меню. Если выкл., она скрыта и предпросмотры не запускаются.	主菜单上的 即将推出 按钮. 关闭时隐藏, 且不会运行任何预览.
+COMING SOON comes back when the game restarts.	YAKINDA düğmesi oyun yeniden başlayınca geri gelir.	Кнопка СКОРО В ИГРЕ вернётся после перезапуска игры.	重启游戏后 即将推出 按钮会重新出现.
 What the lobby list and Quick Join look for. Lobbies you host stay Fully Loaded either way.	Lobi listesinin ve Hızlı Eşleşme'nin aradığı lobiler. Kurduğun lobiler her durumda Fully Loaded kalır.	Что ищут список лобби и Быстрый матч. Твои лобби в любом случае остаются Fully Loaded.	大厅列表和快速加入要找的大厅. 你开的大厅始终是 Fully Loaded.
 Seconds between your emotes, at tables where everyone has the mod. The game's own wait is 12.	Herkeste modun olduğu masalarda ifadelerin arasındaki saniye. Oyunun kendi beklemesi 12.	Секунды между твоими эмоциями за столами, где мод есть у всех. В самой игре пауза 12.	在所有人都装有模组的牌桌上, 你的表情动作之间的秒数. 游戏自带的等待为 12.
 When you host: ADD BOT in the lobby, the BOTS row and bots in Quick Join. Bots already seated stay.	Sen kurduğunda: lobide BOT EKLE, BOTLAR satırı ve Hızlı Eşleşme'de botlar. Oturan botlar kalır.	Когда ты хост: НОВЫЙ БОТ в лобби, строка БОТЫ и боты в Быстром матче. Уже сидящие боты остаются.	你开局时: 大厅里的 添加机器人, 机器人一栏和快速加入中的机器人. 已入座的机器人会留下.

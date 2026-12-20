@@ -370,8 +370,13 @@ developer solo-test hook.
   stops, LB/RB, up/down, left/right, A/Enter, B/Esc). The same screen is in three places: the main
   menu, the lobby's ESC menu (since the game's 19 Dec 2026 update, build 27511429) and a match's
   pause menu. Which one is decided by the screen's own scene when it wakes: with a pause menu above
-  it, `SteamLobby` is the lobby and any other scene a match. The lobby and a match get only the rows
-  that apply at once (no Max Players or Restart Now), and the Arena and ranked guards are asked when
+  it, `SteamLobby` is the lobby and any other scene a match. The lobby and a match get every row but
+  Max Players and Restart Now, so neither ever offers a restart; Mod Updates (GitHub build) is on
+  those pages too and, as everywhere, is read at the next start. The previews' own setting,
+  `[Previews] Show`, has a row on the main menu's page only, and only in a build whose previews bind
+  it: the row finds it in the cfg by section and key, so this file builds without them. The previews
+  set themselves up at load only when it is on, so turned on after a start with it off, its help
+  says COMING SOON comes back at the next start. The Arena and ranked guards are asked when
   their screen wakes and each time it opens; the game's own ESC menu keeps the lobby's keys and
   clicks off the lobby underneath while it is open. The screen is only ever found from its own
   component: the tab never reads or calls the game's `ChangeSettings`, which in the lobby sits on
@@ -390,8 +395,11 @@ developer solo-test hook.
   from the next start, and Restart Now runs `FullyLoadedSwitch.Restart` (dry under the test
   harness: it logs what it would start and never quits). The test driver's `flset` commands (dump,
   open, tab, state, read, step, submit, click, set, nav, back, help, restart, reset, prefs, words,
-  seatwords, and the kit-only guard and breaknext) reach the same code a pad, a keyboard or a mouse
-  does; `settings` and `flset open` open the lobby's settings through its ESC menu, as ESC does.
+  seatwords, and the kit-only guard, breaknext and fit) reach the same code a pad, a keyboard or a mouse
+  does; `settings` and `flset open` open the lobby's settings through its ESC menu, as ESC does. The
+  main menu's SETTINGS comes up through the game's own canvas transition, so `flset open` and
+  `flset open look` (which leaves the tabs alone) answer there in the log once the screen is up and
+  again a second later; `flset fit` lays out every help a page can show and names any cut short.
 
 - **A bot is a lobby object with a connection number below zero, and its seat is spawned with no
   owner.** `BotManager.IsBot` reads `ConnectionID < 0` (a SyncVar, so a client can ask it too);

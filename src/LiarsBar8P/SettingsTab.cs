@@ -31,8 +31,10 @@ namespace LiarsBar8P;
 /// <b>The lobby.</b> Since the game's 19 Dec 2026 update (build 27511429) the lobby has the same
 /// screen in its own ESC menu, and while that menu is open the game keeps its own lobby keys and
 /// clicks from the lobby underneath (<see cref="LobbyPause"/>). The tab is there too, with a match's
-/// rows: nothing in the lobby or a match needs a restart, so Max Players and Restart Now stay on the
-/// main menu's page. Only the screen is found from the game's objects, never its settings object
+/// rows: Max Players and Restart Now stay on the main menu's page, so neither the lobby nor a match
+/// ever offers a restart. Mod Updates (GitHub build) is on those pages too, under its After a Restart
+/// header: it is read when the game starts, as its help says, and offers no restart of its own. Only
+/// the screen is found from the game's objects, never its settings object
 /// (<c>ChangeSettings</c>, which in the lobby sits apart from the screen and gained a field in that
 /// update): the tab neither reads nor calls it.
 ///
@@ -157,7 +159,7 @@ internal static class SettingsTab
     private static string _container;
     private static int _insertAt;
     private static Dictionary<string, string> _prefs;
-    /// <summary>The test driver's second presses, half a second after the first.</summary>
+    /// <summary>The test driver's later steps: second presses, half a second after the first, and the wait for a screen to come up.</summary>
     private static readonly List<(float At, Action Do)> _later = new();
 
     /// <summary>The main menu's tab was built this session and the feature is still on: the pointers may name it.</summary>
@@ -1494,8 +1496,9 @@ internal static class SettingsTab
 
     /// <summary>
     /// The help area: the hovered row's help while the pointer moved in the last two seconds, else
-    /// the selected row's, else the page's note. A row's help is its own line and then its first extra
-    /// line (Max Players' waiting number, an update waiting, a failed save), two lines at most.
+    /// the selected row's, else the page's note. A row's help is its own line and then one more, two
+    /// lines at most: a save that failed in the last four seconds, else its first extra line (Max
+    /// Players' waiting number, an update waiting, the previews' next start).
     /// </summary>
     private static void Help(Built made, float now)
     {
@@ -1704,7 +1707,7 @@ internal static class SettingsTab
         switch (what)
         {
             case "dump": return Dump();
-            case "open": return Open(openSettings);
+            case "open": return Open(openSettings, rest == "look");
             case "back": return Back();
             case "prefs": return Prefs(rest);
             case "guard": return Guard(rest);
@@ -1726,14 +1729,15 @@ internal static class SettingsTab
             case "nav": return Nav(made, rest);
             case "set": return SetRow(made, rest);
             case "help": return HelpTest(made, rest);
+            case "fit": return Fit(made);
             case "restart": return PressTwice(made, "Restart");
             case "reset": return PressTwice(made, "Reset");
         }
-        return $"no '{what}': dump, open, tab next|prev, state, read KEY, step KEY -1|+1, submit KEY, click KEY [left|right], set KEY VALUE, " +
-               "help KEY, restart, reset, nav up|down, back, prefs mark|check, words, seatwords N, guard arena|ranked|off, breaknext";
+        return $"no '{what}': dump, open [look], tab next|prev, state, read KEY, step KEY -1|+1, submit KEY, click KEY [left|right], set KEY VALUE, " +
+               "help KEY, fit, restart, reset, nav up|down, back, prefs mark|check, words, seatwords N, guard arena|ranked|off, breaknext";
     }
 
-    /// <summary>The test driver's presses that wait half a second, run from the upkeep.</summary>
+    /// <summary>The test driver's later steps, run from the upkeep once their time comes.</summary>
     private static void Later(float now)
     {
         for (int i = _later.Count - 1; i >= 0; i--)
@@ -1809,6 +1813,61 @@ internal static class SettingsTab
         string hovered = made.HelpKeys;
         if (events != null) events.SetSelectedGameObject(view.Go);
         return $"help {view.Spec.Key}: selected -> {selected}; hovered at {at.x:0},{at.y:0} (row under it: {(made.Hovered != null ? made.Hovered.Spec.Key : "none")}) -> {hovered}";
+    }
+
+    /// <summary>
+    /// "fit" (test kit only): in the language the game is set to, every help this page can show is
+    /// put in the help area the way <see cref="Help"/> puts it, laid out on the spot, and checked
+    /// against the area's two lines: each row's own line alone, with a failed save, and with each
+    /// extra line it can show (blanks at the widest number), then the page's note. One line per text
+    /// cut short, by its English keys; the help area is put back afterwards. Our tab must be open, so
+    /// the area has its real size.
+    /// </summary>
+    private static string Fit(Built made)
+    {
+        if (!Dev.FromHarness) return "refused: the test kit only";
+        var help = made.Help;
+        if (help == null) return "fit: this screen has no help area";
+        if (!help.gameObject.activeInHierarchy) return "fit: open our tab first (flset open), so the help area has its real size";
+
+        var texts = new List<List<SettingsTabRows.Line>>();
+        foreach (var view in made.Views) texts.AddRange(SettingsTabRows.EveryHelp(view.Spec));
+        texts.Add(new() { new(NoteSaved), new(made.Paused ? NotePaused : NoteSwitch) });
+
+        string was = help.text;
+        var box = help.rectTransform.rect;
+        int cut = 0;
+        try
+        {
+            foreach (var lines in texts)
+            {
+                var keys = new List<string>();
+                var said = new List<string>();
+                foreach (var line in lines)
+                {
+                    keys.Add(line.Arg == null ? line.Key : $"{line.Key} [{line.Arg}]");
+                    said.Add(line.Text);
+                }
+                help.text = string.Join("\n", said);
+                try { FullyLoadedSwitch.FitFace(help, help.font, help.fontSharedMaterial, help.text); }
+                catch { /* the face it has */ }
+                help.ForceMeshUpdate(true, true);
+                if (!help.isTextTruncated) continue;
+                cut++;
+                Plugin.Log.LogInfo($"[settings] test: fit: CUT in {Words.Now}: '{string.Join("' + '", keys).Replace("\n", "\\n")}' " +
+                                   $"({help.textInfo.lineCount} line(s) laid out, wants {help.preferredHeight:0} of {box.height:0} high)");
+            }
+        }
+        finally
+        {
+            help.text = was;
+            try { FullyLoadedSwitch.FitFace(help, help.font, help.fontSharedMaterial, help.text); }
+            catch { /* the face it has */ }
+            made.HelpKey = "";   // the next upkeep writes the help again as it should be
+        }
+        return cut == 0
+            ? $"fit: all {texts.Count} help text(s) on {made.Whose} page fit the help area's two lines in {Words.Now} ({box.width:0}x{box.height:0})"
+            : $"fit: {cut} of {texts.Count} help text(s) on {made.Whose} page CUT SHORT in {Words.Now} - see the '[settings] test: fit' lines";
     }
 
     /// <summary>"restart" and "reset": the action row pressed twice through Submit (A or Enter), half a second apart.</summary>
@@ -1920,23 +1979,88 @@ internal static class SettingsTab
         return null;
     }
 
-    private static string Open(Action openSettings)
+    /// <summary>How long "open" waits for a screen that comes up through the game's own transition, and how long it lets it settle.</summary>
+    private const float OpenWait = 4f, OpenSettle = 1f, OpenPoll = 0.1f;
+
+    /// <summary>
+    /// "open": SETTINGS opened if it is not up, then our tab, through its own toggle as a click on it
+    /// would. "open look" only opens SETTINGS and reads what the game did there, for the pad's focus
+    /// on reopening: the tab it opened, whether our listener heard it, and where the selection is.
+    ///
+    /// A screen that is up, or comes up at once (a pause menu's SETTINGS, set active on the spot), is
+    /// answered at once. The main menu's SETTINGS comes up through the game's own transition (its
+    /// switcher starts a canvas animation), so right after the click nothing on it can be read yet:
+    /// the answer then follows in the log, read once as the screen comes up and again a second later,
+    /// and only then is our tab opened.
+    /// </summary>
+    private static string Open(Action openSettings, bool look)
     {
         if (!FeatureHealth.On(Feature.Settings)) return "refused: the settings tab is off on this copy";
         var made = Current();
-        if (made == null || !made.Menu.isActiveAndEnabled)
-        {
-            openSettings?.Invoke();
-            made = Current();
-        }
-        if (made == null) return $"refused: no settings screen has the tab ({Seen()})";
+        if (made != null && made.Menu.isActiveAndEnabled)
+            return look ? $"open look: already up: {Focus(made, made.Heard)}" : OpenOurs(made, "already up");
 
+        var before = made;
+        int heard = made != null ? made.Heard : 0;
+        openSettings?.Invoke();
+        made = Current();
+        if (made == null) return $"refused: no settings screen has the tab ({Seen()})";
+        if (made != before) heard = 0;   // built just now, by this opening
+        if (made.Menu.isActiveAndEnabled)
+            return look ? $"open look: up at once: {Focus(made, heard)}" : $"{Focus(made, heard)}; {OpenOurs(made, "up at once")}";
+
+        AwaitScreen(made, heard, look, Time.unscaledTime + OpenWait, -1f);
+        return $"open{(look ? " look" : "")}: the screen comes up through the game's own transition; the answer follows in the log as " +
+               $"'[settings] test: open: ...', once as it comes up and again {OpenSettle:0} s later (waits at most {OpenWait:0} s)";
+    }
+
+    /// <summary>The main menu's SETTINGS, waited for from the upkeep: read as it comes up, and again once it has settled.</summary>
+    private static void AwaitScreen(Built made, int heard, bool look, float until, float upSince)
+    {
+        _later.Add((Time.unscaledTime + OpenPoll, () =>
+        {
+            float now = Time.unscaledTime;
+            bool up = _live.Contains(made) && made.Menu != null && made.Menu.isActiveAndEnabled;
+            if (!up)
+            {
+                if (now < until) AwaitScreen(made, heard, look, until, -1f);
+                else Plugin.Log.LogInfo($"[settings] test: open: the screen was not up within {OpenWait:0} s ({Seen()})");
+                return;
+            }
+            if (upSince < 0f)
+            {
+                Plugin.Log.LogInfo($"[settings] test: open: as it comes up: {Focus(made, heard)}");
+                AwaitScreen(made, heard, look, until, now);
+                return;
+            }
+            if (now - upSince < OpenSettle)
+            {
+                AwaitScreen(made, heard, look, until, upSince);
+                return;
+            }
+            Plugin.Log.LogInfo($"[settings] test: open: {OpenSettle:0} s later: {Focus(made, heard)}");
+            if (!look) Plugin.Log.LogInfo($"[settings] test: open: {OpenOurs(made, "after the transition")}");
+        }));
+    }
+
+    /// <summary>What the game did on opening: the tab it opened, our listener's count since the command, and the selection.</summary>
+    private static string Focus(Built made, int heard)
+    {
+        var menu = made.Menu.TryCast<SettingsMenu>();
+        if (menu == null) return "the screen is gone";
+        return $"the game's tab {menu.CurrentTab} (ours {made.Index}), our listener heard {made.Heard - heard} since the command, " +
+               $"selected {Rel(made, Selection())}";
+    }
+
+    /// <summary>Our tab opened through its own toggle, as a click on it would.</summary>
+    private static string OpenOurs(Built made, string how)
+    {
         var menu = made.Menu.TryCast<SettingsMenu>();
         var toggle = made.Toggle != null ? made.Toggle.GetComponent<Toggle>() : null;
         if (menu == null || toggle == null) return "refused: the tab's parts are gone";
         int heard = made.Heard;
         toggle.isOn = true;
-        return $"open: CurrentTab {menu.CurrentTab}, ours {made.Index} of {menu.tabs.Count}, our page on screen {made.Page.activeInHierarchy}, " +
+        return $"open ({how}): CurrentTab {menu.CurrentTab}, ours {made.Index} of {menu.tabs.Count}, our page on screen {made.Page.activeInHierarchy}, " +
                $"RESTORE DEFAULTS {(made.Footer != null && made.Footer.activeSelf ? "shown" : "hidden")}, our listener heard {made.Heard - heard}, " +
                $"selected {Rel(made, Selection())}";
     }
@@ -1958,7 +2082,8 @@ internal static class SettingsTab
         Plugin.Log.LogInfo($"[settings] state: {made.Whose} settings ({made.Scene}), index {made.Index} of {menu.tabs.Count}, " +
                            $"screen active {menu.isActiveAndEnabled}, CurrentTab {menu.CurrentTab}, ours open {open}, " +
                            $"RESTORE DEFAULTS {(made.Footer != null && made.Footer.activeSelf ? "shown" : "hidden")}, MenuReady {MenuReady}, " +
-                           $"Limits.Max {Limits.Max}, Chosen {Limits.Chosen}, Pending {Limits.Pending}, pending line {(PendingLine != null ? "shown" : "none")}");
+                           $"Limits.Max {Limits.Max}, Chosen {Limits.Chosen}, Pending {Limits.Pending}, pending line {(PendingLine != null ? "shown" : "none")}, " +
+                           $"selected {Rel(made, Selection())}");
         Plugin.Log.LogInfo($"[settings] state: help {HelpKeyOf(made)}");
         foreach (var view in made.Views)
             Plugin.Log.LogInfo($"[settings] state: row {Describe(made, view)}");
