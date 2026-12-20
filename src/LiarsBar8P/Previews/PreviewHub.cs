@@ -1101,7 +1101,7 @@ internal static class PreviewHub
     {
         if (key == null) return null;
         var preview = _stage == Stage.Window && _window != null ? _window.Preview
-                    : _lastClosed != null && Time.unscaledTime < _prefsUntil ? _lastClosed
+                    : _lastClosed != null && Time.unscaledTime < _prefsUntil && !MenuBackAfter(_lastClosed) ? _lastClosed
                     : null;
         if (preview == null) return null;
 
@@ -1112,6 +1112,20 @@ internal static class PreviewHub
         foreach (string start in prefixes)
             if (start != null && key.StartsWith(start, StringComparison.Ordinal)) return preview;
         return null;
+    }
+
+    /// <summary>
+    /// A closed preview with scenes of its own, and the main menu up: the second's hold after it closed
+    /// is over. It is there for the preview's own objects as they go, and the main menu loaded again
+    /// after a bar saves the game's settings as it starts (its settings script, the DLSS setting a
+    /// moment later), which belong in the game's PlayerPrefs.
+    /// </summary>
+    private static bool MenuBackAfter(IPreview closed)
+    {
+        string[] scenes;
+        try { scenes = closed.Scenes; }
+        catch { return false; }
+        return scenes is { Length: > 0 } && SceneManager.GetActiveScene().name == MenuScene;
     }
 
     // ------------------------------------------------------------------ small things
