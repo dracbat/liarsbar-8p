@@ -1069,7 +1069,10 @@ internal static class MatchmakingSelfTest
             {
                 // The FULLY LOADED switch as a player sees it: its words, whether it answers the Roulette
                 // question, the line under it, whether a controller's selection is on it, and its template.
-                var menuCanvas = FullyLoadedSwitch.Menu()?.parent;
+                // The menu's canvas the way the switch finds it, whichever of its pages is up.
+                var storyList = LobbyListManager.instance;
+                var storyBox = storyList != null ? storyList.ConnectingScreen : null;
+                var menuCanvas = storyBox != null && storyBox.transform.parent != null ? storyBox.transform.parent.parent : null;
                 var storyPage = menuCanvas != null ? menuCanvas.Find("state_story") : null;
                 Plugin.Log.LogInfo($"[matchmaking] drive: switch says '{FullyLoadedSwitch.Shown?.text ?? "(not on screen)"}', " +
                                    $"offering {FullyLoadedSwitch.Offering}, selected {FullyLoadedSwitch.Selected}, " +
