@@ -633,6 +633,9 @@ developer solo-test hook.
   and every one of the game's scripts is taken off before they are ever switched on, so none of the
   game's code runs on them and Mirror never sees them. The camera keeps the menu's own volumes, so the
   picture waits about a second and a half for the game's automatic exposure.
+- **A see-through shade over the menu hides much less than its alpha says.** The game blends in
+  linear colour, so a 0.96 black still let the menu's white words read through at about a fifth of
+  their brightness, across a preview's own lines. The previews' window backing is solid for that.
 
 ## Known constraints
 
