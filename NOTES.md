@@ -568,6 +568,14 @@ developer solo-test hook.
   (a click anywhere empties it for a frame, as on the menu itself, and `UIAlwaysSelect` puts it back),
   and everything held comes back the frame after the window closes, so the key that closed it reaches
   nothing.
+- **A pad's buttons in the previews are read by their place on the pad, not their number.** The
+  developers' code inside the previews and the game's menu read the pad through the Input System by
+  place (the bottom button, the right one); Unity's older input numbers buttons as an Xbox pad does,
+  and on a pad numbered otherwise (a PlayStation pad without Steam's Xbox emulation numbers Cross 1)
+  the bottom button was the developers' pour and throw and the window's B at once. `PreviewPad` takes
+  a button by its Xbox number and reads that place on any pad the Input System knows, and the number
+  only when there is none. The game's Vertical axis has the left stick but not the pad's arrows,
+  which are an axis of their own, so the previews' lists read the arrows there too.
 - **A class of the developers' unreleased code is asked for by name before its interop type is
   touched.** The first touch of most interop types, their class pointer store included, looks the
   class up and has the game set it up at once, unchecked, its own static set-up included. So a class
@@ -596,7 +604,11 @@ developer solo-test hook.
   floors and walk areas of the mod's own, since the bars have few colliders of theirs. It goes back
   with `LoadScene("SteamTest")`, the game's own way back from a bar. While it holds a bar, and until
   the main menu is back after it, `PreviewHub.OwnsScene` keeps the mod's table, lobby and bot parts
-  and the FULLY LOADED settings tab out, and a Steam join request is turned down.
+  and the FULLY LOADED settings tab out, and a Steam join request is turned down. A walk left while
+  its bar loads leaves the main menu usable, so the game can start a connection of its own before
+  that bar arrives (JOIN, Quick Join, HOST): scenes come up in the order they were asked for, so the
+  first one after is the walk's bar, and it is quieted whatever the connection; any other scene
+  first means it is not coming, and no later bar is ever taken for the walk's.
 - **The slot machine preview shows the game's own paytable with its coin words written over.** The
   rules, sign, paytable, countdown and lever sounds are the game's; the cabinet, reels and symbols are
   the mod's. The payouts are worked out from the rules as multiples and every text on the paytable is
