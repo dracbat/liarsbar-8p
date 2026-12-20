@@ -24,7 +24,8 @@
 **It started as the 8 Player Mod, and it is now an overhaul.** Four chairs became eight in every
 mode, and around that table there is now a way to find strangers who have the mod, bots for the
 empty seats at every table, house rules, awards at the end of a match, cameras for players who are
-out, a block list, full-width ultrawide screens, fair play checks, and the mod's words in four
+out, a block list, full-width ultrawide screens, fair play checks, a FULLY LOADED tab in the game's
+own settings, previews of the developers' coming-soon content, and the mod's words in four
 languages.
 
 Built with [BepInEx 6 (IL2CPP)](https://github.com/BepInEx/BepInEx) and Harmony. **No game files
@@ -78,11 +79,13 @@ the mod back on afterwards.
 ### Eight at the table
 
 Every mode seats up to eight: Liar's Deck (Basic, Devil and Deck 2), the Chaos deck (Chaos and
-Chaos 2), Liar's Dice (Basic and Traditional), Liar's Poker and Liar's Slots. The chairs are spaced
-evenly round whatever table the bar has, everyone is dealt, the turn goes round every seat, and in
-the Chaos deck the revolver can be aimed at any other player, with the name of the one you are
-aiming at shown while you choose. The lobby gets a second row of podiums, with every name plate
-above the player it belongs to, and the emote keys reach every seat.
+Chaos 2), Liar's Dice (Basic and Traditional), Liar's Poker and Liar's Slots. From five players up
+the chairs are spaced evenly round whatever table the bar has, everyone is dealt, the turn goes
+round every seat, and in the Chaos deck the revolver can be aimed at any other player, with the name
+of the one you are aiming at shown while you choose. Four or fewer sit at the game's own table, in
+its own chairs, so the game's own aiming in the Chaos deck points at whoever sits there. The lobby
+gets a second row of podiums, with every name plate above the player it belongs to, and the emote
+keys reach every seat.
 
 ![Eight players round a Liar's Deck table, seen from one of the chairs](docs/images/eight-at-liars-deck.jpg)
 
@@ -334,7 +337,8 @@ feature, and they will change or go when the game releases them.
 - **Only on a game version they have been checked on.** After a game update the entry stays hidden
   until an update of Fully Loaded has checked them again. A preview that fails switches only itself
   off.
-- To hide the entry, set `Show = false` under `[Previews]` in the settings file.
+- To hide the entry, turn off **Coming Soon (Previews)** on the FULLY LOADED tab in **SETTINGS**, at
+  the main menu (see [Settings](#settings)).
 
 ### Languages
 
@@ -348,8 +352,8 @@ may read a different language.
 - **The mod updates itself, when you say so.** Each time the game starts it checks for a newer
   version and asks; yes downloads it and restarts the game with it. After an update the main menu
   shows what changed, once.
-- **Save Bug Report**, in the settings at the menu and during a match, or F11 anywhere but ranked,
-  writes a short, cleaned file to share instead of the whole log (see
+- **Save Bug Report**, in the settings at the main menu, in the lobby's ESC menu and during a match,
+  or F11 anywhere but ranked, writes a short, cleaned file to share instead of the whole log (see
   [below](#something-went-wrong-save-a-bug-report)).
 
 ### When the game updates
@@ -402,7 +406,7 @@ and the version beside the game's own at the bottom left, mean it loaded.
 
 ![The main menu on v3.2.0 with FULLY LOADED in the neon LIAR'S BAR sign, the since-removed LIAR'S ROULETTE (PREVIEW) button under FULLY LOADED: ON, and FULLY LOADED v3.2.0 beside the game's version at the bottom left](docs/images/main-menu.jpg)
 
-*The main menu with the mod loaded: FULLY LOADED in the neon sign, the FULLY LOADED switch at the foot of the menu, and the mod's version beside the game's own at the bottom left. Pictured on v3.2.0, whose Liar's Roulette preview button sat under the switch; the preview went once the game released Liar's Roulette itself.*
+*The main menu with the mod loaded: FULLY LOADED in the neon sign, the FULLY LOADED switch at the foot of the menu, and the mod's version beside the game's own at the bottom left. Pictured on v3.2.0, whose Liar's Roulette preview button sat under the switch, where COMING SOON (PREVIEWS) is now; the preview went once the game released Liar's Roulette itself.*
 
 **Antivirus.** Some antivirus programs flag `winhttp.dll`, the BepInEx file that starts the mod,
 and block it or move it away. The game then says it *failed to load il2cpp*, or starts without the
@@ -426,8 +430,8 @@ run them again.
   before anything a game update can break.
 - **On v3.1.0 or newer:** nothing to download. When the game starts, the mod offers the
   update in a window; say yes and it installs it and restarts the game. If you set Mod Updates
-  to Off, set it back to Ask on the FULLY LOADED tab in SETTINGS, or run the installer again. While Fully Loaded is switched off the mod doesn't look
-  for updates, so switch it back on to get them.
+  to Off, set it back to Ask on the FULLY LOADED tab in SETTINGS, or run the installer again. While
+  Fully Loaded is switched off the mod doesn't look for updates, so switch it back on to get them.
 - **On v1.1.2 or older:** those versions can't update themselves. Download
   `Install-LiarsBar8P.bat` again from the [latest release](../../releases/latest) and run it.
   **Coming from v1.0.0**, use the new download rather than your old copy: the 1.0.0 installer also
@@ -503,11 +507,13 @@ set the launch option.
 
 In the game: **SETTINGS**, then the **FULLY LOADED** tab, the last tab (LB/RB or Q/E reach it), at
 the main menu, in the lobby's ESC menu or in a match's pause menu. Changes are saved as soon as you
-make them. Max Players is on the main menu's tab only and changes when the game restarts; the tab
-offers **Restart Now**. Mod Updates is in the GitHub download only.
+make them. Coming Soon (Previews) and Max Players are on the main menu's tab only, and Max Players
+changes when the game restarts; the tab offers **Restart Now**. Mod Updates is in the GitHub
+download only.
 
 | On the tab | What it does | Default | When it applies |
 |---|---|---|---|
+| Coming Soon (Previews) | COMING SOON (PREVIEWS) on the main menu. Off hides it, and no preview runs. Main menu only. | On | At once (turned on after a start with it off: at the next start) |
 | Lobby Search | What the lobby list and Quick Join look for: Fully Loaded Lobbies, or Lobbies Without the Mod. Lobbies you host stay Fully Loaded either way. | Fully Loaded Lobbies | At once |
 | Emote Cooldown | Seconds between your emotes, at tables where everyone has the mod. | 10 s | At once |
 | Allow Bots | When you host: ADD BOT, the BOTS row and bots in Quick Join. Bots already seated stay. | On | At once |
@@ -541,6 +547,7 @@ section.
 | `ShowUnmoddedLobbies` | Lobby Search | `false` | Turn on to put the game's normal lobby list and Quick Join back: you then see lobbies without the mod, and not the ones with it. Lobbies you host stay modded either way. |
 | `AllowBots` | Allow Bots | `true` | When you host: bots, with ADD BOT and REMOVE BOT in the lobby, the BOTS row on HOST GAME and Quick Join's offer of bots while you wait. Turn off to host without them. Only the host's setting matters. |
 | `[Fair play] KickCheaters` | Kick Cheaters | `true` | When you host: remove a player whose game sends a move no unchanged game could send, and refuse them at the door until you stop hosting. Off, your game still settles every pull itself and refuses the move, but lets the player stay. Only the host's setting matters. |
+| `[Previews] Show` | Coming Soon (Previews) | `true` | COMING SOON (PREVIEWS) on the main menu: previews of the developers' unannounced and coming-soon content, run from the game's own files, main menu only, offline, on this PC only. Off: no entry, and nothing of the previews runs. |
 | `[Debug] VerboseDiagnostics` | (file only) | `true` | Log seat, podium and deck counts. Leave on: it is what makes a bad round diagnosable. |
 | `[Debug] ChangelogShownFor` | (file only) | empty | The version whose changes the main menu last showed after an update. The mod keeps this itself. |
 | `[Developer] DeveloperMode` | (file only) | `false` | Test tools for the mod's own testing. Leave off for normal play. At a real table they never change the game for anyone else or show anything hidden: those tools work only in the mod's own loopback test harness. |
@@ -576,10 +583,10 @@ If you play a game with it, a bug report is genuinely useful, whether it went we
 
 ## Something went wrong? Save a bug report
 
-1. In the game's settings, at the main menu or during a match, press **Save Bug Report**, or press
-   **F11** anywhere but ranked. The top of the screen says where the file went: it is in
-   `BepInEx\bug-reports` in the game folder (Steam: right-click **Liar's Bar, Manage, Browse local
-   files**).
+1. In the game's settings, at the main menu, in the lobby's ESC menu or during a match, press
+   **Save Bug Report**, or press **F11** anywhere but ranked. The top of the screen says where the
+   file went: it is in `BepInEx\bug-reports` in the game folder (Steam: right-click **Liar's Bar,
+   Manage, Browse local files**).
 2. Open an issue at
    [github.com/dracbat/liarsbar-8p/issues](https://github.com/dracbat/liarsbar-8p/issues) and attach
    that file.
@@ -633,8 +640,8 @@ Steam layouts, in Git Bash or on Linux. `release.ps1` does the whole release in 
 - `docs/PLAYER-LIMITS.md`: every hard-coded four in the game, and what was done about it
 
 No game assets or binaries are included in this repository. The only thing the mod contacts is
-GitHub, to see whether a newer version is out, and Mod Updates = Off on the FULLY LOADED tab stops that. Finding a game goes
-through Steam and nothing else.
+GitHub, to see whether a newer version is out, and Mod Updates = Off on the FULLY LOADED tab stops
+that. Finding a game goes through Steam and nothing else.
 
 ## Licence
 

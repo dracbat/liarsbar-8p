@@ -18,7 +18,7 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
-## v3.3.0 — Works with Liar's Bar's Liar's Roulette update
+## v3.3.0 — The Liar's Roulette update, settings in the game and previews
 
 - **Tables of five to eight start again.** The game's December update built its four-player limit
   into the lobby itself, so above four the host's START stayed dark and a fifth player was turned
@@ -49,11 +49,15 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   five or more and the Y or N answer to Quick Join's offer of bots wait for it, as the game's own
   lobby keys do.
 - **SAVE BUG REPORT is in the lobby's settings too**, now that the lobby has its own.
-- **Settings in the game: a FULLY LOADED tab in SETTINGS.** At the main menu, in the lobby's ESC
-  menu and in a match's pause menu, the game's own SETTINGS screen has a FULLY LOADED tab, last in
-  its row (LB/RB or Q/E reach it). Every player setting is there, so the settings file no longer
-  needs editing: Lobby Search, Emote Cooldown, Allow Bots, Auto-Ready, Kick Cheaters, Max Players
-  and Mod Updates (not in the Nexus Mods download). Each change is saved at once.
+
+### Settings in the game
+
+- **A FULLY LOADED tab in SETTINGS.** At the main menu, in the lobby's ESC menu and in a match's
+  pause menu, the game's own SETTINGS screen has a FULLY LOADED tab, last in its row (LB/RB or Q/E
+  reach it). Every player setting is there, so the settings file no longer needs editing: Coming
+  Soon (Previews) (main menu only), Lobby Search, Emote Cooldown, Allow Bots, Auto-Ready, Kick
+  Cheaters, Max Players and Mod Updates (not in the Nexus Mods download). Each change is saved at
+  once.
 - **Max Players changes when the game restarts.** This game keeps the number it started with,
   so a table is never set up for two sizes at once; Restart Now restarts the game for you. It's
   on the main menu's tab only.
@@ -94,8 +98,8 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   Bristle, Foxy and Toar, and the animations made for it, with the game's own revolver sounds. The
   table itself is no longer in the game, so it can't be played, and its blood isn't shown.
 - **The entry shows only on a game version the previews have been checked on**: after a game update
-  it stays hidden until an update of Fully Loaded has checked them again. To hide it yourself, set
-  `Show = false` under `[Previews]` in the settings file.
+  it stays hidden until an update of Fully Loaded has checked them again. To hide it yourself, turn
+  off Coming Soon (Previews) on the FULLY LOADED tab in SETTINGS, at the main menu.
 
 ## v3.2.1 — The Liar's Roulette preview comes to life
 
