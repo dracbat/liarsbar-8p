@@ -553,15 +553,16 @@ developer solo-test hook.
   An aim phase opens on the game's own pick (ahead if somebody sits there, else right, else left, or
   the forced target), and the view only turns there once the revolver is drawn, about two seconds in:
   `aimmap watch` measures the screen once the view has settled (`held X.Xs`), never at one second.
-- **A window of the mod's over the main menu holds the menu's input four ways, and never clears its
+- **A window of the mod's over the main menu holds the menu's input five ways, and never clears its
   selection.** The previews' windows (`Previews/`, `PreviewInput`) turn the event system's
   navigation off (Enter, Space or a pad's A would press the selected menu button underneath), switch
-  off the menu canvas's `UIInputManager` (its own Submit, Navigate and Cancel actions on the same keys)
-  and the menu's `GamepadManager` (it reads the pad itself: the triggers skip the radio's song, the
-  shoulders change the wardrobe's skin, which saves the game's PlayerPrefs), and make the mod's update
-  window and changelog wait, since a yes there restarts the game. Disabling the event system instead,
-  as the update window does, leaves `EventSystem.current` empty, and `UIInputManager.Update` reads it
-  unchecked (read in the code, not yet seen in a log); clearing the
+  off the menu canvas's `UIInputManager` (its own Submit, Navigate and Cancel actions on the same keys),
+  the menu's `GamepadManager` (it reads the pad itself: the triggers skip the radio's song, the
+  shoulders change the wardrobe's skin, which saves the game's PlayerPrefs) and the main menu's own
+  `ChangeSettings` (its only frame resets every setting of the game on F7 while the main menu is up),
+  and make the mod's update window and changelog wait, since a yes there restarts the game.
+  Disabling the event system instead, as the update window does, leaves `EventSystem.current` empty,
+  and `UIInputManager.Update` reads it unchecked (read in the code, not yet seen in a log); clearing the
   selection starts a fight with the canvas's `UIAlwaysSelect`, which selects the last selection again
   on every frame it is empty, and `UIInputManager`'s callbacks read the selection unchecked. The mod's
   own buttons there take no part in navigation, so a click on one never takes the menu's selection
