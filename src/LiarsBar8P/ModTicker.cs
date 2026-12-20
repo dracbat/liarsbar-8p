@@ -435,6 +435,9 @@ internal sealed class ModTicker : MonoBehaviour
     {
         if (Plugin.Bare || Plugin.Off) return;
         try { AutoUpdate.OnQuit(); } catch { }
+
+        // A preview open as the game quits never closes, and closing is when the previews' storage is written.
+        try { PreviewStore.SaveAll(); } catch { }
     }
 
     private void LateUpdate()

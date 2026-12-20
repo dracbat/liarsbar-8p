@@ -730,6 +730,7 @@ internal sealed partial class DartsStage
             store.Set("rounds", _rounds);
             store.Set("darts", store.GetInt("darts") + _roundDarts);
             if (record) store.Set("best", _best);
+            store.Save();   // now, as the other previews keep a record: a game quit with the darts open never saves them
             Plugin.Log.LogInfo($"[preview] darts: round {_round}: {_roundPoints} point(s) with {_roundDarts} dart(s)" +
                                $"{(record ? " - the best round on this PC" : $"; best {_best}")} ({why})");
         }
