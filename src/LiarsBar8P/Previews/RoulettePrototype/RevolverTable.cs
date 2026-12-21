@@ -187,6 +187,7 @@ internal sealed class RevolverTable
         _studio = null;
         if (_stage != null) UnityEngine.Object.Destroy(_stage);
         _stage = null;
+        RevolverCast.DropGunMetal();
         _actors.Clear();
         return why;
     }
@@ -808,6 +809,7 @@ internal sealed class RevolverTable
         {
             try { _stage.SetActive(false); } catch { }
         }
+        RevolverCast.DropGunMetal();
         Plugin.Log.LogInfo($"[preview] rouletteproto: closed after {_frames} frame(s) and {_moves} move(s)");
         _actors.Clear();
         _current = -1;

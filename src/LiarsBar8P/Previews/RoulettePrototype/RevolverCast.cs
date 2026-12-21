@@ -106,13 +106,14 @@ internal static class RevolverCast
             }
 
             Animator rig = null;
-            int others = 0;
+            int others = 0, gunParts = 0;
             foreach (var animator in copy.GetComponentsInChildren<Animator>(true))
             {
                 if (animator == null) continue;
                 if (rig == null && animator.runtimeAnimatorController != null) { rig = animator; continue; }
                 animator.enabled = false;   // the gun's: it has no controller, and nothing should ask it anything
                 others++;
+                gunParts += DressGun(animator.gameObject);
             }
             if (rig == null)
             {
@@ -143,7 +144,7 @@ internal static class RevolverCast
 
             Plugin.Log.LogInfo($"[preview] rouletteproto: {Wanted[index].Label}'s copy made: {scripts} script(s) taken off, {quiet} " +
                                $"part(s) that draw by themselves switched off, {sounds} sound source(s) and {others} other animator(s) off, " +
-                               $"{meshes} skinned mesh(es)");
+                               $"{meshes} skinned mesh(es), {gunParts} part(s) of its revolver in plain gunmetal");
             return new RevolverActor(index, copy, rig);
         }
         catch (Exception e)
@@ -152,6 +153,74 @@ internal static class RevolverCast
             if (copy != null) UnityEngine.Object.Destroy(copy);
             return null;
         }
+    }
+
+    // HDRP/Lit's own names for the parts of its look the stand-in sets.
+    private const string BaseMap = "_BaseColorMap", BaseColour = "_BaseColor", Metallic = "_Metallic", Smoothness = "_Smoothness";
+
+    /// <summary>A plain, dark gunmetal: the revolver's own pictures are not in the game's files.</summary>
+    private static readonly Color GunMetalColour = new(0.16f, 0.16f, 0.17f, 1f);
+
+    /// <summary>The revolver's stand-in look, made at an opening's first copy and destroyed at its close (<see cref="DropGunMetal"/>).</summary>
+    private static Material _gunMetal;
+
+    /// <summary>
+    /// The revolver drawn as a plain dark gunmetal where its own look is gone. Its material (HDRP's
+    /// own, of the game's) has lost its picture in the game's files, so the gun draws pure white,
+    /// and its cylinder has no material at all, which Unity draws in its error magenta. A part with
+    /// no material, or with one whose picture is missing, draws in the stand-in; a part whose
+    /// picture is there keeps its own. Returns how many parts changed.
+    /// </summary>
+    private static int DressGun(GameObject gun)
+    {
+        var parts = gun.GetComponentsInChildren<MeshRenderer>(true);
+        Material like = null;
+        foreach (var part in parts)
+        {
+            if (part == null) continue;
+            foreach (var material in part.sharedMaterials)
+                if (like == null && material != null && material.shader != null && material.shader.isSupported) like = material;
+        }
+
+        int changed = 0;
+        foreach (var part in parts)
+        {
+            if (part == null) continue;
+            var materials = part.sharedMaterials;
+            bool any = false;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                var material = materials[i];
+                if (material != null && !(material.HasProperty(BaseMap) && material.GetTexture(BaseMap) == null)) continue;
+                var metal = GunMetal(like);
+                if (metal == null) return changed;
+                materials[i] = metal;
+                any = true;
+            }
+            if (!any) continue;
+            part.sharedMaterials = materials;
+            changed++;
+        }
+        return changed;
+    }
+
+    /// <summary>The stand-in, a copy of the gun's own HDRP material (so its shader and settings stay HDRP's) in plain gunmetal.</summary>
+    private static Material GunMetal(Material like)
+    {
+        if (_gunMetal != null) return _gunMetal;
+        if (like == null) return null;
+        _gunMetal = new Material(like) { name = "LB8P revolver gunmetal" };
+        if (_gunMetal.HasProperty(BaseColour)) _gunMetal.SetColor(BaseColour, GunMetalColour);
+        if (_gunMetal.HasProperty(Metallic)) _gunMetal.SetFloat(Metallic, 0.85f);
+        if (_gunMetal.HasProperty(Smoothness)) _gunMetal.SetFloat(Smoothness, 0.5f);
+        return _gunMetal;
+    }
+
+    /// <summary>The stand-in destroyed, at the close: a material is no object's child, so nothing else would.</summary>
+    internal static void DropGunMetal()
+    {
+        try { if (_gunMetal != null) UnityEngine.Object.Destroy(_gunMetal); } catch { }
+        _gunMetal = null;
     }
 
     /// <summary>
