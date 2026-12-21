@@ -33,8 +33,10 @@ internal static class UpdatePrompt
     private static readonly List<EventSystem> _paused = new();
 
     // The menus' own input managers, switched off with the event system while the window is up
-    // (Hold), when they are next looked for, and whether they cannot be in this version of the game.
+    // (Hold), how many of each kind for the log, when they are next looked for, and whether they
+    // cannot be in this version of the game.
     private static readonly List<Behaviour> _quieted = new();
+    private static int _inputsHeld, _padsHeld;
     private static float _nextLook;
     private static bool _quietFailed;
     private const float LookEvery = 1f;
@@ -174,6 +176,8 @@ internal static class UpdatePrompt
     {
         if (on)
         {
+            int held = _paused.Count + _quieted.Count;
+
             // Checked every time: a new scene brings a new set of menus with it.
             var events = EventSystem.current;
             bool fresh = events != null && events.enabled;
@@ -188,24 +192,27 @@ internal static class UpdatePrompt
                 events.enabled = false;
                 _paused.Add(events);
             }
+
+            if (_paused.Count + _quieted.Count != held)
+                Plugin.Log.LogInfo($"[update] the menus under the window are held: {_paused.Count} event system(s) off, " +
+                                   $"{_inputsHeld} menu input manager(s) and {_padsHeld} pad manager(s) switched off");
             return;
         }
 
         _nextLook = 0f;
-        if (_paused.Count > 0)
-        {
-            foreach (var events in _paused)
-                if (events != null) events.enabled = true;
-            _paused.Clear();
-        }
+        if (_paused.Count == 0 && _quieted.Count == 0) return;
+
+        int back = 0, parts = 0;
+        foreach (var events in _paused)
+            if (events != null) { events.enabled = true; back++; }
+        _paused.Clear();
 
         // After the event system: a UIInputManager reads it in its first frame back.
-        if (_quieted.Count > 0)
-        {
-            foreach (var part in _quieted)
-                if (part != null) part.enabled = true;
-            _quieted.Clear();
-        }
+        foreach (var part in _quieted)
+            if (part != null) { part.enabled = true; parts++; }
+        _quieted.Clear();
+        _inputsHeld = _padsHeld = 0;
+        Plugin.Log.LogInfo($"[update] the menus under the window are back ({back} event system(s), {parts} input and pad manager(s))");
     }
 
     /// <summary>The menus' input managers that are still on, switched off and kept to be switched back on. Never throws.</summary>
@@ -223,15 +230,19 @@ internal static class UpdatePrompt
     /// <summary>Apart from <see cref="QuietMenus"/>, so that a game update that renames either class fails this call, inside its try.</summary>
     private static void QuietAll()
     {
-        foreach (var manager in UnityEngine.Object.FindObjectsOfType<UIInputManager>()) Quiet(manager);
-        foreach (var pad in UnityEngine.Object.FindObjectsOfType<GamepadManager>()) Quiet(pad);
+        foreach (var manager in UnityEngine.Object.FindObjectsOfType<UIInputManager>())
+            if (Quiet(manager)) _inputsHeld++;
+        foreach (var pad in UnityEngine.Object.FindObjectsOfType<GamepadManager>())
+            if (Quiet(pad)) _padsHeld++;
     }
 
-    private static void Quiet(Behaviour part)
+    /// <summary>A part that is on, switched off and kept. Whether it was.</summary>
+    private static bool Quiet(Behaviour part)
     {
-        if (part == null || !part.enabled) return;
+        if (part == null || !part.enabled) return false;
         part.enabled = false;
         _quieted.Add(part);
+        return true;
     }
 
     /// <summary>
