@@ -91,7 +91,7 @@ keys reach every seat.
 
 *Liar's Deck at eight, from one of the chairs.*
 
-![The lobby with eight players on two rows of podiums, and FULLY LOADED v3.2.0 in the bar along the bottom](docs/images/lobby-eight-podiums.jpg)
+![The lobby with eight players on two rows of podiums, and FULLY LOADED v3.3.0 in the bar along the bottom](docs/images/lobby-eight-podiums.jpg)
 
 *The lobby at eight: a second row of podiums, a name plate above each player, eight different characters, and the mod's version in the bar along the bottom.*
 
@@ -254,7 +254,7 @@ nobody starts into rules they have not seen.
 - **Emotes come back after 10 seconds** instead of the game's 12, at tables where everyone has the
   mod.
 
-![The Tab board during a Liar's Deck match, with FULLY LOADED v3.2.0 at its foot](docs/images/tab-board.jpg)
+![The Tab board during a Liar's Deck: Devil match at a table of eight, with FULLY LOADED v3.3.0 at its foot](docs/images/tab-board.jpg)
 
 *Holding Tab in Liar's Deck: everyone seated, who is out, each player's cards and shots, and the mod's version at the foot.*
 
@@ -317,6 +317,8 @@ developers' unannounced and coming-soon content: things the game already has in 
 released. Each opens in a window over the main menu and runs from the game's own code and files,
 offline and on your PC only. They're shown by Fully Loaded, none of them is the developers' finished
 feature, and they will change or go when the game releases them.
+
+![COMING SOON: PREVIEWS, the list of seven previews over the main menu, each with a line on what it is, under the note that they are previews of the developers' unannounced and coming-soon content](docs/images/coming-soon-previews.jpg)
 
 | Preview | What it is |
 |---|---|
@@ -405,9 +407,9 @@ Or fully by hand: copy the zip's contents into your Liar's Bar folder so that `w
 This happens once. Let it reach the main menu. **FULLY LOADED** glowing under the game's neon logo,
 and the version beside the game's own at the bottom left, mean it loaded.
 
-![The main menu on v3.2.0 with FULLY LOADED in the neon LIAR'S BAR sign, the since-removed LIAR'S ROULETTE (PREVIEW) button under FULLY LOADED: ON, and FULLY LOADED v3.2.0 beside the game's version at the bottom left](docs/images/main-menu.jpg)
+![The main menu on v3.3.0 with FULLY LOADED in the neon LIAR'S BAR sign, FULLY LOADED: ON and COMING SOON (PREVIEWS) at the foot of the menu, and FULLY LOADED v3.3.0 beside the game's version at the bottom left](docs/images/main-menu.jpg)
 
-*The main menu with the mod loaded: FULLY LOADED in the neon sign, the FULLY LOADED switch at the foot of the menu, and the mod's version beside the game's own at the bottom left. Pictured on v3.2.0, whose Liar's Roulette preview button sat under the switch, where COMING SOON (PREVIEWS) is now; the preview went once the game released Liar's Roulette itself.*
+*The main menu with the mod loaded: FULLY LOADED in the neon sign, the FULLY LOADED switch and COMING SOON (PREVIEWS) at the foot of the menu, and the mod's version beside the game's own at the bottom left.*
 
 **Antivirus.** Some antivirus programs flag `winhttp.dll`, the BepInEx file that starts the mod,
 and block it or move it away. The game then says it *failed to load il2cpp*, or starts without the
@@ -512,6 +514,8 @@ make them. Coming Soon (Previews) and Max Players are on the main menu's tab onl
 changes when the game restarts; the tab offers **Restart Now**. Mod Updates is a setting in the
 GitHub download only: in the Nexus Mods download, which doesn't update itself, it says so instead,
 and pressed twice it opens the GitHub releases page.
+
+![The FULLY LOADED tab in SETTINGS at the main menu: Coming Soon (Previews), Lobby Search and Emote Cooldown under Just for You, Allow Bots, Auto-Ready and Kick Cheaters under When You Host, Max Players and Mod Updates under After a Restart, and Reset These Settings](docs/images/settings-tab.jpg)
 
 | On the tab | What it does | Default | When it applies |
 |---|---|---|---|
