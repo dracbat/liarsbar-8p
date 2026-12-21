@@ -1,0 +1,421 @@
+{
+  "format": 1,
+  "base": "Game",
+  "name": "Underground",
+  "note": "Measured in the game (spike run, 21 Dec 2026, game build 27567326). Local = world minus the table origin; the table's world yaw is 0, so no rotation.",
+  "currentMap": 0,
+  "table": {
+    "object": "GameSettings (1)/RoundTable (1)",
+    "pos": [
+      0.363,
+      0.309,
+      -8.459
+    ],
+    "yaw": 0.0,
+    "posTol": 0.01,
+    "yawTol": 0.5,
+    "floorLocalY": 0.0,
+    "topLocalY": 0.83,
+    "gameDiscRadius": 1.06
+  },
+  "clear": {
+    "radius": 2.5,
+    "height": 3.2,
+    "hangMinY": 3.4,
+    "bodyRing": 1.7,
+    "seatRadius": 1.33,
+    "dressing": {
+      "rMin": 0.45,
+      "rMax": 0.75,
+      "maxAboveTop": 0.25
+    },
+    "corridor": {
+      "halfWidth": 0.35
+    }
+  },
+  "camera": {
+    "near": 0.01,
+    "far": 1000,
+    "cullingMask": 117,
+    "volumeLayerMask": 1,
+    "useOcclusionCulling": false
+  },
+  "cameras": [
+    {
+      "name": "Virtual Cameras/Virtual Camera",
+      "kind": "seat",
+      "world": [
+        -0.672,
+        1.62,
+        -8.445
+      ],
+      "local": [
+        -1.035,
+        1.311,
+        0.014
+      ],
+      "yaw": 88.8,
+      "pitch": 0.0,
+      "distance": 1.04,
+      "corridor": false
+    },
+    {
+      "name": "Virtual Cameras/Virtual Camera (1)",
+      "kind": "seat",
+      "world": [
+        1.519,
+        1.62,
+        -8.445
+      ],
+      "local": [
+        1.156,
+        1.311,
+        0.014
+      ],
+      "yaw": 268.8,
+      "pitch": 0.0,
+      "distance": 1.16,
+      "corridor": false
+    },
+    {
+      "name": "Virtual Cameras/Virtual Camera (2)",
+      "kind": "seat",
+      "world": [
+        0.424,
+        1.62,
+        -9.44
+      ],
+      "local": [
+        0.061,
+        1.311,
+        -0.981
+      ],
+      "yaw": 358.8,
+      "pitch": 0.0,
+      "distance": 0.98,
+      "corridor": false
+    },
+    {
+      "name": "Virtual Cameras/Virtual Camera (3)",
+      "kind": "seat",
+      "world": [
+        0.424,
+        1.62,
+        -7.463
+      ],
+      "local": [
+        0.061,
+        1.311,
+        0.996
+      ],
+      "yaw": 178.8,
+      "pitch": 0.0,
+      "distance": 1.0,
+      "corridor": false
+    },
+    {
+      "name": "Virtual Cameras/Virtual Camera 4",
+      "kind": "overview",
+      "world": [
+        -2.136,
+        2.096,
+        -5.657
+      ],
+      "local": [
+        -2.499,
+        1.787,
+        2.802
+      ],
+      "yaw": 112.5,
+      "pitch": 6.1,
+      "distance": 3.75,
+      "corridor": true
+    },
+    {
+      "name": "WinCams/Spawn1",
+      "kind": "win",
+      "world": [
+        0.271,
+        1.671,
+        -8.139
+      ],
+      "local": [
+        -0.092,
+        1.362,
+        0.32
+      ],
+      "yaw": 182.9,
+      "pitch": 0.0,
+      "distance": 0.33,
+      "corridor": false
+    },
+    {
+      "name": "WinCams/Spawn2",
+      "kind": "win",
+      "world": [
+        0.327,
+        1.687,
+        -8.677
+      ],
+      "local": [
+        -0.036,
+        1.378,
+        -0.218
+      ],
+      "yaw": 1.4,
+      "pitch": 0.0,
+      "distance": 0.22,
+      "corridor": false
+    },
+    {
+      "name": "WinCams/Spawn3",
+      "kind": "win",
+      "world": [
+        0.727,
+        1.636,
+        -8.421
+      ],
+      "local": [
+        0.364,
+        1.327,
+        0.038
+      ],
+      "yaw": 273.9,
+      "pitch": 0.0,
+      "distance": 0.37,
+      "corridor": false
+    },
+    {
+      "name": "WinCams/Spawn4",
+      "kind": "win",
+      "world": [
+        -0.011,
+        1.568,
+        -8.432
+      ],
+      "local": [
+        -0.374,
+        1.259,
+        0.027
+      ],
+      "yaw": 95.1,
+      "pitch": 0.0,
+      "distance": 0.37,
+      "corridor": false
+    },
+    {
+      "name": "SpecCams/SpecCam",
+      "kind": "spectator",
+      "world": [
+        -1.07,
+        2.644,
+        -6.53
+      ],
+      "local": [
+        -1.433,
+        2.335,
+        1.929
+      ],
+      "yaw": 143.4,
+      "pitch": 31.8,
+      "distance": 2.4,
+      "corridor": false
+    },
+    {
+      "name": "SpecCams/Virtual Camera (1)",
+      "kind": "spectator",
+      "world": [
+        2.509,
+        2.463,
+        -10.555
+      ],
+      "local": [
+        2.146,
+        2.154,
+        -2.096
+      ],
+      "yaw": 316.3,
+      "pitch": 25.8,
+      "distance": 3.0,
+      "corridor": true
+    },
+    {
+      "name": "SpecCams/Virtual Camera (3)",
+      "kind": "spectator",
+      "world": [
+        5.697,
+        2.431,
+        -4.683
+      ],
+      "local": [
+        5.334,
+        2.122,
+        3.776
+      ],
+      "yaw": 246.1,
+      "pitch": 18.1,
+      "distance": 6.54,
+      "corridor": true
+    },
+    {
+      "name": "SpecCams/Virtual Camera (4)",
+      "kind": "spectator",
+      "world": [
+        3.891,
+        2.338,
+        -13.276
+      ],
+      "local": [
+        3.528,
+        2.029,
+        -4.817
+      ],
+      "yaw": 324.3,
+      "pitch": 15.8,
+      "distance": 5.97,
+      "corridor": true
+    },
+    {
+      "name": "SpecCams/Virtual Camera (5)",
+      "kind": "spectator",
+      "world": [
+        -6.716,
+        1.551,
+        -11.208
+      ],
+      "local": [
+        -7.079,
+        1.242,
+        -2.749
+      ],
+      "yaw": 52.3,
+      "pitch": 0.0,
+      "distance": 7.59,
+      "corridor": true
+    },
+    {
+      "name": "WaitingCamera",
+      "kind": "waiting",
+      "world": [
+        9.19,
+        2.27,
+        -9.33
+      ],
+      "local": [
+        8.827,
+        1.961,
+        -0.871
+      ],
+      "yaw": 90.0,
+      "pitch": 0.0,
+      "distance": 8.87,
+      "corridor": true
+    }
+  ],
+  "cameras8": {
+    "note": "the 8-player cameras sit inside the body ring and the mod's seat ring re-places them; listed for gizmos only",
+    "Spawn5_8P_Camera": [
+      0.336,
+      1.568,
+      -8.833,
+      5.1
+    ],
+    "Spawn6_8P_Camera": [
+      0.608,
+      1.568,
+      -8.743,
+      320.1
+    ],
+    "Spawn7_8P_Camera": [
+      0.737,
+      1.568,
+      -8.486,
+      275.1
+    ],
+    "Spawn8_8P_Camera": [
+      0.647,
+      1.568,
+      -8.214,
+      230.1
+    ]
+  },
+  "exposure": {
+    "mode": "Automatic",
+    "compensation": 0.0,
+    "fixedUnused": 1.5,
+    "limits": null,
+    "limitsNote": "NOT LOGGED by the spike. The template overrides only mode and compensation, so the limits, metering and adaptation come from the bar's own Global Volume (priority 0), which stays on."
+  },
+  "probes": {
+    "barLegacyProbes": 0,
+    "modeByQuality": [
+      "ProbeVolumes",
+      "LegacyLightProbes",
+      "LegacyLightProbes",
+      "ProbeVolumes"
+    ],
+    "route": "replace",
+    "barApv": "keep on"
+  },
+  "audio": {
+    "mixerFrom": "SFX/EnvSFX (1)",
+    "mixerGroup": "Ambience"
+  },
+  "quality": {
+    "assets": [
+      "HDRP Very Low 2",
+      "HDRP Performant",
+      "HDRP Balanced",
+      "HDRP High Fidelity"
+    ]
+  },
+  "shaders": {
+    "game": [
+      "HDRP/Lit",
+      "HDRP/Unlit"
+    ],
+    "litKeywordCount": 87,
+    "unlitKeywordCount": 17
+  },
+  "keywordSets": {
+    "HDRP/Lit": [
+      "_ALPHATEST_ON,_DISABLE_DECALS,_DISABLE_SSR,_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_ENABLE_FOG_ON_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE,_SURFACE_TYPE_TRANSPARENT",
+      "_ALPHATEST_ON,_DISABLE_SSR_TRANSPARENT,_EMISSIVE_COLOR_MAP,_ENABLE_FOG_ON_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE,_SURFACE_TYPE_TRANSPARENT",
+      "_ALPHATEST_ON,_DISABLE_SSR_TRANSPARENT,_ENABLE_FOG_ON_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE,_SURFACE_TYPE_TRANSPARENT",
+      "_ALPHATEST_ON,_DISABLE_SSR_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_ALPHATEST_ON,_DISABLE_SSR_TRANSPARENT,_NORMALMAP_TANGENT_SPACE",
+      "_ALPHATEST_ON,_DOUBLESIDED_ON,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE,_SUBSURFACE_MASK_MAP,_THICKNESSMAP",
+      "_DISABLE_DECALS,_DISABLE_SSR,_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_NORMALMAP_TANGENT_SPACE,_SURFACE_TYPE_TRANSPARENT",
+      "_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_EMISSIVE_COLOR_MAP,_ENABLE_FOG_ON_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE,_SURFACE_TYPE_TRANSPARENT",
+      "_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_EMISSIVE_COLOR_MAP,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_EMISSIVE_COLOR_MAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE,_REFRACTION_SPHERE,_SURFACE_TYPE_TRANSPARENT,_THICKNESSMAP",
+      "_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_MASKMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_EMISSIVE_COLOR_MAP,_ENABLE_FOG_ON_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE,_SURFACE_TYPE_TRANSPARENT",
+      "_DISABLE_SSR_TRANSPARENT,_EMISSIVE_COLOR_MAP,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_EMISSIVE_COLOR_MAP,_MASKMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_EMISSIVE_COLOR_MAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_EMISSIVE_COLOR_MAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_ENABLE_FOG_ON_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE,_SURFACE_TYPE_TRANSPARENT",
+      "_DISABLE_SSR_TRANSPARENT,_ENABLE_FOG_ON_TRANSPARENT,_NORMALMAP_TANGENT_SPACE,_SURFACE_TYPE_TRANSPARENT",
+      "_DISABLE_SSR_TRANSPARENT,_MASKMAP,_MATERIAL_FEATURE_CLEAR_COAT,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_MASKMAP,_MATERIAL_FEATURE_SPECULAR_COLOR,_NORMALMAP,_NORMALMAP_TANGENT_SPACE,_SPECULARCOLORMAP",
+      "_DISABLE_SSR_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_MASKMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_NORMALMAP,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_NORMALMAP_TANGENT_SPACE"
+    ],
+    "HDRP/Unlit": [
+      "",
+      "_ADD_PRECOMPUTED_VELOCITY,_ENABLE_FOG_ON_TRANSPARENT,_SURFACE_TYPE_TRANSPARENT",
+      "_DISABLE_SSR_TRANSPARENT,_DOUBLESIDED_ON,_ENABLE_GEOMETRIC_SPECULAR_AA,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_NORMALMAP_TANGENT_SPACE",
+      "_DISABLE_SSR_TRANSPARENT,_NORMALMAP_TANGENT_SPACE,_SURFACE_TYPE_TRANSPARENT",
+      "_EMISSIVE_COLOR_MAP",
+      "_SURFACE_TYPE_TRANSPARENT"
+    ]
+  }
+}

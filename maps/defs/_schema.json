@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lb8p-map-definition-1",
+  "title": "Liar's Bar: Fully Loaded map definition (maps/defs/<id>.json, format 1)",
+  "description": "The human-edited half of a maps.json entry. MapBuild adds the computed fields (files, hash, scene, root, origin, materials, stats) and drops budgets when it writes the fragment.",
+  "type": "object",
+  "required": ["id", "version", "name", "description", "base"],
+  "additionalProperties": true,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$", "not": { "enum": ["stock", "random"] },
+            "description": "Lower-case id. Ids starting with '_' are dev maps and never ship." },
+    "version": { "type": "integer", "minimum": 1, "description": "Bump when the map changes; part of the sync hash." },
+    "name": { "type": "string", "maxLength": 32, "description": "Shown in every language as written (English, upper case like the bar names)." },
+    "description": {
+      "type": "object",
+      "required": ["en", "tr", "ru", "zh-Hans"],
+      "properties": {
+        "en": { "type": "string" }, "tr": { "type": "string" }, "ru": { "type": "string" }, "zh-Hans": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "description": "words.tsv rules: keep {0}; no < or >; ASCII punctuation in Chinese."
+    },
+    "thumb": { "type": "string", "pattern": "^[a-z0-9_]+\\.jpg$", "description": "thumbs/<id>.jpg, 512x288, 150 KB or less." },
+    "base": { "type": "string", "enum": ["Game"], "description": "The base bar's scene. v1: the Underground only (scene Game)." },
+    "needs": { "type": "array", "items": { "type": "string" }, "description": "Framework features this map needs from the mod." },
+    "scene": { "type": "string", "pattern": "^Assets/Maps/.+\\.unity$", "description": "Default Assets/Maps/<Id>/<Id>.unity." },
+    "root": { "type": "string", "pattern": "^MAP_", "description": "Default MAP_<id>." },
+    "table": {
+      "type": "object",
+      "properties": {
+        "hideGameTable": { "type": "boolean" },
+        "top": { "type": "number", "minimum": 0.828, "maximum": 0.832 },
+        "radius": { "type": "number", "maximum": 1.12 }
+      }
+    },
+    "clear": {
+      "type": "object",
+      "properties": { "radius": { "type": "number", "minimum": 2.5 }, "height": { "type": "number", "minimum": 3.2 } }
+    },
+    "cameras": {
+      "type": "object",
+      "properties": {
+        "waiting": { "type": ["string", "null"], "description": "An anchor path under the root (e.g. Anchors/Cam_Waiting) that replaces the base's WaitingCamera; null keeps the base camera, whose corridor must stay open." },
+        "spectators": { "type": "array", "items": { "type": "object", "required": ["camera", "anchor"],
+          "properties": { "camera": { "type": "string" }, "anchor": { "type": "string" } } } }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "properties": {
+        "probes": { "type": "string" }, "barApv": { "enum": ["keep", "off"] },
+        "keepKeyLight": { "type": "boolean" }, "volumePriority": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "tiers": {
+      "type": "object",
+      "properties": { "medium": { "type": "string" }, "high": { "type": "string" }, "lowForceLod": { "type": "integer", "minimum": 0 } }
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "mixerFrom": { "type": "string" },
+        "oneShots": { "type": "array", "items": { "type": "object", "required": ["clips"],
+          "properties": {
+            "clips": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "every": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            "volume": { "type": "number", "minimum": 0, "maximum": 1 },
+            "at": { "type": "string" } } } }
+      }
+    },
+    "fx": { "type": "array", "items": { "type": "object", "required": ["kind"],
+      "properties": { "kind": { "enum": ["flicker", "lightning", "oneShot"] } } } },
+    "budgets": {
+      "type": "object",
+      "description": "Build-time limits (defaults shown). zipMB is the map's share of the release zip (the whole zip stays at or under 200 MiB).",
+      "properties": {
+        "zipMB": { "type": "number", "default": 20 },
+        "trisLod0": { "type": "integer", "default": 250000 },
+        "renderers": { "type": "integer", "default": 400 },
+        "materials": { "type": "integer", "default": 24 },
+        "realtimeLights": { "type": "integer", "default": 3 },
+        "shadowLights": { "type": "integer", "default": 1 },
+        "lightmaps": { "type": "integer", "default": 3 },
+        "lightmapSize": { "type": "integer", "default": 1024 },
+        "textureMax": { "type": "integer", "default": 1024 },
+        "textureHeroMax": { "type": "integer", "default": 2048 },
+        "textureGpuMB": { "type": "number", "default": 128 }
+      }
+    },
+    "dev": { "type": "object", "description": "Dev maps only (id starting with '_').",
+      "properties": { "placementWarnings": { "type": "boolean", "description": "Clear-zone, corridor, table and floor rules become warnings (test scenes)." } } },
+    "credits": { "type": "array", "items": { "type": "string" }, "description": "Asset ids in maps/assets-manifest.json." }
+  }
+}

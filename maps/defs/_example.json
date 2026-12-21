@@ -1,0 +1,26 @@
+{
+  "id": "_example",
+  "version": 1,
+  "name": "EXAMPLE HALL",
+  "description": {
+    "en": "A plain test hall built by the pipeline's example recipe.",
+    "tr": "",
+    "ru": "",
+    "zh-Hans": ""
+  },
+  "thumb": "_example.jpg",
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/_Example/_Example.unity",
+  "root": "MAP__example",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": null, "spectators": [] },
+  "lighting": { "probes": "LP__example", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100 },
+  "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
+  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "fx": [],
+  "budgets": { "zipMB": 20, "trisLod0": 250000, "renderers": 400, "materials": 24, "realtimeLights": 3, "shadowLights": 1,
+               "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
+  "credits": []
+}
