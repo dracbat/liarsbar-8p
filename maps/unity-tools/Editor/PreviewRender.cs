@@ -185,7 +185,8 @@ namespace LB8P
         }
 
         /// <summary>A JPG of one pose (world x y z, yaw, pitch, vertical fov), kept under 150 KB (the registry's limit) by
-        /// lowering the quality. No stand-in players: this is the picker's picture of the room.</summary>
+        /// lowering the quality. No stand-in players: this is the picker's picture of the room, with the map's own chairs at
+        /// the 8 seats when it names one (maps:chairs), as the room is played.</summary>
         public static void Thumb(string id, string jpgPath, string w, string h, string pose)
         {
             var def = MapDef.Load(id);
@@ -193,13 +194,19 @@ namespace LB8P
             var f = pose.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(s => float.Parse(s, CultureInfo.InvariantCulture)).ToArray();
             int iw = int.Parse(w), ih = int.Parse(h);
             Texture2D tex;
-            using (new Session(root, null)) tex = Shoot(new Vector3(f[0], f[1], f[2]), Quaternion.Euler(f[4], f[3], 0), iw, ih, f.Length > 5 ? f[5] : Fov);
+            var chairs = MapChair.PreviewChairs(def, root);
+            try
+            {
+                using (new Session(root, null)) tex = Shoot(new Vector3(f[0], f[1], f[2]), Quaternion.Euler(f[4], f[3], 0), iw, ih, f.Length > 5 ? f[5] : Fov);
+            }
+            finally { if (chairs != null) foreach (var g in chairs) if (g) UnityEngine.Object.DestroyImmediate(g); }
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(jpgPath)));
             byte[] jpg = null;
             for (int qy = 90; qy >= 40; qy -= 5) { jpg = tex.EncodeToJPG(qy); if (jpg.Length <= 150 * 1024) break; }
             File.WriteAllBytes(jpgPath, jpg);
             File.WriteAllBytes(Path.ChangeExtension(jpgPath, ".png"), tex.EncodeToPNG());
-            Debug.Log($"[preview] {id}: thumbnail {jpgPath} {iw}x{ih}, {jpg.Length} bytes, mean luminance {Mean(tex):0.000}");
+            Debug.Log($"[preview] {id}: thumbnail {jpgPath} {iw}x{ih}, {jpg.Length} bytes, mean luminance {Mean(tex):0.000}" +
+                      (chairs != null ? $", {def.Chair.Prefab} at the 8 seats" : ""));
             UnityEngine.Object.DestroyImmediate(tex);
         }
 
