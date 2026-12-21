@@ -1,0 +1,650 @@
+{
+  "format": 1,
+  "note": "Third-party assets the custom maps ship, with the files used (paths relative to the downloads folder of the local Unity project, which is never published) and their SHA-256. Every asset is CC0 1.0; no attribution is required and the creators are credited in CREDITS.md anyway.",
+  "assets": [
+    {
+      "id": "ph_castle_wall_varriation",
+      "name": "Castle Wall Variation (texture, 1K)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/castle_wall_varriation",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "albedo at 1K (BC7) and normal at 512 (BC5); arm repacked into an HDRP mask map (R metal, G AO, A smoothness) at 512; tinted cooler in the material; mapped with our own box and arc-length UVs on the hall architecture (walls, pillars, arcades, vaults, ribs, stairs, tracery)",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/castle_wall_varriation/castle_wall_varriation_arm_1k.jpg",
+          "bytes": 241430,
+          "sha256": "23859681f642cfc957a370c58970efdb68970c09d44460594ede4ee3772f7d92"
+        },
+        {
+          "path": "polyhaven/castle_wall_varriation/castle_wall_varriation_diff_1k.jpg",
+          "bytes": 619014,
+          "sha256": "30e573c0240ee63e8c4eb6ad5d58247e501938664639888169211d96ab11c2bb"
+        },
+        {
+          "path": "polyhaven/castle_wall_varriation/castle_wall_varriation_nor_gl_1k.jpg",
+          "bytes": 970942,
+          "sha256": "b574f8bfab6669250a1e8ad53e71c2c963cf3b0c2dec25f6472687966f1b84ef"
+        }
+      ]
+    },
+    {
+      "id": "ph_monastery_stone_floor",
+      "name": "Monastery Stone Floor (texture, 2K hero)",
+      "creator": "Amal Kumar (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/monastery_stone_floor",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "albedo and normal imported at 1K (the 2K download is not shipped); arm repacked into a 512 HDRP mask; tinted cooler; smoothness range raised for a damp sheen",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/monastery_stone_floor/monastery_stone_floor_arm_2k.jpg",
+          "bytes": 2331525,
+          "sha256": "05b540e571d2c7250bce9763f7ea0b03120d726fdc6e48f1a16fd7f922a5f891"
+        },
+        {
+          "path": "polyhaven/monastery_stone_floor/monastery_stone_floor_diff_2k.jpg",
+          "bytes": 3021140,
+          "sha256": "aa12137fff1728bbbfe98b30480e33a34cba3b5c096575702c1d66939214e14a"
+        },
+        {
+          "path": "polyhaven/monastery_stone_floor/monastery_stone_floor_nor_gl_2k.jpg",
+          "bytes": 4248820,
+          "sha256": "8f3e131a9d6d9c3a95c872173393830f7c1de389cd60d4878b2211058d706d2c"
+        }
+      ]
+    },
+    {
+      "id": "ph_broken_wall",
+      "name": "Broken Wall (texture, 1K)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/broken_wall",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "all at 512; arm repacked into a mask; on rubble piles, the terrace edge and the stones along the great opening",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/broken_wall/broken_wall_arm_1k.jpg",
+          "bytes": 196416,
+          "sha256": "7874681137efce5459d71803bdf962db54f2ea321c91a3dbb939d424ee2650cd"
+        },
+        {
+          "path": "polyhaven/broken_wall/broken_wall_diff_1k.jpg",
+          "bytes": 650170,
+          "sha256": "f51cd1d6be47770b8b5d4a11b0eac3711b04bb3c2794a882d60180f21b356896"
+        },
+        {
+          "path": "polyhaven/broken_wall/broken_wall_nor_gl_1k.jpg",
+          "bytes": 1045384,
+          "sha256": "dffb74fcc70f5717b165d60eb93358df4b9fc44fef241816652c3972b2e90d1e"
+        }
+      ]
+    },
+    {
+      "id": "ph_rogland_moonlit_night",
+      "name": "Rogland Moonlit Night (HDRI, 2K .hdr)",
+      "creator": "Greg Zaal (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/rogland_moonlit_night",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "our copy rogland_moonlit_night_hk.hdr: everything below 20 deg elevation (the photographed land) replaced by a misty glow that continues the sky colour and darkens below the horizon; imported as a 512 cubemap (BC6H); rotated 138.9 deg in the HDRI Sky so its moon (30 deg up) stands over the ruined end. Not used for the bake (a gradient night sky is).",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/rogland_moonlit_night/rogland_moonlit_night_2k.hdr",
+          "bytes": 6762142,
+          "sha256": "fa898748590f19de738adc9d5b45bf6b175c01035d5e0d651d282d8f8a281eae"
+        }
+      ]
+    },
+    {
+      "id": "ph_wooden_crate_01",
+      "name": "Wooden Crate 01 (model, 1K, gltf + fbx)",
+      "creator": "James Ray Cock (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "model used as is (5.5k triangles), scaled to 1 m; textures at 512, arm repacked into a mask; five crates in the aisles (Tier_MediumUp)",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/wooden_crate_01/wooden_crate_01_1k.fbx",
+          "bytes": 199452,
+          "sha256": "ec345cfafc1cbea85a4a181b259c8f62975b527e3b604d53dcaa9f6373744216"
+        },
+        {
+          "path": "polyhaven/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg",
+          "bytes": 776699,
+          "sha256": "cd0b031c3924905e16ffd78ead062c2cc274148c4104d09635310097738b4679"
+        },
+        {
+          "path": "polyhaven/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg",
+          "bytes": 711292,
+          "sha256": "16653f4abaf4c1d9bca94bde3bd8c54d0ea9a5298d1648abcf57de1f7ecc34cc"
+        },
+        {
+          "path": "polyhaven/wooden_crate_01/textures/wooden_crate_01_nor_gl_1k.jpg",
+          "bytes": 594076,
+          "sha256": "f4ea44c7dc1686123d337039cb713d74e8a2dbc6d1bd2beeac276d06f5df3fab"
+        }
+      ]
+    },
+    {
+      "id": "acg_Wood060",
+      "name": "Wood 060 (texture, 2K-JPG; Color, NormalGL, Roughness, AO kept)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=Wood060",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "albedo at 1K, normal at 512; AO and roughness packed into a 512 HDRP mask; tinted dark; on our own octagonal table and gothic chairs",
+      "downloaded": "2026-12-21",
+      "archives": [
+        {
+          "archive": "Wood060_2K-JPG.zip",
+          "sha256": "54527fac1222a0d59c2a039f5ab83c84eec284936557fb2f87ee30c566594900"
+        }
+      ],
+      "files": [
+        {
+          "path": "ambientcg/Wood060/x/Wood060_2K-JPG_AmbientOcclusion.jpg",
+          "bytes": 2773179,
+          "sha256": "252d817d1a6f95d3fcaf5173b0116e533b6f35dba3dfb5db058ec9920f587cc4"
+        },
+        {
+          "path": "ambientcg/Wood060/x/Wood060_2K-JPG_Color.jpg",
+          "bytes": 8015033,
+          "sha256": "0473543a25a05f4f10a0fd85c373abe1ce5ce34eb72a12266cb21395b435b478"
+        },
+        {
+          "path": "ambientcg/Wood060/x/Wood060_2K-JPG_NormalGL.jpg",
+          "bytes": 9984284,
+          "sha256": "e7bf6ad2192404b98a3d8878b5a0e43731b4ea3b6761dbe153531a79e168cb0f"
+        },
+        {
+          "path": "ambientcg/Wood060/x/Wood060_2K-JPG_Roughness.jpg",
+          "bytes": 2724623,
+          "sha256": "57971f79d5c7d6c0cdb3fb296b13d84a553d75cc259d3642788836c9a5e0ef59"
+        }
+      ]
+    },
+    {
+      "id": "acg_Metal046B",
+      "name": "Metal 046 B (texture, 1K-JPG)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal046B",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "all at 512; metalness and roughness packed into a mask; on the table bands, chandeliers, braziers, candelabra and banner rods (our own meshes)",
+      "downloaded": "2026-12-21",
+      "archives": [
+        {
+          "archive": "Metal046B_1K-JPG.zip",
+          "sha256": "b4fc855a414f7a1e415af6edaef24c0dc114f7802b3879a3db88e6ba1c97cda0"
+        }
+      ],
+      "files": [
+        {
+          "path": "ambientcg/Metal046B/x/Metal046B_1K-JPG_Color.jpg",
+          "bytes": 706330,
+          "sha256": "7caf8ddbd06aa730e41db993ff344eb60d872ff698e5da117b3527f09ba1877e"
+        },
+        {
+          "path": "ambientcg/Metal046B/x/Metal046B_1K-JPG_Metalness.jpg",
+          "bytes": 968767,
+          "sha256": "8abc018e4013de769d41a1cf204049e54f0f39edac39fb3558eda31b532dc493"
+        },
+        {
+          "path": "ambientcg/Metal046B/x/Metal046B_1K-JPG_NormalGL.jpg",
+          "bytes": 1272514,
+          "sha256": "7848f006f06e352cfa4fdcf53e1c47ac0a2ca32839b7bd9f1bf9a1b1113fe837"
+        },
+        {
+          "path": "ambientcg/Metal046B/x/Metal046B_1K-JPG_Roughness.jpg",
+          "bytes": 502726,
+          "sha256": "d74b89826875ce104064d71975e04361d312c0910d3a115269e2516352494547"
+        }
+      ]
+    },
+    {
+      "id": "acg_Fabric061",
+      "name": "Fabric 061 (texture, 1K-JPG)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=Fabric061",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "the colour map is only the weave under our own banner print (deep red and black, original gold devices: a four-pointed star in a ring and a keep tower; torn hem, frayed sides and holes in alpha), 512; normal at 512; AO and roughness packed into a 256 mask",
+      "downloaded": "2026-12-21",
+      "archives": [
+        {
+          "archive": "Fabric061_1K-JPG.zip",
+          "sha256": "537a84d3a91d50bc907d2e86f4f024041643eb6a04c10b115cdf308f29508eb2"
+        }
+      ],
+      "files": [
+        {
+          "path": "ambientcg/Fabric061/x/Fabric061_1K-JPG_AmbientOcclusion.jpg",
+          "bytes": 688096,
+          "sha256": "275dd36a3a5d909eecfdfb8c85a92cade5c67d3e8995a1519f1fb539baf3625c"
+        },
+        {
+          "path": "ambientcg/Fabric061/x/Fabric061_1K-JPG_Color.jpg",
+          "bytes": 1408869,
+          "sha256": "de7321c185f7dfe83e71b84ad1f813364107f85f5ed2e605c820b8f7f4fe498b"
+        },
+        {
+          "path": "ambientcg/Fabric061/x/Fabric061_1K-JPG_NormalGL.jpg",
+          "bytes": 1984910,
+          "sha256": "528808da93efcd6a4cf0370c6647af748115c54db7b7ee5f983f2d8a0d0eb2aa"
+        },
+        {
+          "path": "ambientcg/Fabric061/x/Fabric061_1K-JPG_Roughness.jpg",
+          "bytes": 533228,
+          "sha256": "dd486d17cea570bf971b3f09b6bcf888b5926894c9ce65e136498690bc098680"
+        }
+      ]
+    },
+    {
+      "id": "acg_Rock035",
+      "name": "Rock 035 (texture, 1K-JPG)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=Rock035",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "albedo and normal at 512 on our own crag meshes (box-projected UVs)",
+      "downloaded": "2026-12-21",
+      "archives": [
+        {
+          "archive": "Rock035_1K-JPG.zip",
+          "sha256": "c5e4dbd7d5555734498834c1e09b799ef3d1f00c61fe08c0d953b93a8fb1bb95"
+        }
+      ],
+      "files": [
+        {
+          "path": "ambientcg/Rock035/x/Rock035_1K-JPG_Color.jpg",
+          "bytes": 1453569,
+          "sha256": "7d387e01cad601ce49c35d9d9161f7f8f097de0e32e60f8f2108ae1787854ccf"
+        },
+        {
+          "path": "ambientcg/Rock035/x/Rock035_1K-JPG_NormalGL.jpg",
+          "bytes": 2522360,
+          "sha256": "003dcaa856ce97d2673379a26a444cc0637f0cdd46d7f5de5c3dd263dfbf3f76"
+        }
+      ]
+    },
+    {
+      "id": "kenney_castle-kit",
+      "name": "Castle Kit 2.0 (FBX + colormap kept)",
+      "creator": "Kenney (www.kenney.nl)",
+      "sourceUrl": "https://kenney.nl/assets/castle-kit",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none (optional credit \"Kenney\" or \"www.kenney.nl\")",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "tower and wall pieces scaled non-uniformly and merged into one far fortress silhouette with a flat dark material (the colormap is not used); our own spires and lit windows added",
+      "downloaded": "2026-12-21",
+      "archives": [
+        {
+          "archive": "kenney_castle-kit.zip",
+          "sha256": "921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df"
+        }
+      ],
+      "files": [
+        {
+          "path": "kenney/castle-kit/x/License.txt",
+          "bytes": 713,
+          "sha256": "aac944f18106b3a3e29c6fdeec02523d4cab4c735abc01f5a8fa88a79ae173ef"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/gate.fbx",
+          "bytes": 27104,
+          "sha256": "2902b66f40775e9ac2fb272d22b418307cec3adbf17c41aa49073958e6b217a6"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/metal-gate.fbx",
+          "bytes": 28352,
+          "sha256": "3233e7edb7a1b1e4c10b14048bf28879a8963aabb1935aa9b6b17c04fb9811e9"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/tower-hexagon-base.fbx",
+          "bytes": 27680,
+          "sha256": "eca5cd4895390c68be6c4bcf428234e760eba527bab030f88b442e328b721475"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/tower-hexagon-mid.fbx",
+          "bytes": 34576,
+          "sha256": "cb76d2720b8e4b49e14eae0d2e8ab3bb36e60da053eef1b6eead56a3858a162e"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/tower-hexagon-roof.fbx",
+          "bytes": 27536,
+          "sha256": "f63bc40ac47967c6112627f4e15202f80a04a1a61dd5487a516161234007ef9e"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/tower-square-base.fbx",
+          "bytes": 27536,
+          "sha256": "032eed379d7399d66527a7b00b27ddac5420fbf9239871b0ae96c064637203ac"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/tower-square-mid-windows.fbx",
+          "bytes": 31088,
+          "sha256": "eeea9d3280f4c0b0aefabd88b1c674ac3f7260c52b4a69eb9267a69545e2ffca"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/tower-square-top-roof-high.fbx",
+          "bytes": 26032,
+          "sha256": "60fe3458e9606b6acaf5321a75e35ccc08a10a019203c9d0e3f37a792b57b0a7"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/tower-top.fbx",
+          "bytes": 31904,
+          "sha256": "dcae2473f7ed0741fc27d0bf5f25308af92ba0269bb6accdc5569839c7363c70"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/wall-corner.fbx",
+          "bytes": 26944,
+          "sha256": "ac689bf5538268fbb83d22fe6f7c2dd94831f1b2466a716fce4ba5f42071b842"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/wall-narrow-gate.fbx",
+          "bytes": 27552,
+          "sha256": "5ed728877213ed2fa4743d1a03ac0e361d9b8f221e770e4f03e200c20d657c35"
+        },
+        {
+          "path": "kenney/castle-kit/x/Models/FBX format/wall.fbx",
+          "bytes": 27376,
+          "sha256": "69cd3c951ebb02249fa1a4a6fb022bf271dc6b0be36eaaef1e90b0a4d35cc0c5"
+        }
+      ]
+    },
+    {
+      "id": "kenney_particle-pack",
+      "name": "Particle Pack (PNG)",
+      "creator": "Kenney (www.kenney.nl)",
+      "sourceUrl": "https://kenney.nl/assets/particle-pack",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none (optional credit \"Kenney\" or \"www.kenney.nl\")",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "four flames downsized into one 512 2x2 flipbook (edges faded) for additive flame cards and flame particles",
+      "downloaded": "2026-12-21",
+      "archives": [
+        {
+          "archive": "kenney_particle-pack.zip",
+          "sha256": "b631d4b07f7002549fdcf155f01141ad482f79f3440e4e301eed49ce5f1d8958"
+        }
+      ],
+      "files": [
+        {
+          "path": "kenney/particle-pack/x/License.txt",
+          "bytes": 651,
+          "sha256": "f9e70b81d8cc07c4e07c9f2eff1d94fd371a06070b18cb67c651c41158ec2975"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/flame_01.png",
+          "bytes": 35189,
+          "sha256": "dc6b5decd0e7e99900b0493fa1496f80e34d272f5603081634d0e99235ea9d2b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/flame_02.png",
+          "bytes": 45366,
+          "sha256": "ba416e354fb714a45dc665640b8df00d3f5458f45474eeb0db223a78fce0fda9"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/flame_03.png",
+          "bytes": 34261,
+          "sha256": "195f614a39a40b3e03961887e2d817f19bf4ec47f7091a42977c9923b55d8ccf"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/flame_04.png",
+          "bytes": 43388,
+          "sha256": "abc25d707440796489d42e53315b89aa3da54b1b72338e0a0b708ccde78fc0a7"
+        }
+      ]
+    },
+    {
+      "id": "kenney_rpg-audio",
+      "name": "RPG Audio (OGG)",
+      "creator": "Kenney (www.kenney.nl)",
+      "sourceUrl": "https://kenney.nl/assets/rpg-audio",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none (optional credit \"Kenney\" or \"www.kenney.nl\")",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "renamed sfx_hk_creak_1..3; one-shots, imported mono Vorbis q50",
+      "downloaded": "2026-12-21",
+      "archives": [
+        {
+          "archive": "kenney_rpg-audio.zip",
+          "sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b"
+        }
+      ],
+      "files": [
+        {
+          "path": "kenney/rpg-audio/x/License.txt",
+          "bytes": 478,
+          "sha256": "5735dfd72cb64cbbceda4ebc00c380c41ca680edb82ff153aa7c9ab97614c539"
+        },
+        {
+          "path": "kenney/rpg-audio/x/Audio/creak1.ogg",
+          "bytes": 15761,
+          "sha256": "8a346186fd297254248cab8e8117060a52a5cf2a84f603153a762108550ea95e"
+        },
+        {
+          "path": "kenney/rpg-audio/x/Audio/creak2.ogg",
+          "bytes": 19012,
+          "sha256": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a"
+        },
+        {
+          "path": "kenney/rpg-audio/x/Audio/creak3.ogg",
+          "bytes": 10408,
+          "sha256": "f9638787f95004b9d2d06f8eff8e99d4e594c21b51947daf562856fbcec905d1"
+        }
+      ]
+    },
+    {
+      "id": "oga_fireplace-sound-loop",
+      "name": "Fireplace Sound loop (WAV, 29 s stereo 32-bit)",
+      "creator": "pagdev (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/fireplace-sound-loop",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "renamed amb_hk_fire_3d; imported mono Vorbis q50; looped at two braziers (3D)",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "opengameart/fireplace-sound-loop/fire.wav",
+          "bytes": 10324410,
+          "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330"
+        }
+      ]
+    },
+    {
+      "id": "oga_fire-crackling",
+      "name": "Fire Crackling (WAV, 2.9 s)",
+      "creator": "antumdeluge (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/fire-crackling",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "renamed sfx_hk_crackle; one-shot, mono Vorbis q50",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "opengameart/fire-crackling/fire-1.wav",
+          "bytes": 253232,
+          "sha256": "26702de8a195bcbafeae72034861d875a1b7917168a25106f4e1957ecdddf7e5"
+        }
+      ]
+    },
+    {
+      "id": "oga_wind-whoosh-loop",
+      "name": "wind whoosh loop (OGG)",
+      "creator": "sketchman3 (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/wind-whoosh-loop",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "renamed amb_hk_wind; Vorbis q50; the 2D wind bed",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "opengameart/wind-whoosh-loop/wind_woosh_loop.ogg",
+          "bytes": 251584,
+          "sha256": "0cfdbd3f21ed449689a9024264edf267d0037a6495813a7010827672ec191dac"
+        }
+      ]
+    },
+    {
+      "id": "oga_short-wind-sound",
+      "name": "Short wind sound (WAV, 4.2 s)",
+      "creator": "remaxim (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/short-wind-sound",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "renamed sfx_hk_gust; one-shot, mono Vorbis q50",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "opengameart/short-wind-sound/short_wind_sound.wav",
+          "bytes": 747196,
+          "sha256": "4435f5ad1baf171f21f876f778d0a8a7447becea0c4955bb2566e0c63ab20f41"
+        }
+      ]
+    },
+    {
+      "id": "oga_tree-creaking",
+      "name": "Tree Creaking (OGG; recorded by Department64, cleaned by antumdeluge)",
+      "creator": "antumdeluge (OpenGameArt), source by Department64",
+      "sourceUrl": "https://opengameart.org/content/tree-creaking",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "renamed sfx_hk_beam; one-shot, mono Vorbis q50",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "opengameart/tree-creaking/tree_creak_0.ogg",
+          "bytes": 71424,
+          "sha256": "465356e0e32e71a5c29fda529a0ac23af7791c62e3bd862e8cb2961eb104e1b1"
+        }
+      ]
+    },
+    {
+      "id": "oga_100-cc0-sfx-2",
+      "name": "100 CC0 SFX #2 (OGG)",
+      "creator": "rubberduck (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/100-cc0-sfx-2",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "only sfx100v2_thunder_01, renamed sfx_hk_thunder_1; one-shot, mono Vorbis q50",
+      "downloaded": "2026-12-21",
+      "archives": [
+        {
+          "archive": "sfx_100_v2.zip",
+          "sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b"
+        }
+      ],
+      "files": [
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_thunder_01.ogg",
+          "bytes": 51493,
+          "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "hollow_keep",
+  "version": 2,
+  "name": "THE HOLLOW KEEP",
+  "description": {
+    "en": "A ruined gothic hall at night: braziers and candlelight against cold moonlight, and a far fortress on misty cliffs.",
+    "tr": "Gece vakti y\u0131k\u0131k bir gotik salon: so\u011fuk ay \u0131\u015f\u0131\u011f\u0131na kar\u015f\u0131 mangallar ve mum \u0131\u015f\u0131\u011f\u0131, sisli kayal\u0131klarda uzak bir kale.",
+    "ru": "\u0420\u0430\u0437\u0440\u0443\u0448\u0435\u043d\u043d\u044b\u0439 \u0433\u043e\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0437\u0430\u043b \u043d\u043e\u0447\u044c\u044e: \u0436\u0430\u0440\u043e\u0432\u043d\u0438 \u0438 \u0441\u0432\u0435\u0447\u0438 \u043f\u0440\u043e\u0442\u0438\u0432 \u0445\u043e\u043b\u043e\u0434\u043d\u043e\u0433\u043e \u043b\u0443\u043d\u043d\u043e\u0433\u043e \u0441\u0432\u0435\u0442\u0430 \u0438 \u0434\u0430\u043b\u0451\u043a\u0430\u044f \u043a\u0440\u0435\u043f\u043e\u0441\u0442\u044c \u043d\u0430 \u0442\u0443\u043c\u0430\u043d\u043d\u044b\u0445 \u0441\u043a\u0430\u043b\u0430\u0445.",
+    "zh-Hans": "\u591c\u8272\u4e2d\u7684\u54e5\u7279\u5f0f\u5e9f\u589f\u5927\u5385: \u706b\u76c6\u4e0e\u70db\u5149\u5bf9\u6297\u51b0\u51b7\u7684\u6708\u5149, \u8fdc\u5904\u96fe\u4e2d\u7684\u60ac\u5d16\u4e0a\u77d7\u7acb\u7740\u4e00\u5ea7\u8981\u585e."
+  },
+  "thumb": "hollow_keep.jpg",
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/HollowKeep/HollowKeep.unity",
+  "root": "MAP_hollow_keep",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "lighting": { "probes": "LP_hollow_keep", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
+  "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
+  "audio": {
+    "mixerFrom": "SFX/EnvSFX (1)",
+    "oneShots": [
+      { "clips": ["sfx_hk_creak_1", "sfx_hk_creak_2", "sfx_hk_creak_3", "sfx_hk_beam"], "every": [20, 60], "volume": 0.45, "at": "Anchors/Audio_Vault" },
+      { "clips": ["sfx_hk_thunder_1"], "every": [45, 120], "volume": 0.5, "at": "Anchors/Audio_Opening" },
+      { "clips": ["sfx_hk_gust"], "every": [25, 70], "volume": 0.35, "at": "Anchors/Audio_Opening" },
+      { "clips": ["sfx_hk_crackle"], "every": [8, 22], "volume": 0.3, "at": "Anchors/TableCentre" }
+    ]
+  },
+  "fx": [ { "kind": "flicker", "lights": "Lights/RT_Brazier_*", "amount": 0.25, "speed": 9.0 } ],
+  "budgets": { "zipMB": 20, "trisLod0": 250000, "renderers": 400, "materials": 24, "realtimeLights": 3, "shadowLights": 1,
+               "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
+  "credits": [
+    "ph_castle_wall_varriation", "ph_monastery_stone_floor", "ph_broken_wall", "ph_rogland_moonlit_night", "ph_wooden_crate_01",
+    "acg_Wood060", "acg_Metal046B", "acg_Fabric061", "acg_Rock035",
+    "kenney_castle-kit", "kenney_particle-pack", "kenney_rpg-audio",
+    "oga_fireplace-sound-loop", "oga_fire-crackling", "oga_wind-whoosh-loop", "oga_short-wind-sound", "oga_tree-creaking", "oga_100-cc0-sfx-2"
+  ]
+}

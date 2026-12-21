@@ -7,9 +7,13 @@
 //   MAP_<id>  at the base table's world pose (Underground: (0.363, 0.309, -8.459), yaw 0), saved ACTIVE so
 //             Unity static-batches it at build time. Local (0,0,0) is the table centre on the floor.
 //   groups    Static (batching static, lightmapped), Table, Dynamic, Tier_MediumUp (+ TableDressing),
-//             Tier_HighOnly, Lights, Probes (a LightProbeGroup and one baked reflection probe), Volumes (a
-//             global Volume at priority 100: Automatic exposure, as the Underground), Audio, Sky, Manual
-//   anchors   TableCentre (0,0,0), TableTop (0,0.83,0)
+//             Tier_HighOnly, Lights (+ Players: the players' rig, see MapLook), Probes (a LightProbeGroup and one
+//             baked reflection probe), Volumes (a global Volume at priority 100 that OWNS exposure: Fixed, every
+//             parameter overridden; indirect multipliers neutral; SSR and SSGI off), Audio, Sky, Manual
+//   anchors   TableCentre (0,0,0), TableTop (0,0.83,0), Cam_Waiting (the WaitingCamera's view; a map names it in
+//             cameras.waiting, or the game's camera keeps facing the bar's sign wall)
+//   layers    every map renderer on light layer 7, the rig on the players' layer (MapLook.ApplyLayers)
+//   lighting  directional lightmaps (the game has no non-directional variant)
 //   EditorOnly (stripped from builds) under _Guides: the game's table disc, 8 ghost seats on r 1.33 with
 //             the 1.7 m body ring, the clear cylinder (r 2.5, h 3.2), and a marker per base camera (from
 //             BaseBars/<bar>.json, pointed at the table) so corridors can be seen in the scene view.
@@ -76,6 +80,12 @@ namespace LB8P
             var vol = Child(root.transform.Find("Volumes"), "GlobalVolume").gameObject.AddComponent<Volume>();
             vol.isGlobal = true; vol.priority = 100f; vol.weight = 1f; vol.sharedProfile = profile;
 
+            // The players' rig and the waiting view (MapLook): every map retunes both in its recipe.
+            MapLook.DefaultRig(root.transform);
+            var waiting = bar.Cameras.FirstOrDefault(c => c.Kind == "waiting");
+            if (waiting != null) MapLook.WaitingMarker(root.transform, waiting.Local, new Vector3(0, bar.TopY + 0.3f, 0));
+            MapLook.ApplyLayers(root.transform);
+
             MakeGuides(root.transform, bar);
             Lightmapping.lightingSettings = lighting;
             EditorSceneManager.SaveScene(scene, MapPaths.TemplateScene);
@@ -129,6 +139,7 @@ namespace LB8P
             hd.mode = ProbeSettings.Mode.Baked;
             hd.influenceVolume.shape = InfluenceShape.Box;
             hd.influenceVolume.boxSize = box;
+            hd.lightLayers = MapLook.PlayersLayer | MapLook.MapLayer;   // the map's surfaces and the players
             GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ReflectionProbeStatic);
         }
 
@@ -158,10 +169,10 @@ namespace LB8P
             }
         }
 
-        /// <summary>The default Volume. Exposure: Automatic with compensation 0 like the Underground's own Global
-        /// Volume; only mode and compensation are overridden, so the limits, metering and adaptation come from
-        /// the bar's volume (priority 0, kept on) and match the Underground exactly. Fog on; a dim gradient sky.
-        /// Tonemapping and bloom are left to the bar.</summary>
+        /// <summary>The default Volume. Exposure is OWNED (MapLook.OwnVolume): Fixed at MapLook.DefaultEV with every
+        /// parameter overridden. Overriding only the mode (as before) let the bar's Automatic limits, 2.08-4.50 EV,
+        /// win, and a hall lit for EV 8 blew out to white in game. Indirect multipliers neutral, SSR and SSGI off.
+        /// Fog on; a dim gradient sky. Tonemapping and bloom are left to the game (its default profile: ACES).</summary>
         static VolumeProfile MakeVolumeProfile(string path)
         {
             AssetDatabase.DeleteAsset(path);
@@ -174,9 +185,6 @@ namespace LB8P
                 AssetDatabase.AddObjectToAsset(c, prof);
                 return c;
             }
-            var ex = Add<Exposure>();
-            ex.mode.Override(ExposureMode.Automatic);
-            ex.compensation.Override(0f);
             var ve = Add<VisualEnvironment>();
             ve.skyType.Override((int)SkyType.Gradient);
             ve.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
@@ -188,6 +196,7 @@ namespace LB8P
             fog.enabled.Override(true);
             fog.meanFreePath.Override(40f);
             fog.maximumHeight.Override(20f);
+            MapLook.OwnVolume(prof, MapLook.DefaultEV);
             EditorUtility.SetDirty(prof);
             AssetDatabase.SaveAssets();
             return prof;

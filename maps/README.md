@@ -11,6 +11,8 @@ project that holds the scenes and third-party assets is local only and never pub
 | `unity-tools/BaseBars/Underground.json` | the base bar as measured in game: table pose (yaw 0), cameras, keyword sets the game's shaders use |
 | `defs/_schema.json` | the definition format (JSON Schema) |
 | `defs/<id>.json` | one definition per map; `_example.json` is the one to copy |
+| `thumbs/<id>.jpg` | the picker's picture per map (150 KB or less) |
+| `assets-manifest.json`, `CREDITS.md` | every third-party asset the maps ship: source, licence, files and SHA-256, what was changed |
 | `../tools/build-maps.ps1` | runs the build in Unity batchmode |
 
 ## Setting up the Unity project (once)
@@ -47,6 +49,24 @@ project that holds the scenes and third-party assets is local only and never pub
    - only Unity renderers, lights, probes, audio, particles, animators, LOD groups and HDRP's light, probe, fog and
      Volume components; no colliders, cameras, scripts of our own, Terrain or TextMeshPro;
    - at most 3 realtime lights and 1 shadow caster; at most 3 lightmaps of 1024.
+   - **the look every map shares** (`unity-tools/Editor/MapLook.cs`; the validator refuses a map without it):
+     - **Exposure is owned** by the map's Volume: `MapLook.OwnVolume(profile, ev)` writes Fixed exposure with every
+       parameter overridden (the bar's Automatic 2.08-4.50 EV limits blew a hall out when only the mode was set), sets
+       the indirect multipliers and turns SSR and SSGI off. Light the map for EV 8 or more: below that the game's own
+       leftover light on the players (the bar's probe volumes, CharLights and key light) shows. The Hollow Keep raises
+       every source by `LightStops` in its recipe so its hall reads at EV 8.
+     - **Light layers:** `MapLook.ApplyLayers(root)` puts every map renderer on light layer 7 only (the players, cards,
+       guns and props the game spawns are on the default layer), map lights on both, reflection probes on both.
+     - **The players' rig**, `Lights/Players`: realtime, shadowless lights on the players' layer only (a warm key over
+       the table, fire or lamp fills, a cool rim), on at every tier. `Lights/Players/ApvOnly` is switched on by the
+       loader only at quality 0 and 3, where the game lights the players with the bar's probe volumes and a map's light
+       probes never reach them: after the bake, `MapLook.ApvFill(root)` sets it from the map's own probes at the seats.
+       A map with hot probes at the seats scales them on the players' layer only (`OwnVolume(..., playersIndirect)`).
+     - **Directional lightmaps** (CombinedDirectional): the game renders every lightmap with `DIRLIGHTMAP_COMBINED`. A
+       non-directional bake shows black floors and glowing edges on every surface facing -X, -Y or -Z.
+     - **The waiting view:** `Anchors/Cam_Waiting` (`MapLook.WaitingMarker`), named in the definition's
+       `cameras.waiting`. The game's WaitingCamera has no look-at target and faces the bar's sign wall, away from the
+       table, unless a marker moves it.
 4. **Build.** `tools\build-maps.ps1 -Maps <id>` validates, bakes, builds and writes `Build/maps/`:
    `lb8p_map_<id>` (the scene), `lb8p_map_<id>_assets` (materials, light probes, one-shot clips),
    `lb8p_shared`, `fragments/<id>.json` (the definition plus files, hashes, materials and stats) and
@@ -57,8 +77,17 @@ project that holds the scenes and third-party assets is local only and never pub
    with the game's fingerprint, the bundles, `thumbs/` (from the build folder's `thumbs/`; pictures never go in the repo), `CREDITS.txt` and `release.txt`, in
    `dist\LiarsBar8P.Maps`, which `package.ps1` ships. A developer map goes to `dist\maps-dev\LiarsBar8P.Maps`,
    for test copies only. `-NoAssemble` skips it.
-5. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), then make the
-   thumbnail from an in-game shot.
+5. **Look at it before the game does.** `LB8P.PreviewRender.Render "<id>" "<dir>"` (an open editor) or
+   `-executeMethod LB8P.PreviewRender.Batch -maps <id> [-out <dir>]` (batchmode with a GPU) renders the 8 seat views,
+   the WaitingCamera as the game will show it (the `cameras.waiting` marker, plus the stock pose), the overview and the
+   far spectator cameras with grey stand-in players at the seats (on the characters' rendering layers), then the
+   seats, overview and waiting view again as at quality 0 and 3 (`*-apv`: the players' probe light off, the rig's
+   ApvOnly fill on), plus a contact sheet and `views.txt`. `RenderWith "<id>" "<dir>" "ev=<n> views=<a,b> q=<level>"`
+   is for calibration runs. `PreviewRender.Thumb` renders any pose into a JPG kept under 150 KB: the picker's picture
+   goes in the build folder's `thumbs/<id>.jpg` (`Build/maps/thumbs/`), never in the repo (release.ps1 refuses any
+   picture outside docs/images).
+6. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), and retake the
+   thumbnail from an in-game shot if the in-game look differs.
 
 ## What the build checks for you
 - **Our shaders' variants.** A shader's optional variants are compiled into a bundle only when a material in the

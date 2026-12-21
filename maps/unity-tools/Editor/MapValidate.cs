@@ -32,7 +32,7 @@ namespace LB8P
         public sealed class Result
         {
             public readonly List<Issue> Issues = new List<Issue>();
-            public int Tris, Renderers, Materials, RealtimeLights, ShadowLights, Textures, Lightmaps;
+            public int Tris, Renderers, Materials, RealtimeLights, ShadowLights, PlayerLights, Textures, Lightmaps;
             public long TextureBytes, MeshBytes, AudioBytes, LightmapBytes;
             public float EstimateZipMB;
             public bool Ok => Issues.All(i => i.Sev != Sev.Error);
@@ -40,7 +40,7 @@ namespace LB8P
             public string Summary() =>
                 $"tris {Tris}, renderers {Renderers}, materials {Materials}, textures {Textures} ({TextureBytes / 1048576f:0.0} MB), " +
                 $"meshes {MeshBytes / 1048576f:0.0} MB, audio ~{AudioBytes / 1048576f:0.0} MB, lightmaps {Lightmaps} ({LightmapBytes / 1048576f:0.0} MB), " +
-                $"realtime lights {RealtimeLights} (shadow {ShadowLights}), zip estimate {EstimateZipMB:0.0} MB";
+                $"realtime lights {RealtimeLights} (shadow {ShadowLights}), player lights {PlayerLights}, zip estimate {EstimateZipMB:0.0} MB";
         }
 
         /// <summary>Components the game can load from a bundle: Unity engine types and the HDRP and Core runtime
@@ -190,17 +190,22 @@ namespace LB8P
             foreach (var a in root.GetComponentsInChildren<AudioSource>(true))
                 if (a.clip) r.AudioBytes += (long)(a.clip.length * 16000);   // Vorbis q50 ~128 kbit/s: a rough estimate
 
-            // ---- lights
+            // ---- lights (the players' rig under Lights/Players is counted and checked on its own, in MapLook)
             foreach (var l in root.GetComponentsInChildren<Light>(true).Where(l => !IsEditorOnly(l.transform)))
             {
                 if (l.lightmapBakeType == LightmapBakeType.Baked) continue;
+                if (MapLook.IsPlayerLight(l.transform, rt)) { r.PlayerLights++; continue; }
                 r.RealtimeLights++;
                 if (l.shadows != LightShadows.None) r.ShadowLights++;
             }
             if (r.RealtimeLights > def.Budget.RealtimeLights) r.Add(Sev.Error, "LIGHTS", root.name, $"{r.RealtimeLights} realtime or mixed lights (max {def.Budget.RealtimeLights})");
             if (r.ShadowLights > def.Budget.ShadowLights) r.Add(Sev.Error, "SHADOW_LIGHTS", root.name, $"{r.ShadowLights} shadow-casting lights (max {def.Budget.ShadowLights})");
-            if (root.GetComponentsInChildren<Light>(true).Any(l => l.type == LightType.Directional))
-                r.Add(Sev.Warn, "DIRECTIONAL", root.name, "a directional light also lights the players everywhere; check it in game");
+            if (root.GetComponentsInChildren<Light>(true).Any(l => l.type == LightType.Directional && l.lightmapBakeType != LightmapBakeType.Baked && !MapLook.IsPlayerLight(l.transform, rt)))
+                r.Add(Sev.Warn, "DIRECTIONAL", root.name, "a realtime directional map light also lights the players everywhere; check it in game");
+
+            // ---- the look every map shares: exposure owned, light layers, the players' rig, directional lightmaps
+            foreach (var (err, code, where, what) in MapLook.Check(rt, postBake))
+                r.Add(err ? Sev.Error : Sev.Warn, code, where, what);
 
             // ---- placement: floor, table, clear zone, corridors
             var inv = rt.worldToLocalMatrix;
@@ -244,6 +249,10 @@ namespace LB8P
             }
             if (!floor) r.Add(zoneSev, "FLOOR", root.name, "no renderer has its top at local y 0 under the table centre");
             if (def.WaitingAnchor != null && !rt.Find(def.WaitingAnchor)) r.Add(Sev.Error, "ANCHOR_MISSING", def.WaitingAnchor, "cameras.waiting names an anchor that is missing");
+            if (def.WaitingAnchor == null)
+                r.Add(Sev.Warn, "WAITING", rt.Find(MapLook.WaitingAnchor) ? MapLook.WaitingAnchor : root.name,
+                    "cameras.waiting is null, so the game's WaitingCamera keeps its own pose, which faces the bar's sign wall (+X), away from the table: " +
+                    $"name {MapLook.WaitingAnchor} in the definition, or dress that wall");
             foreach (var a in def.CameraAnchors.Values) if (!rt.Find(a)) r.Add(Sev.Error, "ANCHOR_MISSING", a, "a cameras.spectators anchor is missing");
 
             foreach (var g in new[] { "Static", "Table", "Dynamic", "Tier_MediumUp", "Tier_HighOnly", "Lights", "Probes", "Volumes", "Anchors" })
@@ -427,6 +436,14 @@ namespace LB8P
                 }),
                 ("LAYER", root => root.transform.Find("Static").GetComponentInChildren<MeshRenderer>().gameObject.layer = 1),
                 ("TRIS", root => def.Budget.TrisLod0 = 10),
+                // a scene-only profile (never an asset change): the bar's exposure would leak in
+                ("EXPOSURE", root => MapLook.MainVolume(root.transform).sharedProfile = ScriptableObject.CreateInstance<VolumeProfile>()),
+                ("LIGHT_LAYERS", root => root.transform.Find("Static").GetComponentInChildren<MeshRenderer>().renderingLayerMask = MapLook.PlayerRenderingMask),
+                ("PLAYER_LIGHTS", root =>
+                {
+                    var l = MapLook.PlayerLight(root.transform, "Seeded_Shadowed", LightType.Point, new Vector3(0, 3, 0), Vector3.zero, Color.white, 100f);
+                    l.shadows = LightShadows.Soft;
+                }),
             };
 
             var clean = Run(EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single), def);
