@@ -636,6 +636,16 @@ developer solo-test hook.
 - **A see-through shade over the menu hides much less than its alpha says.** The game blends in
   linear colour, so a 0.96 black still let the menu's white words read through at about a fifth of
   their brightness, across a preview's own lines. The previews' window backing is solid for that.
+- **The interop's copy of a game struct can be a byte shorter than the game's.** It gives each field
+  the game's place but gives the struct no size, so .NET ends it at its last field where the game
+  pads it to its widest one: a struct of a double, a float, a byte, a float and three one-byte
+  fields is 23 bytes in .NET and 24 in the game. Reading an array of them through the interop's
+  indexer then slides a byte further off with every element (the piano's test bot read nonsense
+  times and lanes). Read such arrays at `il2cpp_array_element_size` from the first element instead.
+- **A game model copied from its files can arrive without its look.** The old revolver table's
+  revolver draws pure white (its material's picture is not in the game's files) with an error-magenta
+  cylinder (no material at all). The preview gives those parts a plain gunmetal of its own, made from
+  the gun's own HDRP material and destroyed at the close; a part whose picture is there keeps it.
 
 ## Known constraints
 
