@@ -22,9 +22,11 @@ namespace LiarsBar8P;
 /// ADD BOT seats one bot. REMOVE BOT, there only while a bot is, sends the newest away; the game's
 /// Kick on a bot's podium does that too (<see cref="BotLobby"/>). Both are only for the host of a
 /// table where everybody runs the mod (<see cref="BotManager.Offered"/>), so a client never has
-/// them. Where a bot cannot sit at the moment, at a table bots do not play yet or a full one, ADD
-/// BOT stays where it is and a click says why in the chat, on this screen only, and bots that
-/// leave because the table changed to one they do not play say so there too.
+/// them, and both step aside once the host has pressed START: the table's bots stay as they are
+/// until the match (<see cref="BotManager.Starting"/>). Where a bot cannot sit at the moment, at a
+/// table bots do not play yet or a full one, ADD BOT stays where it is and a click says why in the
+/// chat, on this screen only, and bots that leave because the table changed to one they do not
+/// play say so there too.
 /// </summary>
 internal static class BotButtons
 {
@@ -291,7 +293,7 @@ internal static class BotButtons
 
     private static void Removed()
     {
-        try { BotManager.RemoveBot(); }
+        try { BotManager.RemoveFromLobby(); }
         catch (Exception e) { Plugin.Log.LogWarning($"[bot] REMOVE BOT failed: {e.Message}"); }
     }
 
@@ -315,7 +317,7 @@ internal static class BotButtons
 
         bool host = NetworkServer.active && LobbyController.Instance != null && Manager.Instance == null && !RankedGuard.Near;
         Show(_add, BotManager.Offered);
-        Show(_remove, host && BotManager.Count > 0);
+        Show(_remove, host && BotManager.Count > 0 && !BotManager.Starting(LobbyController.Instance));
 
         // The words follow a change of language made in the settings while the lobby is up, and
         // are sized again for it, and again when the game's own font for it arrives.

@@ -447,6 +447,26 @@ developer solo-test hook.
   lobby a bot holds only `Ready`: `Loaded` there means "back from a match", and the game answers it
   by re-seating the player and clearing both flags. In the match it is set `Loaded` once, as a
   person's copy does. The game's own dice arrows stop at 20 once a bid stands; the brain does too.
+- **No bot comes or goes once the lobby has begun to start its match** (`BotManager.Starting`: the
+  game's `gamestarted`, set by START and never cleared, since every lobby is a new scene; a ranked
+  lobby's `countdownstarted`; Mirror's `NetworkServer.isLoadingScene`). START changes scene at once,
+  and while the server changes scene the host's own copy is shown nothing newly spawned until the
+  next scene is up, so a bot made after START reached `GamePlayers` (its `OnStartClient`) only at the
+  table, where its `CmdSetPlayer` found no live lobby (it takes the first podium of
+  `LobbyController.Instance.SpawnSlots` that is not `Dolu`, and names it in `SlotName`). It played
+  the match with no podium of the lobby's, and back there the host's `PlayerObjectController.Update`,
+  which re-seats a `Loaded` player with `SpawnSlots.First(s => s.name == SlotName)` every frame until
+  that succeeds, threw "Sequence contains no elements" about 95 times a second. REMOVE BOT stopped
+  it but left the bot on `GamePlayers`: the game's `OnStopClient` looks the podium up with
+  `GameObject.Find(SlotName)` and threw before `GamePlayers.Remove`, and START, lit only while the
+  list holds two to the table size and every one of them is ready, stayed dark with eight at the
+  table (the in-game proof, 20 Dec 2026). So once the lobby is starting, every way of adding a bot
+  refuses (`WhyNot`: ADD BOT, Quick Join's offer, HOST with BOTS, the test tools), ADD BOT and REMOVE
+  BOT are hidden, the host's REMOVE BOT and Kick on a bot refuse (the test tools' `RemoveBot`, whose
+  loops empty a table, does not), and the seats kept warm wait for the next lobby. A person let in
+  at a full table still takes a bot's seat, more people than seats still send the newest bot away,
+  and bots still leave a table they cannot play. Nothing needs putting right when a start is called
+  off: a casual START cannot be, and no bot sits at a ranked table.
 - **There are eleven characters, and two of them carry another's outfit setter.** The lobby's
   `Skins` list runs 0 to 10; 9 and 10 (Dubai and Rasim) have no outfits, and the `SkinSetter` on their
   seats reports another character's number. Ask the lobby object's `PlayerSkin` which character a
