@@ -1966,6 +1966,10 @@ internal static class SettingsTab
         keys.AddRange(EveryWord);
         keys.AddRange(Matchmaking.TabWords);
         keys.AddRange(UpdatePrompt.TabWords);
+        // The custom maps: the strip, the two settings rows, the refusals and the maps-missing window
+        // (MapWords), and the line after a maps download that needs a restart (MapDist), in both builds.
+        keys.AddRange(Maps.MapWords.EveryWord);
+        keys.AddRange(Maps.MapDist.EveryWord);
 #if NEXUS
         keys.AddRange(NexusNote.EveryWord);   // the note at the main menu, beside its Mod Updates row
 #endif
