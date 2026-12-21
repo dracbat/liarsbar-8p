@@ -27,7 +27,7 @@ namespace LiarsBar8P;
 /// their list, or the FULLY LOADED switch's question; then a few seconds for the menu to settle. Put
 /// away with OK or OPEN GITHUB, it is remembered for this version in the mod's own storage
 /// (nexus-note.txt under local app data, beside the block list, which no installer touches; never the
-/// game's PlayerPrefs), so it comes once more with the next version. Anything that takes the player
+/// game's PlayerPrefs), and the next version says it once more. Anything that takes the player
 /// off the main menu first puts it away unanswered, and it comes back once the menu has settled again.
 /// Never in a copy of the loopback test harness, and never with FULLY LOADED switched off: the version
 /// HUD that draws it is not there then.
@@ -287,16 +287,19 @@ internal static class NexusNote
     {
         if (_polled == Time.frameCount) return _key;
         _polled = Time.frameCount;
-        _key = Down(KeyCode.Return) || Down(KeyCode.KeypadEnter) || PadDown(KeyCode.JoystickButton0) ? 1
-             : Down(KeyCode.Escape) || PadDown(KeyCode.JoystickButton1) ? -1
-             : 0;
-        _keyName = _key == 0 ? null : _testKey != KeyCode.None ? $"the test driver's {Said(_testKey)}" : "a key or the pad";
+        string by = _testKey != KeyCode.None ? "the test driver's " : "";
+        if (Down(KeyCode.Return) || Down(KeyCode.KeypadEnter)) { _key = 1; _keyName = by + "Enter"; }
+        else if (PadDown(KeyCode.JoystickButton0)) { _key = 1; _keyName = by + "pad A"; }
+        else if (Down(KeyCode.Escape)) { _key = -1; _keyName = by + "Esc"; }
+        else if (PadDown(KeyCode.JoystickButton1)) { _key = -1; _keyName = by + "pad B"; }
+        else { _key = 0; _keyName = null; }
         _testKey = KeyCode.None;
         return _key;
     }
 
+    /// <summary>Which key or pad button answered the note this frame, for the log.</summary>
     private static string _keyName;
-    private static string KeyName() => _keyName ?? "a key or the pad";
+    private static string KeyName() => _keyName ?? "a key";
 
     private static bool Down(KeyCode key) => _testKey == key || Input.GetKeyDown(key);
 
@@ -321,7 +324,7 @@ internal static class NexusNote
         _decidedFrame = -1;   // asked again, so this frame's later passes draw nothing
         Showing = false;
 
-        if (openPage) Open($"the note's {how}");
+        if (openPage) Open($"the note, {how}");
         bool kept = Remember(Plugin.Version);
         Plugin.Log.LogInfo($"[nexusnote] put away with {how}{(openPage ? ", after the GitHub releases page" : "")} - " +
                            (kept ? $"not shown again for v{Plugin.Version}" : "it could not be remembered, so it comes again at the next start"));
