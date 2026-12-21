@@ -1,5 +1,7 @@
 # Build the plugin and copy it into the game's BepInEx plugins folder.
-param([switch]$Launch)
+#   -Nexus: the Nexus Mods build instead (-p:NexusBuild=true: no updater, and its note that it doesn't
+#   update itself), built into bin\nexus and obj\nexus so the GitHub build's own output is left alone.
+param([switch]$Launch, [switch]$Nexus)
 
 $ErrorActionPreference = 'Stop'
 $Game = "C:\Program Files (x86)\Steam\steamapps\common\Liar's Bar"
@@ -12,7 +14,13 @@ if (Get-Process -Name "Liar's Bar" -ErrorAction SilentlyContinue) {
 }
 
 Push-Location $Src
-dotnet build -c Release | Select-Object -Last 4
+if ($Nexus) {
+    dotnet build -c Release -p:NexusBuild=true -p:OutDir=bin/nexus/ -p:IntermediateOutputPath=obj/nexus/ | Select-Object -Last 4
+    $dll = "$Src\bin\nexus\LiarsBar8P.dll"
+} else {
+    dotnet build -c Release | Select-Object -Last 4
+    $dll = "$Src\bin\Release\net6.0\LiarsBar8P.dll"
+}
 $built = $LASTEXITCODE
 Pop-Location
 
@@ -26,8 +34,8 @@ if ($built -ne 0) {
 }
 
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
-Copy-Item "$Src\bin\Release\net6.0\LiarsBar8P.dll" $Dest -Force
-Write-Host "Deployed LiarsBar8P.dll -> $Dest" -ForegroundColor Green
+Copy-Item $dll $Dest -Force
+Write-Host "Deployed LiarsBar8P.dll$(if ($Nexus) { ' (the Nexus Mods build)' }) -> $Dest" -ForegroundColor Green
 
 if ($Launch) {
     Remove-Item "$Game\BepInEx\LogOutput.log" -ErrorAction SilentlyContinue
