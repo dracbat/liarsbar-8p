@@ -23,9 +23,9 @@ namespace LiarsBar8P.Maps;
 /// Prepare    the root found and held off; its pose checked against the bar's table (never moved:
 ///            static batching and baked light are fixed in world space)
 /// Swap       in one frame: bar hidden, tier set, root on, sound on the game's mixer, probes and
-///            volume, camera markers, effects
+///            volume, camera markers, effects, the map's chairs at the seats (MapChairs)
 /// Live       effects every frame; the tier when the quality or the row changes; the hider again
-///            after the game's settings apply
+///            after the game's settings apply; the chairs of players who sit down later
 /// </code>
 ///
 /// Why it is shaped like this:
@@ -67,6 +67,8 @@ internal static partial class MapLoader
         internal LightProbes Probes;
         internal float SwappedAt;
         internal bool CamerasAgain;
+        /// <summary>The registry's checked chair entry, or null: the game's chairs stay.</summary>
+        internal MapChairDef Chair;
     }
 
     /// <summary>Bundles opened in the lobby for the picked map, so the bar's load only has to load.</summary>
@@ -126,6 +128,8 @@ internal static partial class MapLoader
     static partial void InstallPart(Func<Type, string, bool, bool> apply)
     {
         _settingsPatched = apply(typeof(SettingsPatch), "custom maps: the bar stays hidden when the game's settings apply", false);
+        // A map may say it cannot be shown without its own chairs ("needs": ["chairs"]): this build shows them (MapChairs).
+        MapRegistry.Supports.Add(MapChairDef.Need);
         string hook = Hook();
         if (hook != null) MapApi.Log($"loader: {hook}; the map's root is held off by polling instead");
     }
@@ -199,6 +203,7 @@ internal static partial class MapLoader
                     return;
                 }
                 float now = Time.unscaledTime;
+                MapChairs.Tick();   // its own failures cost only the chairs, never the map
                 if (MapTiers.Stale()) MapApi.Log(MapTiers.Apply(_load.Root, _load.Plan));
                 if (!_load.CamerasAgain && now - _load.SwappedAt >= CamerasAgainAfter)
                 {
@@ -226,7 +231,7 @@ internal static partial class MapLoader
     {
         string s = $"loader {State}";
         if (_load != null && _step == Step.Live)
-            s += $", tier {MapTiers.Current}{(MapTiers.Forced.HasValue ? " (forced)" : "")}, bar parts hidden {BarHider.Count}, effects {MapFx.Count}";
+            s += $", tier {MapTiers.Current}{(MapTiers.Forced.HasValue ? " (forced)" : "")}, bar parts hidden {BarHider.Count}, effects {MapFx.Count}, chairs {MapChairs.Count}";
         else if (BarHider.Count > 0) s += $", bar parts hidden {BarHider.Count}";
         if (_pre != null) s += $", pre-opened {_pre.Id} ({(_pre.Done ? $"{_pre.Bundles.Count} bundles" : "opening")})";
         if (_closing.Count > 0) s += $", closing {_closing.Count}";
@@ -350,7 +355,7 @@ internal static partial class MapLoader
         if (plan == null) return why;
 
         _barSeen.TryGetValue(bar.handle, out float since);
-        _load = new Load { Id = id, Plan = plan, Base = b, Bar = bar, BarSince = since > 0f ? since : Time.unscaledTime, Test = test };
+        _load = new Load { Id = id, Plan = plan, Base = b, Bar = bar, BarSince = since > 0f ? since : Time.unscaledTime, Test = test, Chair = def?.Chair };
         _lastId = null; _lastWhy = null; _lastWord = null;
         Orphan(ref _jobReq);
         _job = LoadJob(_load);
@@ -419,6 +424,8 @@ internal static partial class MapLoader
         L.Probes = MapLighting.FindProbes(L.Bundles, plan.Probes);
         MapAudio.LoadClips(L.Bundles);
         MapApi.Log($"materials: {repointed} on the game's shaders, {own} on their own; probes {(L.Probes != null ? L.Probes.name : "none in the bundles")}");
+        // The chair prefab's materials are among those just re-pointed; it is checked now and placed at the swap.
+        MapApi.Log(MapChairs.Prepare(L.Bundles, L.Id, L.Chair));
         yield return null;
 
         // The scene, additively. Never SetActiveScene: the game reads the active scene's name.
@@ -459,6 +466,7 @@ internal static partial class MapLoader
         string light = MapLighting.Apply(L.Probes, root, L.Bar, plan.VolumePriority);
         string cams = MapCameras.Apply(root, L.Bar, L.Base, plan);
         string fx = MapFx.Start(root, plan);
+        string chairs = MapChairs.Start(L.Bar);
         MapMaterials.Watch(root);
         L.SwappedAt = Time.unscaledTime;
         _step = Step.Live;
@@ -467,6 +475,7 @@ internal static partial class MapLoader
                    $"{late:F1} s after the bar loaded); active scene still {SceneManager.GetActiveScene().name}");
         MapApi.Log($"swap: {hidden}");
         MapApi.Log($"swap: {tier}; {audio}; {light}; {cams}; {fx}");
+        MapApi.Log($"swap: {chairs}");
         MapApi.Log($"swap: key and event lights: {BarHider.KeyLights(L.Bar, L.Base)}");
     }
 
@@ -574,6 +583,14 @@ internal static partial class MapLoader
             }
         }
         catch (Exception e) { Plugin.Log.LogError($"{MapApi.Tag} putting the bar back went wrong: {e.Message}"); }
+        // The chairs apart, so a fault above never leaves ours standing: they must be gone before the bundles close
+        // (below, over the next frames), or they would draw with their mesh and materials unloaded.
+        try
+        {
+            if (restore) MapApi.Log($"the game's chairs are back: {MapChairs.Restore()}");
+            else MapChairs.Forget();
+        }
+        catch (Exception e) { Plugin.Log.LogError($"{MapApi.Tag} putting the game's chairs back went wrong: {e.Message}"); }
         try { MapMaterials.Stop(); } catch { }
         try { MapAudio.Forget(); } catch { }
         try { MapTiers.Forget(); } catch { }
