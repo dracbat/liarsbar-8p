@@ -617,13 +617,47 @@ internal sealed partial class BarWalkRun
                 BarWalkSession.Over();
                 return;
             }
+            string manager = LetNetworkManagerGo(bar);
             BarWalkSession.Leaving(why);
             SceneManager.LoadScene(MenuScene);
             Plugin.Log.LogInfo($"[preview] barwalk: back to the main menu ({why})");
+            Plugin.Log.LogInfo($"[preview] barwalk: {manager}");
         }
         catch (Exception e)
         {
             Plugin.Log.LogError($"[preview] barwalk: could not load the main menu ({why}): {Short(e)}");
+        }
+    }
+
+    /// <summary>
+    /// The game's network manager goes with the bar (<paramref name="bar"/>, its scene's handle) as the
+    /// main menu loads, so the menu makes a fresh one of its own, as at the game's start. Mirror does the
+    /// same whenever the game goes back to the menu from a table: it moves the manager, kept across scenes
+    /// since the menu made it, into the scene being left. Without this the old one is kept and the menu's
+    /// new one is thrown away as a second copy; the lobby code on the old one still points at the buttons
+    /// of the menu it came with, and HOST GAME then fails in the game's own code until the game restarts.
+    /// Only from BackToMenu's load, so never while a connection runs. Says what it did; never throws.
+    /// </summary>
+    private static string LetNetworkManagerGo(int bar)
+    {
+        try
+        {
+            var manager = NetworkManager.singleton;
+            if (manager == null) return "no network manager to let go";
+            var kept = manager.gameObject;
+            if (kept.scene.name != "DontDestroyOnLoad") return "the network manager is not one kept across scenes, so it is left as it is";
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene.handle != bar || !scene.isLoaded) continue;
+                SceneManager.MoveGameObjectToScene(kept, scene);
+                return "the game's network manager goes with the bar, so the main menu makes a fresh one";
+            }
+            return "the bar's scene was not found, so the game's network manager is kept";
+        }
+        catch (Exception e)
+        {
+            return $"the game's network manager could not go with the bar ({Short(e)})";
         }
     }
 

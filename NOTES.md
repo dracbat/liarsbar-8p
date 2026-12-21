@@ -610,7 +610,11 @@ developer solo-test hook.
   switched off there, and every collider on its camera too. It is walked with the developers'
   unreleased movement code at its own tick rate and default tuning around a character controller, on
   floors and walk areas of the mod's own, since the bars have few colliders of theirs. It goes back
-  with `LoadScene("SteamTest")`, the game's own way back from a bar. While it holds a bar, and until
+  with `LoadScene("SteamTest")`, the game's own way back from a bar, after moving Mirror's network
+  manager (kept across scenes since the menu made it) into the bar's scene, as Mirror itself does when
+  the game leaves a table for the menu, so the menu makes a fresh one. A kept one wins over the menu's
+  new one, and its lobby code still points at the last menu's buttons: HOST GAME then throws in the
+  game's own code until the game restarts. While it holds a bar, and until
   the main menu is back after it, `PreviewHub.OwnsScene` keeps the mod's table, lobby and bot parts
   and the FULLY LOADED settings tab out, and a Steam join request is turned down. A walk left while
   its bar loads leaves the main menu usable, so the game can start a connection of its own before
