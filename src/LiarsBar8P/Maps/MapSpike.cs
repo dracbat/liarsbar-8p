@@ -89,7 +89,7 @@ internal static class MapSpike
         }
         HookUnityLog();
         string line = (rest ?? "").Trim();
-        if (line.Length == 0) { Log("commands: env, load a|b, probes map|merged, apv off|on, volume on|off, audio, particles, quality 0-3, applysettings, perf N [label], tier auto|low|med|high, hide, show, occlusion off|on, unload, cycle N"); return; }
+        if (line.Length == 0) { Log("commands: env, load a|b, probes map|merged, apv off|on, volume on|off, audio, particles, quality 0-3, applysettings, perf N [label], tier auto|low|med|high, hide, show, occlusion off|on, lookat <renderer>|off, unload, cycle N"); return; }
         if (_job != null || _queue.Count > 0) Log($"queued '{line}' behind {(_jobName ?? "the queue")}");
         _queue.Add(line);
     }
@@ -158,6 +158,7 @@ internal static class MapSpike
             case "hide": Hide(); break;
             case "show": Show(); break;
             case "occlusion": Occlusion(rest); break;
+            case "lookat": LookAt(rest); break;
             case "unload": Start("unload", Unload(rest)); break;
             case "cycle":
             {
@@ -1053,7 +1054,7 @@ internal static class MapSpike
             var st = Icall("Renderer.lightmapScaleOffset", () => r.lightmapScaleOffset, new Vector4(-9, -9, -9, -9));
             bool batched = Icall("Renderer.isPartOfStaticBatch", () => r.isPartOfStaticBatch, false);
             string probes = Icall("Renderer.lightProbeUsage", () => r.lightProbeUsage.ToString(), "?");
-            Log($"renderer {PathOf(r.transform)} ({r.GetIl2CppType().Name}): shader {string.Join("|", shaders)}, keywords [{string.Join("|", keys)}], lightmapIndex {lm}, scaleOffset ({F(st.x, "F3")}, {F(st.y, "F3")}, {F(st.z, "F3")}, {F(st.w, "F3")}), static batch {batched}, probes {probes}, enabled {r.enabled}, active {r.gameObject.activeInHierarchy}");
+            Log($"renderer {PathOf(r.transform)} ({r.GetIl2CppType().Name}): shader {string.Join("|", shaders)}, keywords [{string.Join("|", keys)}], lightmapIndex {lm}, scaleOffset ({F(st.x, "F3")}, {F(st.y, "F3")}, {F(st.z, "F3")}, {F(st.w, "F3")}), static batch {batched}{MeshNote(r)}, probes {probes}, enabled {r.enabled}, active {r.gameObject.activeInHierarchy}");
         }
     }
 
@@ -1087,7 +1088,7 @@ internal static class MapSpike
         {
             if (r == null || !r.gameObject.activeInHierarchy) continue;
             float d = Vector3.Distance(r.bounds.center, root.transform.position);
-            parts.Add($"{r.name}@{F(d, "F1")}m={(r.isVisible ? "seen" : "NOT SEEN")}");
+            parts.Add($"{r.name}@{F(d, "F1")}m={(r.isVisible ? "seen" : "NOT SEEN")}{InView(r)}");
         }
         var cam = Camera.main;
         Log($"visibility (Main Camera occlusion culling {(cam != null ? cam.useOcclusionCulling.ToString() : "?")}): {string.Join(", ", parts)}");
@@ -1381,6 +1382,62 @@ internal static class MapSpike
         cam.useOcclusionCulling = how == "on";
         Log($"occlusion {how}: Main Camera useOcclusionCulling {cam.useOcclusionCulling}");
         if (_map != null) Start("visibility", Visibility());
+    }
+
+    // Whether the Main Camera's view holds the renderer's centre at all: "NOT SEEN" on a renderer the
+    // camera is not even facing says nothing about occlusion, so the two are told apart.
+    private static string InView(Renderer r)
+    {
+        try
+        {
+            var cam = Camera.main;
+            if (cam == null) return "";
+            Vector3 v = cam.WorldToViewportPoint(r.bounds.center);
+            bool inside = v.z > 0f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f;
+            return inside ? " (in view)" : " (out of view)";
+        }
+        catch (Exception e) { return $" (view check failed: {e.GetType().Name})"; }
+    }
+
+    // Static batching swaps a renderer's mesh for a shared "Combined Mesh (root: ...)", so the mesh name
+    // is a second witness beside isPartOfStaticBatch.
+    private static string MeshNote(Renderer r)
+    {
+        try
+        {
+            var mf = r.GetComponent<MeshFilter>();
+            return mf == null ? "" : $", mesh '{(mf.sharedMesh != null ? mf.sharedMesh.name : "none")}'";
+        }
+        catch (Exception e) { return $", mesh check failed: {e.GetType().Name}"; }
+    }
+
+    // "lookat <renderer name>" turns the Main Camera to face one of our renderers (P10: the 12 m cube),
+    // with the Cinemachine brain held off so it doesn't turn it straight back; "lookat off" gives the
+    // camera back to the brain where it was.
+    private static CinemachineBrain _heldBrain;
+    private static Quaternion _heldRotation;
+    private static void LookAt(string what)
+    {
+        var cam = Camera.main;
+        if (cam == null) { Warn("lookat: no Main Camera"); return; }
+        if (what == "off")
+        {
+            if (_heldBrain != null) { cam.transform.rotation = _heldRotation; _heldBrain.enabled = true; _heldBrain = null; }
+            Log("lookat off: the camera is the brain's again");
+            return;
+        }
+        if (_map == null) { Warn("lookat: no map is loaded"); return; }
+        var target = _map.Root.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r != null && r.name == what);
+        if (target == null) { Warn($"lookat: no renderer named '{what}' in the map"); return; }
+        if (_heldBrain == null)
+        {
+            _heldBrain = cam.GetComponent<CinemachineBrain>();
+            _heldRotation = cam.transform.rotation;
+            if (_heldBrain != null) _heldBrain.enabled = false;
+        }
+        cam.transform.LookAt(target.bounds.center);
+        Log($"lookat {what}: camera at {V(cam.transform.position)} turned to {V(target.bounds.center)}, {F(Vector3.Distance(cam.transform.position, target.bounds.center), "F1")} m away (brain held: {_heldBrain != null})");
+        Start("visibility", Visibility());
     }
 
     private static IEnumerator Visibility()
