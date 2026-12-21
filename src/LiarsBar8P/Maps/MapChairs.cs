@@ -110,6 +110,8 @@ internal static class MapChairs
     /// </summary>
     internal static string Prepare(IEnumerable<AssetBundle> bundles, string mapId, MapChairDef def)
     {
+        // A previous map's chairs are always put back when it goes; should any still stand, they go back first.
+        if (_seats.Count > 0) { try { PutBack(); } catch { } }
         Clear();
         _mapId = mapId;
         _def = def;
