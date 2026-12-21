@@ -470,9 +470,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none (optional credit \"Kenney\" or \"www.kenney.nl\")",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "crafting_lodge"
       ],
-      "modifications": "renamed sfx_hk_creak_1..3; one-shots, imported mono Vorbis q50",
+      "modifications": "hollow_keep: renamed sfx_hk_creak_1..3; one-shots, imported mono Vorbis q50; crafting_lodge: renamed sfx_cl_creak_1..3; one-shots from the roof, mono Vorbis q50",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -513,9 +514,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "crafting_lodge"
       ],
-      "modifications": "renamed amb_hk_fire_3d; imported mono Vorbis q50; looped at two braziers (3D)",
+      "modifications": "hollow_keep: renamed amb_hk_fire_3d; imported mono Vorbis q50; looped at two braziers (3D); crafting_lodge: renamed amb_cl_fire_3d; mono Vorbis q50; looped in the hearth (3D)",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
@@ -536,9 +538,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "crafting_lodge"
       ],
-      "modifications": "renamed sfx_hk_crackle; one-shot, mono Vorbis q50",
+      "modifications": "hollow_keep: renamed sfx_hk_crackle; one-shot, mono Vorbis q50; crafting_lodge: renamed sfx_cl_crackle; one-shot at the hearth, mono Vorbis q50",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
@@ -559,9 +562,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "crafting_lodge"
       ],
-      "modifications": "renamed amb_hk_wind; Vorbis q50; the 2D wind bed",
+      "modifications": "hollow_keep: renamed amb_hk_wind; Vorbis q50; the 2D wind bed; crafting_lodge: renamed amb_cl_wind; Vorbis q50; a quiet 2D wind bed through the open bay",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
@@ -582,9 +586,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "crafting_lodge"
       ],
-      "modifications": "renamed sfx_hk_gust; one-shot, mono Vorbis q50",
+      "modifications": "hollow_keep: renamed sfx_hk_gust; one-shot, mono Vorbis q50; crafting_lodge: renamed sfx_cl_gust; one-shot at the open bay, mono Vorbis q50",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
@@ -628,9 +633,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "crafting_lodge"
       ],
-      "modifications": "only sfx100v2_thunder_01, renamed sfx_hk_thunder_1; one-shot, mono Vorbis q50",
+      "modifications": "hollow_keep: only sfx100v2_thunder_01, renamed sfx_hk_thunder_1; one-shot, mono Vorbis q50; crafting_lodge: only sfx100v2_loop_water_01 (the steadiest of the pack's three water loops, measured on the samples), renamed amb_cl_water_3d; mono Vorbis q50; looped below the open bay (3D)",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -643,6 +649,11 @@
           "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_thunder_01.ogg",
           "bytes": 51493,
           "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9"
+        },
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_loop_water_01.ogg",
+          "bytes": 72644,
+          "sha256": "955a367cf87f150f7868e2ecf5745ef13cec2c78a29304eda27e74f1fea06c57"
         }
       ]
     }

@@ -1,0 +1,35 @@
+{
+  "id": "crafting_lodge",
+  "version": 1,
+  "name": "THE CRAFTING LODGE",
+  "description": {
+    "en": "A cosy block-built workshop at sunset: a crafting workbench, a crackling hearth, and a waterfall, village and windmill outside.",
+    "tr": "G\u00fcn bat\u0131m\u0131nda bloklardan yap\u0131lm\u0131\u015f s\u0131cak bir at\u00f6lye: bir zanaat tezg\u00e2h\u0131, \u00e7\u0131t\u0131rdayan bir ocak ve d\u0131\u015far\u0131da bir \u015felale, bir k\u00f6y ve bir yel de\u011firmeni.",
+    "ru": "\u0423\u044e\u0442\u043d\u0430\u044f \u043c\u0430\u0441\u0442\u0435\u0440\u0441\u043a\u0430\u044f \u0438\u0437 \u0431\u043b\u043e\u043a\u043e\u0432 \u043d\u0430 \u0437\u0430\u043a\u0430\u0442\u0435: \u0440\u0435\u043c\u0435\u0441\u043b\u0435\u043d\u043d\u044b\u0439 \u0432\u0435\u0440\u0441\u0442\u0430\u043a, \u043f\u043e\u0442\u0440\u0435\u0441\u043a\u0438\u0432\u0430\u044e\u0449\u0438\u0439 \u043e\u0447\u0430\u0433, \u0430 \u0441\u043d\u0430\u0440\u0443\u0436\u0438 \u0432\u043e\u0434\u043e\u043f\u0430\u0434, \u0434\u0435\u0440\u0435\u0432\u043d\u044f \u0438 \u0432\u0435\u0442\u0440\u044f\u043d\u0430\u044f \u043c\u0435\u043b\u044c\u043d\u0438\u0446\u0430.",
+    "zh-Hans": "\u65e5\u843d\u65f6\u5206\u6e29\u99a8\u7684\u65b9\u5757\u5de5\u574a: \u4e00\u5f20\u624b\u5de5\u5de5\u4f5c\u53f0, \u567c\u556a\u4f5c\u54cd\u7684\u58c1\u7089, \u7a97\u5916\u6709\u7011\u5e03, \u6751\u5e84\u548c\u98ce\u8f66."
+  },
+  "thumb": "crafting_lodge.jpg",
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/CraftingLodge/CraftingLodge.unity",
+  "root": "MAP_crafting_lodge",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "lighting": { "probes": "LP_crafting_lodge", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
+  "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
+  "audio": {
+    "mixerFrom": "SFX/EnvSFX (1)",
+    "oneShots": [
+      { "clips": ["sfx_cl_crackle"], "every": [7, 20], "volume": 0.3, "at": "Anchors/Audio_Fire" },
+      { "clips": ["sfx_cl_creak_1", "sfx_cl_creak_2", "sfx_cl_creak_3"], "every": [25, 70], "volume": 0.3, "at": "Anchors/Audio_Roof" },
+      { "clips": ["sfx_cl_gust"], "every": [30, 80], "volume": 0.25, "at": "Anchors/Audio_Bay" }
+    ]
+  },
+  "fx": [ { "kind": "flicker", "lights": "Lights/RT_Fire*", "amount": 0.3, "speed": 8.0 } ],
+  "budgets": { "zipMB": 10, "trisLod0": 250000, "renderers": 400, "materials": 24, "realtimeLights": 3, "shadowLights": 1,
+               "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
+  "credits": [
+    "oga_fireplace-sound-loop", "oga_fire-crackling", "oga_wind-whoosh-loop", "oga_short-wind-sound", "oga_100-cc0-sfx-2", "kenney_rpg-audio"
+  ]
+}
