@@ -87,6 +87,7 @@ internal static partial class MapLoader
         internal List<AssetBundle> Bundles;
         internal float Since;
         internal bool Unused;
+        internal bool SaidSlow;
     }
 
     private static Step _step = Step.Idle;
@@ -627,10 +628,19 @@ internal static partial class MapLoader
             try
             {
                 // A scene still loading must finish before it can unload.
+                // However long it takes: dropped here, the scene would land after its bundles closed, with
+                // nothing left to hold its root off or unload it, and the map would stay drawn over the bar.
                 if (c.LoadOp != null)
                 {
-                    if (!c.LoadOp.isDone && !timedOut) continue;
+                    if (!c.LoadOp.isDone)
+                    {
+                        if (timedOut && !c.SaidSlow) { c.SaidSlow = true; MapApi.Log($"{c.Id}'s scene is still loading after {UnloadTimeout:F0} s; waiting for it before it unloads"); }
+                        continue;
+                    }
                     c.LoadOp = null;
+                    // The unload gets its own time from here.
+                    c.Since = Time.unscaledTime;
+                    timedOut = false;
                     var s = SceneManager.GetSceneByPath(c.ScenePath ?? "");
                     if (s.IsValid() && s.isLoaded) c.UnloadOp = SceneManager.UnloadSceneAsync(s);
                 }
