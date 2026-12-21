@@ -168,6 +168,13 @@ internal static class MapDist
             }
             string said = State == Health.Missing ? "missing" : State == Health.OutOfDate ? "out of date" : "damaged";
             Plugin.Log.LogInfo($"{MapApi.Tag} the maps folder is {said}: {why}");
+            // A complete .new of this version that could not be swapped in (a file held open) goes in
+            // at the next start; a download now would delete it and fetch the same ~200 MB again.
+            if (Check(Live + ".new", Plugin.Version, out _) == Health.Ok)
+            {
+                Plugin.Log.LogInfo($"{MapApi.Tag} the maps for v{Plugin.Version} are ready beside it and go in at the next start - not offered");
+                return;
+            }
             Missing();
         }
         catch (Exception e) { Plugin.Log.LogWarning($"{MapApi.Tag} could not check the maps folder ({e.GetType().Name}: {e.Message})"); }
