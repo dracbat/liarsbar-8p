@@ -4,7 +4,7 @@ Every third-party asset in the maps is **CC0 1.0** (a public domain dedication).
 
 ## The Hollow Keep (`hollow_keep`)
 
-Our own work, not listed below: the hall's architecture (clustered pillars, pointed arcades, groin vaults and ribs, lancet windows and tracery, the ruined end wall, stairs, alcoves, balustrade), the octagonal table, the chairs, chandeliers, braziers, candles and candelabra, the banner print and its two devices, the round towers, slate roofs, lancets, mountain ranges, pines, river, waterfall, viaduct and mist cards, the glow and mist textures, the lighting and the layout. All of it is built by the map recipe in the Unity project.
+Our own work, not listed below: the hall's architecture (clustered pillars, pointed arcades, groin vaults and ribs, lancet windows and tracery, the ruined end wall, stairs, alcoves, balustrade), the octagonal table, the chairs, chandeliers, braziers, candles and candelabra, the banner print and its two devices, the cathedral and rose tracery, cliffside wards, weathered stone atlas, round towers, slate roofs, lancets, mountain ranges, pines, river, waterfall, viaduct and mist cards, the glow and mist textures, the lighting and the layout. All of it is built by the map recipe in the Unity project.
 
 | Asset | Creator | Source | Licence | What we did with it |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ Our own work, not listed below: the hall's architecture (clustered pillars, poin
 
 ## The Twin-Sun Cantina (`twin_sun_cantina`)
 
-Original work: the industrial room, panoramic opening, bar and booths, machinery, pipes, round metal card table and upholstered chairs; the eroded 3D desert basin, sunset, port approach, spaceport towers, twin sun discs and asymmetrical cargo tug; panel and seat textures, lighting, ventilation fan, steam, dust and beacon effects. The map recipe generates these assets. Existing permitted textures and audio are reused as follows.
+Original work: the industrial room, panoramic opening, bar and booths, machinery, pipes, round metal card table and upholstered chairs; the eroded 3D desert basin, layered mesas, sunset, canyon outposts, port approach, spaceport towers, twin sun discs and asymmetrical cargo tug; panel and seat textures, lighting, ventilation fan, steam, dust and beacon effects. The map recipe generates these assets. Existing permitted textures and audio are reused as follows.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ Our own work, not listed below: every texture of the map, drawn as pixel art in 
 
 ## The Drowned Observatory (`drowned_observatory`)
 
-The recipe builds the dome, bar, pressure gauges, compass table, scallop chairs, reef, ruined sanctuary and marine life. It paints the underwater light, reef palette, deck, compass face and rug. A synthesized pump hum accompanies the water sounds.
+The recipe builds the dome, bar, pressure gauges, compass table, scallop chairs, reef, ruined sanctuary and marine life. It paints the underwater light, caustics, reef palette, deck, compass face and rug. A synthesized pump hum accompanies the water sounds.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ The recipe builds the dome, bar, pressure gauges, compass table, scallop chairs,
 
 ## Dead Man's Saloon (`dead_mans_saloon`)
 
-The recipe builds a timber saloon, piano, gallery, bar, wheel chandeliers, spindle chairs and an octagonal poker table. It also builds the frontier street, wagon, scrub and rock formations, paints the dusty ground and shop signs, and animates the doors, hanging sign and tumbleweed.
+The recipe builds a timber saloon, piano, gallery, bar, wheel chandeliers, spindle chairs and an octagonal poker table. It also builds the frontier street, wagon, scrub and eroded canyon, paints the dusty ground and shop signs, and animates the doors, hanging sign and tumbleweed.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -76,7 +76,7 @@ The recipe builds a timber saloon, piano, gallery, bar, wheel chandeliers, spind
 
 ## Neon Vice (`neon_vice`)
 
-The recipe builds the lounge, bar, plants, table, chairs, city towers and elevated rail line. It paints the wet flooring, upholstery, foliage, façades, roof surfaces and displays. A train and passing traffic animate the skyline. The equipment hum is synthesized.
+The recipe builds the lounge, bar, plants, table, chairs, city towers and elevated rail line. It paints the wet flooring, upholstery, foliage, façades, storm clouds, roof surfaces and displays. A train and passing traffic animate the skyline. The equipment hum is synthesized.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ The recipe builds the lounge, bar, plants, table, chairs, city towers and elevat
 
 ## The Blackwake (`the_blackwake`)
 
-The recipe builds the curved hull, stern windows, navigation instruments, cabin furniture, compass chairs and riveted table. It paints the chart, rug, sea, moon and storm clouds. Animated waves, lanterns and a distant vessel frame the island fortress. The cabin resonance, swell, timber creaks and distant thunder are synthesized.
+The recipe builds the curved hull, stern windows, navigation instruments, cabin furniture, compass chairs and riveted table. It paints the chart, rug, sea, coastal cliffs, fortress masonry, moon and storm clouds. Animated waves, lanterns and a distant vessel frame the island fortress. The cabin resonance, swell, timber creaks and distant thunder are synthesized.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ The recipe builds the curved hull, stern windows, navigation instruments, cabin 
 
 ## The Last Horizon (`the_last_horizon`)
 
-The recipe builds the observation deck, pilot stations, metallic table, swivel chairs and survey bow. It paints the nebula, planetary weather, night side, rings, charts and hull plating. A native animation turns the cloud bands. Both the engine hum and telemetry tones are synthesized.
+The recipe builds the observation deck, pilot stations, metallic table, swivel chairs and survey bow. It paints the nebula, planetary weather, cratered moon, rings, charts and hull plating. Native animations turn the cloud bands and move a survey satellite. Both the engine hum and telemetry tones are synthesized.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
