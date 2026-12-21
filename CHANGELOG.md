@@ -38,10 +38,10 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 - **At five or more, you can aim at players who have played out their hand.** In the Chaos deck the
   mod's aiming counted a player with no cards left as out, though the game's shot still hits them. So
   when everyone else still in had emptied their hand, A and D could not move the gun, the line on
-  screen read "Aiming at nobody", and the shot went to whoever sat across anyway, or into an empty
-  chair, wasting a live round. Now the keys reach everyone still alive, the aim never opens on an
-  empty chair while there is someone to shoot, and the line always names the player your shot will
-  hit.
+  screen read "Aiming at nobody", and the shot went to whoever sat across anyway, or at a player who
+  was already out, wasting a live round. Now the keys reach everyone still alive, the aim never opens
+  on a player who is out while there is someone to shoot, and the line always names the player your
+  shot will hit.
 - **Dead Man's Spin is back** in Liar's Slots' house rules. The update renumbered the spin it changes,
   so the rule switched itself off; the mod now finds the spin by name, so a renumbering can't take it
   away again.
