@@ -79,8 +79,9 @@ namespace LB8P
             }
         }
 
-        /// <summary>True when, for every carrier, each forward pass that the default variant has also has a variant
-        /// holding all of the carrier's keywords.</summary>
+        /// <summary>True when, for every carrier, each colour forward pass (Forward / ForwardOnly; the depth-only
+        /// passes are opaque-only and HDRP strips their transparent variants) has a variant holding all of the
+        /// carrier's keywords.</summary>
         public static bool Covers(IEnumerable<string> carriers, out string why)
         {
             var bad = new List<string>();
@@ -91,15 +92,17 @@ namespace LB8P
                 var want = m.shaderKeywords.Where(k => !string.IsNullOrEmpty(k)).ToArray();
                 var mine = rows.Where(r => r[0] == m.shader.name).ToList();
                 if (mine.Count == 0) { bad.Add($"{m.shader.name}: no variants logged (was the bundle rebuilt?)"); continue; }
-                foreach (var pass in mine.Where(r => r[1].IndexOf("Forward", StringComparison.OrdinalIgnoreCase) >= 0).Select(r => r[1]).Distinct())
+                foreach (var pass in mine.Where(r => IsForward(r[1])).Select(r => r[1]).Distinct())
                 {
                     bool has = mine.Any(r => r[1] == pass && want.All(k => r[4].Split(',').Contains(k)));
                     if (!has) bad.Add($"{m.shader.name} pass {pass}: no variant with [{string.Join(",", want)}]");
                 }
-                if (!mine.Any(r => r[1].IndexOf("Forward", StringComparison.OrdinalIgnoreCase) >= 0)) bad.Add($"{m.shader.name}: no forward pass logged");
+                if (!mine.Any(r => IsForward(r[1]))) bad.Add($"{m.shader.name}: no forward pass logged");
             }
             why = string.Join("; ", bad);
             return bad.Count == 0;
         }
+
+        static bool IsForward(string pass) => pass == "Forward" || pass == "ForwardOnly";
     }
 }

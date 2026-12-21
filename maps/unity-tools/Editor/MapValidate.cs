@@ -120,7 +120,8 @@ namespace LB8P
                     if (!m) { r.Add(Sev.Error, "MATERIAL_NULL", where, "an empty material slot"); continue; }
                     mats.Add(m);
                 }
-                Mesh mesh = rd is SkinnedMeshRenderer smr ? smr.sharedMesh : rd.GetComponent<MeshFilter>()?.sharedMesh;
+                Mesh mesh = rd is SkinnedMeshRenderer smr ? smr.sharedMesh
+                    : rd is MeshRenderer && rd.TryGetComponent<MeshFilter>(out var mf) ? mf.sharedMesh : null;
                 if (mesh)
                 {
                     meshes.Add(mesh);
