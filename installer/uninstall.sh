@@ -322,6 +322,16 @@ while IFS= read -r -d '' f; do
     else bad "could not remove ${f##*/}"; fi
 done < <(find "$GAME/BepInEx/plugins" -mindepth 1 \( -type f -o -type l \) -iname '*liarsbar8p*' -print0 2> /dev/null
          find "$GAME/BepInEx/config" -maxdepth 1 \( -type f -o -type l \) -iname '*liarsbar.eightplayers.cfg' -print0 2> /dev/null)
+# The custom maps' folder, and any the updater left half done, are the mod's own as well. They go
+# before the look for other mods below, which would otherwise count every map file as somebody
+# else's and keep BepInEx installed for them. A link is removed, never what it points at.
+for n in LiarsBar8P.Maps LiarsBar8P.Maps.new LiarsBar8P.Maps.old LiarsBar8P.Maps.partial; do
+    d="$GAME/BepInEx/plugins/$n"
+    if [ -e "$d" ] || [ -L "$d" ]; then
+        if rm -rf -- "$d"; then good "removed $n"; removed=$((removed + 1))
+        else bad "could not remove $n"; fi
+    fi
+done
 # The bug reports the mod saved, which are its own too.
 if [ -d "$GAME/BepInEx/bug-reports" ]; then
     if rm -rf -- "${GAME:?}/BepInEx/bug-reports"; then good "removed bug-reports"; removed=$((removed + 1))

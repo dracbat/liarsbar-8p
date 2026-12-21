@@ -445,6 +445,60 @@ for layout in "snap/steam/common/.local/share/Steam" ".snap/data/steam/common/.l
     if [ $rc -eq 0 ] && [ -e "$L29/steamapps/common/Liar's Bar/winhttp.dll" ]; then ok "~/$layout"
     else nope "~/$layout: exit $rc"; sed 's/^/      | /' "$BASE/o29"; fi
 done
+
+# The custom maps ship in the zip, in BepInEx/plugins/LiarsBar8P.Maps/ with release.txt naming
+# every file. These cases need a zip packaged with maps (package.ps1 -MapsDir); a zip without
+# them skips them, and says so.
+if [ -f "$PKG/BepInEx/plugins/LiarsBar8P.Maps/release.txt" ]; then
+MAPS_REL="BepInEx/plugins/LiarsBar8P.Maps"
+echo "== 30. install over an old copy: the maps folder is replaced whole, the updater's leftovers go"
+G30="$BASE/g30/Liar's Bar"; fresh_game "$G30"
+expect_file "$G30/$MAPS_REL/release.txt"
+printf 'old' > "$G30/$MAPS_REL/lb8p_map_gone"
+mkdir -p "$G30/$MAPS_REL.new" "$G30/$MAPS_REL.old/x" "$G30/$MAPS_REL.partial"
+printf 'x' > "$G30/$MAPS_REL.new/half"
+HOME="$BASE/home30" bash "$PKG/install.sh" "$G30" > "$BASE/o30" 2>&1; rc=$?
+[ $rc -eq 0 ] && ok "exit 0" || { nope "exit $rc"; sed 's/^/      | /' "$BASE/o30"; }
+expect_no_file "$G30/$MAPS_REL/lb8p_map_gone"
+expect_no_file "$G30/$MAPS_REL.new"; expect_no_file "$G30/$MAPS_REL.old"; expect_no_file "$G30/$MAPS_REL.partial"
+expect_file "$G30/$MAPS_REL/maps.json"
+expect_out "$BASE/o30" "[OK]   custom maps"
+n30=0; while read -r kind _ _ path; do [ "$kind" = file ] && [ -f "$G30/$MAPS_REL/$path" ] && n30=$((n30 + 1)); done < "$PKG/$MAPS_REL/release.txt"
+want30="$(grep -c '^file ' "$PKG/$MAPS_REL/release.txt")"
+[ "$n30" = "$want30" ] && ok "all $want30 files release.txt lists are in place" || nope "$n30 of $want30 listed files in place"
+
+echo "== 30b. a package whose maps were damaged on the way: the install says so and fails"
+PKG30="$BASE/pkg30"; cp -R "$PKG" "$PKG30"
+victim="$(sed -n 's/^file [0-9a-f]* [0-9]* \(lb8p_[A-Za-z0-9_]*\)$/\1/p' "$PKG30/$MAPS_REL/release.txt" | head -n 1)"
+printf 'X' | dd of="$PKG30/$MAPS_REL/$victim" bs=1 seek=7 conv=notrunc 2> /dev/null
+G30b="$BASE/g30b/Liar's Bar"; mkdir -p "$G30b"; printf 'MZ' > "$G30b/Liar's Bar.exe"
+HOME="$BASE/home30" bash "$PKG30/install.sh" "$G30b" > "$BASE/o30b" 2>&1; rc=$?
+[ $rc -ne 0 ] && ok "non-zero exit" || nope "exit 0 with a damaged map file"
+expect_out "$BASE/o30b" "custom maps ($victim is damaged)"
+
+echo "== 30c. a map file missing from the package: the install says so and fails"
+rm -rf "$PKG30"; cp -R "$PKG" "$PKG30"; rm -f "$PKG30/$MAPS_REL/maps.json"
+HOME="$BASE/home30" bash "$PKG30/install.sh" "$G30b" > "$BASE/o30c" 2>&1; rc=$?
+[ $rc -ne 0 ] && ok "non-zero exit" || nope "exit 0 with a missing map file"
+expect_out "$BASE/o30c" "custom maps (maps.json is missing)"
+
+echo "== 31. uninstall: the maps go, and do not count as another mod that keeps BepInEx"
+HOME="$BASE/home30" bash "$PKG/uninstall.sh" "$G30" > "$BASE/o31" 2>&1; rc=$?
+[ $rc -eq 0 ] && ok "exit 0" || { nope "exit $rc"; sed 's/^/      | /' "$BASE/o31"; }
+expect_no_file "$G30/$MAPS_REL"; expect_no_file "$G30/BepInEx"; expect_no_file "$G30/winhttp.dll"
+expect_not_out "$BASE/o31" "other mod file"
+expect_out "$BASE/o31" "back to vanilla"
+
+echo "== 31b. uninstall with another mod and an updater leftover: maps and leftover go, the other mod stays"
+G31="$BASE/g31/Liar's Bar"; fresh_game "$G31"
+mkdir -p "$G31/$MAPS_REL.old/x"; printf 'x' > "$G31/BepInEx/plugins/SomeoneElse.dll"
+HOME="$BASE/home30" bash "$PKG/uninstall.sh" "$G31" > "$BASE/o31b" 2>&1
+expect_no_file "$G31/$MAPS_REL"; expect_no_file "$G31/$MAPS_REL.old"
+expect_file "$G31/BepInEx/plugins/SomeoneElse.dll"
+expect_out "$BASE/o31b" "1 other mod file(s)"
+else
+echo "== 30-31. SKIP: this zip has no custom maps (package.ps1 -MapsDir)"
+fi
 echo
 echo "######## Install-LiarsBar8P.sh"
 BASE="$WORK/online"; mkdir -p "$BASE/bin"
