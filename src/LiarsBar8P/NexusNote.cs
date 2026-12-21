@@ -103,7 +103,7 @@ internal static class NexusNote
     private static GUIStyle _title, _text, _link, _open, _ok;
     private static Texture2D _shade, _panel, _rule;
     private static int _stylesFor = -1, _laidFor = -1;
-    private static float _titleH, _bodyH, _height;
+    private static float _titleH, _titleLineH, _bodyH, _height;
     private static bool _openFits, _okFits, _linkFits;
 
     /// <summary>Whether the note was up this frame, so the HUD puts it in front of everything and offers it the clicks first.</summary>
@@ -504,6 +504,12 @@ internal static class NexusNote
 
         float cw = Width - 2f * Pad;
         _titleH = Mathf.Max(34f, Mathf.Ceil(_title.CalcHeight(new GUIContent(Words.T(TitleWords)), cw)));
+        // One line of the title, measured on its own first letter so the language's own font sets it:
+        // the game's fonts make a line about 42 units high, more than the 34 kept for it, so only this
+        // tells the fit report whether the title wrapped.
+        string title = Words.T(TitleWords);
+        string letter = title.Length > 0 && !char.IsSurrogate(title[0]) ? title.Substring(0, 1) : "A";
+        _titleLineH = Mathf.Max(34f, Mathf.Ceil(_title.CalcHeight(new GUIContent(letter), cw)));
         _bodyH = Mathf.Ceil(_text.CalcHeight(new GUIContent(Words.T(BodyWords)), cw)) + 4f;
         float room = cw / 2f - 8f - 12f;
         int size = Math.Min(Largest(_open, Words.T(OpenWords), room), Largest(_ok, Words.T(OkWords), room));
@@ -715,7 +721,7 @@ internal static class NexusNote
         float scale = Mathf.Clamp(Screen.height / 1080f, 0.7f, 3f);
         float room = Screen.height / scale;
         bool fits = _openFits && _okFits && _linkFits && _height <= room;
-        return $"fit in {Words.Now}: title {_titleH:0} units high ({(_titleH > 34f ? "more than one line" : "one line")}), words {_bodyH:0} high, " +
+        return $"fit in {Words.Now}: title {_titleH:0} units high ({(_titleH > _titleLineH * 1.5f ? "more than one line" : "one line")}), words {_bodyH:0} high, " +
                $"OPEN GITHUB at {_open.fontSize} of {ButtonSize} pt {(_openFits ? "fits" : "DOES NOT FIT")}, OK at {_ok.fontSize} pt {(_okFits ? "fits" : "DOES NOT FIT")}, " +
                $"the address {(_linkFits ? "fits" : "DOES NOT FIT")}, window {Width:0}x{_height:0} of {Screen.width / scale:0}x{room:0}: " +
                (fits ? "everything fits" : "SOMETHING DOES NOT FIT");
