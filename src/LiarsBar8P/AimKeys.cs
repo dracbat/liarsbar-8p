@@ -23,9 +23,10 @@ namespace LiarsBar8P;
 /// So this sits on <c>UpdateCall</c> itself. While the player at this computer is choosing,
 /// at a table of more than four, it reads the same keys the game reads - the same buttons, the
 /// same half-way D-pad threshold, a held D-pad still counting once - and steps the aim with
-/// <see cref="AimRing.Step"/>: over every chair, skipping the dead and the finished, carrying
-/// on round past either end. The new aim is sent to the server through the game's own
-/// <c>SyncAimToServer</c>, exactly as the shipped keys send it.
+/// <see cref="AimRing.Step"/>: over every chair, skipping the dead and the empty, carrying on
+/// round past either end. A player who has emptied their hand is not skipped: the shot lands on
+/// them, as it does at four, where the game's own keys reach every chair. The new aim is sent to
+/// the server through the game's own <c>SyncAimToServer</c>, exactly as the shipped keys send it.
 ///
 /// The shipped copy still has to be kept from running as well, or every press would move the
 /// aim twice. It sits behind a single check - is the aim locked? - which nothing else in that
@@ -80,6 +81,9 @@ internal static class AimKeys
 
     /// <summary>Whether this choice has had its one-time opening look (<see cref="AimRing.FixOpening"/>).</summary>
     private static bool _opened;
+
+    /// <summary>Whether this choice's opening has been written down (developer mode, any size of table).</summary>
+    private static bool _openSaid;
 
     /// <summary>
     /// The aim the keys last chose on this computer, this choice - or <see cref="NoAim"/> before
@@ -202,6 +206,7 @@ internal static class AimKeys
             {
                 _intended = NoAim;
                 _opened = false;
+                _openSaid = false;
                 if (!Learn(__instance, seat)) { _lastFrame = -10; return; }   // not known yet: ask again next frame
             }
             _lastFrame = frame;
@@ -209,6 +214,11 @@ internal static class AimKeys
             // Four or fewer is the shipped keys' table; the rest of the shipped gate is a seat
             // with somebody alive in it. A harness press there is made the way those keys make it.
             if (_stats.Dead) return;
+            if (!_openSaid)
+            {
+                _openSaid = true;
+                if (Dev.Enabled) Opening(__instance);
+            }
             if (!_wide)
             {
                 if (injected != 0) ShippedPress(__instance, _me, _n, injected);
@@ -302,6 +312,63 @@ internal static class AimKeys
 
         if (AimRing.MoveDeck(seat, m, me, n, direction, out int from, out int to))
             LogPress(me, from, to, n, true);
+    }
+
+    /// <summary>
+    /// Developer mode only, once a choice, at any size of table: where this seat's aim opens, who
+    /// that is, how many of the others still alive have emptied their hand, and every seat the
+    /// keys can reach from there. Every other player having emptied their hand is the moment the
+    /// five-plus keys used to freeze (v3.3.0); at four or fewer the line shows the game's own
+    /// opening and its three aims in the same moment, to set beside it.
+    /// </summary>
+    private static void Opening(ChaosDeckGameplay self)
+    {
+        try
+        {
+            int aim = self.Aim;
+            int alive = 0, emptied = 0;
+            foreach (var q in AimMap.Seated())
+            {
+                if (q == null || q.Slot == _me || q.Dead) continue;
+                alive++;
+                if (q.Finished) emptied++;
+            }
+
+            Plugin.Log.LogInfo($"[aimkeys] seat {_me}'s aim opens on aim {aim}, at " +
+                               $"{AimDrive.Seat(AimDrive.AskGetAim(self, aim, false))}, at a table of {_n}" +
+                               (_wide ? "" : " (the game's own aim)") +
+                               $"; {emptied} of the {alive} other(s) still alive have emptied their hand" +
+                               (alive > 0 && emptied == alive ? " - all of them" : "") +
+                               $"; {Reach(self, aim)}");
+        }
+        catch (Exception e) { Dev.Warn("aim", $"could not say where the aim opened: {e.Message}"); }
+    }
+
+    /// <summary>
+    /// Every seat the keys can bring the aim to from <paramref name="aim"/>, for the line above.
+    /// Above four: D pressed again and again, through the very step a press takes
+    /// (<see cref="AimRing.Step"/>), once round the ring. Four or fewer: the game's own three aims,
+    /// which its keys walk without skipping anything.
+    /// </summary>
+    private static string Reach(ChaosDeckGameplay self, int aim)
+    {
+        var said = new List<string>();
+        if (!_wide)
+        {
+            for (int a = 1; a >= -1; a--)
+                said.Add($"aim {a} {AimDrive.Seat(AimDrive.AskGetAim(self, a, false))}");
+            return "the game's own keys reach " + string.Join(", ", said);
+        }
+
+        var landed = new HashSet<int>();
+        int at = aim;
+        for (int i = 0; i < _n; i++)
+        {
+            if (!AimRing.Step(_m, _me, _n, at, 1, true, true, out int next) || !landed.Add(next)) break;
+            at = next;
+            said.Add(AimDrive.Seat(AimDrive.AskGetAim(self, next, false)));
+        }
+        return said.Count == 0 ? "D has nowhere else to go" : "D steps round " + string.Join(", ", said);
     }
 
     private static void LogPress(int me, int from, int to, int n, bool harness)

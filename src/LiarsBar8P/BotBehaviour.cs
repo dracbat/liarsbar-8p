@@ -475,8 +475,10 @@ internal static class BotBehaviour
             // Every fifth move rather than every third. A call ends the round, and at eight
             // players every third move meant two cards on the table and then a call - so a
             // round was over before most seats had played at all, and a mechanic that needs
-            // its card thrown *and then* challenged had almost no room to happen.
-            return empty || (_moves % 5) == 0;
+            // its card thrown *and then* challenged had almost no room to happen. Never, while
+            // the driver's "playout" is on: every hand is played out, and the game makes the
+            // round's last call itself (BotBrain.TestPlayOut).
+            return empty || (!BotBrain.PlaysOut && (_moves % 5) == 0);
         }
         catch { return false; }
     }

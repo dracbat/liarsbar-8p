@@ -283,10 +283,21 @@ internal static class AimDrive
             return;
         }
 
-        if (w.Want < 0 || m.GetTargetPlayer(w.Want, true) == null)
+        if (w.Want < 0 || !AimRing.Shootable(m.GetTargetPlayer(w.Want, false), true))
         {
-            w.Want = n <= Limits.VanillaPlayers ? PickShipped(deck, me) : PickTarget(m, me, n);
-            if (w.Want < 0) { w.Done = true; return; }
+            w.Want = n <= Limits.VanillaPlayers ? PickShipped(deck, me) : PickTarget(m, me, n, true);
+            if (w.Want < 0)
+            {
+                // Nobody the shot can land on. Said, so the aim left where the game opened it is
+                // not mistaken for one the keys chose: this walk ended here without a word until
+                // v3.3.0, and every aim the old emptied-hands rule froze looked like that.
+                w.Done = true;
+                int opened = deck.Aim;
+                Plugin.Log.LogWarning($"[aim] {Name(p, me)} has nobody to aim at - no other seat the shot can land on; " +
+                                      $"the aim stays on aim {opened} ({Seat(AskGetAim(deck, opened, false))}), " +
+                                      $"no key pressed ({n} seats)");
+                return;
+            }
         }
 
         int aim = deck.Aim;
@@ -297,7 +308,7 @@ internal static class AimDrive
             w.Done = true;
             _chose[me] = w.Want;
             Plugin.Log.LogWarning(
-                $"[aim] {Name(p, me)} aims at {Name(at, at.Slot)} with {w.Presses} key press(es) - aim {aim} " +
+                $"[aim] {Name(p, me)} aims at {Seat(at)} with {w.Presses} key press(es) - aim {aim} " +
                 $"of a {n} seat ring; the countdown takes the shot");
             return;
         }
@@ -310,7 +321,7 @@ internal static class AimDrive
             w.Done = true;
             Plugin.Log.LogError(
                 $"[aim] {Name(p, me)} could not bring the aim round to seat {w.Want} with the keys - " +
-                $"{w.Presses} presses, stuck at aim {aim} ({(at != null ? Name(at, at.Slot) : "nobody")})");
+                $"{w.Presses} presses, stuck at aim {aim} ({Seat(at)})");
             return;
         }
 
@@ -339,17 +350,23 @@ internal static class AimDrive
     }
 
     /// <summary>
-    /// Who to shoot at a table of four or fewer: somebody the game's own aim can name from this
-    /// seat, asked of the game aim by aim, turning with the phase so that a match works its way
-    /// round the table. At the game's own table the numbers in use have gaps (two players are 0
-    /// and 2), so counting round from this seat would land on empty chairs.
+    /// Who to shoot at a table of four or fewer: somebody alive the game's own aim can name from
+    /// this seat, asked of the game aim by aim, turning with the phase so that a match works its
+    /// way round the table. At the game's own table the numbers in use have gaps (two players are
+    /// 0 and 2), so counting round from this seat would land on empty chairs.
+    ///
+    /// A player who has emptied their hand counts: the game's keys reach them and its shot lands
+    /// on them. Asked the game's other way - leaving them out - the harness found nobody once
+    /// everybody else had emptied their hand and left the aim on the game's opening, which at four
+    /// can be a dead chair (20 Dec 2026: a live round refused while the living player sat one
+    /// press away).
     /// </summary>
     private static int PickShipped(ChaosDeckGameplay deck, int me)
     {
         var named = new List<int>();
         for (int a = -1; a <= 1; a++)
         {
-            var t = AskGetAim(deck, a, true);
+            var t = AskGetAim(deck, a, false);
             if (t != null && !t.Dead && t.Slot != me && !named.Contains(t.Slot)) named.Add(t.Slot);
         }
         if (named.Count == 0) return -1;
@@ -365,7 +382,7 @@ internal static class AimDrive
     {
         for (int a = -1; a <= 1; a++)
         {
-            var t = AskGetAim(deck, a, true);
+            var t = AskGetAim(deck, a, false);
             if (t != null && t.Slot == want) return a > aim ? 1 : a < aim ? -1 : 0;
         }
         return 0;
@@ -374,20 +391,65 @@ internal static class AimDrive
     /// <summary>
     /// Who to shoot this phase. Seat and phase both feed in so that no two seats pick the
     /// same person in the same phase and no seat picks the same person twice running; when
-    /// that chair is empty or out, anybody still in will do.
+    /// that chair is empty or out, anybody else the shot can land on will do. In the Chaos deck
+    /// (<paramref name="deck"/>) that includes a player who has emptied their hand, as the game's
+    /// shot does (<see cref="AimRing.Shootable"/>).
     /// </summary>
-    private static int PickTarget(Manager m, int me, int n)
+    private static int PickTarget(Manager m, int me, int n, bool deck)
     {
         int offset = 1 + (Math.Abs(_phase + me) % Math.Max(1, n - 1));
         int want = (me + offset) % n;
-        if (m.GetTargetPlayer(want, true) != null) return want;
+        if (CanShoot(m, want, deck)) return want;
 
         for (int d = 1; d < n; d++)
         {
             int s = (me + d) % n;
-            if (m.GetTargetPlayer(s, true) != null) return s;
+            if (CanShoot(m, s, deck)) return s;
         }
         return -1;
+    }
+
+    /// <summary>Whether the player in a seat is one the mode's shot can land on.</summary>
+    private static bool CanShoot(Manager m, int slot, bool deck)
+    {
+        try { return AimRing.Shootable(m.GetTargetPlayer(slot, !deck), deck); }
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// A seat as the harness's lines name it, with what the shot would do there: "seat 3",
+    /// "seat 3 (hand emptied)" for a player who has emptied their hand, "seat 3 (already dead)"
+    /// for a chair the server will refuse to shoot, or "nobody".
+    /// </summary>
+    internal static string Seat(PlayerStats t)
+    {
+        if (t == null) return "nobody";
+        try { return $"seat {t.Slot}" + (t.Dead ? " (already dead)" : t.Finished ? " (hand emptied)" : ""); }
+        catch { return "nobody"; }
+    }
+
+    /// <summary>
+    /// The player the server will fire a Chaos deck seat's shot at, worked out the way its
+    /// <c>ServerResolveFire</c> works it out: a forced shot at the forced seat (the last bidder,
+    /// never a dead one), else whoever is in the chair the aim names, else whoever is still in
+    /// there. That can be a dead player: the shot goes there and <c>ServerApplyShotToTarget</c>
+    /// refuses it. Null when the shot goes to nobody at all. On a client it is worked out from
+    /// that copy's own view of the table, which the server keeps in step.
+    /// </summary>
+    internal static PlayerStats ServerShot(ChaosDeckGameplay deck, int aim)
+    {
+        try
+        {
+            int forced = deck.forcedAimTargetSlot;
+            if (forced >= 0)
+            {
+                var m = Manager.Instance;
+                var f = m != null ? m.GetTargetPlayer(forced, false) : null;
+                return f != null && !f.Dead ? f : null;
+            }
+        }
+        catch { return null; }
+        return AskGetAim(deck, aim, false) ?? AskGetAim(deck, aim, true);
     }
 
     /// <summary>
@@ -407,7 +469,7 @@ internal static class AimDrive
 
         // The order the server asks in: whoever is in the chair, then whoever is still in.
         var target = AskGetAim(deck, aim, false) ?? AskGetAim(deck, aim, true);
-        string got = target != null ? Name(target, target.Slot) + (target.Dead ? " (already dead)" : "") : "nobody";
+        string got = Seat(target);
         string chamber = live ? "live chamber" : "empty chamber - nobody dies whoever it is";
 
         // At four or fewer the game's own pose says who is being aimed at, and the shot has to land
@@ -540,11 +602,20 @@ internal static class AimDrive
         }
         catch { return; }
 
-        // The seats that are actually in - the same filter the game uses when it decides
-        // whether an aim points at anybody.
+        // The seats a shot can land on, by the mode's own rule: in the Chaos deck anybody alive,
+        // a player who has emptied their hand included, since its server fires at whoever is in
+        // the chair; in the standalone Chaos mode only those still holding cards, as its own
+        // GetAim asks (AimRing.Shootable).
+        bool deck = false;
+        foreach (var p in seated)
+        {
+            var aimer = p != null ? Play(p) : null;
+            if (aimer != null && aimer.TryCast<ChaosDeckGameplay>() != null) { deck = true; break; }
+        }
+
         var live = new List<int>();
         foreach (var p in seated)
-            if (p != null && !p.Dead && !p.Finished) live.Add(p.Slot);
+            if (AimRing.Shootable(p, deck)) live.Add(p.Slot);
 
         if (live.Count < 2) return;
 
@@ -554,7 +625,7 @@ internal static class AimDrive
 
         foreach (var p in seated)
         {
-            if (p == null || p.Dead || p.Finished) continue;
+            if (!AimRing.Shootable(p, deck)) continue;
 
             var cc = Play(p);
             if (cc == null) continue;
@@ -567,8 +638,8 @@ internal static class AimDrive
             // each other, including when both were four.
             for (int a = -n - 1; a <= n + 1; a++)
             {
-                var t = AskGetAim(cc, a, true);
-                if (t == null) continue;
+                var t = AskGetAim(cc, a, !deck);
+                if (!AimRing.Shootable(t, deck)) continue;
                 if (seen.Add(t.Slot)) reached.Add(t.Slot);
             }
 
@@ -626,13 +697,13 @@ internal static class AimDrive
         if (!AimRing.Who(cc, out var m, out int me, out int n)) return true;
 
         var seen = new HashSet<int>();
-        int start = AimRing.First(m, me, n);
+        int start = AimRing.First(m, me, n, true);
         Note(cc, start, seen);
 
         for (int dir = -1; dir <= 1; dir += 2)
         {
             int a = start;
-            for (int i = 0; i < n && AimRing.Step(m, me, n, a, dir, false, out int next); i++)
+            for (int i = 0; i < n && AimRing.Step(m, me, n, a, dir, false, true, out int next); i++)
             {
                 a = next;
                 Note(cc, a, seen);
@@ -668,10 +739,11 @@ internal static class AimDrive
         return false;
     }
 
+    /// <summary>The Chaos deck's rule: the seat an aim names, if the shot can land there.</summary>
     private static void Note(CharController cc, int aim, HashSet<int> seen)
     {
-        var t = AskGetAim(cc, aim, true);
-        if (t != null && !t.Dead && !t.Finished) seen.Add(t.Slot);
+        var t = AskGetAim(cc, aim, false);
+        if (AimRing.Shootable(t, true)) seen.Add(t.Slot);
     }
 
     private static readonly Dictionary<string, MethodInfo> _getAim = new();
@@ -770,7 +842,7 @@ internal static class AimDrive
     {
         int me = p.Slot;
 
-        int want = PickTarget(m, me, n);
+        int want = PickTarget(m, me, n, false);
         if (want < 0) return;
         var wanted = m.GetTargetPlayer(want, true);
         if (wanted == null) return;
@@ -852,7 +924,15 @@ internal static class AimDrive
     /// </summary>
     private static PlayerStats Selected(CharController cc)
     {
-        try { return AskGetAim(cc, AimRing.CurrentAim(cc), true); } catch { return null; }
+        try
+        {
+            // By the mode's own rule (AimRing.Shootable): in the Chaos deck the shot lands on a
+            // player who has emptied their hand, so the aim is on them when it names them.
+            bool deck = cc.TryCast<ChaosDeckGameplay>() != null;
+            var t = AskGetAim(cc, AimRing.CurrentAim(cc), !deck);
+            return AimRing.Shootable(t, deck) ? t : null;
+        }
+        catch { return null; }
     }
 
     /// <summary>

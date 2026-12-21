@@ -1159,6 +1159,16 @@ internal static class MatchmakingSelfTest
                 BotBrain.TestCallAll = rest == "on";
                 Plugin.Log.LogInfo($"[matchmaking] drive: bots call liar {(BotBrain.TestCallAll ? "on every throw they can" : "by their own odds")}");
                 break;
+            case "playout":
+                // "playout on": at Liar's Deck and the Chaos deck no bot and no harness seat calls liar by
+                // choice, so hands are played out and the game makes each round's last call itself - in the
+                // Chaos deck the gun then comes to somebody while every other player still alive has emptied
+                // their hand (the emptied-hands aim). "playout off". Host only: the host plays every seat.
+                BotBrain.TestPlayOut = rest == "on";
+                if (BotBrain.TestPlayOut) BotBrain.TestCallAll = false;
+                Plugin.Log.LogInfo($"[matchmaking] drive: hands {(BotBrain.TestPlayOut ? "played out - nobody calls liar by choice" : "played as usual")}" +
+                                   (Dev.IsServer ? "" : " (this copy is not the host: its seats are played from the host)"));
+                break;
             case "botdeal":
                 // "botdeal on": at the Devil table every bot makes the Devil's Deal whenever the game lets it; "botdeal off".
                 BotBrain.TestDeal = rest == "on";
