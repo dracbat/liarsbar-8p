@@ -113,7 +113,8 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   Fully Loaded extra built from their parts, not their feature.
 - **THE OLD REVOLVER TABLE**: the developers' early, unused revolver table. Its three characters,
   Bristle, Foxy and Toar, and the animations made for it, with the game's own revolver sounds. The
-  table itself is no longer in the game, so it can't be played, and its blood isn't shown.
+  table itself is no longer in the game, so it can't be played, and its blood isn't shown. The
+  revolver is drawn in a plain stand-in colour, as its own look is missing from the game's files.
 - **The entry shows only on a game version the previews have been checked on**: after a game update
   it stays hidden until an update of Fully Loaded has checked them again. To hide it yourself, turn
   off Coming Soon (Previews) on the FULLY LOADED tab in SETTINGS, at the main menu.

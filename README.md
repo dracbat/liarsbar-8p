@@ -328,7 +328,7 @@ feature, and they will change or go when the game releases them.
 | THE SLOT MACHINE | Their unreleased slot machine's rules, sign, paytable and lever sounds, with reels drawn by Fully Loaded. Played for nothing: no bet, no winnings. |
 | DARTS | Their unannounced darts, from their own code, with a board and darts drawn by Fully Loaded. Silent. |
 | WALK THE BARS | Walk around the game's four bars, moving the way the developers' unreleased content moves, with their switched-off Christmas and Halloween decorations put up if you like. A Fully Loaded extra, not their feature. |
-| THE OLD REVOLVER TABLE | The developers' early, unused revolver table: its three characters and the animations made for it, with the game's own revolver sounds. The table itself is gone, so it can't be played, and its blood isn't shown. |
+| THE OLD REVOLVER TABLE | The developers' early, unused revolver table: its three characters and the animations made for it, with the game's own revolver sounds. The table itself is gone, so it can't be played, and its blood isn't shown. The revolver is drawn in a plain stand-in colour, as its own look is missing from the game's files. |
 
 - **Nothing in them goes online.** No coins, no Steam lobbies, nothing sent anywhere, and the game's
   own settings are never written: high scores and choices are kept by the mod, in
