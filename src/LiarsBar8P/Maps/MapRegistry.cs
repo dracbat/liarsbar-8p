@@ -219,6 +219,21 @@ internal static partial class MapRegistry
         Fingerprint(ActiveScene());
     }
 
+    /// <summary>
+    /// The loader's native-material census, before it loads or re-points any map material. Live is
+    /// already set at the lobby lock, so the ordinary tick cannot take this first custom match's
+    /// sample. Feed the real count through the same comparison and short-count retry policy.
+    /// </summary>
+    internal static void ObserveBaseMaterials(Scene bar, int litSets)
+    {
+        if (_print == Print.Match || _print == Print.Mismatch || _index?.Pack == null || litSets < 0) return;
+        if (!bar.IsValid() || !bar.isLoaded || bar.name != BaseScene) return;
+        _facts ??= new MapFingerprint.Facts();
+        if (_facts.LitSets >= 0) return;
+        _facts.LitSets = litSets;
+        Fingerprint(bar.name);
+    }
+
     // ------------------------------------------------------------------ the scan
 
     private static void Scan(string why)

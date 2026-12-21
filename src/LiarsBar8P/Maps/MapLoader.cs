@@ -407,7 +407,13 @@ internal static partial class MapLoader
 
         // Materials before the scene, so the scene's renderers pick up the already re-pointed instances.
         _step = Step.Materials;
-        MapApi.Log($"materials: {MapMaterials.Census(L.Bar)}");
+        MapApi.Log($"materials: {MapMaterials.Census(L.Bar, out int litSets)}");
+        MapRegistry.ObserveBaseMaterials(L.Bar, litSets);
+        if (MapRegistry.PrintFailure is string fingerprintFailure)
+        {
+            Stock(L.Id, fingerprintFailure, MapWords.NotChecked, restore: true);
+            yield break;
+        }
         var materials = new List<Material>();
         foreach (var ab in L.Bundles.Where(ab => !ab.isStreamedSceneAssetBundle))
         {

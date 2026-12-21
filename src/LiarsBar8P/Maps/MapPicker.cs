@@ -82,6 +82,48 @@ internal static partial class MapPicker
     // The game's bar name: what this copy wants it to say (null: the game's own), what was last
     // written over it, and the game's own words, put back when the map goes.
     private static string _nameWanted, _nameWritten, _gameName;
+    private static BarLabelStyle _barLabelStyle;
+
+    // Only the custom name needs fitting. Keep every changed setting on the actual label so a new
+    // lobby, STOCK, or a failed picker can put the game's label back exactly as it was.
+    private sealed class BarLabelStyle
+    {
+        internal readonly TMP_Text Label;
+        private readonly float _size, _min, _max;
+        private readonly bool _auto, _wrap;
+        private readonly TextOverflowModes _overflow;
+
+        internal BarLabelStyle(TMP_Text label)
+        {
+            Label = label;
+            _size = label.fontSize;
+            _min = label.fontSizeMin;
+            _max = label.fontSizeMax;
+            _auto = label.enableAutoSizing;
+            _wrap = label.enableWordWrapping;
+            _overflow = label.overflowMode;
+        }
+
+        internal void Fit()
+        {
+            float max = _auto ? _max : _size;
+            Label.enableWordWrapping = false;
+            Label.fontSizeMax = max;
+            Label.fontSizeMin = Mathf.Min(12f, max);
+            Label.enableAutoSizing = true;
+            Label.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
+        internal void Restore()
+        {
+            Label.enableAutoSizing = _auto;
+            Label.fontSize = _size;
+            Label.fontSizeMin = _min;
+            Label.fontSizeMax = _max;
+            Label.enableWordWrapping = _wrap;
+            Label.overflowMode = _overflow;
+        }
+    }
 
     /// <summary>Whether the strip is on screen now, for the test driver.</summary>
     internal static bool Up => _strip != null && _strip.gameObject.activeInHierarchy;
@@ -153,7 +195,10 @@ internal static partial class MapPicker
             catch (Exception e)
             {
                 if (++_frameFails >= FailLimit)
+                {
+                    RestoreBarLabel();
                     Plugin.Log.LogWarning($"{MapApi.Tag} the bar name is left to the game from now on: {e.Message}");
+                }
             }
         }
     }
@@ -335,6 +380,7 @@ internal static partial class MapPicker
 
     private static void Drop()
     {
+        RestoreBarLabel();
         if (_strip != null)
         {
             try { UnityEngine.Object.Destroy(_strip.gameObject); } catch { }
@@ -388,6 +434,7 @@ internal static partial class MapPicker
         MapDefinition liveDef = null;
         bool mine = lobby && MapApi.IsMapId(live, true) && Sees(live, out liveDef, out _);
         _nameWanted = mine ? Clean(liveDef.Name, MapApi.MaxIdLength + 16) : null;
+        if (_nameWanted == null) RestoreBarLabel();
         MapThumb.Cover(mine ? MapThumb.For(liveDef) : null);
 
         if (!show || _strip == null) return;
@@ -586,27 +633,47 @@ internal static partial class MapPicker
         if (_strip != null && _strip.gameObject.activeSelf && ArenaGuard.InArena) _strip.gameObject.SetActive(false);
 
         var label = room != null ? room.MapName : null;
+        if (_barLabelStyle != null && (_barLabelStyle.Label == null || label == null || _barLabelStyle.Label.Pointer != label.Pointer))
+            RestoreBarLabel();
         if (label == null) return;
         string now = label.text;
 
         if (_nameWanted == null)
         {
-            // Put the game's own name back once, if ours is still there; else keep learning it.
-            if (_nameWritten != null)
-            {
-                if (now == _nameWritten && _gameName != null) label.text = _gameName;
-                _nameWritten = null;
-            }
-            else _gameName = now;
+            RestoreBarLabel();
+            _gameName = label.text;
             return;
         }
 
+        _barLabelStyle ??= new BarLabelStyle(label);
+        _barLabelStyle.Fit();
         if (now != _nameWanted)
         {
             if (now != _nameWritten) _gameName = now;     // the game wrote its own again
             label.text = _nameWanted;
         }
         _nameWritten = _nameWanted;
+    }
+
+    private static void RestoreBarLabel()
+    {
+        var style = _barLabelStyle;
+        if (style == null) return;
+        try
+        {
+            if (style.Label != null)
+            {
+                style.Restore();
+                if (_nameWritten != null && style.Label.text == _nameWritten && _gameName != null)
+                    style.Label.text = _gameName;
+            }
+        }
+        catch (Exception e) { MapApi.Log($"the game's bar label could not be restored: {e.Message}"); }
+        finally
+        {
+            _barLabelStyle = null;
+            _nameWritten = _gameName = null;
+        }
     }
 
     // ------------------------------------------------------------------ the game's SWITCH BAR button

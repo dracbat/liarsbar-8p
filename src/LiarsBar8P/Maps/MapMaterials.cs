@@ -57,7 +57,7 @@ internal static class MapMaterials
     /// shader is in our bundles, so the name is unambiguous), and every keyword set the game's loaded
     /// materials use with them. Must run before any of our materials is loaded. Says what it found.
     /// </summary>
-    internal static string Census(Scene bar)
+    internal static string Census(Scene bar, out int litSets)
     {
         _gameLit = null; _gameUnlit = null;
         if (bar.IsValid() && bar.isLoaded)
@@ -93,6 +93,7 @@ internal static class MapMaterials
             if (!lit && !unlit) continue;
             _keySets[lit ? Lit : Unlit].Add(Canon(m.shaderKeywords));
         }
+        litSets = _gameLit != null ? _keySets[Lit].Count : -1;
         return $"the game's {Lit} {(_gameLit != null ? "found" : "MISSING")} ({_keySets[Lit].Count} keyword sets), " +
                $"{Unlit} {(_gameUnlit != null ? "found" : "MISSING")} ({_keySets[Unlit].Count} sets)";
     }
