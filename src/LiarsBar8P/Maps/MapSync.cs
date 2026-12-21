@@ -154,6 +154,7 @@ internal static partial class MapSync
             if (_fails <= 3) MapApi.Log($"sync tick failed: {e.Message}");
             if (_fails == 5)
             {
+                RetractKey();
                 Clear();
                 FeatureHealth.Withdraw(Feature.Maps, $"the map sync kept failing ({e.Message})");
             }
@@ -387,7 +388,10 @@ internal static partial class MapSync
     {
         if (!FeatureHealth.On(Feature.Maps) || RankedGuard.Near || !NetAllows(out _))
         {
-            // Nothing at all near ranked or when the feature is off: no state, no Steam.
+            // Nothing at all near ranked or when the feature is off: no state, and no Steam beyond
+            // taking back a key this host already set, once, so the lobby list and a guest that reads
+            // only the key stop naming a map nobody plays. Never near ranked.
+            if (!FeatureHealth.On(Feature.Maps) && !RankedGuard.Near) RetractKey();
             Clear();
             return;
         }
@@ -678,6 +682,26 @@ internal static partial class MapSync
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
+    /// <summary>
+    /// The feature went off while this host's lobby key still names a map: empty it once. Clear()
+    /// forgets _publishedKey and Publish() never runs again, so without this the key would outlive
+    /// the map for the rest of the lobby.
+    /// </summary>
+    private static void RetractKey()
+    {
+        if (_publishedKey.Length == 0) return;
+        try
+        {
+            if (Table.Hosted(out var lobby) && SetKey(lobby, ""))
+                MapApi.Log("the lobby says STOCK (the maps feature went off)");
+        }
+        catch (Exception e)
+        {
+            MapApi.Log($"could not take the map off the lobby: {e.Message}");
+        }
+        _publishedKey = "";
+    }
+
     private static bool SetKey(CSteamID lobby, string value) => SteamMatchmaking.SetLobbyData(lobby, MapApi.LobbyKey, value);
 
     private static string Signature(byte state, string id, uint hash, int baseIndex, byte flags) =>
