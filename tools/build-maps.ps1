@@ -6,6 +6,9 @@
   Runs the com.lb8p.maptools entry points (maps/unity-tools) in the map project:
     validate -> bake -> bundles -> hashes -> definition fragments -> batching and shader-variant checks.
   Output goes to <Project>\Build\maps unless -Out says otherwise. See maps\README.md.
+  After a build that passes, tools\assemble-maps.ps1 turns that output into the maps folder the mod reads:
+  dist\LiarsBar8P.Maps (what package.ps1 ships), or dist\maps-dev\LiarsBar8P.Maps when a developer map
+  (an id starting with _) was built.
 
   The map project is local only (it holds third-party assets); its Packages\manifest.json must reference this
   repo's maps\unity-tools with a "file:" line.
@@ -20,6 +23,8 @@
 .PARAMETER SelfTest   Run the validator self-test (the example must pass; seeded faults must fail).
 .PARAMETER NoBake     Build with the lightmaps already in the scene.
 .PARAMETER NoVerify   Skip the uncompressed static-batching check build.
+.PARAMETER Dist       Where to assemble the maps folder (default: assemble-maps.ps1's, see above).
+.PARAMETER NoAssemble Build only; leave the maps folder as it is.
 
 .EXAMPLE
   .\tools\build-maps.ps1 -Project D:\lb8p-maps-unity -Maps _example -Recipe _example
@@ -35,7 +40,9 @@ param(
     [switch]$ValidateOnly,
     [switch]$SelfTest,
     [switch]$NoBake,
-    [switch]$NoVerify
+    [switch]$NoVerify,
+    [string]$Dist = '',
+    [switch]$NoAssemble
 )
 $ErrorActionPreference = "Stop"
 
@@ -93,5 +100,16 @@ if (-not $SelfTest -or $PSBoundParameters.ContainsKey("Maps")) {
     $outDir = if ([IO.Path]::IsPathRooted($Out)) { $Out } else { Join-Path $Project $Out }
     $report = Join-Path $outDir "build-report.txt"
     if (Test-Path -LiteralPath $report) { Write-Host ""; Get-Content -LiteralPath $report | ForEach-Object { Write-Host "   $_" } }
+
+    if (-not $NoAssemble) {
+        # The maps this build made (its report's first line) become the folder the mod reads.
+        Write-Host "== assemble" -ForegroundColor Cyan
+        $asm = @{ From = @($outDir) }
+        if ($Dist) { $asm.Out = $Dist }
+        if (@($Maps -split ',' | Where-Object { $_.Trim().StartsWith('_') }).Count) { $asm.Dev = $true }
+        & (Join-Path $PSScriptRoot 'assemble-maps.ps1') @asm
+        if ($LASTEXITCODE -ne 0) { Write-Host "== assemble FAILED" -ForegroundColor Red; exit $LASTEXITCODE }
+        Write-Host "== assemble OK" -ForegroundColor Green
+    }
 }
 exit 0

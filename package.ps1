@@ -10,7 +10,8 @@
 
   The custom maps ship inside this zip, in BepInEx\plugins\LiarsBar8P.Maps\ (decided 21 Dec 2026).
   They come from a maps build folder: -MapsDir, or dist\LiarsBar8P.Maps when that exists (where
-  tools\build-maps.ps1 is to put the finished maps.json and bundles). tools\maps-release.ps1 decides
+  tools\build-maps.ps1, through tools\assemble-maps.ps1, puts the finished maps.json, the bundles, the
+  thumbnails and the credits). tools\maps-release.ps1 decides
   what ships from it and refuses a folder that does not match its maps.json. -NoMaps packages
   without them, for a test zip; release.ps1 refuses such a zip unless it is told -NoMaps too.
 #>
