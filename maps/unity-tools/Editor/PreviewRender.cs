@@ -22,7 +22,8 @@
 //
 // Stand-in players (editor-only, never saved): 8 grey figures on the seat ring, each with a card fan, on the game
 // characters' rendering layers (body and head 265, cards 257), so the pictures show how the players' rig lights them.
-// The seat being viewed hides its own figure.
+// The seat being viewed hides its own figure. A map that names a chair (maps:chairs) gets it at all 8 seats, where the
+// mod stands it behind the most common seated character (MapChair.PreviewChairs), on the game chair's layers.
 //
 // The camera is an HDRP camera with the game's culling mask and volume mask, SMAA, 60 deg vertical FOV. The map's
 // own Volume sets the exposure (it owns it); automatic adaptation, if a map used it, is made instant. The quality
@@ -124,6 +125,7 @@ namespace LB8P
             var cells = new List<Texture2D>();
             int qWas = QualitySettings.GetQualityLevel();
             Figures figures = null;
+            List<GameObject> chairs = null;
             // The rig's APV-only group: off for the normal views (the map's probes light the players, as at quality 1
             // and 2), on for the *-apv views (as the loader does at quality 0 and 3). Put back afterwards.
             var apvGroup = root.Find(MapLook.ApvOnlyGroup);
@@ -132,6 +134,8 @@ namespace LB8P
             {
                 if (q >= 0 && q < QualitySettings.names.Length && q != qWas) QualitySettings.SetQualityLevel(q, true);
                 if (players) figures = new Figures(root);
+                chairs = MapChair.PreviewChairs(def, root);
+                sb.AppendLine($"chairs: {(chairs != null ? $"{def.Chair.Prefab} at the 8 seats" : def.Chair != null ? $"{def.Chair.Prefab} NOT FOUND, none drawn" : "the game's (not drawn)")}");
                 if (apvGroup) apvGroup.gameObject.SetActive(false);
                 using (var s = new Session(root, ev))
                 {
@@ -158,6 +162,7 @@ namespace LB8P
             {
                 if (apvGroup) apvGroup.gameObject.SetActive(apvWas);
                 figures?.Dispose();
+                if (chairs != null) foreach (var g in chairs) if (g) UnityEngine.Object.DestroyImmediate(g);
                 if (QualitySettings.GetQualityLevel() != qWas) QualitySettings.SetQualityLevel(qWas, true);
             }
 
@@ -180,7 +185,8 @@ namespace LB8P
         }
 
         /// <summary>A JPG of one pose (world x y z, yaw, pitch, vertical fov), kept under 150 KB (the registry's limit) by
-        /// lowering the quality. No stand-in players: this is the picker's picture of the room.</summary>
+        /// lowering the quality. No stand-in players: this is the picker's picture of the room, with the map's own chairs at
+        /// the 8 seats when it names one (maps:chairs), as the room is played.</summary>
         public static void Thumb(string id, string jpgPath, string w, string h, string pose)
         {
             var def = MapDef.Load(id);
@@ -188,13 +194,19 @@ namespace LB8P
             var f = pose.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(s => float.Parse(s, CultureInfo.InvariantCulture)).ToArray();
             int iw = int.Parse(w), ih = int.Parse(h);
             Texture2D tex;
-            using (new Session(root, null)) tex = Shoot(new Vector3(f[0], f[1], f[2]), Quaternion.Euler(f[4], f[3], 0), iw, ih, f.Length > 5 ? f[5] : Fov);
+            var chairs = MapChair.PreviewChairs(def, root);
+            try
+            {
+                using (new Session(root, null)) tex = Shoot(new Vector3(f[0], f[1], f[2]), Quaternion.Euler(f[4], f[3], 0), iw, ih, f.Length > 5 ? f[5] : Fov);
+            }
+            finally { if (chairs != null) foreach (var g in chairs) if (g) UnityEngine.Object.DestroyImmediate(g); }
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(jpgPath)));
             byte[] jpg = null;
             for (int qy = 90; qy >= 40; qy -= 5) { jpg = tex.EncodeToJPG(qy); if (jpg.Length <= 150 * 1024) break; }
             File.WriteAllBytes(jpgPath, jpg);
             File.WriteAllBytes(Path.ChangeExtension(jpgPath, ".png"), tex.EncodeToPNG());
-            Debug.Log($"[preview] {id}: thumbnail {jpgPath} {iw}x{ih}, {jpg.Length} bytes, mean luminance {Mean(tex):0.000}");
+            Debug.Log($"[preview] {id}: thumbnail {jpgPath} {iw}x{ih}, {jpg.Length} bytes, mean luminance {Mean(tex):0.000}" +
+                      (chairs != null ? $", {def.Chair.Prefab} at the 8 seats" : ""));
             UnityEngine.Object.DestroyImmediate(tex);
         }
 

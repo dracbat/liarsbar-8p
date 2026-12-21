@@ -72,6 +72,23 @@
     },
     "fx": { "type": "array", "items": { "type": "object", "required": ["kind"],
       "properties": { "kind": { "enum": ["flicker", "lightning", "oneShot"] } } } },
+    "chair": {
+      "type": ["object", "null"],
+      "required": ["prefab"],
+      "description": "The map's own chair (maps:chairs): a prefab under Assets/Maps/<Id>/ that the mod shows at every seat in place of the game's chair (the game's chair keeps its collider; only its renderers go off). The prefab's root is the pivot: the chair's base centre on the floor, +Z towards the table, scale 1. The model's rules (footprint, seat top 0.47-0.51 m, at most 1.35 m tall, 3,000 triangles, meshes only, the game's shaders) are in maps/README.md and unity-tools/Editor/MapChair.cs. An entry the mod cannot use is dropped (the game's chairs show) unless needs lists \"chairs\", which refuses the map instead.",
+      "properties": {
+        "prefab": { "type": "string", "pattern": "^[A-Za-z0-9_.()-]([A-Za-z0-9_.() -]{0,62}[A-Za-z0-9_.()-])?$", "description": "The prefab's asset name, no path (the build puts it in lb8p_map_<id>_assets)." },
+        "offset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3,
+                    "description": "A fine-tune in metres, in the seat frame: x and z within 0.15, y within 0.05. Make the model fit rather than lean on it." },
+        "rotation": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3,
+                      "description": "Euler degrees (Unity's order): x and z within 10 (a chair stands upright), y within 360." },
+        "scale": { "oneOf": [ { "type": "number", "minimum": 0.8, "maximum": 1.25 },
+                              { "type": "array", "items": { "type": "number", "minimum": 0.8, "maximum": 1.25 }, "minItems": 3, "maxItems": 3 } ],
+                   "description": "One number or three. Model at real size; this is a fine-tune." },
+        "layers": { "enum": ["players", "own"], "default": "players",
+                    "description": "players: every chair renderer takes the game chair's light and decal layers, so the players' rig and the game's key light light it like the players (the chair is not lightmapped). own: the prefab's own layers." }
+      }
+    },
     "budgets": {
       "type": "object",
       "description": "Build-time limits (defaults shown). zipMB is the map's share of the release zip (the whole zip stays at or under 200 MiB).",
@@ -86,7 +103,10 @@
         "lightmapSize": { "type": "integer", "default": 1024 },
         "textureMax": { "type": "integer", "default": 1024 },
         "textureHeroMax": { "type": "integer", "default": 2048 },
-        "textureGpuMB": { "type": "number", "default": 128 }
+        "textureGpuMB": { "type": "number", "default": 128 },
+        "chairTris": { "type": "integer", "default": 3000, "description": "The chair's LOD0 triangles (one chair; the mod shows it at up to 8 seats)." },
+        "chairRenderers": { "type": "integer", "default": 4 },
+        "chairMaterials": { "type": "integer", "default": 2 }
       }
     },
     "dev": { "type": "object", "description": "Dev maps only (id starting with '_').",

@@ -1,6 +1,6 @@
 {
   "id": "crafting_lodge",
-  "version": 1,
+  "version": 2,
   "name": "THE CRAFTING LODGE",
   "description": {
     "en": "A cosy block-built workshop at sunset: a crafting workbench, a crackling hearth, and a waterfall, village and windmill outside.",
@@ -14,6 +14,7 @@
   "scene": "Assets/Maps/CraftingLodge/CraftingLodge.unity",
   "root": "MAP_crafting_lodge",
   "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "chair": { "prefab": "CH_crafting_lodge" },
   "clear": { "radius": 2.5, "height": 3.2 },
   "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
   "lighting": { "probes": "LP_crafting_lodge", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },

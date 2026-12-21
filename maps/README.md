@@ -89,6 +89,40 @@ project that holds the scenes and third-party assets is local only and never pub
 6. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), and retake the
    thumbnail from an in-game shot if the in-game look differs.
 
+## The map's own chair (optional)
+The game's chair comes with each seated character, not with the bar: a `Chair` (or `Chair (1)`) object straight under
+the character, 0.55 m wide, 0.64 m deep, seat top 0.49 m, back 1.06 m, no arms, 16,278 triangles. A map that names a
+chair gets it at every seat: the mod hides only the game chair's renderers (its collider stays) and stands the map's
+prefab in its place, as a child of the game's chair, for every player and bot, joins and replacements included
+(`src/LiarsBar8P/Maps/MapChairs.cs`). Without a chair entry the game's chairs show.
+
+- **The definition:** `"chair": { "prefab": "CH_<id>" }`. Optional fine-tunes: `"offset": [x, y, z]` (x and z within
+  0.15 m, y within 0.05 m), `"rotation": [x, y, z]` (x and z within 10 degrees), `"scale"` (0.8-1.25),
+  `"layers": "players"` (the default: the game chair's light and decal layers, so it is lit like the players) or
+  `"own"`. An entry the mod cannot use is dropped and the game's chairs show; list `"chairs"` in `needs` only if the
+  map cannot be shown without them (then it is refused instead).
+- **The prefab** lives anywhere under `Assets/Maps/<Id>/`; the build puts it in `lb8p_map_<id>_assets` and its
+  materials in the definition's materials table.
+- **The seat frame:** the prefab's root is the pivot, at position 0, rotation 0, scale 1: the chair's base centre on
+  the floor, +Z the way the sitter faces (towards the table), +Y up, metres. The mod puts that pivot where the game's
+  chair stands under each character (each sits its own 0.03-0.47 m behind the seat point).
+- **What fits** (the validator, `unity-tools/Editor/MapChair.cs`, refuses the rest):
+  - footprint x within +-0.32 m, z from -0.40 to +0.34 m (neighbours at 8 seats stay 0.19 m apart);
+  - from the floor (feet at y 0) to at most 1.35 m (the shortest sitter's eyes are at 1.30 m);
+  - the seat top at 0.47-0.51 m over x +-0.15, z -0.10 to +0.20 (the seated pose rests at 0.49 m);
+  - nothing above 0.62 m ahead of z +0.10 (arms and finials off the cards, hands and gun, and under the table's
+    edge), and above 0.75 m only the backrest, behind z -0.15;
+  - 3,000 LOD0 triangles, 4 renderers and 2 materials at most (aim for about 1,500 triangles and the map's own trim
+    sheet; a LODGroup is welcome);
+  - meshes only: Transform, MeshFilter, MeshRenderer and LODGroup. No colliders (the game's chair keeps its own; the
+    dice mode's falling bottle lands on it), lights, audio, animation, particles or scripts;
+  - materials are asset files on HDRP/Lit or HDRP/Unlit with a keyword set the game's materials use (the game's own
+    chair uses `_DISABLE_SSR_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE`), no GPU instancing.
+- **Light:** the chair is made at run time, so it is not lightmapped. With `"layers": "players"` it takes the light
+  the players get: the players' rig, the game's key light, the probes. Shadow casting is the prefab's own (the game's
+  chair casts).
+- The previews draw the chair at all 8 seats; in game, `map chairs` lists what was swapped, seat by seat.
+
 ## What the build checks for you
 - **Our shaders' variants.** A shader's optional variants are compiled into a bundle only when a material in the
   same bundle uses them, so `lb8p_shared` gets a generated carrier material for every keyword set the maps use

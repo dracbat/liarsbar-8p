@@ -4,6 +4,9 @@
 //   Batchmode:  -executeMethod LB8P.MapValidate.Batch -maps <id,id|all>
 //               -executeMethod LB8P.MapValidate.SelfTest   (the example map must pass; seeded faults must fail)
 //
+// The map's own chair (the definition's "chair" entry, maps:chairs) is checked by MapChair: the entry as the mod reads
+// it, the prefab, and the model against the seat (footprint, seat height, what stands in front, cost, parts, materials).
+//
 // A dev map (id starting with "_") whose definition says "dev": { "placementWarnings": true } gets the
 // clear-zone, corridor, table and floor rules as warnings, because test scenes such as the spike put probes
 // inside the clear zone on purpose. Everything else stays an error, and the example map gets no relief.
@@ -32,7 +35,7 @@ namespace LB8P
         public sealed class Result
         {
             public readonly List<Issue> Issues = new List<Issue>();
-            public int Tris, Renderers, Materials, RealtimeLights, ShadowLights, PlayerLights, Textures, Lightmaps;
+            public int Tris, Renderers, Materials, RealtimeLights, ShadowLights, PlayerLights, Textures, Lightmaps, ChairTris;
             public long TextureBytes, MeshBytes, AudioBytes, LightmapBytes;
             public float EstimateZipMB;
             public bool Ok => Issues.All(i => i.Sev != Sev.Error);
@@ -40,7 +43,8 @@ namespace LB8P
             public string Summary() =>
                 $"tris {Tris}, renderers {Renderers}, materials {Materials}, textures {Textures} ({TextureBytes / 1048576f:0.0} MB), " +
                 $"meshes {MeshBytes / 1048576f:0.0} MB, audio ~{AudioBytes / 1048576f:0.0} MB, lightmaps {Lightmaps} ({LightmapBytes / 1048576f:0.0} MB), " +
-                $"realtime lights {RealtimeLights} (shadow {ShadowLights}), player lights {PlayerLights}, zip estimate {EstimateZipMB:0.0} MB";
+                $"realtime lights {RealtimeLights} (shadow {ShadowLights}), player lights {PlayerLights}, zip estimate {EstimateZipMB:0.0} MB" +
+                (ChairTris > 0 ? $", chair {ChairTris} tris" : "");
         }
 
         /// <summary>Components the game can load from a bundle: Unity engine types and the HDRP and Core runtime
@@ -281,6 +285,9 @@ namespace LB8P
                 if (lms.Length > def.Budget.Lightmaps) r.Add(Sev.Error, "LIGHTMAPS", root.name, $"{lms.Length} lightmaps (max {def.Budget.Lightmaps})");
             }
 
+            // ---- the chair (maps:chairs): the prefab the mod shows at every seat in place of the game's chair
+            MapChair.Validate(def, bar, r);
+
             // ---- budgets
             if (r.Tris > def.Budget.TrisLod0) r.Add(Sev.Error, "TRIS", root.name, $"{r.Tris} LOD0 triangles (max {def.Budget.TrisLod0})");
             if (r.Renderers > def.Budget.Renderers) r.Add(Sev.Error, "RENDERERS", root.name, $"{r.Renderers} renderers (max {def.Budget.Renderers})");
@@ -467,8 +474,74 @@ namespace LB8P
             }
             AssetDatabase.Refresh();
             EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single);   // discard the seeded copy
+            ok &= ChairSelfTest(id);
             return ok;
         });
+
+        /// <summary>The chair rules (MapChair): a stand-in chair of cubes, on the example's own material, must pass; each
+        /// seeded fault must fail with its own code. In memory only: nothing is saved.</summary>
+        static bool ChairSelfTest(string id)
+        {
+            var bar = BaseBar.Load(MapDef.Load(id).Base);
+            var first = MapDef.Load(id);
+            var scene = EditorSceneManager.OpenScene(first.Scene, OpenSceneMode.Single);
+            var mat = FirstMat(scene.GetRootGameObjects().First(g => g.name == first.Root));
+            var faults = new List<(string code, Action<GameObject, MapDef> seed)>
+            {
+                (null, (g, d) => { }),
+                ("CHAIR_PARTS", (g, d) => g.transform.Find("Seat").gameObject.AddComponent<BoxCollider>()),
+                ("CHAIR_SEAT", (g, d) => g.transform.Find("Seat").localPosition += new Vector3(0, 0.1f, 0)),
+                ("CHAIR_SIZE", (g, d) => g.transform.Find("Seat").localScale = new Vector3(0.9f, 0.04f, 0.5f)),
+                ("CHAIR_FRONT", (g, d) => ChairBox(g, "Post", new Vector3(0.2f, 0.45f, 0.25f), new Vector3(0.04f, 0.9f, 0.04f), mat)),
+                ("CHAIR_BACK", (g, d) => ChairBox(g, "Wing", new Vector3(0.24f, 0.95f, -0.05f), new Vector3(0.04f, 0.3f, 0.3f), mat)),
+                ("CHAIR_COST", (g, d) => d.Budget.ChairTris = 10),
+                ("CHAIR_PIVOT", (g, d) => g.transform.localPosition = new Vector3(0, 0.1f, 0)),
+                ("CHAIR_DEF", (g, d) => { d.ChairWhy = MapDef.ReadChair(Json.Parse("{\"prefab\":\"x\",\"scale\":3}"), out var why) == null ? why : "no fault"; }),
+            };
+            bool ok = true;
+            foreach (var (code, seed) in faults)
+            {
+                var d = MapDef.Load(id);
+                d.Chair = new MapDef.ChairDef { Prefab = "SelfTestChair" };
+                var g = StandInChair(mat);
+                try
+                {
+                    seed(g, d);
+                    var res = new Result();
+                    if (d.ChairWhy != null) MapChair.Validate(d, bar, res);
+                    else MapChair.Check(g, d, bar, res);
+                    bool good = code == null
+                        ? res.Issues.All(i => i.Sev != Sev.Error)
+                        : res.Issues.Any(i => i.Sev == Sev.Error && i.Code == code);
+                    Debug.Log($"[selftest] chair {code ?? "stand-in"}: {(good ? code == null ? "PASSES (good)" : "REJECTED (good)" : code == null ? "FAILED" : "NOT CAUGHT")}" +
+                              (res.Issues.Count > 0 ? "; got " + string.Join(", ", res.Issues.Select(i => i.Code)) : ""));
+                    ok &= good;
+                }
+                finally { UnityEngine.Object.DestroyImmediate(g); }
+            }
+            return ok;
+        }
+
+        /// <summary>A chair that passes: seat top 0.49 m, a back behind the sitter, two side panels for legs. 4 renderers.</summary>
+        static GameObject StandInChair(Material m)
+        {
+            var g = new GameObject("SelfTestChair") { hideFlags = HideFlags.HideAndDontSave };
+            ChairBox(g, "Seat", new Vector3(0, 0.47f, 0.03f), new Vector3(0.5f, 0.04f, 0.5f), m);
+            ChairBox(g, "Back", new Vector3(0, 0.79f, -0.27f), new Vector3(0.5f, 0.6f, 0.05f), m);
+            ChairBox(g, "Side_L", new Vector3(-0.23f, 0.225f, 0.03f), new Vector3(0.04f, 0.45f, 0.46f), m);
+            ChairBox(g, "Side_R", new Vector3(0.23f, 0.225f, 0.03f), new Vector3(0.04f, 0.45f, 0.46f), m);
+            return g;
+        }
+
+        static void ChairBox(GameObject parent, string name, Vector3 pos, Vector3 size, Material m)
+        {
+            var g = new GameObject(name) { hideFlags = HideFlags.HideAndDontSave };
+            g.transform.SetParent(parent.transform, false);
+            g.transform.localPosition = pos;
+            g.transform.localScale = size;
+            g.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            g.AddComponent<MeshRenderer>().sharedMaterial = m;
+        }
 
         static Material FirstMat(GameObject root) => root.GetComponentsInChildren<MeshRenderer>(true).Select(r => r.sharedMaterial).First(m => m);
         static void Cube(GameObject root, string path, Vector3 local, Vector3 size, Material m)

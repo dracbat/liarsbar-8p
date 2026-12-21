@@ -104,12 +104,86 @@ namespace LB8P
         public readonly Dictionary<string, string> CameraAnchors = new Dictionary<string, string>();   // base camera name -> anchor path
         public Budgets Budget = new Budgets();
         public string Path;
+        /// <summary>The map's own chair (maps:chairs), or null: the game's chairs show.</summary>
+        public ChairDef Chair;
+        /// <summary>Why the definition's chair entry is unusable (the mod would drop it): a validator error.</summary>
+        public string ChairWhy;
+        /// <summary>"needs" lists "chairs": the mod refuses the map without a usable chair.</summary>
+        public bool NeedsChairs;
 
         public sealed class Budgets
         {
             public int TrisLod0 = 250000, Renderers = 400, Materials = 24, RealtimeLights = 3, ShadowLights = 1;
             public int Lightmaps = 3, LightmapSize = 1024, TextureMax = 1024, TextureHeroMax = 2048;
             public float ZipMB = 20f, TextureGpuMB = 128f;
+            /// <summary>The chair, counted once (the mod shows it at up to 8 seats): LOD0 triangles, renderers, materials.</summary>
+            public int ChairTris = 3000, ChairRenderers = 4, ChairMaterials = 2;
+        }
+
+        /// <summary>
+        /// The definition's "chair" entry (maps:chairs): the prefab the mod shows at every seat in place of the game's
+        /// chair. The same fields and limits as the mod's reader (src/LiarsBar8P/Maps/MapDefinition.cs, MapIndex.ReadChair),
+        /// so a definition the tools accept is one the mod takes. The model's own rules are MapChair's.
+        /// </summary>
+        public sealed class ChairDef
+        {
+            public const float MaxShift = 0.15f, MaxLift = 0.05f, MaxTilt = 10f, MinScale = 0.8f, MaxScale = 1.25f;
+            public const int MaxNameLength = 64;
+            public string Prefab;
+            public Vector3 Offset = Vector3.zero, Rotation = Vector3.zero, Scale = Vector3.one;
+            /// <summary>"players" (the game chair's light and decal layers, the default) or "own".</summary>
+            public string Layers = "players";
+            public Quaternion Turn => Quaternion.Euler(Rotation);
+            /// <summary>A point of the prefab (its root's frame) in the seat frame, after the fine-tune.</summary>
+            public Vector3 ToSeat(Vector3 p) => Offset + Turn * Vector3.Scale(Scale, p);
+        }
+
+        static readonly Regex ChairName = new Regex(@"^[A-Za-z0-9_.() -]{1,64}$");
+
+        /// <summary>The chair entry, checked as the mod checks it. Null and why when the mod would drop it.</summary>
+        public static ChairDef ReadChair(object raw, out string why)
+        {
+            why = null;
+            if (!(raw is JObj o)) { why = "the chair entry is not a JSON object"; return null; }
+            var c = new ChairDef { Prefab = o.Str("prefab") };
+            if (string.IsNullOrWhiteSpace(c.Prefab)) { why = "the chair names no prefab"; return null; }
+            if (!ChairName.IsMatch(c.Prefab) || c.Prefab.Trim().Length != c.Prefab.Length)
+            { why = $"the chair's prefab '{c.Prefab}' is not a plain asset name (letters, digits, space, _ - . ( ), at most {ChairDef.MaxNameLength})"; return null; }
+            if (o.ContainsKey("offset"))
+            {
+                if (!Three(o.Arr("offset"), out c.Offset)) { why = "the chair's offset is not three numbers"; return null; }
+                if (Mathf.Abs(c.Offset.x) > ChairDef.MaxShift || Mathf.Abs(c.Offset.z) > ChairDef.MaxShift || Mathf.Abs(c.Offset.y) > ChairDef.MaxLift)
+                { why = $"the chair's offset {c.Offset:F3} is past the fine-tune limits (x and z within {ChairDef.MaxShift} m, y within {ChairDef.MaxLift} m): make the model fit instead"; return null; }
+            }
+            if (o.ContainsKey("rotation"))
+            {
+                if (!Three(o.Arr("rotation"), out c.Rotation)) { why = "the chair's rotation is not three numbers (Euler degrees)"; return null; }
+                if (Mathf.Abs(c.Rotation.x) > ChairDef.MaxTilt || Mathf.Abs(c.Rotation.z) > ChairDef.MaxTilt || Mathf.Abs(c.Rotation.y) > 360f)
+                { why = $"the chair's rotation {c.Rotation:F1} tilts it more than {ChairDef.MaxTilt} degrees (or turns it past 360): a chair stands upright"; return null; }
+            }
+            if (o.ContainsKey("scale"))
+            {
+                var sv = o["scale"];
+                if (sv is double one) c.Scale = Vector3.one * (float)one;
+                else if (!Three(sv as List<object>, out c.Scale)) { why = "the chair's scale is not one number or three"; return null; }
+                if (new[] { c.Scale.x, c.Scale.y, c.Scale.z }.Any(v => v < ChairDef.MinScale || v > ChairDef.MaxScale))
+                { why = $"the chair's scale {c.Scale:F3} is outside {ChairDef.MinScale}-{ChairDef.MaxScale}: model the chair at its real size"; return null; }
+            }
+            if (o.ContainsKey("layers"))
+            {
+                string l = o["layers"] as string;
+                if (l != "players" && l != "own") { why = $"the chair's layers is '{l}', not 'players' or 'own'"; return null; }
+                c.Layers = l;
+            }
+            return c;
+        }
+
+        static bool Three(List<object> a, out Vector3 v)
+        {
+            v = Vector3.zero;
+            if (a == null || a.Count != 3 || a.Any(x => !(x is double))) return false;
+            v = new Vector3((float)(double)a[0], (float)(double)a[1], (float)(double)a[2]);
+            return true;
         }
 
         public bool IsDev => Id.StartsWith("_");
@@ -150,6 +224,8 @@ namespace LB8P
                 foreach (var s in cams.Arr("spectators") ?? new List<object>())
                     if (s is JObj so && so.Str("camera") != null && so.Str("anchor") != null) d.CameraAnchors[so.Str("camera")] = so.Str("anchor");
             }
+            d.NeedsChairs = (o.Arr("needs") ?? new List<object>()).Contains("chairs");
+            if (o["chair"] != null) d.Chair = ReadChair(o["chair"], out d.ChairWhy);
             var b = o.Obj("budgets");
             if (b != null)
             {
@@ -160,6 +236,8 @@ namespace LB8P
                 x.LightmapSize = (int)b.Num("lightmapSize", x.LightmapSize); x.TextureMax = (int)b.Num("textureMax", x.TextureMax);
                 x.TextureHeroMax = (int)b.Num("textureHeroMax", x.TextureHeroMax);
                 x.ZipMB = (float)b.Num("zipMB", x.ZipMB); x.TextureGpuMB = (float)b.Num("textureGpuMB", x.TextureGpuMB);
+                x.ChairTris = (int)b.Num("chairTris", x.ChairTris); x.ChairRenderers = (int)b.Num("chairRenderers", x.ChairRenderers);
+                x.ChairMaterials = (int)b.Num("chairMaterials", x.ChairMaterials);
             }
             return d;
         }
