@@ -534,3 +534,19 @@ internal static partial class MapRegistry
         return tex;
     }
 }
+
+// ---------------------------------------------------------------------- the picker's part (filled at the merge)
+//
+// Here, not in MapDefinition.cs: that file is also compiled alone by the offline registry test
+// (tools/isil_out/ov/maps/regtest), where the picker's declaration does not exist.
+
+internal sealed partial class MapDefinition
+{
+    // The strip's description (in the player's language, English when that one is empty) and the
+    // picture's file name from maps.json; MapThumb looks for it beside maps.json and under thumbs/.
+    partial void PickerTextPart(string tongue, ref string description, ref string thumbFile)
+    {
+        description = DescriptionIn(tongue);
+        thumbFile = Thumb;
+    }
+}

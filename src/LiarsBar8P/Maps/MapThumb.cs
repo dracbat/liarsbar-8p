@@ -28,7 +28,7 @@ internal static class MapThumb
     private const string FilmPath = "Image/LoadingPlayer";
 
     /// <summary>A picture file larger than this is refused unread: the pipeline makes them 150 KB or less.</summary>
-    private const long MostBytes = 512 * 1024;
+    private const long MostBytes = MapIndex.MaxThumbBytes;   // design §1.3: 150 KB, the registry's cap too
 
     /// <summary>A decoded picture wider or taller than this is refused: it would cost memory for nothing.</summary>
     private const int MostPixels = 2048;
@@ -70,7 +70,7 @@ internal static class MapThumb
         string folder, path;
         try
         {
-            folder = Path.GetFullPath(Path.Combine(BepInEx.Paths.PluginPath, MapApi.FolderName));
+            folder = Path.GetFullPath(MapRegistry.Folder);   // the registry's folder, beside the DLL
             path = Find(def, folder);
         }
         catch (Exception e)

@@ -79,9 +79,6 @@ internal static partial class MapPicker
     private static bool _broken;
     private static int _fails, _frameFails;
 
-    // The game's bar, for the SWITCH BAR watch: what it was at the last look.
-    private static int _lastBar = int.MinValue;
-
     // The game's bar name: what this copy wants it to say (null: the game's own), what was last
     // written over it, and the game's own words, put back when the map goes.
     private static string _nameWanted, _nameWritten, _gameName;
@@ -168,7 +165,6 @@ internal static partial class MapPicker
         Drop();
         _broken = false;
         _fails = _frameFails = 0;
-        _lastBar = int.MinValue;
         _nameWanted = _nameWritten = _gameName = null;
         if (room == null || RankedGuard.Near) return;
 
@@ -394,7 +390,6 @@ internal static partial class MapPicker
         _nameWanted = mine ? Clean(liveDef.Name, MapApi.MaxIdLength + 16) : null;
         MapThumb.Cover(mine ? MapThumb.For(liveDef) : null);
 
-        if (lobby) WatchBar(room);
         if (!show || _strip == null) return;
 
         bool host = NetworkServer.active;
@@ -615,65 +610,14 @@ internal static partial class MapPicker
     }
 
     // ------------------------------------------------------------------ the game's SWITCH BAR button
-
-    /// <summary>
-    /// The host switched the game's bar away from the picked map's base: the pick goes back to STOCK
-    /// and the bar the host chose stays. Only a change seen while the bar was the base counts, so
-    /// MapSync stepping the bar to the base after a pick (and at the session's start) never does.
-    /// </summary>
-    private static void WatchBar(LobbyController room)
-    {
-        int bar = room.CurrentMap;
-        int was = _lastBar;
-        _lastBar = bar;
-        if (was == int.MinValue || bar == was || !NetworkServer.active) return;
-
-        string picked = MapSync.Picked ?? MapApi.StockId;
-        if (picked == MapApi.StockId || HouseRules.Locked(room)) return;
-
-        int home = BaseOf(picked);
-        if (home < 0 || was != home || bar == home) return;
-
-        MapApi.Log($"the host switched the game's bar ({was} to {bar}) with {picked} picked: the map goes back to STOCK");
-        if (!MapSync.PickerPick(MapApi.StockId, true, out string why))
-            MapApi.Log($"could not go back to STOCK: {why}");
-    }
-
-    /// <summary>
-    /// The game's bar number a pick needs: its map's base. Every map is on the Underground (scene
-    /// <c>Game</c>, bar 0) by the spike's decision; a base this table does not know is not watched.
-    /// RANDOM's maps are resolved by the host only at the lock, so it counts when all share a base.
-    /// </summary>
-    private static int BaseOf(string picked)
-    {
-        if (picked == MapApi.RandomId)
-        {
-            int common = -1;
-            foreach (var def in MapRegistry.All())
-            {
-                int one = BaseNumber(def?.Base);
-                if (one < 0 || (common >= 0 && one != common)) return -1;
-                common = one;
-            }
-            return common;
-        }
-        return MapRegistry.TryGet(picked, out var map, out _) ? BaseNumber(map.Base) : -1;
-    }
-
-    private static int BaseNumber(string scene) => scene == "Game" ? 0 : -1;
+    //
+    // Merged with maps:sync: MapSync.WatchTheBarButton already sends the pick back to STOCK on the bar
+    // the host clicked (it knows the bar it stepped to), so the picker has no watch of its own.
 
     // ------------------------------------------------------------------ the host's arrows
-
-    /// <summary>STOCK, RANDOM (two maps or more), then every map in <c>maps.json</c> order.</summary>
-    private static List<string> Order()
-    {
-        var order = new List<string> { MapApi.StockId };
-        var all = MapRegistry.All();
-        if (all.Count >= 2) order.Add(MapApi.RandomId);
-        foreach (var def in all)
-            if (def != null && MapApi.IsMapId(def.Id, true) && !order.Contains(def.Id)) order.Add(def.Id);
-        return order;
-    }
+    //
+    // The order is MapSync.Order(): STOCK, RANDOM (two maps or more), then the maps in maps.json order,
+    // so the arrows, the driver and the harness all step the same list.
 
     /// <summary>
     /// No sound of its own: the arrows copied from the bar picker click through the game's own
@@ -683,11 +627,8 @@ internal static partial class MapPicker
     {
         try
         {
-            var order = Order();
-            int at = Math.Max(0, order.IndexOf(MapSync.Picked ?? MapApi.StockId));
-            string next = order[((at + by) % order.Count + order.Count) % order.Count];
-            if (!MapSync.PickerPick(next, false, out string why))
-                MapApi.Log($"the host could not pick {next}: {why}");
+            // MapSync logs why a step was refused (PickAs), so nothing more to say here.
+            MapSync.Step(by);
             Tick(LobbyController.Instance);
         }
         catch (Exception e) { MapApi.Log($"could not change the map: {e.Message}"); }
@@ -831,4 +772,24 @@ internal sealed partial class MapDefinition
     }
 
     partial void PickerTextPart(string tongue, ref string description, ref string thumbFile);
+}
+
+// ---------------------------------------------------------------------- the test kit's part (filled at the merge)
+
+internal static partial class MapPicker
+{
+    /// <summary>
+    /// <c>map pick &lt;id&gt;</c>: press the strip's own right arrow until the pick is <paramref name="id"/>, as a
+    /// host's clicks would. Not done when the strip or its arrows are not up, so the driver uses the API.
+    /// </summary>
+    static partial void TestPressPart(string id, ref bool done, ref string said)
+    {
+        if (!Up || _right == null || !_right.gameObject.activeInHierarchy) { said = "the strip's arrows are not up"; return; }
+        var order = MapSync.Order();
+        if (!order.Contains(id)) { said = $"{id} is not in the strip's order ({string.Join(", ", order)})"; return; }
+        for (int i = 0; i < order.Count && (MapSync.Picked ?? MapApi.StockId) != id; i++)
+            if (!Press(1)) break;
+        done = (MapSync.Picked ?? MapApi.StockId) == id;
+        said = done ? $"pressed through the strip; {Describe()}" : $"the strip stopped at {MapSync.Picked}";
+    }
 }

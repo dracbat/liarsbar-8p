@@ -239,14 +239,18 @@ internal static partial class MapSync
     /// </summary>
     internal static bool Pick(string id) => PickAs(id, "the host", save: true);
 
-    /// <summary>Every pick in the arrows' order: STOCK, RANDOM, then the maps as <c>maps.json</c> lists them.</summary>
+    /// <summary>
+    /// Every pick in the arrows' order: STOCK, RANDOM, then the maps as <c>maps.json</c> lists them.
+    /// RANDOM is offered only with two maps or more (the picker's rule, kept at the merge): with one
+    /// it is that map every time. The harness and <c>map pick random</c> can still pick it by name.
+    /// </summary>
     internal static List<string> Order()
     {
         var order = new List<string> { MapApi.StockId };
         var maps = new List<string>();
         foreach (var def in MapRegistry.All())
             if (def != null && MapApi.IsMapId(def.Id, Dev.Enabled) && BaseIndex(def.Base) >= 0) maps.Add(def.Id);
-        if (maps.Count > 0) order.Add(MapApi.RandomId);
+        if (maps.Count >= 2) order.Add(MapApi.RandomId);
         order.AddRange(maps);
         return order;
     }
@@ -1128,5 +1132,78 @@ internal static partial class MapSync
             MapApi.Log($"could not step the game's bar: {e.Message}");
             return false;
         }
+    }
+}
+
+// ---------------------------------------------------------------------- the picker's parts (filled at the merge)
+//
+// MapPicker.cs asks these through partial methods so it built on its own. The answers come from the
+// sync's own state, so the strip, the driver and the lobby key never disagree.
+
+internal static partial class MapSync
+{
+    static partial void PickerCanPickPart(ref bool can) => can = CanPick();
+
+    static partial void PickerPickPart(string id, bool keepGameBar, ref bool done, ref string why)
+    {
+        id = string.IsNullOrEmpty(id) ? MapApi.StockId : id;
+        if (id == MapApi.StockId)
+        {
+            done = ToStock(keepGameBar, out why);
+            return;
+        }
+        done = Pick(id);
+        if (!done) why = CanPick(Room(), out string cannot) ? $"{id} could not be picked (see the line above)" : cannot;
+    }
+
+    static partial void PickerOthersSeeBarPart(ref int count) => count = NetworkServer.active ? SeeTheBar() : -1;
+
+    static partial void PickerLocalViewPart(string id, ref bool sees, ref string why)
+    {
+        // A guest's own checks against what the host sent (the hash: "a different version", the base bar).
+        if (!NetworkServer.active && id == TableMap && WhyBar != null)
+        {
+            sees = false;
+            why = WhyBar;
+        }
+    }
+
+    static partial void PickerShownNamePart(string id, ref string name)
+    {
+        if (id == TableMap && !string.IsNullOrEmpty(_tableName)) name = _tableName;
+    }
+
+    /// <summary>
+    /// Back to STOCK from the picker: always allowed for the host before the lock, even with its own
+    /// CUSTOM MAPS off (that is when the picker asks: the host can no longer see the map). With
+    /// <paramref name="keepGameBar"/> the game's bar stays where it is (the strip broke); otherwise the
+    /// host's own bar from before the pick comes back, as a STOCK pick through the arrows does.
+    /// </summary>
+    private static bool ToStock(bool keepGameBar, out string why)
+    {
+        var room = Room();
+        if (!NetworkServer.active) { why = "only the host picks"; return false; }
+        if (room == null) { why = "not in a lobby"; return false; }
+        if (InMatch() || HouseRules.Locked(room)) { why = "the match is starting"; return false; }
+
+        _restorePending = false;
+        _harnessPending = null;
+        why = null;
+        if (Picked == MapApi.StockId) return true;
+
+        if (!keepGameBar && _ownBar >= 0)
+        {
+            if (!StepTo(room, _ownBar))
+                MapApi.Log($"the game's bar would not go back to {_ownBar}: it stays on {CurrentMap(room)}");
+            _holdUntil = Time.unscaledTime + HoldSeconds;   // the bar moved: Start waits, as after any pick
+        }
+        _ownBar = -1;
+        _wantBase = -1;
+        _rolled = null;
+        Picked = MapApi.StockId;
+        Check();
+        Save();
+        MapApi.Log($"the picker took the table back to STOCK{(keepGameBar ? " on the game's bar as it is" : "")}; the game's bar is {CurrentMap(room)}");
+        return true;
     }
 }

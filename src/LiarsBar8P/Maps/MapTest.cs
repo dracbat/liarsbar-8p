@@ -96,6 +96,9 @@ internal static partial class MapTest
                    $", holding {MapSync.Holding}, custom maps {(MapApi.Enabled ? "on" : "off")}, effects {MapApi.Effects}, " +
                    $"feature {(FeatureHealth.On(Feature.Maps) ? "on" : "off")}, maps {MapRegistry.Count}, fingerprint {MapRegistry.PrintState}" +
                    $", quality {QualitySettings.GetQualityLevel()}, job {(_jobName ?? "none")}");
+        // Added at the merge: the sync's and the strip's own lines, so one "map state" shows the whole table.
+        MapApi.Log($"map state: sync {MapSync.Describe()}");
+        MapApi.Log($"map state: strip {MapPicker.Describe()}");
     }
 
     private static void Check(string what)
