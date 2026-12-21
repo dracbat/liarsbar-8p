@@ -71,6 +71,9 @@ internal sealed class ModTicker : MonoBehaviour
         try { Ultrawide.Frame(); }
         catch (Exception e) { Plugin.Log.LogError($"[wide] test window frame failed: {e.Message}"); }
 
+        // The custom-map spike's driver: test harness only, and idle unless a "mapspike" line arrived.
+        try { Maps.MapSpike.Frame(); } catch (Exception e) { Plugin.Log.LogError($"[mapspike] frame failed: {e.Message}"); }
+
         // Four times a second is far more often than any of this changes, and cheap enough
         // that it does not matter.
         if (Time.time < _next) return;

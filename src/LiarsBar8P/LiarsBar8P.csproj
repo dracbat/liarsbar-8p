@@ -92,6 +92,12 @@
     <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(Interop)\UnityEngine.ParticleSystemModule.dll</HintPath></Reference>
     <Reference Include="Il2CppSystem"><HintPath>$(Interop)\Il2CppSystem.dll</HintPath></Reference>
     <Reference Include="Il2CppSystem.Core"><HintPath>$(Interop)\Il2CppSystem.Core.dll</HintPath></Reference>
+    <!--
+      The custom-map spike (Maps/MapSpike.cs, test harness only): AssetBundles, and a JPG round trip
+      to prove the image icalls resolve.
+    -->
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(Interop)\UnityEngine.AssetBundleModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(Interop)\UnityEngine.ImageConversionModule.dll</HintPath></Reference>
   </ItemGroup>
 
   <ItemGroup>
