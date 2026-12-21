@@ -97,6 +97,12 @@ internal static partial class MapLoader
     private static IEnumerator _preJob;
     private static string _preFailed;
     private static readonly List<Closing> _closing = new();
+    // The bundle open each job is waiting on. A job given up mid-open (a timeout, the bar gone, or
+    // dropped from outside) leaves its request here; FramePart moves it to _orphans, which closes
+    // the bundle once the open lands. Left open, the same file could not be opened again this session.
+    private static AssetBundleCreateRequest _jobReq;
+    private static AssetBundleCreateRequest _preReq;
+    private static readonly List<AssetBundleCreateRequest> _orphans = new();
 
     private static int _decided = -1;
     private static int _saidScene = -1;
@@ -154,6 +160,10 @@ internal static partial class MapLoader
                 }
                 if (!more) _preJob = null;
             }
+
+            if (_job == null) Orphan(ref _jobReq);
+            if (_preJob == null) Orphan(ref _preReq);
+            PollOrphans();
 
             if (_step == Step.Live && _load != null)
             {
@@ -341,6 +351,7 @@ internal static partial class MapLoader
         _barSeen.TryGetValue(bar.handle, out float since);
         _load = new Load { Id = id, Plan = plan, Base = b, Bar = bar, BarSince = since > 0f ? since : Time.unscaledTime, Test = test };
         _lastId = null; _lastWhy = null; _lastWord = null;
+        Orphan(ref _jobReq);
         _job = LoadJob(_load);
         _jobName = $"load {id}";
         MapApi.Log($"loading {id} over {b.Name} ({plan.Files.Count} bundle(s), scene {plan.Scene}){(test ? " for a test" : "")}");
@@ -371,6 +382,7 @@ internal static partial class MapLoader
                 if (bad != null) { Stock(L.Id, bad, MapWords.Damaged, restore: true); yield break; }
                 var req = AssetBundle.LoadFromFileAsync(Path.Combine(plan.Folder, file));
                 if (req == null) { Stock(L.Id, $"{file} could not be opened", MapWords.Damaged, restore: true); yield break; }
+                _jobReq = req;
                 float t0 = Time.realtimeSinceStartup;
                 while (!req.isDone)
                 {
@@ -378,6 +390,7 @@ internal static partial class MapLoader
                     if (BarGone(L)) { Gone(); yield break; }
                     yield return null;
                 }
+                _jobReq = null;
                 var ab = req.assetBundle;
                 if (ab == null) { Stock(L.Id, $"{file} is not a bundle this game can open (damaged, or open twice)", MapWords.Damaged, restore: true); yield break; }
                 L.Bundles.Add(ab);
@@ -671,7 +684,7 @@ internal static partial class MapLoader
         }
         if (want == _pre?.Id) return;
         ClosePre();
-        if (want == null || _job != null || _preJob != null) return;
+        if (want == null || _job != null || _preJob != null || _orphans.Count > 0) return;
         // Pre-open only a map whose files already passed the SHA-256 check; one still being checked is
         // tried again next tick, and a damaged one is not tried again this session.
         if (!MapRegistry.Ready(want, false, out var def, out string notReady))
@@ -697,6 +710,7 @@ internal static partial class MapLoader
             if (bad != null) { PreFailed(pre, bad, MapWords.Damaged); yield break; }
             var req = AssetBundle.LoadFromFileAsync(Path.Combine(plan.Folder, file));
             if (req == null) { PreFailed(pre, $"{file} could not be opened", MapWords.Damaged); yield break; }
+            _preReq = req;
             float t0 = Time.realtimeSinceStartup;
             // Even when the pick changes meanwhile, the open is waited for, so it can be closed again.
             while (!req.isDone)
@@ -704,6 +718,7 @@ internal static partial class MapLoader
                 if (Time.realtimeSinceStartup - t0 > OpenTimeout) { PreFailed(pre, $"{file} did not open in {OpenTimeout:F0} s", MapWords.CouldNotLoad); yield break; }
                 yield return null;
             }
+            _preReq = null;
             var ab = req.assetBundle;
             // Dropped meanwhile (the pick changed): close what just opened.
             if (_pre != pre) { try { if (ab != null) ab.Unload(true); } catch { } yield break; }
@@ -736,6 +751,32 @@ internal static partial class MapLoader
         pre.Bundles.Clear();
         if (_step == Step.PreOpen) _step = Step.Idle;
         // A pre-open still running sees it was dropped and closes its last bundle itself.
+    }
+
+    /// <summary>A job let go of the open it was waiting on: keep the request, so its bundle is closed once it lands.</summary>
+    private static void Orphan(ref AssetBundleCreateRequest req)
+    {
+        if (req == null) return;
+        _orphans.Add(req);
+        req = null;
+        MapApi.Log("a bundle open was given up while still in flight; it is closed once it lands");
+    }
+
+    /// <summary>Closes each given-up open that has landed. One that never lands just stays listed.</summary>
+    private static void PollOrphans()
+    {
+        for (int i = _orphans.Count - 1; i >= 0; i--)
+        {
+            var req = _orphans[i];
+            try
+            {
+                if (req != null && !req.isDone) continue;
+                var ab = req?.assetBundle;
+                if (ab != null) { ab.Unload(true); MapApi.Log("a given-up bundle open landed and was closed"); }
+            }
+            catch (Exception e) { MapApi.Log($"a given-up bundle would not close: {e.Message}"); }
+            _orphans.RemoveAt(i);
+        }
     }
 
     // ---------------------------------------------------------------- hooks
