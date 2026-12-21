@@ -59,6 +59,10 @@ internal sealed class ModTicker : MonoBehaviour
             // list and an open preview, every frame so no key is missed. Main menu only, by its own guard.
             try { PreviewHub.Frame(); }
             catch (Exception e) { Plugin.Log.LogError($"[preview] frame failed: {e.Message}"); }
+
+            // The custom maps' loader: its polled loads, the swap and the effects. Idle with no live map.
+            try { Maps.MapLoader.Frame(); }
+            catch (Exception e) { Plugin.Log.LogError($"[maps] frame failed: {e.Message}"); }
         }
         else
         {
@@ -246,6 +250,20 @@ internal sealed class ModTicker : MonoBehaviour
 
         try { RuleRow.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[rules] row tick failed: {e.Message}"); }
+
+        // The custom maps: the folder at the main menu, the table's pick, the loader's upkeep and the
+        // lobby's MAP strip, after the house rules, whose lock the map's lock follows. Each idle with no map.
+        try { Maps.MapRegistry.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[maps] registry tick failed: {e.Message}"); }
+
+        try { Maps.MapSync.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[maps] sync tick failed: {e.Message}"); }
+
+        try { Maps.MapLoader.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[maps] loader tick failed: {e.Message}"); }
+
+        try { Maps.MapPicker.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[maps] picker tick failed: {e.Message}"); }
 
         try { BlockList.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[block] refusal tick failed: {e.Message}"); }

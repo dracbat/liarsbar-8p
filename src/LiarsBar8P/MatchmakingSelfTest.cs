@@ -418,6 +418,7 @@ internal static class MatchmakingSelfTest
                 LogFps();
                 break;
             case "mapspike": Maps.MapSpike.Run(rest); break; // the custom-map spike, Maps/MapSpike.cs
+            case "map": Maps.MapTest.Run(rest); break;           // the custom maps: list, state, and Maps/MapTest.cs's own
             case "shotwhen":
                 _shotName = rest.Substring(0, rest.IndexOf(' '));
                 _shotWhen = rest.Substring(rest.IndexOf(' ') + 1);

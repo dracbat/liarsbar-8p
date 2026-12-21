@@ -138,6 +138,7 @@ internal static class Matchmaking
     private const string WhyHeldProving = "Checking who has the mod";
     private const string WhyHeldArriving = "A player is still arriving";
     private const string WhyHeldRules = "The house rules just changed";
+    private const string WhyHeldMap = Maps.MapWords.JustChanged;
     private const string ToTheRoom = "This table needs the " + Plugin.DisplayName + " mod";
     private const string InviteFailed = "Could not join that lobby\nIt may be full or in a match";
     private const string NoVersionWords = "This lobby does not say\nwhich mod version it runs";
@@ -983,7 +984,7 @@ internal static class Matchmaking
         // hold counts only seated players, so it ends when the last of them on another version
         // matches or leaves, and the host's kick reaches every one of them.
         _hold = _unproven.Count > 0 ? WhyHeldProving : Arriving(lobby, nm, now) ? WhyHeldArriving
-              : otherVersion ?? (HouseRules.Holding ? WhyHeldRules : null);
+              : otherVersion ?? (HouseRules.Holding ? WhyHeldRules : Maps.MapSync.Holding ? WhyHeldMap : null);
     }
 
     /// <summary>

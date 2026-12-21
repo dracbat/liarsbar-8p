@@ -180,6 +180,16 @@ internal static class Loopback
         // own arrow when it is up, as a host's click would.
         Step("LIARSBAR8P_RULES", "house rules", 3, () => HouseRules.Picked,
              () => { if (!RuleRow.Press(1)) HouseRules.Pick(HouseRules.Picked + 1); });
+
+        // The custom map, from LIARSBAR8P_CUSTOMMAP: a map's ID (_spike, hollow_keep), stock or random,
+        // picked as the host's arrow would. After the bar, because a map steps the game's bar to its base.
+        try
+        {
+            string map = Environment.GetEnvironmentVariable(Maps.MapApi.HarnessVariable);
+            if (!string.IsNullOrWhiteSpace(map))
+                Plugin.Log.LogWarning($"[loopback] custom map {map.Trim()} for this run: {Maps.MapSync.HarnessPick(map.Trim().ToLowerInvariant())}");
+        }
+        catch (Exception e) { Plugin.Log.LogWarning($"[loopback] could not pick the custom map: {e.Message}"); }
     }
 
     private static void Step(string variable, string what, int count, Func<int> read, Action next)
@@ -745,7 +755,7 @@ internal static class Loopback
     /// or "LiarsDice 1" with the variant after the mode, chosen and filled the way the first was.
     /// A third word fills to that many instead, "LiarsTexas - 0" for no bots and no variant.
     /// For Liar's Poker the variant is the Poker tab's table: "LiarsTexas 1 0" is Two-Card Poker.
-    /// A fourth word is the bar, 0 to 3: "LiarsTexas 1 0 2".
+    /// A fourth word is the bar, 0 to 3: "LiarsTexas 1 0 2". A fifth is the custom map: "LiarsDeck 0 - 0 _spike".
     /// The bots go first: the lobby will not start with the ones that sat through the last match.
     /// </summary>
     internal static string NextMatch(string table)
@@ -762,6 +772,7 @@ internal static class Loopback
         Environment.SetEnvironmentVariable("LIARSBAR8P_TWOCARD", poker ? variant : null);
         if (parts.Length > 2) Environment.SetEnvironmentVariable("LIARSBAR8P_FILL", parts[2]);
         if (parts.Length > 3) Environment.SetEnvironmentVariable("LIARSBAR8P_MAP", parts[3]);
+        if (parts.Length > 4) Environment.SetEnvironmentVariable(Maps.MapApi.HarnessVariable, parts[4]);
 
         while (BotManager.Count > 0) BotManager.RemoveBot();
         StartAgain();
