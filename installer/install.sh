@@ -396,6 +396,24 @@ else
     done < <(find "$GAME/BepInEx/config" -maxdepth 1 \( -type f -o -type l \) -iname '*liarsbar.eightplayers.cfg' -print0 2> /dev/null
              find "$GAME/BepInEx/plugins" -mindepth 1 \( -type f -o -type l \) -iname '*liarsbar8p*' -print0 2> /dev/null)
 
+    # The custom maps are a folder of the mod's own, and they go as a whole: copied over the old
+    # one, a bundle a newer version no longer has would stay behind. The updater's half-done
+    # folders (.new waiting for the next start, .old not yet deleted, .partial cut off) go with
+    # it. A link is removed, never what it points at (no trailing slash on rm).
+    for n in LiarsBar8P.Maps LiarsBar8P.Maps.new LiarsBar8P.Maps.old LiarsBar8P.Maps.partial; do
+        d="$GAME/BepInEx/plugins/$n"
+        if [ -e "$d" ] || [ -L "$d" ]; then
+            if rm -rf -- "$d"; then good "removed old $n"
+            else
+                say ""
+                bad "Could not remove the old maps folder $n."
+                dim "  Check the game folder is yours:"
+                dim "      ls -ld $(printf '%q' "$GAME/BepInEx/plugins")"
+                exit 1
+            fi
+        fi
+    done
+
     # --remove-destination: where a file in the game folder is a symlink - a plugin linked
     # to someone's own build, a loader shared between games - replace the link rather than
     # write through it into whatever it points at, outside the game folder.
@@ -421,6 +439,32 @@ check "8 Player plugin"       "$GAME/BepInEx/plugins/LiarsBar8P.dll"
 check "BepInEx core"          "$GAME/BepInEx/core/BepInEx.Core.dll"
 check "fresh config"          "$CFG"
 check "winhttp.dll (loader)"  "$GAME/winhttp.dll"
+
+# The custom maps, when this package has them: every file release.txt lists, with its size and
+# SHA-256 (the size only, if this system has no sha256sum). A copy cut short or changed on the way
+# would otherwise show only in the game, as a map that will not load. Prints why not.
+maps_ok() { # $1 = the maps folder
+    local dir="$1" kind sha bytes path rest got n=0
+    local re='^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*$'
+    [ -f "$dir/release.txt" ] || { echo "release.txt is missing"; return 1; }
+    while read -r kind sha bytes path rest; do
+        [ "$kind" = file ] || continue
+        if [ -n "$rest" ] || ! [[ $path =~ $re ]]; then echo "release.txt names a bad path"; return 1; fi
+        [ -f "$dir/$path" ] || { echo "$path is missing"; return 1; }
+        got="$(wc -c < "$dir/$path" | tr -d ' ')"
+        [ "$got" = "$bytes" ] || { echo "$path is the wrong size"; return 1; }
+        if command -v sha256sum > /dev/null 2>&1; then
+            got="$(sha256sum < "$dir/$path" | cut -d ' ' -f 1)"
+            [ "$got" = "$sha" ] || { echo "$path is damaged"; return 1; }
+        fi
+        n=$((n + 1))
+    done < <(tr -d '\r' < "$dir/release.txt")
+    [ "$n" -gt 0 ] || { echo "release.txt lists no files"; return 1; }
+}
+if [ -d "$HERE/BepInEx/plugins/LiarsBar8P.Maps" ]; then
+    if why="$(maps_ok "$GAME/BepInEx/plugins/LiarsBar8P.Maps")"; then good "custom maps"
+    else bad "custom maps ($why)"; fail=1; fi
+fi
 
 say ""
 if [ "$fail" -ne 0 ]; then

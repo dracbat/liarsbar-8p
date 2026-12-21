@@ -127,6 +127,16 @@ foreach ($f in $mine) {
     try { Remove-Item -LiteralPath $f.FullName -Force; Good "removed $($f.Name)"; $removed++ }
     catch { Bad "could not remove $($f.Name) : $($_.Exception.Message)" }
 }
+# The custom maps' folder, and any the updater left half done, are the mod's own as well. They go
+# before the look for other mods below, which would otherwise count every map file as somebody
+# else's and keep BepInEx installed for them.
+foreach ($n in @('LiarsBar8P.Maps', 'LiarsBar8P.Maps.new', 'LiarsBar8P.Maps.old', 'LiarsBar8P.Maps.partial')) {
+    $d = Join-Path $plugDir $n
+    if (Test-Path -LiteralPath $d) {
+        try { Remove-Item -LiteralPath $d -Recurse -Force; Good "removed $n"; $removed++ }
+        catch { Bad "could not remove $n : $($_.Exception.Message)" }
+    }
+}
 # The bug reports the mod saved, which are its own too.
 $reports = Join-Path $game 'BepInEx\bug-reports'
 if (Test-Path -LiteralPath $reports) {

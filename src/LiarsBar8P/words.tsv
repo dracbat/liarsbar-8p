@@ -124,6 +124,7 @@ Downloading the maps... {0}%	Haritalar indiriliyor... %{0}	Загрузка ка
 The maps are installed.	Haritalar kuruldu.	Карты установлены.	地图已安装.
 The maps could not be installed ({0})	Haritalar kurulamadı ({0})	Не удалось установить карты ({0})	地图安装失败 ({0})
 The custom maps for v{0} are missing or out of date. Run install.bat from the Nexus Mods download again to put them back.	v{0} için özel haritalar eksik ya da eski. Geri getirmek için Nexus Mods indirmesindeki install.bat dosyasını yeniden çalıştır.	Своих карт для v{0} нет или они устарели. Чтобы вернуть их, снова запусти install.bat из загрузки с Nexus Mods.	v{0} 的自定义地图缺失或已过时. 请重新运行 Nexus Mods 下载中的 install.bat 来恢复它们.
+The maps are installed - restart the game to use them.	Haritalar kuruldu - kullanmak için oyunu yeniden başlat.	Карты установлены - перезапусти игру, чтобы ими пользоваться.	地图已安装 - 重启游戏即可使用.
 #
 # At the table: the turn line and the Tab board. The mode names stay as the game writes them.
 Seat {0}'s turn	Sıra: koltuk {0}	Ход: место {0}	轮到座位 {0}

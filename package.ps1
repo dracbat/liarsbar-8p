@@ -7,8 +7,14 @@
 
   -BepInExPack builds only the loader pack that Vortex installs for Liar's Bar (see
   tools\package-bepinex-pack.ps1), and leaves the player zip and its staging folder alone.
+
+  The custom maps ship inside this zip, in BepInEx\plugins\LiarsBar8P.Maps\ (josh, 21 Dec 2026).
+  They come from a maps build folder: -MapsDir, or dist\LiarsBar8P.Maps when that exists (where
+  tools\build-maps.ps1 is to put the finished maps.json and bundles). tools\maps-release.ps1 decides
+  what ships from it and refuses a folder that does not match its maps.json. -NoMaps packages
+  without them, for a test zip; release.ps1 refuses such a zip unless it is told -NoMaps too.
 #>
-param([int]$MaxPlayers = 8, [switch]$BepInExPack)
+param([int]$MaxPlayers = 8, [switch]$BepInExPack, [string]$MapsDir, [switch]$NoMaps)
 
 $ErrorActionPreference = 'Stop'
 if ($BepInExPack) {
@@ -43,6 +49,35 @@ foreach ($x in $Excluded) {
 $plug = "$Staging\BepInEx\plugins"
 New-Item -ItemType Directory -Force -Path $plug | Out-Null
 Copy-Item "$Root\src\LiarsBar8P\bin\Release\net6.0\LiarsBar8P.dll" $plug -Force
+
+# 2b. the custom maps, beside the plugin in a folder of their own, with release.txt naming every
+# file in it for this version (tools\maps-release.ps1 says why each check is there).
+. "$Root\tools\maps-release.ps1"
+if (-not $MapsDir -and -not $NoMaps -and (Test-Path -LiteralPath "$Root\dist\$MapsFolderName" -PathType Container)) {
+    $MapsDir = "$Root\dist\$MapsFolderName"
+}
+$ShipsMaps = $false
+if ($MapsDir -and -not $NoMaps) {
+    $plan = Get-MapsPlan $MapsDir
+    $plan.Notes | ForEach-Object { Write-Host "  maps: $_" -ForegroundColor Yellow }
+    if ($plan.Problems.Count) {
+        Write-Host "Refusing to package these maps:" -ForegroundColor Red
+        $plan.Problems | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
+        throw "the maps build folder does not match its maps.json"
+    }
+    $mapsOut = Join-Path $plug $MapsFolderName
+    foreach ($rel in $plan.Files) {
+        $to = Join-Path $mapsOut ($rel -replace '/', '\')
+        New-Item -ItemType Directory -Force -Path (Split-Path $to -Parent) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $MapsDir ($rel -replace '/', '\')) -Destination $to -Force
+    }
+    $an = [Reflection.AssemblyName]::GetAssemblyName("$plug\LiarsBar8P.dll")
+    Write-MapsRelease $mapsOut "$($an.Version.Major).$($an.Version.Minor).$($an.Version.Build)"
+    $ShipsMaps = $true
+    Write-Host "Maps: $($plan.Maps.Count) map(s), $($plan.Files.Count) file(s) from $MapsDir" -ForegroundColor Green
+} else {
+    Write-Host "No custom maps in this package ($(if ($NoMaps) { '-NoMaps' } else { 'no maps build folder' }))" -ForegroundColor Yellow
+}
 
 # 3. pre-set config so every copy agrees
 $cfgDir = "$Staging\BepInEx\config"
@@ -350,6 +385,9 @@ try {
                             'licenses/GPL-3.0.txt', 'licenses/Apache-2.0.txt', 'licenses/MIT-components.txt',
                             'licenses/dotnet-runtime.txt')) {
             if (-not ($check.Entries | Where-Object { $_.FullName -eq $want })) { throw "zip is missing $want" }
+        }
+        if ($ShipsMaps -and -not ($check.Entries | Where-Object { $_.FullName -eq ($MapsZipPrefix + $MapsReleaseName) })) {
+            throw "zip is missing the maps' $MapsReleaseName"
         }
         Write-Host "Zip paths use forward slashes ($($check.Entries.Count) entries)" -ForegroundColor Green
     } finally { $check.Dispose() }

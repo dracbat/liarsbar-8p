@@ -41,8 +41,9 @@ public enum UpdateMode
 /// What it accepts, so a download can only ever be this mod's own release:
 ///   - the release has to be this repository's, and the file a <c>github.com/dracbat/liarsbar-8p/
 ///     releases/download/</c> link, fetched over HTTPS;
-///   - only the plugin itself is taken from the release zip - BepInEx, its settings and every
-///     other file are left alone;
+///   - only the plugin itself and the custom maps' folder are taken from the release zip - BepInEx,
+///     its settings and every other file are left alone. The maps are checked file by file against
+///     the zip's own list of them and swapped in whole at the next start (<see cref="Maps.MapDist"/>);
 ///   - the file has to be a .NET assembly named LiarsBar8P whose own version is exactly the
 ///     release's, and newer than the one running.
 ///
@@ -120,6 +121,9 @@ internal static class AutoUpdate
     private static string _here;
     private static volatile bool _checking;
     private static Version _checkedFor;
+
+    /// <summary>Whether a check, or the download Automatic starts by itself, is under way: the maps offer waits for it.</summary>
+    internal static bool Busy => _checking;
 #endif
     private static string _pending;   // new plugin waiting to be moved in when the game closes
 
@@ -144,6 +148,11 @@ internal static class AutoUpdate
 
             // Leftovers from an update that has now been loaded.
             TryDelete(here + ".old");
+
+            // The custom maps: a swap the last update left for this start, then whether the folder is
+            // this version's, and if not, the offer to fetch it (or, in the Nexus Mods build, how to
+            // put it back). Both builds; it never throws.
+            Maps.MapDist.Start(here);
 
             if (!string.IsNullOrEmpty(before))
                 Plugin.Log.LogInfo($"[update] started again by the update from v{before} - running v{Plugin.Version} now");
@@ -217,14 +226,14 @@ internal static class AutoUpdate
     }
 
     /// <summary>The release's version in GitHub's answer, read the one way the updater has always read it, or null.</summary>
-    private static Version TagOf(string json)
+    internal static Version TagOf(string json)
     {
         var tag = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"v?(\\d+\\.\\d+\\.\\d+)\"");
         return tag.Success ? Version.Parse(tag.Groups[1].Value) : null;
     }
 
     /// <summary>The release's zip, only ever one of this mod's own releases, or null.</summary>
-    private static string ZipOf(string json)
+    internal static string ZipOf(string json)
     {
         foreach (Match m in Regex.Matches(json, "\"browser_download_url\"\\s*:\\s*\"([^\"]+)\""))
         {
@@ -357,7 +366,7 @@ internal static class AutoUpdate
     }
 
 #if !NEXUS
-    private static HttpClient Client(TimeSpan timeout)
+    internal static HttpClient Client(TimeSpan timeout)
     {
         var http = new HttpClient { Timeout = timeout };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("LiarsBar8P-updater");
@@ -365,72 +374,92 @@ internal static class AutoUpdate
     }
 
     /// <summary>
-    /// Download the release, take the plugin out of it, check it is this mod at exactly that
-    /// version, and put it in place for the next start. True if it went in, or is waiting to
-    /// go in when the game closes.
+    /// Download <paramref name="url"/> into the file <paramref name="path"/>, telling
+    /// <paramref name="progress"/> (bytes in, total or -1) as it goes. Throws if it fails or runs past
+    /// <see cref="MostZipBytes"/>. On disk, not in memory: with the maps in it the zip is near 200 MB,
+    /// and the game is running beside it.
+    /// </summary>
+    internal static async Task DownloadTo(string url, string path, Action<long, long> progress)
+    {
+        // The zip carries the loader, its runtime and the maps as well as the plugin - up to 200 MB
+        // - so the download gets far longer than the twenty seconds the version check does. Twenty
+        // seconds was all a slow connection got for the whole of it.
+        using var http = Client(TimeSpan.FromMinutes(30));
+        using var answer = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+        answer.EnsureSuccessStatusCode();
+        long total = answer.Content.Headers.ContentLength ?? -1;
+        if (total > MostZipBytes) throw new InvalidDataException($"the release zip is {total / (1024 * 1024)} MB, far bigger than it should be");
+
+        using var body = await answer.Content.ReadAsStreamAsync().ConfigureAwait(false);
+        using var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        var buffer = new byte[81920];
+        long got = 0;
+        int read;
+        while ((read = await body.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+        {
+            got += read;
+            if (got > MostZipBytes) throw new InvalidDataException("the release zip is far bigger than it should be");
+            file.Write(buffer, 0, read);
+            progress?.Invoke(got, total);
+        }
+    }
+
+    /// <summary>
+    /// Download the release, take the plugin and the maps out of it, check the plugin is this mod at
+    /// exactly that version and every map file is as the zip's list says, and put them in place for
+    /// the next start. True if they went in, or are waiting to go in when the game closes.
     /// </summary>
     private static async Task<bool> Install(string here, Version newest, string url)
     {
+        string zipPath = Path.Combine(Path.GetTempPath(), "LiarsBar8P-update-" + Guid.NewGuid().ToString("N") + ".zip");
         try
         {
-            // The zip carries the loader and its runtime as well as the plugin - tens of
-            // megabytes - so the download gets far longer than the twenty seconds the version
-            // check does. Twenty seconds was all a slow connection got for the whole of it.
-            byte[] zip;
-            using (var http = Client(TimeSpan.FromMinutes(10)))
-            using (var answer = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+            int shown = -1;
+            Note = Words.F(DownloadingWords, Plugin.DisplayName, newest);
+            await DownloadTo(url, zipPath, (got, total) =>
             {
-                answer.EnsureSuccessStatusCode();
-                long total = answer.Content.Headers.ContentLength ?? -1;
-                if (total > MostZipBytes) return Fail($"the release zip is {total / (1024 * 1024)} MB, far bigger than it should be");
+                // The line at the top of the screen, which never blocks anything, shows how far it has got.
+                int now = total > 0 ? (int)(100 * got / total) : (int)(got >> 20);
+                if (now == shown) return;
+                shown = now;
+                if (total > 0) Progress = (float)got / total;
+                Note = Words.F(total > 0 ? DownloadingPercent : DownloadingMegabytes, Plugin.DisplayName, newest, now);
+            }).ConfigureAwait(false);
 
-                using var body = await answer.Content.ReadAsStreamAsync().ConfigureAwait(false);
-                using var ms = new MemoryStream();
-                var buffer = new byte[81920];
-                int read, shown = -1;
-                Note = Words.F(DownloadingWords, Plugin.DisplayName, newest);
-                while ((read = await body.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
-                {
-                    ms.Write(buffer, 0, read);
-                    if (ms.Length > MostZipBytes) return Fail("the release zip is far bigger than it should be");
-
-                    // The line at the top of the screen, which never blocks anything, shows how far it has got.
-                    int now = total > 0 ? (int)(100 * ms.Length / total) : (int)(ms.Length >> 20);
-                    if (now != shown)
-                    {
-                        shown = now;
-                        if (total > 0) Progress = (float)ms.Length / total;
-                        Note = Words.F(total > 0 ? DownloadingPercent : DownloadingMegabytes, Plugin.DisplayName, newest, now);
-                    }
-                }
-                zip = ms.ToArray();
-            }
-
-            byte[] dll;
-            using (var archive = new ZipArchive(new MemoryStream(zip), ZipArchiveMode.Read))
+            string fresh = here + ".new";
+            bool noMaps;
+            using (var archive = ZipFile.OpenRead(zipPath))
             {
                 var entry = archive.GetEntry(PluginEntry);
                 if (entry == null || entry.Length < 20_000 || entry.Length > 50_000_000)
                     return Fail("the release zip has no usable plugin");
-                using var s = entry.Open();
-                using var ms = new MemoryStream();
-                s.CopyTo(ms);
-                dll = ms.ToArray();
-            }
+                using (var s = entry.Open())
+                using (var into = new FileStream(fresh, FileMode.Create, FileAccess.Write, FileShare.None))
+                    s.CopyTo(into);
 
-            string fresh = here + ".new";
-            File.WriteAllBytes(fresh, dll);
+                // It has to be this mod, at exactly the version the release says.
+                AssemblyName name;
+                try { name = AssemblyName.GetAssemblyName(fresh); }
+                catch { TryDelete(fresh); return Fail("the downloaded plugin is not a .NET assembly"); }
+                if (name.Name != "LiarsBar8P" || name.Version == null ||
+                    new Version(name.Version.Major, name.Version.Minor, name.Version.Build) != newest)
+                {
+                    TryDelete(fresh);
+                    return Fail($"the downloaded plugin is {name.Name} {name.Version}, not LiarsBar8P {newest}");
+                }
 
-            // It has to be this mod, at exactly the version the release says.
-            AssemblyName name;
-            try { name = AssemblyName.GetAssemblyName(fresh); }
-            catch { TryDelete(fresh); return Fail("the downloaded plugin is not a .NET assembly"); }
-            if (name.Name != "LiarsBar8P" || name.Version == null ||
-                new Version(name.Version.Major, name.Version.Minor, name.Version.Build) != newest)
-            {
-                TryDelete(fresh);
-                return Fail($"the downloaded plugin is {name.Name} {name.Version}, not LiarsBar8P {newest}");
+                // The maps, into LiarsBar8P.Maps.new beside the live folder, every file checked: all
+                // of them or none, and before the plugin moves, so a bad zip changes nothing at all.
+                string why = Maps.MapDist.StageFromZip(archive, $"{newest.Major}.{newest.Minor}.{newest.Build}", out noMaps);
+                if (why != null)
+                {
+                    TryDelete(fresh);
+                    return Fail($"the maps in the release zip: {why}");
+                }
             }
+            Plugin.Log.LogInfo(noMaps
+                ? $"[update] v{newest}'s zip has no custom maps - the maps folder is left as it is"
+                : $"[update] v{newest}'s maps are unpacked and checked - they go in at the next start");
 
             try
             {
@@ -454,6 +483,10 @@ internal static class AutoUpdate
         catch (Exception e)
         {
             return Fail($"{e.GetType().Name}: {e.Message}");
+        }
+        finally
+        {
+            TryDelete(zipPath);
         }
 
         bool Fail(string why)

@@ -9,6 +9,16 @@
 
   Safe to re-run: an existing release for the tag has its assets replaced.
 
+  The custom maps ship inside the zip (BepInEx/plugins/LiarsBar8P.Maps/). -MapsDir names the maps
+  build folder package.ps1 packs them from (default dist\LiarsBar8P.Maps). The zip is refused if its
+  maps folder does not match release.txt and maps.json, if it is over 200 MiB, or if it has no maps
+  at all, unless -NoMaps says that is meant.
+
+      .\release.ps1 -DryRun
+
+  builds and packages and makes every check on the zip, then stops: nothing is committed, pushed,
+  made public or published, and GitHub is never asked anything.
+
   First time only, sign in once:
       gh auth login
 #>
@@ -16,7 +26,10 @@ param(
     [string]$Tag,
     [string]$Notes,
     [switch]$KeepPrivate,
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [string]$MapsDir,
+    [switch]$NoMaps,
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Stop'
@@ -97,6 +110,9 @@ function Invoke-Git {
 }
 
 # ------------------------------------------------------------------ preflight
+. "$PSScriptRoot\tools\maps-release.ps1"
+if ($DryRun) { Warn "DRY RUN: builds, packages and checks only - nothing is committed, pushed or published" }
+if (-not $DryRun) {
 Step "Checking tools"
 
 $GhExe = $null
@@ -131,6 +147,7 @@ if ($auth.Code -ne 0) {
 Good "signed in"
 $who = Invoke-Gh api user --jq .login
 if ($who.Code -eq 0) { Info "account: $($who.Out)" }
+}
 
 # ------------------------------------------------------------- never publish
 Step "Checking nothing sensitive would be published"
@@ -167,7 +184,9 @@ Info "release tag: $Tag"
 # goes out as. Publishing anyway puts the files out without the notes that explain them -
 # for a tag that already exists, only its assets are replaced - so stop until it is decided.
 $clText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'CHANGELOG.md'), [Text.Encoding]::UTF8)
-if ($clText -match '(?m)^## Unreleased') {
+if ($clText -match '(?m)^## Unreleased' -and $DryRun) {
+    Warn "CHANGELOG.md still has an '## Unreleased' section (a real release stops here)"
+} elseif ($clText -match '(?m)^## Unreleased') {
     Bad "CHANGELOG.md still has an '## Unreleased' section."
     Info "Give it the version it ships as (and set that version in the csproj and Plugin.cs),"
     Info "or fold it into the release it belongs to, then run this again."
@@ -178,7 +197,9 @@ if ($clText -match '(?m)^## Unreleased') {
 # fills in. Published as it is, the repo's front page and the README in every zip would
 # promise checksums the release never gives, so stop until it is filled in or taken out.
 $rmText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'README.md'), [Text.Encoding]::UTF8)
-if ($rmText -match '\(filled in when the release is made\)') {
+if ($rmText -match '\(filled in when the release is made\)' -and $DryRun) {
+    Warn "README.md still has the placeholder for the release's SHA-256 checksums (a real release stops here)"
+} elseif ($rmText -match '\(filled in when the release is made\)') {
     Bad "README.md still has the placeholder for the release's SHA-256 checksums."
     Info "Fill them in, or take the line out, then run this again. The zip carries README.md,"
     Info "so the zip's own checksum can't be in it: give that one in the release notes."
@@ -202,7 +223,10 @@ if (-not $SkipBuild) {
     Good "plugin built"
 
     Step "Packaging zip"
-    & "$PSScriptRoot\package.ps1" | Out-Null
+    $pkg = @{}
+    if ($MapsDir) { $pkg.MapsDir = $MapsDir }
+    if ($NoMaps) { $pkg.NoMaps = $true }
+    & "$PSScriptRoot\package.ps1" @pkg | Out-Null
     Good "packaged"
 }
 
@@ -271,10 +295,43 @@ try {
     Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+# The maps folder in the zip: every file exactly as release.txt says, release.txt for this version,
+# every bundle maps.json names present with its hash, and what each map adds to the zip. The updater
+# and the installers check the same things on players' machines, so a zip that fails here would fail
+# there - with everyone's download already spent on it.
+Step "Checking the zip's custom maps"
+$mapsCheck = Test-MapsZip $Zip $want
+if (-not $mapsCheck.Present) {
+    if ($NoMaps) { Warn "the zip has no custom maps (-NoMaps)" }
+    else {
+        Bad "the zip has no custom maps (BepInEx/plugins/$MapsFolderName/)."
+        Info "Build them (tools\build-maps.ps1) into dist\$MapsFolderName or pass -MapsDir, or say -NoMaps."
+        exit 1
+    }
+} elseif ($mapsCheck.Problems.Count) {
+    Bad "the zip's custom maps do not match their manifests:"
+    $mapsCheck.Problems | ForEach-Object { Info $_ }
+    exit 1
+} else {
+    $mapsCheck.Report | ForEach-Object { Info $_ }
+    Good "every map file matches release.txt and maps.json"
+}
+$zipLen = (Get-Item $Zip).Length
+if ($zipLen -gt $MapsZipCap) {
+    Bad "the zip is $([math]::Round($zipLen/1MB,1)) MiB; the in-game updater of v3.3.x refuses anything over 200 MiB"
+    exit 1
+}
+Good "the zip is $([math]::Round($zipLen/1MB,1)) MiB of the 200 MiB the in-game updater takes"
+
 Good "assets ready"
 Info "$([IO.Path]::GetFileName($Zip))  $([math]::Round((Get-Item $Zip).Length/1MB,1)) MB"
 Info "$([IO.Path]::GetFileName($Bat))  $([math]::Round((Get-Item $Bat).Length/1KB,1)) KB"
 Info "$([IO.Path]::GetFileName($Sh))  $([math]::Round((Get-Item $Sh).Length/1KB,1)) KB"
+
+if ($DryRun) {
+    Write-Host "`nDRY RUN passed: $Zip is ready. Nothing was committed, pushed or published." -ForegroundColor Green
+    exit 0
+}
 
 # ------------------------------------------------------------- commit + push
 Step "Committing and pushing"

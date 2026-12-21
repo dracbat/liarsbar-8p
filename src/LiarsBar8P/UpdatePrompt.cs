@@ -25,6 +25,11 @@ namespace LiarsBar8P;
 ///
 /// If drawing it ever fails, it is put away for good and the menus switched back on: a window
 /// nobody can close, over a menu nobody can click, would be far worse than no window.
+///
+/// The same window, with the same holds, also asks once whether to download this version's custom
+/// maps when they are missing or out of date (<see cref="Maps.MapDist"/>, GitHub build only). That
+/// question waits for any update check and never shows beside an update on offer or installed: a
+/// newer version brings its own maps.
 /// </summary>
 internal static class UpdatePrompt
 {
@@ -109,12 +114,15 @@ internal static class UpdatePrompt
     {
         try
         {
+            Maps.MapDist.Frame();   // the main thread's turn after a maps download: the registry reads them
+
             var stage = AutoUpdate.Current;
             bool countdown = stage == AutoUpdate.Stage.Installed && AutoUpdate.AcceptedByPlayer &&
                              AutoUpdate.InPlace && !_restartTried;
+            bool maps = MapsAsking(stage);
             // It waits while a preview or their list is up: a preview's own keys (Enter, Y, A) would
             // answer it, and a yes restarts the game (PreviewHub.Holding).
-            bool show = !_broken && (stage == AutoUpdate.Stage.Asking || countdown) && AtMenu() && !WhatsNew.Holding &&
+            bool show = !_broken && (stage == AutoUpdate.Stage.Asking || countdown || maps) && AtMenu() && !WhatsNew.Holding &&
                         !PreviewHub.Holding;
 
             Hold(show);
@@ -130,7 +138,8 @@ internal static class UpdatePrompt
                 _sceneLogged = true;
                 Plugin.Log.LogInfo($"[update] update window up (scene '{UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}')");
             }
-            DrawWindow(stage);
+            if (maps) DrawMapsWindow();
+            else DrawWindow(stage);
         }
         catch (Exception e)
         {
@@ -343,6 +352,57 @@ internal static class UpdatePrompt
             }
         }
         finally { GUI.matrix = keep; }
+    }
+
+    /// <summary>Whether the maps question is the one to ask: nothing of the updater's is on offer, under way or in.</summary>
+    private static bool MapsAsking(AutoUpdate.Stage stage)
+    {
+#if NEXUS
+        return false;   // this build never downloads; MapDist says to run install.bat instead
+#else
+        return stage == AutoUpdate.Stage.None && Maps.MapDist.Asking && !AutoUpdate.Busy &&
+               !AutoUpdate.InPlace && !AutoUpdate.Waiting;
+#endif
+    }
+
+    /// <summary>
+    /// "The custom maps for this version are missing or out of date - download them?" Yes starts the
+    /// download, with its progress in the line at the top of the screen; no is final for this version.
+    /// Drawn the way the update question is.
+    /// </summary>
+    private static void DrawMapsWindow()
+    {
+#if !NEXUS
+        Styles();
+        float scale = Mathf.Clamp(Screen.height / 1080f, 0.7f, 3f);
+        var keep = GUI.matrix;
+        GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+        try
+        {
+            float sw = Screen.width / scale, sh = Screen.height / scale;
+            GUI.DrawTexture(new Rect(0f, 0f, sw, sh), _shade);
+
+            const float w = 620f, h = 250f, pad = 26f;
+            float x = Mathf.Round((sw - w) / 2f), y = Mathf.Round((sh - h) / 2f);
+            GUI.DrawTexture(new Rect(x, y, w, h), _panel);
+            GUI.DrawTexture(new Rect(x, y, w, 2f), _rule);
+            GUI.DrawTexture(new Rect(x, y + h - 2f, w, 2f), _rule);
+
+            float cx = x + pad, cw = w - 2f * pad, cy = y + pad;
+            GUI.Label(new Rect(cx, cy, cw, 34f), Words.F(Maps.MapWords.MissingTitle, Plugin.TitleName), _title);
+            cy += 46f;
+            long mb = Maps.MapDist.OfferMegabytes;
+            GUI.Label(new Rect(cx, cy, cw, 96f),
+                Words.F(Maps.MapWords.MissingAsk, Plugin.Version, mb > 0 ? mb.ToString() : "?"), _text);
+
+            var left = new Rect(cx, y + h - pad - 40f, cw / 2f - 8f, 40f);
+            var right = new Rect(cx + cw / 2f + 8f, left.y, cw / 2f - 8f, 40f);
+            int key = Answer();
+            if (GUI.Button(left, Words.T(Maps.MapWords.MissingYes), _button) || key > 0) Maps.MapDist.Accept();
+            else if (GUI.Button(right, Words.T(NoWords), _button) || key < 0) Maps.MapDist.Decline();
+        }
+        finally { GUI.matrix = keep; }
+#endif
     }
 
     /// <summary>A tick box drawn the way the rest of the window is. The whole line takes the click.</summary>

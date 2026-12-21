@@ -227,6 +227,16 @@ foreach ($old in ($targets | Select-Object -Unique)) {
         catch { Warn "could not remove $(Split-Path $old -Leaf): $($_.Exception.Message)" }
     }
 }
+# The custom maps are a folder of the mod's own, and they go as a whole: copied over the old one,
+# a bundle a newer version no longer has would stay behind. The updater's half-done folders
+# (.new waiting for the next start, .old not yet deleted, .partial cut off) go with it.
+foreach ($n in @('LiarsBar8P.Maps', 'LiarsBar8P.Maps.new', 'LiarsBar8P.Maps.old', 'LiarsBar8P.Maps.partial')) {
+    $d = Join-Path $plugDir $n
+    if (Test-Path -LiteralPath $d) {
+        Remove-Item -LiteralPath $d -Recurse -Force   # a failure stops the install, in the catch below
+        Good "removed $n"; $gone++
+    }
+}
 if ($gone -eq 0) { Say "         nothing previous found - clean machine" Gray }
 }
 
@@ -320,6 +330,7 @@ try {
     # Only now, with a verified payload extracted and ready to copy, is it safe to take the
     # previous install away. Inside the same try, so a failure lands in the catch below.
     Remove-Previous
+    $hadMaps = Test-Path -LiteralPath (Join-Path $srcRoot 'BepInEx\plugins\LiarsBar8P.Maps')
 
     Say ""
     Say "Installing fresh..."
@@ -349,6 +360,28 @@ $checks = @{
 $fail = $false
 foreach ($k in ($checks.Keys | Sort-Object)) {
     if (Test-Path -LiteralPath $checks[$k]) { Good $k } else { Bad $k; $fail = $true }
+}
+# The custom maps, when the release has them: every file its release.txt lists, with its size and
+# SHA-256. A copy cut short or changed on the way would otherwise show only in the game.
+if ($hadMaps) {
+    $mapsDir = Join-Path $game 'BepInEx\plugins\LiarsBar8P.Maps'
+    $list = Join-Path $mapsDir 'release.txt'
+    $why = $null; $n = 0
+    if (-not (Test-Path -LiteralPath $list -PathType Leaf)) { $why = 'release.txt is missing' }
+    else {
+        foreach ($line in [IO.File]::ReadAllLines($list)) {
+            $w = $line.Split(' ')
+            if ($w[0] -ne 'file' -or $w.Count -ne 4) { continue }
+            if ($w[3] -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*\z') { $why = "release.txt names a bad path"; break }
+            $f = Join-Path $mapsDir ($w[3] -replace '/', '\')
+            if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { $why = "$($w[3]) is missing"; break }
+            if ((Get-Item -LiteralPath $f).Length -ne [long]$w[2]) { $why = "$($w[3]) is the wrong size"; break }
+            if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne $w[1]) { $why = "$($w[3]) is damaged"; break }
+            $n++
+        }
+        if (-not $why -and $n -eq 0) { $why = 'release.txt lists no files' }
+    }
+    if ($why) { Bad "custom maps ($why)"; $fail = $true } else { Good 'custom maps' }
 }
 
 Say ""
