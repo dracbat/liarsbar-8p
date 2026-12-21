@@ -166,7 +166,8 @@ internal static class MapDist
                 Plugin.Log.LogInfo($"{MapApi.Tag} the maps folder matches v{Plugin.Version}: {why}");
                 return;
             }
-            Plugin.Log.LogInfo($"{MapApi.Tag} the maps folder is {State.ToString().ToLowerInvariant()}: {why}");
+            string said = State == Health.Missing ? "missing" : State == Health.OutOfDate ? "out of date" : "damaged";
+            Plugin.Log.LogInfo($"{MapApi.Tag} the maps folder is {said}: {why}");
             Missing();
         }
         catch (Exception e) { Plugin.Log.LogWarning($"{MapApi.Tag} could not check the maps folder ({e.GetType().Name}: {e.Message})"); }
