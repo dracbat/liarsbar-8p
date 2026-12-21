@@ -18,6 +18,17 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
+## v3.4.0 (in progress)
+
+Not released. This section collects the next version's changes as they are made; it gets its
+title when the version ships (the mod shows a version's notes only once that version runs).
+
+- **Custom maps (in progress).** A host can pick a custom map for a FULLY LOADED table in the
+  lobby, and everyone with the mod sees it. A map only changes what the bar looks like: the
+  table, the seats and every rule play exactly as in the game's own bar, and anyone without
+  the map sees the game's bar. Two settings on the FULLY LOADED tab, Custom Maps and Map
+  Effects, show once a map is installed.
+
 ## v3.3.1 — The previews on the game's latest update
 
 - **COMING SOON (PREVIEWS) is back.** Liar's Bar updated again on 21 December, a few hours after
