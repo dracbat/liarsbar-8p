@@ -215,9 +215,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "twin_sun_cantina"
       ],
-      "modifications": "all at 512; metalness and roughness packed into a mask; on the table bands, chandeliers, braziers, candelabra and banner rods (our own meshes)",
+      "modifications": "all at 512; metalness and roughness packed into a mask; hollow_keep: on the table bands, chandeliers, braziers, candelabra and banner rods (our own meshes); twin_sun_cantina: existing albedo, normal and packed mask on original metal furniture, room and spaceport meshes, with normal detail beneath original painted panels",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -258,9 +259,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "twin_sun_cantina"
       ],
-      "modifications": "the colour map is only the weave under our own banner print (deep red and black, original gold devices: a four-pointed star in a ring and a keep tower; torn hem, frayed sides and holes in alpha), 512; normal at 512; AO and roughness packed into a 256 mask",
+      "modifications": "hollow_keep: the colour map is only the weave under our own banner print (deep red and black, original gold devices: a four-pointed star in a ring and a keep tower; torn hem, frayed sides and holes in alpha), 512; normal at 512; AO and roughness packed into a 256 mask; twin_sun_cantina: existing normal map beneath original upholstery art",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -301,9 +303,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "twin_sun_cantina"
       ],
-      "modifications": "albedo and normal at 512 on our own crag meshes (box-projected UVs)",
+      "modifications": "albedo and normal at 512; hollow_keep: on our crags, mountain ranges, river, pines and slate roofs; twin_sun_cantina: tinted slate floor beneath the game table",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -321,94 +324,6 @@
           "path": "ambientcg/Rock035/x/Rock035_1K-JPG_NormalGL.jpg",
           "bytes": 2522360,
           "sha256": "003dcaa856ce97d2673379a26a444cc0637f0cdd46d7f5de5c3dd263dfbf3f76"
-        }
-      ]
-    },
-    {
-      "id": "kenney_castle-kit",
-      "name": "Castle Kit 2.0 (FBX + colormap kept)",
-      "creator": "Kenney (www.kenney.nl)",
-      "sourceUrl": "https://kenney.nl/assets/castle-kit",
-      "licence": "CC0 1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenceVerifiedOnAssetPage": "2026-12-21",
-      "attribution": "none (optional credit \"Kenney\" or \"www.kenney.nl\")",
-      "maps": [
-        "hollow_keep"
-      ],
-      "modifications": "tower and wall pieces scaled non-uniformly and merged into one far fortress silhouette with a flat dark material (the colormap is not used); our own spires and lit windows added",
-      "downloaded": "2026-12-21",
-      "archives": [
-        {
-          "archive": "kenney_castle-kit.zip",
-          "sha256": "921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df"
-        }
-      ],
-      "files": [
-        {
-          "path": "kenney/castle-kit/x/License.txt",
-          "bytes": 713,
-          "sha256": "aac944f18106b3a3e29c6fdeec02523d4cab4c735abc01f5a8fa88a79ae173ef"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/gate.fbx",
-          "bytes": 27104,
-          "sha256": "2902b66f40775e9ac2fb272d22b418307cec3adbf17c41aa49073958e6b217a6"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/metal-gate.fbx",
-          "bytes": 28352,
-          "sha256": "3233e7edb7a1b1e4c10b14048bf28879a8963aabb1935aa9b6b17c04fb9811e9"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/tower-hexagon-base.fbx",
-          "bytes": 27680,
-          "sha256": "eca5cd4895390c68be6c4bcf428234e760eba527bab030f88b442e328b721475"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/tower-hexagon-mid.fbx",
-          "bytes": 34576,
-          "sha256": "cb76d2720b8e4b49e14eae0d2e8ab3bb36e60da053eef1b6eead56a3858a162e"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/tower-hexagon-roof.fbx",
-          "bytes": 27536,
-          "sha256": "f63bc40ac47967c6112627f4e15202f80a04a1a61dd5487a516161234007ef9e"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/tower-square-base.fbx",
-          "bytes": 27536,
-          "sha256": "032eed379d7399d66527a7b00b27ddac5420fbf9239871b0ae96c064637203ac"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/tower-square-mid-windows.fbx",
-          "bytes": 31088,
-          "sha256": "eeea9d3280f4c0b0aefabd88b1c674ac3f7260c52b4a69eb9267a69545e2ffca"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/tower-square-top-roof-high.fbx",
-          "bytes": 26032,
-          "sha256": "60fe3458e9606b6acaf5321a75e35ccc08a10a019203c9d0e3f37a792b57b0a7"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/tower-top.fbx",
-          "bytes": 31904,
-          "sha256": "dcae2473f7ed0741fc27d0bf5f25308af92ba0269bb6accdc5569839c7363c70"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/wall-corner.fbx",
-          "bytes": 26944,
-          "sha256": "ac689bf5538268fbb83d22fe6f7c2dd94831f1b2466a716fce4ba5f42071b842"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/wall-narrow-gate.fbx",
-          "bytes": 27552,
-          "sha256": "5ed728877213ed2fa4743d1a03ac0e361d9b8f221e770e4f03e200c20d657c35"
-        },
-        {
-          "path": "kenney/castle-kit/x/Models/FBX format/wall.fbx",
-          "bytes": 27376,
-          "sha256": "69cd3c951ebb02249fa1a4a6fb022bf271dc6b0be36eaaef1e90b0a4d35cc0c5"
         }
       ]
     },
@@ -563,9 +478,10 @@
       "attribution": "none",
       "maps": [
         "hollow_keep",
-        "crafting_lodge"
+        "crafting_lodge",
+        "twin_sun_cantina"
       ],
-      "modifications": "hollow_keep: renamed amb_hk_wind; Vorbis q50; the 2D wind bed; crafting_lodge: renamed amb_cl_wind; Vorbis q50; a quiet 2D wind bed through the open bay",
+      "modifications": "hollow_keep: renamed amb_hk_wind; Vorbis q50; the 2D wind bed; crafting_lodge: renamed amb_cl_wind; Vorbis q50; a quiet 2D wind bed through the open bay; twin_sun_cantina: map-owned copy amb_tc_wind; mono Vorbis q35; quiet ambience at the panoramic opening",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
