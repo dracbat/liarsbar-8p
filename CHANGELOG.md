@@ -18,10 +18,10 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
-## v3.4.0 (in progress)
+## v3.4.0 — Custom maps
 
-Not released. This section collects the next version's changes as they are made; it gets its
-title when the version ships (the mod shows a version's notes only once that version runs).
+Not released yet. This section collects v3.4.0's changes as they are made (the mod shows a
+version's notes only once that version runs).
 
 - **Custom maps (in progress).** A host can pick a custom map for a FULLY LOADED table in the
   lobby, and everyone with the mod sees it. A map only changes what the bar looks like: the
