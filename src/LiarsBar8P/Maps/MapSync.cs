@@ -103,6 +103,10 @@ internal static partial class MapSync
     private static float _restoreUntil;
     private static string _harnessPending;
     private static float _harnessUntil;
+    // The harness's last pick, kept across a new session that starts within RestoreWithin of it: the
+    // loopback picks in the same frames it hosts, and the session can advance a tick after the pick.
+    private static string _harnessWant;
+    private static float _harnessWantUntil;
     private static string _whyNot = "not looked yet";
     private static int _fails;
 
@@ -238,7 +242,11 @@ internal static partial class MapSync
     /// The host picks: <c>stock</c>, <c>random</c> or a map's ID (the picker's arrows). Moves the
     /// game's bar to the map's base, holds Start a moment, and keeps the pick for next time.
     /// </summary>
-    internal static bool Pick(string id) => PickAs(id, "the host", save: true);
+    internal static bool Pick(string id)
+    {
+        _harnessWant = null;   // the host's own choice outranks a harness pick a new session would bring back
+        return PickAs(id, "the host", save: true);
+    }
 
     /// <summary>
     /// Every pick in the arrows' order: STOCK, RANDOM, then the maps as <c>maps.json</c> lists them.
@@ -400,17 +408,24 @@ internal static partial class MapSync
 
         // A new lobby, joining one, or leaving one starts from STOCK. A host migration in a match is
         // a new session too, and that match keeps the map it started with.
-        int session = Table.Session;
-        if (session != _session)
-        {
-            _session = session;
-            NewSession(inMatch);
-        }
+        Settle(inMatch);
 
         if (inMatch) _matchSeen = _matchSeen || _locked;
 
         if (NetworkServer.active) HostTick(inMatch);
         else if (NetworkClient.active) ClientTick(inMatch);
+    }
+
+    /// <summary>
+    /// Follow the table's session: a new one runs <see cref="NewSession"/> first. The tick does this,
+    /// and so does a pick, so a pick made before the tick saw the new session is not wiped by it.
+    /// </summary>
+    private static void Settle(bool inMatch)
+    {
+        int session = Table.Session;
+        if (session == _session) return;
+        _session = session;
+        NewSession(inMatch);
     }
 
     private static void NewSession(bool inMatch)
@@ -450,6 +465,17 @@ internal static partial class MapSync
             _restorePending = true;
             _restoreUntil = Time.unscaledTime + RestoreWithin;
         }
+
+        // A harness pick made moments ago (the loopback picks in the frames it hosts) is picked again
+        // in the new session, instead of last time's pick; anything older is forgotten.
+        if (_harnessWant != null && NetworkServer.active && !inMatch && Time.unscaledTime <= _harnessWantUntil)
+        {
+            _restorePending = false;
+            _harnessPending = _harnessWant;
+            _harnessUntil = _harnessWantUntil;
+            MapApi.Log($"a new session began just after the harness picked {_harnessWant}: picking it again");
+        }
+        else _harnessWant = null;
     }
 
     private static void HostTick(bool inMatch)
@@ -995,6 +1021,11 @@ internal static partial class MapSync
             return $"'{id}' is not a map ID: the game's bar stays";
         if (!NetworkServer.active) return "only the host picks: the game's bar stays until the host says";
 
+        // Settle the session first: a tick that sees the new session after this pick would wipe it.
+        if (FeatureHealth.On(Feature.Maps) && !RankedGuard.Near && NetAllows(out _)) Settle(InMatch());
+        _harnessWant = id;
+        _harnessWantUntil = Time.unscaledTime + RestoreWithin;
+
         _restorePending = false;
         var room = Room();
         if (CanPick(room, out string why))
@@ -1092,6 +1123,7 @@ internal static partial class MapSync
         _wantBase = -1;
         _restorePending = false;
         _harnessPending = null;
+        _harnessWant = null;
         _holdUntil = 0f;
         _session = -1;
         if (had) MapApi.Log("the map is back to STOCK (ranked, the feature off, or the sync failing)");
@@ -1212,6 +1244,7 @@ internal static partial class MapSync
 
         _restorePending = false;
         _harnessPending = null;
+        _harnessWant = null;
         why = null;
         if (Picked == MapApi.StockId) return true;
 
