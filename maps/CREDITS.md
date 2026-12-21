@@ -76,7 +76,7 @@ The recipe builds a timber saloon, piano, gallery, bar, wheel chandeliers, spind
 
 ## Neon Vice (`neon_vice`)
 
-The recipe builds the lounge, bar, plants, table, chairs, city towers and elevated rail line. It paints the wet flooring, upholstery, foliage, façades, storm clouds, roof surfaces and displays. A train and passing traffic animate the skyline. The equipment hum is synthesized.
+The recipe builds the lounge, bar, plants, table, chairs, night market, lattice observation tower and elevated rail line. It paints the wet flooring, upholstery, foliage, façades, storm clouds, roof surfaces and displays. The shop signs use original hand-drawn Japanese lettering and illustrations. A train and passing traffic animate the skyline. The equipment hum is synthesized.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
