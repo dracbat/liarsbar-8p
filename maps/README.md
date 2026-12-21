@@ -54,7 +54,7 @@ project that holds the scenes and third-party assets is local only and never pub
    zip**: the budget is about **20 MB per map**, because the whole release zip stays at or under 200 MiB.
    `-ValidateOnly` checks without building; `-SelfTest` proves the validator still rejects seeded faults.
    A build that passes is then assembled (`tools\assemble-maps.ps1`) into the folder the mod reads: `maps.json`
-   with the game's fingerprint, the bundles, `thumbs/` (from `maps/thumbs/`), `CREDITS.txt` and `release.txt`, in
+   with the game's fingerprint, the bundles, `thumbs/` (from the build folder's `thumbs/`; pictures never go in the repo), `CREDITS.txt` and `release.txt`, in
    `dist\LiarsBar8P.Maps`, which `package.ps1` ships. A developer map goes to `dist\maps-dev\LiarsBar8P.Maps`,
    for test copies only. `-NoAssemble` skips it.
 5. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), then make the

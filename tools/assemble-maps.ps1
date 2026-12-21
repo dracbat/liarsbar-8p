@@ -11,7 +11,9 @@
                    qualityAssets, qualityProbes, litKeywords, unlitKeywords, litSets, graphics); shared
                    (lb8p_shared); maps (one entry per map, with files, hash, origin and every other field)
     lb8p_*         the shared bundle and each map's bundles, byte for byte as the build made them
-    thumbs/<id>.jpg     each map's picture, when there is one (maps\thumbs\ or the build's thumbs\)
+    thumbs/<id>.jpg     each map's picture, when there is one (-Thumbs, or the build folder's thumbs\).
+                   Pictures are never kept in the repo: release.ps1 refuses to publish any .jpg outside
+                   docs\images, and a picture made from an in-game shot shows the game
     CREDITS.txt    maps\CREDITS.md, when there is one; licenses\*.txt from maps\licenses\
     release.txt    every file with its SHA-256 and size, for the mod version (as package.ps1 writes it)
 
@@ -30,7 +32,7 @@
 .PARAMETER Out         The folder to write. Default dist\LiarsBar8P.Maps (package.ps1's default), or
                        dist\maps-dev\LiarsBar8P.Maps with -Dev. Replaced as a whole.
 .PARAMETER SharedFrom  The build folder whose lb8p_shared to use, when the builds' shared bundles differ.
-.PARAMETER Thumbs      Where the pictures are. Default maps\thumbs (a build's own thumbs\ is looked in too).
+.PARAMETER Thumbs      A folder of pictures (<thumb> names) to look in before the build folder's own thumbs\.
 .PARAMETER Version     The mod version for pack.version and release.txt. Default: the csproj's.
 .PARAMETER Hdrp        The HDRP version the maps were built with (pack.hdrp). Default 14.0.11.
 .PARAMETER Dev         Allow developer maps (test copies only).
@@ -158,7 +160,6 @@ $Out = [IO.Path]::GetFullPath($Out)
 if ($Dev -and $Out -eq [IO.Path]::GetFullPath($releaseOut)) {
     throw "developer maps never go into $releaseOut (package.ps1 ships that folder); leave -Out out or name another folder"
 }
-if (-not $Thumbs) { $Thumbs = Join-Path $Repo 'maps\thumbs' }
 $want = @($Maps -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
 # The base bars' measured data (BaseBars\*.json), by the scene name a map names as its base.
@@ -368,17 +369,17 @@ foreach ($m in $take) {
     if ("$($e.name)" -match '[<>]') { Fail "${owner}: its name has '<' or '>'" }
     foreach ($f in $files) { $copy.Add([pscustomobject]@{ Path = $f.Path; Rel = $f.Entry.file }) }
 
-    # The picture: maps\thumbs\ first, then the build's own thumbs\.
+    # The picture: -Thumbs first, then the build folder's own thumbs\.
     $thumb = [string](Get-Prop $d 'thumb')
     if ($thumb) {
         if ($thumb -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9._-]*\.jpg\z') { Fail "${owner}: thumbnail '$thumb' is not a plain .jpg name" }
         else {
-            $tp = @((Join-Path $Thumbs $thumb), (Join-Path $m.Dir "thumbs\$thumb")) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+            $tp = @($(if ($Thumbs) { Join-Path $Thumbs $thumb }), (Join-Path $m.Dir "thumbs\$thumb")) | Where-Object { $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
             if ($tp) {
                 $copy.Add([pscustomobject]@{ Path = $tp; Rel = "thumbs/$thumb" })
                 $tl = (Get-Item -LiteralPath $tp).Length
                 if ($tl -gt 150KB) { Write-Host "  note: ${owner}'s thumbnail is $([math]::Round($tl / 1KB)) KB; the mod shows a plain card over 150 KB" -ForegroundColor Yellow }
-            } else { Write-Host "  note: ${owner} has no $thumb yet (looked in $Thumbs and the build's thumbs\); the picker shows a plain card" -ForegroundColor Yellow }
+            } else { Write-Host "  note: ${owner} has no $thumb yet (looked in $(if ($Thumbs) { "$Thumbs and " })the build's thumbs\); the picker shows a plain card" -ForegroundColor Yellow }
         }
     }
     $entries.Add($e)
