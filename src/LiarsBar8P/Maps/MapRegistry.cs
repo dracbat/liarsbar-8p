@@ -50,6 +50,7 @@ internal static partial class MapRegistry
     private static string _printWhy;
     private static float _printNext;
     private static MapFingerprint.Facts _facts;
+    private static int _setsBest = -1, _setsShort;
 
     /// <summary>The base bars this DLL can load over. The loader's BaseBars table may add to it in its own Install.</summary>
     internal static readonly HashSet<string> Bases = new(StringComparer.Ordinal) { BaseScene };
@@ -306,7 +307,23 @@ internal static partial class MapRegistry
     {
         _printNext = Time.unscaledTime + PrintRetrySeconds;
         _facts = ReadFacts(scene, _facts);
-        var verdict = MapFingerprint.Compare(_index.Pack?.Game, _facts, out string why);
+        var want = _index.Pack?.Game;
+
+        // The Lit sets are a census of whatever materials are loaded, so one count could come in a moment
+        // early. Short counts are taken three times, 5 s apart, keeping the highest, before they count as
+        // a difference. (The spike read 28 at 4 and at 8 seats, so the number does not follow the players.)
+        if (want != null && want.LitSets > 0 && _facts.LitSets >= 0)
+        {
+            _setsBest = Math.Max(_setsBest, _facts.LitSets);
+            _facts.LitSets = _setsBest;
+            if (_setsBest < want.LitSets && ++_setsShort < 3)
+            {
+                MapApi.Log($"fingerprint: the base bar's Lit sets counted {_setsBest} of {want.LitSets}; counting again in {PrintRetrySeconds:0} s");
+                _facts.LitSets = -1;
+            }
+        }
+
+        var verdict = MapFingerprint.Compare(want, _facts, out string why);
         switch (verdict)
         {
             case MapFingerprint.Verdict.Match:
