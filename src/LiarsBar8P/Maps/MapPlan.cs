@@ -71,8 +71,8 @@ internal sealed class MapPlan
         internal string[] Clips = Array.Empty<string>();
     }
 
-    /// <summary>The maps folder under BepInEx/plugins.</summary>
-    internal static string MapsFolder => Path.Combine(BepInEx.Paths.PluginPath, MapApi.FolderName);
+    /// <summary>The maps folder: the registry's (beside the DLL), so the loader opens exactly what the registry checked.</summary>
+    internal static string MapsFolder => MapRegistry.Folder;
 
     /// <summary>The map's entry, or null and why (a log reason, not a player's word).</summary>
     internal static MapPlan Read(string id, BaseBar bar, out string why)

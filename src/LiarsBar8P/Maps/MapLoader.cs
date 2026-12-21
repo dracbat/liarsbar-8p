@@ -242,7 +242,7 @@ internal static partial class MapLoader
     {
         if (!Fair.TestsAllowed) return "loadhere works only in the test harness";
         if (_load != null || _job != null || _preJob != null) return $"busy: {State}";
-        if (!MapRegistry.TryGet(id, out var def, out string why)) return $"{id}: {why}";
+        if (!MapRegistry.Ready(id, true, out var def, out string why)) return $"{id}: {why}";
         var bar = SceneManager.GetActiveScene();
         Decide(bar); // the match's own decision is taken: no second load after an unloadhere
         return Begin(id, def, bar, test: true) ?? $"loading {id}";
@@ -287,7 +287,9 @@ internal static partial class MapLoader
         string id = MapSync.Live;
         if (string.IsNullOrEmpty(id)) return;
 
-        if (!MapRegistry.TryGet(id, out var def, out string why))
+        // Ready, not TryGet: the bundles open only once their SHA-256 matched. The lazy hash normally ran in
+        // the lobby; if it did not, this waits for it here (a few ms with the cache, about a second without).
+        if (!MapRegistry.Ready(id, true, out var def, out string why))
         {
             if (BaseBars.Find(active.name) == null) return; // not in a bar yet
             Decide(active);
@@ -670,7 +672,13 @@ internal static partial class MapLoader
         if (want == _pre?.Id) return;
         ClosePre();
         if (want == null || _job != null || _preJob != null) return;
-        if (!MapRegistry.TryGet(want, out var def, out _)) return;
+        // Pre-open only a map whose files already passed the SHA-256 check; one still being checked is
+        // tried again next tick, and a damaged one is not tried again this session.
+        if (!MapRegistry.Ready(want, false, out var def, out string notReady))
+        {
+            if (notReady == MapWords.Damaged) { _preFailed = want; MapApi.Log($"pre-open {want}: its files are damaged"); }
+            return;
+        }
         var b = BaseBars.Find(string.IsNullOrEmpty(def.Base) ? BaseBars.Underground.Scene : def.Base);
         if (b == null) return;
         var plan = MapPlan.Read(want, b, out string why);
@@ -806,4 +814,50 @@ internal static partial class MapLoader
         try { return PreviewScene(); }
         catch { return true; } // unsure: stay out, as ModTicker does the other way round for the game's parts
     }
+}
+
+// ---------------------------------------------------------------------- the test kit's parts (filled at the merge)
+//
+// MapTest.cs (the driver's "map ..." lines) declares these so it builds without the loader; here they route
+// to the loader's own test API above. Each one sets done, so the driver stops falling back to the spike.
+
+internal static partial class MapLoader
+{
+    static partial void TestHidePart(string what, ref bool done, ref string said)
+    {
+        switch (what)
+        {
+            case "bar": said = HideBar(); break;
+            case "all": said = HideAll(true); break;
+            case "show":
+                // Everything back: the bar exactly as it was, and the map's root on again if a map is loaded.
+                said = ShowBar();
+                if (_load?.Root != null) { _load.Root.SetActive(true); said += "; map on"; }
+                break;
+            default: return;
+        }
+        done = true;
+    }
+
+    static partial void TestLoadHerePart(string id, ref bool done, ref string said) { said = LoadHere(id); done = true; }
+
+    static partial void TestUnloadHerePart(ref bool done, ref string said) { said = UnloadHere(); done = true; }
+
+    static partial void TestTierPart(string tier, ref bool done, ref string said)
+    {
+        // The loader's 4 Hz look sees Forced change and applies the tier to a live map by itself.
+        MapTiers.Forced = tier switch
+        {
+            "low" => MapTiers.Tier.Low,
+            "med" => MapTiers.Tier.Medium,
+            "high" => MapTiers.Tier.High,
+            _ => null,
+        };
+        said = MapTiers.Forced.HasValue ? $"forced to {MapTiers.Forced.Value}" : "follows the settings again";
+        done = true;
+    }
+
+    static partial void TestStatePart(ref string said) => said = Describe();
+
+    static partial void TestBusyPart(ref bool busy, ref bool known) { busy = Busy; known = true; }
 }
