@@ -3,7 +3,9 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using Il2CppInterop.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
@@ -51,6 +53,10 @@ internal static partial class MapRegistry
     private static float _printNext;
     private static MapFingerprint.Facts _facts;
     private static int _setsBest = -1, _setsShort;
+    /// <summary>The fingerprint reads that already logged a failure: each logs once a session, not every retry.</summary>
+    private static readonly HashSet<string> _guardSaid = new(StringComparer.Ordinal);
+    /// <summary>The per-level read failed for good (a missing engine call does not come back): only the fallback is read.</summary>
+    private static bool _levelsFailed;
 
     /// <summary>The base bars this DLL can load over. The loader's BaseBars table may add to it in its own Install.</summary>
     internal static readonly HashSet<string> Bases = new(StringComparer.Ordinal) { BaseScene };
@@ -354,10 +360,17 @@ internal static partial class MapRegistry
         var f = had ?? new MapFingerprint.Facts();
         f.Unity ??= Guard("unity version", () => Application.unityVersion, null);
         f.Graphics ??= Guard("graphics device", GraphicsName, null);
-        if (f.QualityAssets == null)
+        if (f.QualityAssets == null && !_levelsFailed)
         {
             f.QualityAssets = Guard<string[]>("quality assets", QualityAssets, null);
             f.QualityProbes = f.QualityAssets != null ? Guard<string[]>("probe systems", QualityProbes, null) : null;
+            if (f.QualityAssets == null || f.QualityProbes == null)
+            {
+                // Both or neither: a half-read leaves the probes to the fallback, which reads the running level.
+                f.QualityAssets = null;
+                f.QualityProbes = null;
+                _levelsFailed = true;
+            }
         }
         if (f.QualityAssets == null)
         {
@@ -379,7 +392,9 @@ internal static partial class MapRegistry
         try { return read(); }
         catch (Exception e)
         {
-            MapApi.Log($"fingerprint: {what} could not be read ({e.GetType().Name}: {e.Message})");
+            // Once per fact and cause: a read retried every few seconds must not fill the log.
+            if (_guardSaid.Add($"{what}|{e.GetType().Name}|{e.Message}"))
+                MapApi.Log($"fingerprint: {what} could not be read ({e.GetType().Name}: {e.Message}); said once, read again quietly");
             return fallback;
         }
     }
@@ -394,10 +409,27 @@ internal static partial class MapRegistry
         var names = new string[n];
         for (int i = 0; i < n; i++)
         {
-            var rp = QualitySettings.GetRenderPipelineAssetAt(i);
+            var rp = AssetAt(i);
             names[i] = rp != null ? rp.name : "none";
         }
         return names;
+    }
+
+    // QualitySettings.GetRenderPipelineAssetAt is unstripped managed code whose range check formats its
+    // message with String.Format(string, Il2CppSystem.Object, Il2CppSystem.Object), a method the interop's
+    // mscorlib lacks: it throws MissingMethodException on every call, in range or not. The engine call
+    // behind it, the icall InternalGetRenderPipelineAssetAt, is read directly instead.
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate IntPtr AssetAtCall(int index);
+    private static AssetAtCall _assetAt;
+
+    /// <summary>Quality level <paramref name="index"/>'s pipeline asset (as a ScriptableObject), or null for none.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static ScriptableObject AssetAt(int index)
+    {
+        _assetAt ??= IL2CPP.ResolveICall<AssetAtCall>("UnityEngine.QualitySettings::InternalGetRenderPipelineAssetAt");
+        IntPtr ptr = _assetAt(index);
+        return ptr == IntPtr.Zero ? null : new ScriptableObject(ptr);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -407,7 +439,7 @@ internal static partial class MapRegistry
         var probes = new string[n];
         for (int i = 0; i < n; i++)
         {
-            var hd = QualitySettings.GetRenderPipelineAssetAt(i)?.TryCast<HDRenderPipelineAsset>();
+            var hd = AssetAt(i)?.TryCast<HDRenderPipelineAsset>();
             probes[i] = hd != null ? hd.currentPlatformRenderPipelineSettings.lightProbeSystem.ToString() : "not HDRP";
         }
         return probes;
