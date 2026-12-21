@@ -933,5 +933,35 @@ internal static partial class MapLoader
 
     static partial void TestStatePart(ref string said) => said = Describe();
 
+    static partial void TestLifePart(ref string said)
+    {
+        var root = _load?.Root;
+        if (root == null) { said = "no map root loaded"; return; }
+        var rows = new List<string> { Describe() };
+        foreach (var animation in root.GetComponentsInChildren<Animation>(true))
+        {
+            if (animation == null) continue;
+            try
+            {
+                var t = animation.transform;
+                rows.Add($"animation {t.name}: active {t.gameObject.activeInHierarchy}, enabled {animation.enabled}, " +
+                         $"playing {animation.isPlaying}, clip {(animation.clip != null ? animation.clip.name : "none")}, " +
+                         $"local position {t.localPosition.ToString("F3")}, local angles {t.localEulerAngles.ToString("F3")}");
+            }
+            catch (Exception e) { rows.Add($"animation {animation.name}: state unavailable ({e.GetType().Name})"); }
+        }
+        foreach (var particles in root.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            if (particles == null) continue;
+            try
+            {
+                rows.Add($"particles {particles.name}: active {particles.gameObject.activeInHierarchy}, " +
+                         $"playing {particles.isPlaying}, count {particles.particleCount}, time {particles.time:F2}");
+            }
+            catch (Exception e) { rows.Add($"particles {particles.name}: state unavailable ({e.GetType().Name})"); }
+        }
+        said = string.Join("\n", rows);
+    }
+
     static partial void TestBusyPart(ref bool busy, ref bool known) { busy = Busy; known = true; }
 }

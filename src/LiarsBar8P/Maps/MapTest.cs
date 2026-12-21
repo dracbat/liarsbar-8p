@@ -32,7 +32,7 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], " +
-                                "chairs [off|on]";
+                                "chairs [off|on], life";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -73,6 +73,9 @@ internal static partial class MapTest
                 case "cycle": Cycle(rest); break;
                 case "tier": Tier(rest); break;
                 case "seats": Begin("seats", Seats(rest.Length > 0 ? rest : "seats")); break;
+                case "life":
+                    foreach (string row in MapLoader.TestLife().Split('\n')) MapApi.Log("map life: " + row);
+                    break;
                 case "chairs": Chairs(rest); break;
                 default: MapApi.Log($"map: '{line}' is not a map command. {Help}"); break;
             }
@@ -536,12 +539,15 @@ internal static partial class MapLoader
     static partial void TestStatePart(ref string said);
     /// <summary>True while a load or unload is under way (cycle waits on it).</summary>
     static partial void TestBusyPart(ref bool busy, ref bool known);
+    /// <summary>Read native animation/particle state without changing playback.</summary>
+    static partial void TestLifePart(ref string said);
 
     internal static bool TestHide(string what, out string said) { bool done = false; string s = null; TestHidePart(what, ref done, ref s); said = s; return done; }
     internal static bool TestLoadHere(string id, out string said) { bool done = false; string s = null; TestLoadHerePart(id, ref done, ref s); said = s; return done; }
     internal static bool TestUnloadHere(out string said) { bool done = false; string s = null; TestUnloadHerePart(ref done, ref s); said = s; return done; }
     internal static bool TestTier(string tier, out string said) { bool done = false; string s = null; TestTierPart(tier, ref done, ref s); said = s; return done; }
     internal static string TestState() { string s = null; TestStatePart(ref s); return s; }
+    internal static string TestLife() { string s = null; TestLifePart(ref s); return s ?? "not in this build"; }
 
     internal static bool TestBusy { get { bool busy = false, known = false; TestBusyPart(ref busy, ref known); return busy; } }
 
