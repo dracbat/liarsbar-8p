@@ -298,6 +298,7 @@ internal static class MapSpike
                     else if (o.ValueKind == JsonValueKind.Object)
                     {
                         if (Prop(o, out var p, "position", "pos")) spec.Origin = Vec(p, spec.Origin);
+                        else spec.Origin = Vec(o, spec.Origin); // the Unity side writes {x, y, z, yaw} flat
                         if (Prop(o, out var y, "yaw", "rotY") && y.TryGetDouble(out double yaw)) spec.Yaw = (float)yaw;
                     }
                 }
@@ -329,21 +330,29 @@ internal static class MapSpike
         }
         else Warn($"no spike.json in {dir}; using the folder's files and the design's values");
 
+        // The Unity side lists every file it wrote, manifests and its own manifest bundle included; only
+        // the real bundles are ours to open (the same rule as the folder scan below).
+        string folderName = Path.GetFileName(dir);
+        spec.Files.RemoveAll(f => !IsOurBundle(f.Item1, folderName));
         if (spec.Files.Count == 0)
         {
-            string folderName = Path.GetFileName(dir);
             foreach (string f in Directory.GetFiles(dir))
             {
                 string n = Path.GetFileName(f);
-                string ext = Path.GetExtension(n).ToLowerInvariant();
-                // The never-shipped HDRP shader bundle, Unity's own manifest bundle (named after the build
-                // folder), and the text files are not ours to open.
-                if (ext == ".json" || ext == ".manifest" || ext == ".txt" || n.Contains("hdrp_excluded")
-                    || n == folderName || n == "spike") continue;
+                if (!IsOurBundle(n, folderName)) continue;
                 spec.Files.Add((n, -1, null));
             }
         }
         return spec;
+    }
+
+    // The never-shipped HDRP shader bundle, Unity's own manifest bundle (named after the build folder),
+    // and the text files are not ours to open.
+    private static bool IsOurBundle(string n, string folderName)
+    {
+        string ext = Path.GetExtension(n ?? "").ToLowerInvariant();
+        return !string.IsNullOrEmpty(n) && ext != ".json" && ext != ".manifest" && ext != ".txt"
+            && !n.Contains("hdrp_excluded") && n != folderName && n != "spike";
     }
 
     private static bool Prop(JsonElement e, out JsonElement value, params string[] names)
