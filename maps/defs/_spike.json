@@ -1,0 +1,16 @@
+{
+  "id": "_spike",
+  "version": 2,
+  "name": "SPIKE",
+  "description": { "en": "The pipeline spike's test scene (dev only).", "tr": "", "ru": "", "zh-Hans": "" },
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/_Spike/Spike.unity",
+  "root": "MAP_spike",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "budgets": { "zipMB": 20 },
+  "dev": { "placementWarnings": true },
+  "credits": []
+}
