@@ -67,6 +67,20 @@ namespace LiarsBar8P;
 /// table really is the one it was written for. At four or fewer the game's own four chairs, with
 /// the game's own seat numbers, are put back (<see cref="BaseTable"/>), because the shipped aim
 /// picks its target by number and its three poses look at those chairs.
+///
+/// <b>Who counts as a target.</b> In the Chaos deck the server fires at whoever sits in the chair
+/// the aim names, and refuses the shot only if that player is already dead - so a player who has
+/// emptied their hand this round (the game's <c>Finished</c>) is shot like anybody else, and the
+/// game's own keys at four reach them. The game's <c>GetTargetPlayer(slot, checkdead: true)</c>
+/// leaves out the finished as well as the dead, and until v3.3.0 the ring asked it that way for
+/// its keys, its opening aim and the readout: once everybody else still in had emptied their hand,
+/// the keys could not move, the aim opened straight across, the readout said nobody, and the shot
+/// still went to whoever sat there. The ring now asks <see cref="ShotAt"/>: alive is enough in the
+/// Chaos deck. The standalone Chaos mode keeps the old rule, because its own shot asks its own
+/// <c>GetAim</c>, which leaves the finished out.
+///
+/// "Liar's Poker" in these notes is the old Two-Card Poker, which the game's 14 Nov 2026 update
+/// removed. The released Liar's Poker has no aiming phase at all.
 /// </summary>
 [HarmonyPatch]
 internal static class AimRing
@@ -167,7 +181,12 @@ internal static class AimRing
     /// </summary>
     internal static bool Ring(CharController self, out int me, out int n) => Who(self, out _, out me, out n);
 
-    /// <summary>The player an aim points at, or null - the same question the shipped code asks.</summary>
+    /// <summary>
+    /// The player an aim points at, or null - the same question the shipped code asks, with the
+    /// shipped meaning of <paramref name="skipOut"/>: true leaves out the dead and those who have
+    /// emptied their hand, false answers whoever is in the chair, dead or alive. The game's own
+    /// <c>GetAim</c> is answered with this above four, so the server's shot keeps the game's rule.
+    /// </summary>
     internal static PlayerStats Target(Manager m, int me, int aim, int n, bool skipOut)
     {
         int slot = TargetSlot(me, aim, n);
@@ -177,7 +196,31 @@ internal static class AimRing
     }
 
     /// <summary>
-    /// The next aim in a direction that points at somebody still in the game.
+    /// Whether an aim on this player is a shot that can land, by the mode's own rule.
+    ///
+    /// In the Chaos deck (<paramref name="deck"/>) alive is enough: the server fires at whoever is
+    /// in the chair and <c>ServerApplyShotToTarget</c> refuses only the dead, so a player who has
+    /// emptied their hand dies like anybody else. In the standalone Chaos mode the shot asks its own
+    /// <c>GetAim</c>, which leaves the finished out, so there they are out too.
+    /// </summary>
+    internal static bool Shootable(PlayerStats p, bool deck)
+    {
+        try { return p != null && !p.Dead && (deck || !p.Finished); }
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// The player an aim's shot would land on, or null for an empty chair, a dead one, or an aim
+    /// that names nobody - the question the keys, the opening aim and the readout ask.
+    /// </summary>
+    internal static PlayerStats ShotAt(Manager m, int me, int aim, int n, bool deck)
+    {
+        var p = Target(m, me, aim, n, !deck);
+        return Shootable(p, deck) ? p : null;
+    }
+
+    /// <summary>
+    /// The next aim in a direction that points at somebody the shot can land on.
     ///
     /// Empty and dead chairs are stepped over rather than stopped on. With seven possible
     /// targets and a game that kills people steadily, an aim that could rest on a corpse would
@@ -187,16 +230,21 @@ internal static class AimRing
     /// the shot: the server refuses to kill somebody who is already dead, so a live chamber
     /// fired at an empty chair is a chaos card thrown away.
     ///
+    /// A player who has emptied their hand is not stepped over in the Chaos deck
+    /// (<paramref name="deck"/>, see <see cref="Shootable"/>): the shot lands on them, and the
+    /// game's own keys at four reach them. Until v3.3.0 they were, and when everybody else
+    /// still in had emptied their hand the keys could not move at all.
+    ///
     /// <paramref name="wrap"/> carries the aim on round the table past either end - from the
     /// chair on your right straight to the chair on your left, the way the seats actually sit
     /// - instead of stopping there. The Chaos deck's keys ask for it: with seven people to
     /// choose from, two neighbours who are a single press apart at the table were five presses
-    /// apart on a range with hard ends. Liar's Poker keeps the shipped hard stops.
+    /// apart on a range with hard ends. The standalone Chaos mode keeps the shipped hard stops.
     ///
     /// False means there was nowhere further to go, which is also what the shipped code does at
     /// either end of its range: it stays where it is.
     /// </summary>
-    internal static bool Step(Manager m, int me, int n, int from, int direction, bool wrap, out int landed)
+    internal static bool Step(Manager m, int me, int n, int from, int direction, bool wrap, bool deck, out int landed)
     {
         landed = from;
         int lo = Lowest(n), hi = Highest(n);
@@ -209,7 +257,7 @@ internal static class AimRing
             if (wrap) a = lo + (((a - lo) % span) + span) % span;
             else if (a < lo || a > hi) break;
             if (a == from) break;                    // all the way round and back
-            if (Target(m, me, a, n, true) == null) continue;
+            if (ShotAt(m, me, a, n, deck) == null) continue;
             landed = a;
             return true;
         }
@@ -217,14 +265,33 @@ internal static class AimRing
     }
 
     /// <summary>
-    /// Where the aim starts: straight across if that chair is occupied, then outwards either
-    /// way until somebody is found.
+    /// Where the aim starts: straight across if somebody still holding cards sits there, then
+    /// outwards either way until one is found - and in the Chaos deck, when everybody else
+    /// still in has emptied their hand, the same again for anybody alive.
     ///
-    /// The shipped code tries 0, then 1, then -1. Working outwards from zero reproduces that
-    /// order exactly at four players, and extends it the only way it can. Every aim it can
-    /// answer with is inside the range the keys walk, and names somebody still in the game.
+    /// The shipped code tries 0, then 1, then -1 for somebody still holding cards, then the
+    /// same three for whoever is in the chair, and opens on 0 if all six fail. Working
+    /// outwards from zero reproduces that order exactly at four players, and extends it the
+    /// only way it can. Its second round takes a dead chair as readily as a living player,
+    /// which at four can open the aim on a corpse while somebody alive sits to one side (seen
+    /// 20 Dec 2026: the live round was refused); the ring's second round asks for somebody
+    /// alive instead, so above four the aim never opens on a chair the shot cannot land on
+    /// while there is one it can. Every aim it answers with is inside the range the keys walk.
     /// </summary>
-    internal static int First(Manager m, int me, int n)
+    internal static int First(Manager m, int me, int n, bool deck)
+    {
+        int a = Outwards(m, me, n, false);
+        if (a == Nowhere && deck) a = Outwards(m, me, n, true);
+        return a == Nowhere ? 0 : a;
+    }
+
+    private const int Nowhere = int.MinValue;
+
+    /// <summary>
+    /// The first aim outwards from straight across - 0, 1, -1, 2, -2 and on - that names
+    /// somebody still holding cards, or with <paramref name="emptied"/> anybody alive.
+    /// </summary>
+    private static int Outwards(Manager m, int me, int n, bool emptied)
     {
         int lo = Lowest(n), hi = Highest(n);
 
@@ -235,10 +302,10 @@ internal static class AimRing
                 if (d == 0 && s == 1) continue;             // 0 and -0 are the same aim
                 int a = s == 0 ? d : -d;
                 if (a < lo || a > hi) continue;
-                if (Target(m, me, a, n, true) != null) return a;
+                if (ShotAt(m, me, a, n, emptied) != null) return a;
             }
         }
-        return 0;
+        return Nowhere;
     }
 
     /// <summary>Tell the animator which of its three poses to play, if there is one to tell.</summary>
@@ -255,11 +322,14 @@ internal static class AimRing
     // ------------------------------------------------------- what the readout wants to know
 
     /// <summary>
-    /// The player a given seat is currently pointing at, for the on-screen readout.
+    /// The player a given seat's shot would land on, for the on-screen readout: the same player
+    /// the server will fire at, or null when the shot would land on nobody.
     ///
-    /// Answers for whichever of the three aiming modes this player is in, and null in any
-    /// other - including at four players and below, where the shipped pose already says all
-    /// there is to say.
+    /// Answers for whichever of the aiming modes this player is in, and null in any other -
+    /// including at four players and below, where the shipped pose already says all there is to
+    /// say. A shot the game has forced on somebody (<c>forcedAimTargetSlot</c>) goes to that
+    /// seat whatever the aim says, so the readout names that seat; the aim is turned to it
+    /// anyway, so the two agree.
     /// </summary>
     internal static PlayerStats AimingAt(CharController self)
     {
@@ -267,17 +337,21 @@ internal static class AimRing
 
         try
         {
-            int aim;
             var deck = self.TryCast<ChaosDeckGameplay>();
-            if (deck != null) aim = deck.Aim;
-            else
+            if (deck != null)
             {
-                var chaos = self.TryCast<ChaosGamePlay>();
-                if (chaos == null) return null;
-                aim = chaos.Aim;
+                int forced = deck.forcedAimTargetSlot;
+                if (forced >= 0)
+                {
+                    var f = m.GetTargetPlayer(forced, false);
+                    return Shootable(f, true) ? f : null;
+                }
+                return ShotAt(m, me, deck.Aim, n, true);
             }
 
-            return Target(m, me, aim, n, true);
+            var chaos = self.TryCast<ChaosGamePlay>();
+            if (chaos == null) return null;
+            return ShotAt(m, me, chaos.Aim, n, false);
         }
         catch { return null; }
     }
@@ -356,7 +430,7 @@ internal static class AimRing
             if (aim >= Lowest(n) && aim <= Highest(n)) { __result = aim; return false; }
         }
 
-        __result = First(m, me, n);
+        __result = First(m, me, n, true);
         return false;
     }
 
@@ -365,7 +439,7 @@ internal static class AimRing
     private static bool DeckFirstAim(ChaosDeckGameplay __instance, ref int __result)
     {
         if (!Who(__instance, out var m, out int me, out int n)) return true;
-        __result = First(m, me, n);
+        __result = First(m, me, n, true);
         return false;
     }
 
@@ -412,7 +486,7 @@ internal static class AimRing
         try { from = self.Aim; }
         catch { return false; }
 
-        if (!Step(m, me, n, from, direction, true, out to)) { to = from; return false; }
+        if (!Step(m, me, n, from, direction, true, true, out to)) { to = from; return false; }
 
         try
         {
@@ -429,25 +503,27 @@ internal static class AimRing
     }
 
     /// <summary>
-    /// Make sure an aim that is just opening points at somebody the keys can reach and who is
-    /// still in the game - and move it there if not.
+    /// Make sure an aim that is just opening points at somebody the keys can reach and the shot
+    /// can land on - and move it there if not.
     ///
     /// The server picks the opening aim with <see cref="First"/>, which only ever answers with
-    /// a live seat inside the range the keys walk, so in practice this finds nothing to do. It
+    /// a living seat inside the range the keys walk, so in practice this finds nothing to do. It
     /// is here because the cost of being wrong is a whole aiming phase: a player whose aim
-    /// opened on an empty chair and who did not touch the keys would fire at nobody, and before
-    /// this release an opening outside the range the shipped keys walked could not be moved
-    /// at all. One look per aiming phase, on the machine of the person aiming.
+    /// opened on an empty chair and who did not touch the keys would fire at nobody, and once an
+    /// opening outside the range the shipped keys walked could not be moved at all. An
+    /// opening on somebody alive is left where it is, whether or not they still hold cards: the
+    /// server chose it, and the shot lands on them. One look per aiming phase, on the machine of
+    /// the person aiming.
     /// </summary>
     internal static bool FixOpening(ChaosDeckGameplay self, Manager m, int me, int n)
     {
         try
         {
             int aim = self.Aim;
-            if (aim >= Lowest(n) && aim <= Highest(n) && Target(m, me, aim, n, true) != null) return false;
+            if (aim >= Lowest(n) && aim <= Highest(n) && ShotAt(m, me, aim, n, true) != null) return false;
 
-            int a = First(m, me, n);
-            if (a == aim || Target(m, me, a, n, true) == null) return false;
+            int a = First(m, me, n, true);
+            if (a == aim || ShotAt(m, me, a, n, true) == null) return false;
 
             self.NetworkAim = a;
             ShowPose(self, n, a);
@@ -515,7 +591,7 @@ internal static class AimRing
     private static bool ChaosFirstAim(ChaosGamePlay __instance, ref int __result)
     {
         if (!Who(__instance, out var m, out int me, out int n)) return true;
-        __result = First(m, me, n);
+        __result = First(m, me, n, false);
         return false;
     }
 
@@ -540,7 +616,7 @@ internal static class AimRing
     private static bool Move(CharController self, int direction, int from, Action<int> set)
     {
         if (!Who(self, out var m, out int me, out int n)) return false;
-        if (!Step(m, me, n, from, direction, false, out int to)) return true;
+        if (!Step(m, me, n, from, direction, false, false, out int to)) return true;
 
         try
         {

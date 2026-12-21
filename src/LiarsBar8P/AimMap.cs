@@ -38,7 +38,9 @@ namespace LiarsBar8P;
 /// <c>aimmap watch</c> also measures what each copy's own screen shows: whenever this copy's own
 /// seat holds an aim long enough for the view to settle (see <see cref="Tick"/>), the camera's
 /// direction is turned into the seat it is looking at and set beside the seat the shot would go
-/// to, and a picture of the screen is taken (the kit's mmshots folder). <c>aimmap off</c> stops it.
+/// to, and a picture of the screen is taken (the kit's mmshots folder). Above four, where the pose
+/// cannot say who, it is the readout under the gun that is set beside the shot instead (it must
+/// name the seat the shot lands on, or nobody when it lands on nobody). <c>aimmap off</c> stops it.
 ///
 /// Logs name seats by number only (seat 0 is the first), never a player.
 /// </summary>
@@ -387,9 +389,11 @@ internal static class AimMap
                       $"{(look >= 0 ? Who(look) : small ? "an empty chair" : "a gap")} {why}");
         }
 
-        // Everybody still in must be reachable by some aim the keys reach.
+        // Everybody the shot can land on must be reachable by some aim the keys reach: in the
+        // Chaos deck a player who has emptied their hand too (AimRing.Shootable).
+        bool deck = cc.TryCast<ChaosDeckGameplay>() != null;
         foreach (var q in seated)
-            if (q != null && q.Pointer != p.Pointer && !q.Dead && !q.Finished && !reached.Contains(q.Slot))
+            if (q != null && q.Pointer != p.Pointer && AimRing.Shootable(q, deck) && !reached.Contains(q.Slot))
                 cannot.Add($"seat {p.Slot} -> seat {q.Slot}");
 
         Plugin.Log.LogInfo($"{Tag} on {where}, seat {p.Slot}{(p.Dead ? " (out)" : "")}: {sb}");
@@ -519,9 +523,22 @@ internal static class AimMap
             var seated = Seated();
             int n = AimRing.Seats(m);
             int sees = Nearest(c, me, yaw, seated, Tolerance(n), out float off);
-            var shot = AimDrive.AskGetAim(own, aim, false) ?? AimDrive.AskGetAim(own, aim, true);
+            var shot = AimDrive.ServerShot(own, aim);
             int shotSeat = shot != null ? shot.Slot : -1;
-            bool ok = n > Limits.VanillaPlayers || sees == shotSeat;
+            bool small = n <= Limits.VanillaPlayers;
+            bool ok = small && sees == shotSeat;
+
+            // Above four the readout says who: it must name the seat the shot lands on - a dead
+            // chair's shot is refused, so there it must say nobody.
+            string verdict = ok ? "ok" : "WRONG";
+            if (!small)
+            {
+                int named = AimHud.NamedSeat;
+                int lands = AimRing.Shootable(shot, true) ? shotSeat : -1;
+                verdict = named == AimHud.NoLine
+                    ? "no readout up -> WRONG"
+                    : $"the readout names {Who(named)} -> {(named == lands ? "ok" : "WRONG")}";
+            }
 
             // A picture of it too, for the eye: what this player sees while holding that aim.
             string picture = $"{Role()}-aim-n{n}-seat{me.Slot}-aim{aim}-{++_shots}.png";
@@ -529,8 +546,8 @@ internal static class AimMap
 
             Plugin.Log.LogInfo($"{Tag} on {(NetworkServer.active ? "host" : "this client")}, seat {me.Slot} aim {aim} " +
                                $"({PoseName(PoseOf(n, aim))}) at a table of {n}, held {held:F1}s: this screen looks {yaw:+0;-0;0}deg, at " +
-                               $"{(sees >= 0 ? $"seat {sees} ({off:F0}deg off)" : "nobody")}; the shot would go to {Who(shotSeat)} -> " +
-                               (n > Limits.VanillaPlayers ? "the readout names it above four" : ok ? "ok" : "WRONG") +
+                               $"{(sees >= 0 ? $"seat {sees} ({off:F0}deg off)" : "nobody")}; the shot would go to {AimDrive.Seat(shot)}" +
+                               (small ? $" -> {verdict}" : $"; {verdict}") +
                                $" (picture {picture})");
         }
         catch (Exception e)

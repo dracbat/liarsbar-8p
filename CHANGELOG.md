@@ -34,7 +34,14 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   empty chair. At four or fewer the table is now exactly the base game's: its own four chairs, two
   players face to face, three in three of the four chairs. The game's aim, its look left, ahead and
   right, and the finger all point at whoever sits there. Tables of five to eight keep the mod's own
-  aiming, unchanged.
+  aiming.
+- **At five or more, you can aim at players who have played out their hand.** In the Chaos deck the
+  mod's aiming counted a player with no cards left as out, though the game's shot still hits them. So
+  when everyone else still in had emptied their hand, A and D could not move the gun, the line on
+  screen read "Aiming at nobody", and the shot went to whoever sat across anyway, or into an empty
+  chair, wasting a live round. Now the keys reach everyone still alive, the aim never opens on an
+  empty chair while there is someone to shoot, and the line always names the player your shot will
+  hit.
 - **Dead Man's Spin is back** in Liar's Slots' house rules. The update renumbered the spin it changes,
   so the rule switched itself off; the mod now finds the spin by name, so a renumbering can't take it
   away again.

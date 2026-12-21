@@ -26,6 +26,12 @@ namespace LiarsBar8P;
 /// "Right" here is the way the D key moves the aim: towards the next seat round, which is the
 /// chair to your right as the mod lays the table out.
 ///
+/// The name is always whoever the shot will land on (<see cref="AimRing.AimingAt"/>), a player who
+/// has emptied their hand included: the Chaos deck's server shoots them like anybody else. Until
+/// v3.3.0 it left them out, so once everybody else still in had emptied their hand the line read
+/// "Aiming at nobody" while the shot went to whoever sat across. "Nobody" now means the shot
+/// will land on nobody: an empty chair, or a dead one the server refuses.
+///
 /// It appears only while a player is actually choosing, only for the player choosing, and only
 /// above four players - below that the pose is unambiguous and this would be clutter.
 /// </summary>
@@ -154,12 +160,23 @@ internal sealed class AimHud : MonoBehaviour
     private static int _lastWords = -1;
     private static PlayerStats _target;
 
+    /// <summary>The seat the line names, -1 for nobody, or <see cref="NoLine"/> when no line is up.</summary>
+    private static int _named = NoLine;
+    internal const int NoLine = int.MinValue;
+
+    /// <summary>
+    /// For the developer's screen watch (<see cref="AimMap"/>): the seat the line under the gun
+    /// names right now, -1 when it says nobody, <see cref="NoLine"/> when there is no line.
+    /// </summary>
+    internal static int NamedSeat => _named;
+
     private static void Forget()
     {
         _line = null;
         _hint = null;
         _lastAim = int.MinValue;
         _target = null;
+        _named = NoLine;
     }
 
     private static void Refresh()
@@ -174,10 +191,11 @@ internal sealed class AimHud : MonoBehaviour
 
         // The person at the end of the aim going out of the game changes the answer as much
         // as the aim moving does - another shooter can kill them while this one is choosing.
+        // Emptying their hand does not, in the Chaos deck: the shot still lands on them.
         bool gone = false;
         if (!ReferenceEquals(_target, null))
         {
-            try { gone = _target == null || _target.Dead || _target.Finished; }
+            try { gone = _target == null || !AimRing.Shootable(_target, _deck != null); }
             catch { gone = true; }
         }
 
@@ -188,7 +206,9 @@ internal sealed class AimHud : MonoBehaviour
         _lastWords = Words.Generation;
 
         _target = AimRing.AimingAt(_me);
+        _named = _target != null ? _target.Slot : -1;
         _hint = locked ? null : Words.T(DeckKeys);
+        if (Dev.Enabled) Check(mySlot, n, aim, locked);
 
         if (_target == null)
         {
@@ -201,6 +221,26 @@ internal sealed class AimHud : MonoBehaviour
         if (string.IsNullOrEmpty(name)) name = Words.F(SeatName, MatchBoard.SeatNumber(_target.Slot));
 
         _line = Sentence(name, (_target.Slot - mySlot + n) % n, n, locked);
+    }
+
+    /// <summary>
+    /// Developer mode only, each time the line is worked out again (a key press, the lock, the
+    /// target going out): the seat it names beside the seat the server's shot would land on,
+    /// worked out the server's way (<see cref="AimDrive.ServerShot"/>). Seats by number only,
+    /// never a name. The readout is right when the two agree, nobody included.
+    /// </summary>
+    private static void Check(int me, int n, int aim, bool locked)
+    {
+        if (_deck == null) return;
+        try
+        {
+            var shot = AimDrive.ServerShot(_deck, aim);
+            int lands = AimRing.Shootable(shot, true) ? shot.Slot : -1;
+            Plugin.Log.LogInfo($"[aimhud] seat {me}, aim {aim}{(locked ? ", locked" : "")}, a table of {n}: the readout names " +
+                               $"{(_named >= 0 ? $"seat {_named}" : "nobody")}; the server would fire at {AimDrive.Seat(shot)}" +
+                               $"{(shot != null && lands < 0 ? ", and refuse it" : "")} -> {(lands == _named ? "ok" : "WRONG")}");
+        }
+        catch (Exception e) { Dev.Warn("aim", $"could not check the readout: {e.Message}"); }
     }
 
     /// <summary>
