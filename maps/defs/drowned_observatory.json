@@ -1,0 +1,27 @@
+{
+  "id": "drowned_observatory",
+  "version": 1,
+  "name": "THE DROWNED OBSERVATORY",
+  "description": {
+    "en": "Beneath a glass dome, brass lanterns light the table as fish drift past the ruins of a sunken temple.",
+    "tr": "Cam kubbenin altında pirinç fenerler masayı aydınlatırken balıklar batık bir tapınağın kalıntıları arasında süzülüyor.",
+    "ru": "Под стеклянным куполом стол освещают латунные фонари. За окнами среди руин затонувшего храма скользят рыбы.",
+    "zh-Hans": "玻璃穹顶下, 黄铜提灯照亮牌桌. 窗外, 鱼群游过沉没的神殿遗迹."
+  },
+  "thumb": "drowned_observatory.jpg",
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/DrownedObservatory/DrownedObservatory.unity",
+  "root": "MAP_drowned_observatory",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "chair": { "prefab": "CH_drowned_observatory" },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "lighting": { "probes": "LP_drowned_observatory", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
+  "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
+  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "fx": [],
+  "budgets": { "zipMB": 20, "trisLod0": 200000, "renderers": 200, "materials": 24, "realtimeLights": 2, "shadowLights": 0,
+    "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
+  "credits": [ "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "oga_wind-whoosh-loop" ]
+}

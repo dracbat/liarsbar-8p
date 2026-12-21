@@ -1,0 +1,27 @@
+{
+  "id": "neon_vice",
+  "version": 1,
+  "name": "NEON VICE",
+  "description": {
+    "en": "Pink and cyan neon lights the lounge high above the city, where an elevated railway winds between towers.",
+    "tr": "Pembe ve turkuaz neon ışıkları gökdelenin üst katındaki barı aydınlatıyor. Dışarıda tren yolu kulelerin arasından kıvrılarak geçiyor.",
+    "ru": "Розовый и бирюзовый неон освещает бар на верхнем этаже. За окнами между башнями петляет надземная железная дорога.",
+    "zh-Hans": "粉色与青色的霓虹灯照亮高层酒吧. 窗外, 高架铁路在楼宇之间蜿蜒."
+  },
+  "thumb": "neon_vice.jpg",
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/NeonVice/NeonVice.unity",
+  "root": "MAP_neon_vice",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "chair": { "prefab": "CH_neon_vice" },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "lighting": { "probes": "LP_neon_vice", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
+  "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
+  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "fx": [],
+  "budgets": { "zipMB": 20, "trisLod0": 200000, "renderers": 200, "materials": 24, "realtimeLights": 2, "shadowLights": 0,
+    "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
+  "credits": [ "acg_Metal046B", "acg_Wood060", "acg_Rock035", "oga_wind-whoosh-loop" ]
+}

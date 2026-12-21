@@ -1,0 +1,27 @@
+{
+  "id": "dead_mans_saloon",
+  "version": 1,
+  "name": "DEAD MAN'S SALOON",
+  "description": {
+    "en": "Oil lamps glow over green felt in a timber saloon. Beyond the swinging doors, the sun sinks over a frontier town.",
+    "tr": "Ahşap salonda gaz lambaları yeşil çuhayı aydınlatıyor. Çift kanatlı kapının ardında güneş sınır kasabasının üzerinde batıyor.",
+    "ru": "В деревянном салуне масляные лампы освещают зелёное сукно. За створками дверей солнце садится над городком Дикого Запада.",
+    "zh-Hans": "木屋酒馆里, 油灯照亮绿色牌桌. 摇摆的门扇外, 夕阳洒在西部小镇上."
+  },
+  "thumb": "dead_mans_saloon.jpg",
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/DeadMansSaloon/DeadMansSaloon.unity",
+  "root": "MAP_dead_mans_saloon",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "chair": { "prefab": "CH_dead_mans_saloon" },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "lighting": { "probes": "LP_dead_mans_saloon", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
+  "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
+  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "fx": [],
+  "budgets": { "zipMB": 20, "trisLod0": 200000, "renderers": 200, "materials": 24, "realtimeLights": 2, "shadowLights": 0,
+    "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
+  "credits": [ "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "oga_wind-whoosh-loop", "oga_fireplace-sound-loop" ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "the_blackwake",
+  "version": 1,
+  "name": "THE BLACKWAKE",
+  "description": {
+    "en": "Lanterns sway in a galleon's cabin as moonlit waves break below an island fortress.",
+    "tr": "Bir kalyonun kamarasında fenerler sallanıyor. Ay ışığında dalgalar ada kalesinin altındaki kayalıklara çarpıyor.",
+    "ru": "В каюте галеона качаются фонари. В лунном свете волны разбиваются о скалы под островной крепостью.",
+    "zh-Hans": "帆船舱内, 提灯轻轻摇晃. 月光下, 海浪拍打着海岛要塞脚下的礁石."
+  },
+  "thumb": "the_blackwake.jpg",
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/TheBlackwake/TheBlackwake.unity",
+  "root": "MAP_the_blackwake",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "chair": { "prefab": "CH_the_blackwake" },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "lighting": { "probes": "LP_the_blackwake", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
+  "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
+  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "fx": [],
+  "budgets": { "zipMB": 20, "trisLod0": 200000, "renderers": 200, "materials": 24, "realtimeLights": 2, "shadowLights": 0,
+    "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
+  "credits": [ "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "oga_wind-whoosh-loop", "oga_fireplace-sound-loop" ]
+}

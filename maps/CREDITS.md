@@ -49,3 +49,60 @@ Our own work, not listed below: every texture of the map, drawn as pixel art in 
 | Short wind sound (WAV, 4.2 s) | remaxim (OpenGameArt) | https://opengameart.org/content/short-wind-sound | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | renamed sfx_cl_gust; one-shot at the open bay, mono Vorbis q50 |
 | 100 CC0 SFX #2 (OGG) | rubberduck (OpenGameArt) | https://opengameart.org/content/100-cc0-sfx-2 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | only sfx100v2_loop_water_01 (the steadiest of the pack's three water loops, measured on the samples), renamed amb_cl_water_3d; mono Vorbis q50; looped below the open bay (3D) |
 | RPG Audio (OGG) | Kenney (www.kenney.nl) | https://kenney.nl/assets/rpg-audio | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | renamed sfx_cl_creak_1..3; one-shots from the roof, mono Vorbis q50 |
+
+## The Drowned Observatory (`drowned_observatory`)
+
+The recipe builds the dome, bar, pressure gauges, compass table, scallop chairs, reef, ruined sanctuary and marine life. It paints the underwater light, reef palette, deck, compass face and rug. A synthesized pump hum accompanies the water sounds.
+
+| Asset | Creator | Source | Licence | Use |
+|---|---|---|---|---|
+| Metal 046 B | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Metal046B | [CC0 1.0](https://docs.ambientcg.com/license/) | Used tinted metal surfaces and normal maps for brass trim, lantern cages, pressure ribs and table fittings. |
+| Wood 060 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Wood060 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used the albedo and normal maps on the walnut panelling, cabinetry and table pedestal. |
+| Fabric 061 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Fabric061 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used the normal map on the teal chair and bench upholstery. |
+| wind whoosh loop | sketchman3 (OpenGameArt) | https://opengameart.org/content/wind-whoosh-loop | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Slowed the mono Vorbis q35 loop to suggest water moving past the observation dome. |
+
+## Dead Man's Saloon (`dead_mans_saloon`)
+
+The recipe builds a timber saloon, piano, gallery, bar, wheel chandeliers, spindle chairs and an octagonal poker table. It also builds the frontier street, wagon, scrub and rock formations, paints the dusty ground and shop signs, and animates the doors, hanging sign and tumbleweed.
+
+| Asset | Creator | Source | Licence | Use |
+|---|---|---|---|---|
+| Metal 046 B | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Metal046B | [CC0 1.0](https://docs.ambientcg.com/license/) | Used tinted albedo maps and normal maps for ironwork, wagon fittings and brass lamps. |
+| Wood 060 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Wood060 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used the albedo and normal maps in several wood finishes on the saloon, furniture and town buildings. |
+| Fabric 061 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Fabric061 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used the normal map on the green felt, curtains and piano stool. |
+| Rock 035 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Rock035 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used tinted albedo maps and normal maps for the sandstone, distant formations and scrub. |
+| wind whoosh loop | sketchman3 (OpenGameArt) | https://opengameart.org/content/wind-whoosh-loop | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Used a pitched mono Vorbis q35 loop for the wind across the frontier street. |
+| Fireplace Sound loop | pagdev (OpenGameArt) | https://opengameart.org/content/fireplace-sound-loop | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Mixed a quiet, slowed mono Vorbis q35 loop beneath the oil lamps. |
+
+## Neon Vice (`neon_vice`)
+
+The recipe builds the lounge, bar, plants, table, chairs, city towers and elevated rail line. It paints the wet flooring, upholstery, foliage, façades, roof surfaces and displays. A train and passing traffic animate the skyline. The equipment hum is synthesized.
+
+| Asset | Creator | Source | Licence | Use |
+|---|---|---|---|---|
+| Metal 046 B | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Metal046B | [CC0 1.0](https://docs.ambientcg.com/license/) | Used the albedo and normal maps on room fittings, chairs and the table, and the unlit albedo on the train and traffic. |
+| Wood 060 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Wood060 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used tinted albedo maps and normal maps for the bar joinery. |
+| Rock 035 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Rock035 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used tinted albedo maps and normal maps for the concrete shell. |
+| wind whoosh loop | sketchman3 (OpenGameArt) | https://opengameart.org/content/wind-whoosh-loop | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Used a slowed mono Vorbis q35 loop for air movement above the streets. |
+
+## The Blackwake (`the_blackwake`)
+
+The recipe builds the curved hull, stern windows, navigation instruments, cabin furniture, compass chairs and riveted table. It paints the chart, rug, sea, moon and storm clouds. Animated waves, lanterns and a distant vessel frame the island fortress. The cabin resonance, swell, timber creaks and distant thunder are synthesized.
+
+| Asset | Creator | Source | Licence | Use |
+|---|---|---|---|---|
+| Metal 046 B | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Metal046B | [CC0 1.0](https://docs.ambientcg.com/license/) | Used tinted metal surfaces and normal maps for brass fittings, chest hardware and the riveted table band. |
+| Wood 060 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Wood060 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used the albedo and normal maps on the deck, hull ribs, table, chairs and distant vessel. |
+| Fabric 061 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Fabric061 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used the normal map on the stern curtains and wine-coloured seat cushions. |
+| Rock 035 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Rock035 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used tinted albedo maps and normal maps for wet rocks and island masonry. |
+| wind whoosh loop | sketchman3 (OpenGameArt) | https://opengameart.org/content/wind-whoosh-loop | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Mixed the same mono Vorbis q35 loop at two pitches for the storm and rigging. |
+| Fireplace Sound loop | pagdev (OpenGameArt) | https://opengameart.org/content/fireplace-sound-loop | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Used a quiet mono Vorbis q35 loop for the candles in the cabin. |
+
+## The Last Horizon (`the_last_horizon`)
+
+The recipe builds the observation deck, pilot stations, metallic table, swivel chairs and survey bow. It paints the nebula, planetary weather, night side, rings, charts and hull plating. A native animation turns the cloud bands. Both the engine hum and telemetry tones are synthesized.
+
+| Asset | Creator | Source | Licence | Use |
+|---|---|---|---|---|
+| Metal 046 B | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Metal046B | [CC0 1.0](https://docs.ambientcg.com/license/) | Used tinted albedo maps and normal maps for alloy and graphite fittings, the card table and chair frames. |
+| Fabric 061 | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=Fabric061 | [CC0 1.0](https://docs.ambientcg.com/license/) | Used the normal map on the padded crew chairs. |

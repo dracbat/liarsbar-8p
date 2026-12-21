@@ -1,0 +1,27 @@
+{
+  "id": "the_last_horizon",
+  "version": 1,
+  "name": "THE LAST HORIZON",
+  "description": {
+    "en": "A ringed gas giant turns above the bow of an exploration ship, framed by blue starlight and glowing navigation charts.",
+    "tr": "Keşif gemisinin pruvası üzerinde halkalı bir gaz devi dönüyor. Mavi yıldız ışığı ve seyir ekranları güverteyi aydınlatıyor.",
+    "ru": "Над носом исследовательского корабля вращается газовый гигант с кольцами. Палубу освещают голубые звёзды и навигационные экраны.",
+    "zh-Hans": "探索飞船的舰艏上方, 一颗带有光环的气态巨行星缓缓旋转. 蓝色星光和导航屏照亮甲板."
+  },
+  "thumb": "the_last_horizon.jpg",
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/TheLastHorizon/TheLastHorizon.unity",
+  "root": "MAP_the_last_horizon",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "chair": { "prefab": "CH_the_last_horizon" },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "lighting": { "probes": "LP_the_last_horizon", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
+  "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
+  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "fx": [],
+  "budgets": { "zipMB": 20, "trisLod0": 200000, "renderers": 200, "materials": 24, "realtimeLights": 2, "shadowLights": 0,
+    "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
+  "credits": [ "acg_Metal046B", "acg_Fabric061" ]
+}
