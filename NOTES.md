@@ -619,6 +619,24 @@ developer solo-test hook.
   a click on one never takes the menu's selection (a click anywhere empties it for a frame, as on the
   menu itself, and `UIAlwaysSelect` puts it back), and everything held comes back the frame after
   the window closes, so the key that closed it reaches nothing.
+- **The Nexus Mods build says, once per version, that it doesn't update itself** (`NexusNote`,
+  compiled only with `NEXUS`). Nexus Mods does not allow a mod to update itself, so that build has
+  no updater, and its players are told so at the main menu's own page, with the GitHub releases
+  page's address and OPEN GITHUB. It waits for the page to be clear (no table, connection, join,
+  ranked or Arena; no settings screen, Steam connection panel or ranked matchmaker; no changelog,
+  which goes first through `WhatsNew.Pending`; no preview and no question from the switch) and three
+  seconds more. It is drawn with Unity's immediate GUI from `VersionHud`, like the update window,
+  and holds the menu the same way: every `UIInputManager` and `GamepadManager` switched off, then
+  the event system; all of it back the frame after it goes. Enter and a pad's A are OPEN GITHUB, Esc
+  and B are OK (the pad by place, `PreviewPad`), and nothing answers in its first 0.75 s. An answer
+  is kept in `nexus-note.txt` under `%LOCALAPPDATA%\LiarsBar8P` (a developer copy with a role keeps
+  `nexus-note-<role>.txt`), never in the game's PlayerPrefs; leaving the page unanswered brings it
+  back later. Its height follows its words and its buttons' words shrink to fit, so no language is
+  cut. That build's Mod Updates row on the FULLY LOADED tab is an action row with a fixed word where
+  a value would be (`Row.ValueWord`) and a deed of its own on the second press (`Row.Act`): the same
+  page. A developer or harness copy never opens a browser: `NexusNote.Open` logs `[nexusnote] would
+  open <url>` instead. The driver's `nexusnote state|reset|open|ok|link|key enter|esc|a|b|fit` works
+  it; `deploy.ps1 -Nexus` builds that build into `bin\nexus`.
 - **A pad's buttons in the previews are read by their place on the pad, not their number.** The
   developers' code inside the previews and the game's menu read the pad through the Input System by
   place (the bottom button, the right one); Unity's older input numbers buttons as an Xbox pad does,

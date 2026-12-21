@@ -61,6 +61,11 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   was removed, and START could then stay dark with eight at the table.
 - **The update window no longer fills the game's log with errors** while it is up, and a
   controller's buttons no longer reach the main menu under it.
+- **The Nexus Mods download says where automatic updates are.** Nexus Mods doesn't allow a mod to
+  update itself, so that download never has. Once for each new version, the main menu now says so,
+  with the address of the GitHub download, which does update itself, and OPEN GITHUB to open it in
+  your browser (or OK to carry on). Mod Updates on the FULLY LOADED tab says the same and opens it
+  too.
 
 ### Settings in the game
 
@@ -68,8 +73,8 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   pause menu, the game's own SETTINGS screen has a FULLY LOADED tab, last in its row (LB/RB or Q/E
   reach it). Every player setting is there, so the settings file no longer needs editing: Coming
   Soon (Previews) (main menu only), Lobby Search, Emote Cooldown, Allow Bots, Auto-Ready, Kick
-  Cheaters, Max Players and Mod Updates (not in the Nexus Mods download). Each change is saved at
-  once.
+  Cheaters, Max Players and Mod Updates (in the Nexus Mods download, which doesn't update itself, it
+  opens the GitHub download's page instead). Each change is saved at once.
 - **Max Players changes when the game restarts.** This game keeps the number it started with,
   so a table is never set up for two sizes at once; Restart Now restarts the game for you. It's
   on the main menu's tab only.

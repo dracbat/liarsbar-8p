@@ -351,7 +351,8 @@ may read a different language.
 
 - **The mod updates itself, when you say so.** Each time the game starts it checks for a newer
   version and asks; yes downloads it and restarts the game with it. After an update the main menu
-  shows what changed, once.
+  shows what changed, once. The Nexus Mods download can't (Nexus Mods doesn't allow it): once for
+  each version it says so on the main menu, with **OPEN GITHUB** for the GitHub download, which can.
 - **Save Bug Report**, in the settings at the main menu, in the lobby's ESC menu and during a match,
   or F11 anywhere but ranked, writes a short, cleaned file to share instead of the whole log (see
   [below](#something-went-wrong-save-a-bug-report)).
@@ -508,8 +509,9 @@ set the launch option.
 In the game: **SETTINGS**, then the **FULLY LOADED** tab, the last tab (LB/RB or Q/E reach it), at
 the main menu, in the lobby's ESC menu or in a match's pause menu. Changes are saved as soon as you
 make them. Coming Soon (Previews) and Max Players are on the main menu's tab only, and Max Players
-changes when the game restarts; the tab offers **Restart Now**. Mod Updates is in the GitHub
-download only.
+changes when the game restarts; the tab offers **Restart Now**. Mod Updates is a setting in the
+GitHub download only: in the Nexus Mods download, which doesn't update itself, it says so instead,
+and pressed twice it opens the GitHub releases page.
 
 | On the tab | What it does | Default | When it applies |
 |---|---|---|---|
@@ -521,6 +523,7 @@ download only.
 | Kick Cheaters | When you host: removes a player whose game sends an impossible move. | On | At once |
 | Max Players | Seats in lobbies you host and join; everyone at a table needs the same number. 9 to 16 are experimental. Main menu only. | 8 | At the next start (Restart Now) |
 | Mod Updates | Ask, Automatic or Off: checked when the game starts. GitHub download only. | Ask | At the next start |
+| Mod Updates (Nexus Mods download) | Not in This Download: that download doesn't update itself. Opens the GitHub releases page, whose download does. | | Pressed twice |
 | Reset These Settings | Puts every setting on that tab back to its default. | | Pressed twice |
 
 ### The settings file
@@ -611,10 +614,10 @@ Run `uninstall.bat` from the zip (on Linux, `bash uninstall.sh`), or delete `win
 folders.
 
 The uninstaller leaves the folder `%LOCALAPPDATA%\LiarsBar8P`, which holds your block list, your
-saved screen size, your BOTS choice, the previews' high scores and choices, and the mod's logs, so a
-reinstall keeps them. To remove those as well, delete that folder by hand: type `%LOCALAPPDATA%` in
-the Explorer address bar and delete `LiarsBar8P` (on Linux the same folder is inside the game's
-Proton prefix).
+saved screen size, your BOTS choice, the previews' high scores and choices, the version whose update
+note the Nexus Mods download last showed, and the mod's logs, so a reinstall keeps them. To remove
+those as well, delete that folder by hand: type `%LOCALAPPDATA%` in the Explorer address bar and
+delete `LiarsBar8P` (on Linux the same folder is inside the game's Proton prefix).
 
 On Linux, take the `WINEDLLOVERRIDES` launch option out as well. Left in, it does nothing once the
 loader is gone. To play without the mod for a while, the **FULLY LOADED** switch on the main menu
