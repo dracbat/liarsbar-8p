@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Cinemachine;
 using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.SceneManagement;
 
 namespace LiarsBar8P.Maps;
@@ -16,18 +17,21 @@ namespace LiarsBar8P.Maps;
 ///   camera nearest to it, so an author puts it where the bar's camera was, just inside their walls.
 ///   Only cameras farther than about 4 m from the table move: the nearer ones are the mod's own seat
 ///   spectator cameras (DiceTable.SpectatorCams) and are never touched.
-/// Only the transform moves, position and rotation. A spectator vcam keeps its own look target, so it still
+/// Markers change only the transform, position and rotation. A spectator vcam keeps its own look target, so it still
 /// aims at the table. The WaitingCamera has neither a follow nor a look-at target (its Transposer and
 /// Composer have nothing to work on), so the marker's rotation IS the view: the stock one faces the bar's
 /// sign wall, +X, away from the table, and a map names a marker to show its room instead (the tools' template
 /// makes Anchors/Cam_Waiting). Applied at the swap and once more a few seconds later, after the game's Manager.Start and the
 /// mod's own camera moves. The poses are recorded and put back on a mid-match unload; at the end of a
-/// match the scene goes, cameras and all.
+/// match the scene goes, cameras and all. The main camera's HDRP clear mode is also saved and set to Sky:
+/// the enclosed base bar uses None, which leaves prior camera frames in a custom map's open sky pixels.
 /// </summary>
 internal static class MapCameras
 {
     private static readonly List<(Transform Camera, Vector3 Pos, Quaternion Rot)> _was = new();
     private static readonly List<(Transform Camera, Transform Marker)> _moves = new();
+    private static HDAdditionalCameraData _skyCamera;
+    private static HDAdditionalCameraData.ClearColorMode _clearBefore;
 
     /// <summary>Finds the markers and the cameras they move, and moves them. Says what it did.</summary>
     internal static string Apply(GameObject root, Scene bar, BaseBar b, MapPlan plan)
@@ -35,6 +39,7 @@ internal static class MapCameras
         Restore();
         _moves.Clear();
         var notes = new List<string>();
+        notes.Add(ApplySky(bar));
 
         if (!string.IsNullOrEmpty(plan.CamWaiting))
         {
@@ -74,6 +79,12 @@ internal static class MapCameras
     /// <summary>The moves again (idempotent): after the game's and the mod's own camera set-up.</summary>
     internal static int Reapply()
     {
+        if (_skyCamera != null && _skyCamera.clearColorMode != HDAdditionalCameraData.ClearColorMode.Sky)
+        {
+            var before = _skyCamera.clearColorMode;
+            _skyCamera.clearColorMode = HDAdditionalCameraData.ClearColorMode.Sky;
+            MapApi.Log($"cameras: main HDRP clear {before} -> {_skyCamera.clearColorMode} (reapplied)");
+        }
         int n = 0;
         foreach (var (cam, marker) in _moves)
         {
@@ -87,6 +98,7 @@ internal static class MapCameras
     /// <summary>The cameras back where they were (a mid-match unload; the bar is still there). Never throws.</summary>
     internal static void Restore()
     {
+        RestoreSky();
         foreach (var (cam, pos, rot) in _was)
             try { if (cam != null) cam.SetPositionAndRotation(pos, rot); } catch { }
         _was.Clear();
@@ -96,8 +108,37 @@ internal static class MapCameras
     /// <summary>The bar's scene is gone.</summary>
     internal static void Forget()
     {
+        _skyCamera = null;
         _was.Clear();
         _moves.Clear();
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string ApplySky(Scene bar)
+    {
+        var camera = Camera.main;
+        if (camera == null || camera.gameObject.scene.handle != bar.handle)
+            return "main HDRP clear unchanged (no main camera in the base bar)";
+        var hd = camera.GetComponent<HDAdditionalCameraData>();
+        if (hd == null) return "main HDRP clear unchanged (no additional camera data)";
+
+        _clearBefore = hd.clearColorMode;
+        _skyCamera = hd; // Save before changing it, so a failed apply is reversible too.
+        hd.clearColorMode = HDAdditionalCameraData.ClearColorMode.Sky;
+        return $"main HDRP clear {_clearBefore} -> {hd.clearColorMode}";
+    }
+
+    private static void RestoreSky()
+    {
+        try
+        {
+            if (_skyCamera == null) return;
+            var before = _skyCamera.clearColorMode;
+            _skyCamera.clearColorMode = _clearBefore;
+            MapApi.Log($"cameras: main HDRP clear {before} -> {_skyCamera.clearColorMode} (restored)");
+        }
+        catch (Exception e) { MapApi.Log($"cameras: main HDRP clear could not be restored ({e.Message})"); }
+        finally { _skyCamera = null; }
     }
 
     private static List<Transform> FarCameras(Scene bar, BaseBar b, Transform table)
