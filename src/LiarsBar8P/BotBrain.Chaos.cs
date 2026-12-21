@@ -220,7 +220,7 @@ internal static partial class BotBrain
             {
                 double honest = Honest(cm, hand, round);
                 double callBelow = GoodShare(cm) - CallMargin + mind.Suspicion;
-                if (hand.Count == 0 || honest < callBelow || (TestCallAll && Fair.TestsAllowed))
+                if (hand.Count == 0 || (!PlaysOut && (honest < callBelow || (TestCallAll && Fair.TestsAllowed))))
                 {
                     Dev.Log("bot", $"seat {p.Slot} calls LIAR on seat {last}");
                     mind.CalledAt = Time.time;

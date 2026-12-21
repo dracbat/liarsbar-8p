@@ -119,6 +119,20 @@ internal static partial class BotBrain
     internal static bool TestCallAll { get; set; }
 
     /// <summary>
+    /// Developer test switch: at Liar's Deck and the Chaos deck no bot - and no seat the harness
+    /// plays (<see cref="BotBehaviour"/>) - calls liar by choice, so every hand is played out and
+    /// each round ends with the call the game makes itself for the last player holding cards. In the
+    /// Chaos deck that call, when it catches a lie or turns the chaos card over, hands somebody the
+    /// gun while every other player still alive has emptied their hand: the moment the five-plus aim
+    /// froze in until v3.3.0. A seat with nothing left to throw still calls. It does nothing outside
+    /// the loopback test harness.
+    /// </summary>
+    internal static bool TestPlayOut { get; set; }
+
+    /// <summary>Whether <see cref="TestPlayOut"/> is on and allowed here.</summary>
+    internal static bool PlaysOut => TestPlayOut && Fair.TestsAllowed;
+
+    /// <summary>
     /// Developer test switch: at the Devil table a bot makes the Devil's Deal whenever the game lets
     /// it, so the call can be watched settling, which is rare in play. It does nothing outside
     /// developer mode.

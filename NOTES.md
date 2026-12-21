@@ -560,6 +560,24 @@ developer solo-test hook.
   An aim phase opens on the game's own pick (ahead if somebody sits there, else right, else left, or
   the forced target), and the view only turns there once the revolver is drawn, about two seconds in:
   `aimmap watch` measures the screen once the view has settled (`held X.Xs`), never at one second.
+- **In the Chaos deck a player who has emptied their hand can still be shot.** `Finished` is set when
+  a seat throws or hides its last card (`ServerThrowCards`, `ServerChaosHideCards`) and cleared by the
+  round's reset. `Manager.GetTargetPlayer(slot, checkdead: true)` leaves out the dead AND the finished,
+  but `ServerResolveFire` fires at whoever is in the chair (`GetAim(aim, false)` first) and
+  `ServerApplyShotToTarget` refuses only the dead: a finished player dies, a live round at a dead chair
+  is thrown away. A forced shot (`ResolveForcedShotTarget`) goes to the last bidder unless dead. The
+  game's opening (`GetFirstAim`) tries ahead, right, left for somebody still holding cards, then the
+  same three for anybody in the chair, a dead one included; its keys walk -1..1 and skip nothing. The
+  round's last call is the game's own: once every other player still alive has emptied their hand it
+  calls liar for the last one holding cards (`GetAutoLiarCaller`), so the gun regularly comes to
+  somebody while all the others are finished. At five or more the mod's keys, opening and readout went
+  by `checkdead: true` until v3.3.0, so then the keys could not move, the aim opened across, the
+  readout said nobody and the shot still hit whoever sat there (or was refused at a dead chair). The
+  ring now goes by `AimRing.ShotAt`: in the Chaos deck anybody alive, finished or not; dead and empty
+  chairs stepped over; the opening asks for somebody still holding cards first, then anybody alive.
+  The standalone Chaos mode keeps `checkdead: true`, as its own shot does. The driver's `playout on`
+  (host) makes every round end with that call; a developer copy logs each opening and what the keys
+  reach (`[aimkeys] ... aim opens`) and checks the readout against the server's shot (`[aimhud]`).
 - **A window of the mod's over the main menu holds the menu's input five ways, and never clears its
   selection.** The previews' windows (`Previews/`, `PreviewInput`) turn the event system's
   navigation off (Enter, Space or a pad's A would press the selected menu button underneath), switch
