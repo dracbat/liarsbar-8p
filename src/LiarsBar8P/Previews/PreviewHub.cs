@@ -74,7 +74,7 @@ internal static class PreviewHub
     /// The Steam builds of the game the previews were checked on. A game update turns every preview
     /// off until it has been checked again: the developers may have changed, or released, what they show.
     /// </summary>
-    private static readonly int[] Verified = { 27511429 };
+    private static readonly int[] Verified = { 27511429, 27567326 };
 
     // ------------------------------------------------------------------ the main menu
 

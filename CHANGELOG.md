@@ -18,6 +18,13 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
+## v3.3.1 — The previews on the game's latest update
+
+- **COMING SOON (PREVIEWS) is back.** Liar's Bar updated again on 21 December, a few hours after
+  v3.3.0 came out, and the previews switch themselves off on a game version they haven't been
+  checked on, so the entry was hidden. They are now checked on the new version and show again.
+  Everything else in v3.3.0 already worked on it.
+
 ## v3.3.0 — The Liar's Roulette update, settings in the game and previews
 
 - **Tables of five to eight start again.** The game's December update built its four-player limit
