@@ -52,8 +52,9 @@ internal static class MapSpike
         "Point Light (6)", "Point Light (7)", "Point Light (8)", "Point Light (9)", "Plane", "Fan", "tavuk_yeni",
         "maymun_unity", "Audio Reverb Zone", "Christmass ", "Hallowen",
     };
-    // Mirror scene objects that every peer must keep: only their skinned renderers go, and their sound.
-    private static readonly string[] SkinOnlyRoots = { "bear_yurume", "at" };
+    // Mirror scene objects that every peer must keep: all their renderers go (bone-parented props too: the bear's
+    // pipe, the horse's knives), and their sound; never the objects. Same as BaseBars.ActorRoots.
+    private static readonly string[] ActorRoots = { "bear_yurume", "at" };
     // The key light (also the god-save light) and the devil light: the game switches these itself.
     private static readonly string[] KeepLights = { "Main Spot Light", "Main Spot Light (1)" };
 
@@ -1311,11 +1312,11 @@ internal static class MapSpike
             foreach (var z in root.GetComponentsInChildren<AudioReverbZone>(true)) Off(z, Kind.Reverb, z.enabled, () => z.enabled = false);
             foreach (var a in root.GetComponentsInChildren<AudioSource>(true)) Off(a, Kind.Mute, !a.mute, () => a.mute = true);
         }
-        foreach (string name in SkinOnlyRoots)
+        foreach (string name in ActorRoots)
         {
             var root = BarRoot(name);
             if (root == null) continue;
-            foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Off(r, Kind.Renderer, r.enabled, () => r.enabled = false);
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) Off(r, Kind.Renderer, r.enabled, () => r.enabled = false);
             foreach (var a in root.GetComponentsInChildren<AudioSource>(true)) Off(a, Kind.Mute, !a.mute, () => a.mute = true);
         }
         var sfx = BarRoot("SFX");

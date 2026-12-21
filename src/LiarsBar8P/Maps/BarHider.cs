@@ -64,8 +64,8 @@ internal static class MapScenes
 ///
 /// Components are switched off, never GameObjects: the game's settings switch whole light roots on and
 /// off and hold references into them, the bear and the horse are Mirror scene objects every peer must
-/// keep, and the event lights are switched by the game itself. Inactive objects are included, so a
-/// seasonal root the game turns on later is already hidden.
+/// keep (all their renderers go, bone-parented props included), and the event lights are switched by the
+/// game itself. Inactive objects are included, so a seasonal root the game turns on later is already hidden.
 ///
 /// Every change is recorded once, with the value it had before the FIRST change, so restoring puts the
 /// bar back as it was even if <see cref="Hide"/> ran again after the game's settings re-enabled
@@ -131,11 +131,12 @@ internal static class BarHider
             foreach (var z in root.GetComponentsInChildren<AudioReverbZone>(true)) Off(z, Kind.Reverb, z.enabled, () => z.enabled = false);
             foreach (var a in root.GetComponentsInChildren<AudioSource>(true)) Off(a, Kind.Mute, !a.mute, () => a.mute = true);
         }
-        foreach (string name in b.SkinOnlyRoots)
+        // The actors: every renderer (skinned bodies and the props on their bones) and every sound; never the objects.
+        foreach (string name in b.ActorRoots)
         {
             var root = MapScenes.Root(bar, name);
             if (root == null) continue;
-            foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Off(r, Kind.Renderer, r.enabled, () => r.enabled = false);
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) Off(r, Kind.Renderer, r.enabled, () => r.enabled = false);
             foreach (var a in root.GetComponentsInChildren<AudioSource>(true)) Off(a, Kind.Mute, !a.mute, () => a.mute = true);
         }
         var sound = MapScenes.Root(bar, b.SoundRoot);

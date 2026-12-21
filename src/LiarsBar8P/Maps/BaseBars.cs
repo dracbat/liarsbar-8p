@@ -27,8 +27,14 @@ internal sealed class BaseBar
 
     /// <summary>Scene roots whose renderers, lights, fog, reflection probes and reverb are switched off, and whose sound is muted.</summary>
     internal string[] HideRoots = Array.Empty<string>();
-    /// <summary>Mirror scene objects: only their skinned renderers go, and their sound. Never their GameObject.</summary>
-    internal string[] SkinOnlyRoots = Array.Empty<string>();
+    /// <summary>
+    /// The bar's animated actors, Mirror scene objects: every renderer under them goes (the skinned body AND the
+    /// props parented to its bones: the bear's pipe on Bunyamin_RigHead and the thing in its right palm, the horse's
+    /// kitchen knives), and their sound. Never their GameObjects or transforms: every peer keeps them, and an
+    /// achievement finds the bear's head bone by name. Only skinned renderers went before, which left the bear's pipe
+    /// floating by a north pillar in a map (maps:hk-lightfix).
+    /// </summary>
+    internal string[] ActorRoots = Array.Empty<string>();
     /// <summary>Lights the game switches itself (the key light, also the god-save light, and the devil light): never hidden.</summary>
     internal string[] KeepLights = Array.Empty<string>();
     /// <summary>A root whose AudioSources named with one of <see cref="MutePrefixes"/> are muted (the bar's ambience beds).</summary>
@@ -71,7 +77,7 @@ internal static class BaseBars
             "Christmass ", "Hallowen",
         },
         // The bear and the horse are Mirror scene objects (and an achievement finds the bear by name).
-        SkinOnlyRoots = new[] { "bear_yurume", "at" },
+        ActorRoots = new[] { "bear_yurume", "at" },
         KeepLights = new[] { "Main Spot Light", "Main Spot Light (1)" },
         SoundRoot = "SFX",
         // EnvSFX (1) and (3) are the bar's ambience; Music and WinnerMusic are the Manager's and stay.

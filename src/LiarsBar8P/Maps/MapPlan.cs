@@ -38,6 +38,12 @@ internal sealed class MapPlan
     // Lighting (§1.8).
     internal string Probes;
     internal int VolumePriority = 100;
+    /// <summary>
+    /// The players' rig (the tools' MapLook): realtime, shadowless lights on the players' light layer only. Never a
+    /// tier effect: on at every tier, never with shadows. Its <c>ApvOnly</c> child is on only where the quality level
+    /// lights dynamic objects with probe volumes (0 and 3 here), where the map's light probes cannot reach the players.
+    /// </summary>
+    internal string PlayersRig = "Lights/Players";
 
     // Tiers (§1.11).
     internal string TierMedium = "Tier_MediumUp";
@@ -137,6 +143,7 @@ internal sealed class MapPlan
         {
             plan.Probes = Str(light, "probes");
             plan.VolumePriority = (int)Num(light, plan.VolumePriority, "volumePriority");
+            plan.PlayersRig = Str(light, "players") ?? plan.PlayersRig;
         }
         plan.Probes ??= "LP_" + id;
 

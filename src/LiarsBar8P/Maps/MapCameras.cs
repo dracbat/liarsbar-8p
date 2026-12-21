@@ -16,8 +16,11 @@ namespace LiarsBar8P.Maps;
 ///   camera nearest to it, so an author puts it where the bar's camera was, just inside their walls.
 ///   Only cameras farther than about 4 m from the table move: the nearer ones are the mod's own seat
 ///   spectator cameras (DiceTable.SpectatorCams) and are never touched.
-/// Only the transform moves: each virtual camera keeps its own look target, so it still aims at the
-/// table. Applied at the swap and once more a few seconds later, after the game's Manager.Start and the
+/// Only the transform moves, position and rotation. A spectator vcam keeps its own look target, so it still
+/// aims at the table. The WaitingCamera has neither a follow nor a look-at target (its Transposer and
+/// Composer have nothing to work on), so the marker's rotation IS the view: the stock one faces the bar's
+/// sign wall, +X, away from the table, and a map names a marker to show its room instead (the tools' template
+/// makes Anchors/Cam_Waiting). Applied at the swap and once more a few seconds later, after the game's Manager.Start and the
 /// mod's own camera moves. The poses are recorded and put back on a mid-match unload; at the end of a
 /// match the scene goes, cameras and all.
 /// </summary>

@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
 
 namespace LiarsBar8P.Maps;
 
@@ -10,6 +13,10 @@ namespace LiarsBar8P.Maps;
 ///   map's realtime lights off, LODGroups forced down, one-shots at half rate.
 /// - MEDIUM (Performant): + Tier_MediumUp, realtime lights on without shadows.
 /// - HIGH (Balanced, High Fidelity, or MAP EFFECTS Full): + Tier_HighOnly and the lights' own shadows.
+/// The players' rig (<see cref="MapPlan.PlayersRig"/>) is not an effect: it is how the players get the map's light,
+/// so it stays on at every tier, never with shadows. Its ApvOnly group is on only where the quality level lights
+/// dynamic objects with probe volumes (APV: quality 0 and 3 in this game), standing in for the map's light probes,
+/// which reach the players only on the legacy-probe levels (1 and 2).
 /// Re-applied at the swap, after the game's settings apply, when the quality level changes and when the
 /// MAP EFFECTS row changes. Nothing here outlives the map's scene except the forced tier for tests.
 /// </summary>
@@ -49,22 +56,40 @@ internal static class MapTiers
         _forcedSeen = Forced;
         var tier = Wanted();
         Current = tier;
-        int groups = 0, lights = 0, lods = 0;
+        int groups = 0, lights = 0, lods = 0, rigLights = 0;
         foreach (var t in root.GetComponentsInChildren<Transform>(true))
         {
             if (t == null) continue;
             if (t.name == plan.TierMedium) { t.gameObject.SetActive(tier >= Tier.Medium); groups++; }
             else if (t.name == plan.TierHigh) { t.gameObject.SetActive(tier >= Tier.High); groups++; }
         }
+        var rig = string.IsNullOrEmpty(plan.PlayersRig) ? null : root.transform.Find(plan.PlayersRig);
         foreach (var l in root.GetComponentsInChildren<Light>(true))
         {
             if (l == null) continue;
             // Baked lights cost nothing at run time and are already in the lightmaps.
             if (IsBaked(l)) continue;
+            if (rig != null && l.transform.IsChildOf(rig))
+            {
+                l.enabled = true;
+                l.shadows = LightShadows.None;
+                rigLights++;
+                continue;
+            }
             if (!_shadows.ContainsKey(l.Pointer)) _shadows[l.Pointer] = l.shadows;
             l.enabled = tier >= Tier.Medium;
             l.shadows = tier >= Tier.High ? _shadows[l.Pointer] : LightShadows.None;
             lights++;
+        }
+        string rigSaid = "no players' rig";
+        if (rig != null)
+        {
+            var apvOnly = rig.Find("ApvOnly");
+            bool? apv = ProbeVolumesNow();
+            // Unknown: on, as the map saved it (the safe side: the players keep a fill either way).
+            if (apvOnly != null) apvOnly.gameObject.SetActive(apv ?? true);
+            rigSaid = $"players' rig {rigLights} light(s) on" + (apvOnly == null ? "" :
+                $", its ApvOnly fill {(apv ?? true ? "on" : "off")} ({(apv.HasValue ? apv.Value ? "probe volumes at this quality" : "legacy light probes at this quality" : "probe system unknown")})");
         }
         foreach (var g in root.GetComponentsInChildren<LODGroup>(true))
         {
@@ -75,13 +100,29 @@ internal static class MapTiers
         string why = Forced.HasValue ? "forced by a test" : MapApi.Effects != MapEffects.Auto ? $"Map Effects {MapApi.Effects}" : $"Auto at quality {_quality}";
         return $"tier {tier} ({why}): {groups} tier group(s), {lights} realtime light(s) " +
                $"{(tier >= Tier.Medium ? tier >= Tier.High ? "on with their shadows" : "on without shadows" : "off")}, " +
-               $"{lods} LOD group(s) {(tier == Tier.Low ? "forced down" : "free")}";
+               $"{lods} LOD group(s) {(tier == Tier.Low ? "forced down" : "free")}; {rigSaid}";
     }
 
     private static bool IsBaked(Light l)
     {
         try { return l.bakingOutput.lightmapBakeType == LightmapBakeType.Baked; }
         catch { return false; } // unreadable: treat it as realtime, the safe side for the tier
+    }
+
+    /// <summary>Whether this quality level lights dynamic objects with probe volumes; null when it cannot be read.</summary>
+    private static bool? ProbeVolumesNow()
+    {
+        try { return ProbeSystem() is string s ? s == "ProbeVolumes" : null; }
+        catch { return null; }
+    }
+
+    /// <summary>In a method of its own: an HDRP that changed fails here, inside the caller's try.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string ProbeSystem()
+    {
+        var rp = QualitySettings.renderPipeline ?? GraphicsSettings.currentRenderPipeline;
+        var hd = rp != null ? rp.TryCast<HDRenderPipelineAsset>() : null;
+        return hd != null ? hd.currentPlatformRenderPipelineSettings.lightProbeSystem.ToString() : null;
     }
 
     /// <summary>Whether the quality level, the row or a test's force changed since the last apply.</summary>

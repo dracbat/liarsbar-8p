@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Il2CppInterop.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.SceneManagement;
 
 namespace LiarsBar8P.Maps;
@@ -62,7 +63,48 @@ internal static class MapLighting
             LightProbes.TetrahedralizeAsync();
             probes = "no probe asset: the scene's probes merged";
         }
-        return $"{probes}; {Volumes(root, bar, priority)}";
+        return $"{probes}; {Volumes(root, bar, priority)}; {ExposureSaid(root)}";
+    }
+
+    /// <summary>
+    /// What the map's top global volume does with exposure, for the log (maps:hk-lightfix). A map's Volume must OWN
+    /// exposure: overriding only the mode let the bar's Automatic limits (2.08-4.50 EV) and metering win, and a hall
+    /// lit for EV 8 blew out. The tools' validator refuses such a map; this line shows it in game. Never throws.
+    /// </summary>
+    private static string ExposureSaid(GameObject root)
+    {
+        try
+        {
+            Volume top = null;
+            foreach (var v in root.GetComponentsInChildren<Volume>(true))
+                if (v != null && v.isGlobal && (top == null || v.priority > top.priority)) top = v;
+            var p = top != null ? top.sharedProfile : null;
+            if (p == null) return "exposure: the map has no global volume profile, so the bar's applies";
+            string said = "exposure: the map's volume sets none, so the bar's applies";
+            string players = "";
+            for (int i = 0; i < p.components.Count; i++)
+            {
+                var c = p.components[i];
+                if (c == null) continue;
+                var e = c.TryCast<UnityEngine.Rendering.HighDefinition.Exposure>();
+                if (e != null)
+                {
+                    bool owned = e.mode.overrideState && e.fixedExposure.overrideState && e.compensation.overrideState &&
+                                 e.limitMin.overrideState && e.limitMax.overrideState && e.meteringMode.overrideState &&
+                                 e.adaptationMode.overrideState && e.histogramPercentages.overrideState;
+                    string how = e.mode.value == ExposureMode.Fixed
+                        ? $"Fixed {e.fixedExposure.value:F2} EV, compensation {e.compensation.value:F2}"
+                        : $"{e.mode.value}, limits {e.limitMin.value:F2}..{e.limitMax.value:F2}, metering {e.meteringMode.value}";
+                    said = $"exposure {how}, " + (owned ? "owned by the map (the bar's limits do not apply)" : "NOT owned: the bar's limits and metering leak in");
+                    continue;
+                }
+                var il = c.TryCast<IndirectLightingController>();
+                if (il != null && il.indirectDiffuseLightingMultiplier.overrideState)
+                    players = $"; indirect diffuse x{il.indirectDiffuseLightingMultiplier.value:0.###} on light layers {il.indirectDiffuseLightingLayers.value}";
+            }
+            return said + players;
+        }
+        catch (Exception e) { return $"exposure: unreadable ({e.Message})"; }
     }
 
     /// <summary>The map's global volumes above every one of the bar's (design: priority 100, the bar's are 0).</summary>
