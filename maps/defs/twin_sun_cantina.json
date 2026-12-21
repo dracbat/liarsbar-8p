@@ -1,0 +1,27 @@
+{
+  "id": "twin_sun_cantina",
+  "version": 1,
+  "name": "THE TWIN-SUN CANTINA",
+  "description": {
+    "en": "A worn metal cantina overlooking a desert spaceport beneath two suns, with amber lamps and passing cargo craft.",
+    "tr": "İki güneşin altındaki çöl uzay limanına bakan, kehribar lambalı ve kargo gemilerinin geçtiği eski bir metal kantin.",
+    "ru": "Потёртая металлическая кантина с янтарными лампами и видом на пустынный космопорт под двумя солнцами, мимо которого пролетают грузовые корабли.",
+    "zh-Hans": "两轮太阳下的沙漠太空港旁，一间陈旧的金属酒馆亮着琥珀色灯光，货运飞船从窗外掠过。"
+  },
+  "thumb": "twin_sun_cantina.jpg",
+  "base": "Game",
+  "needs": [],
+  "scene": "Assets/Maps/TwinSunCantina/TwinSunCantina.unity",
+  "root": "MAP_twin_sun_cantina",
+  "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
+  "chair": { "prefab": "CH_twin_sun_cantina" },
+  "clear": { "radius": 2.5, "height": 3.2 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "lighting": { "probes": "LP_twin_sun_cantina", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
+  "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
+  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "fx": [],
+  "budgets": { "zipMB": 20, "trisLod0": 200000, "renderers": 160, "materials": 16, "realtimeLights": 2, "shadowLights": 0,
+    "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
+  "credits": [ "acg_Metal046B", "acg_Fabric061", "acg_Rock035", "oga_wind-whoosh-loop" ]
+}

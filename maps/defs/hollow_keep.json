@@ -1,6 +1,6 @@
 {
   "id": "hollow_keep",
-  "version": 5,
+  "version": 6,
   "name": "THE HOLLOW KEEP",
   "description": {
     "en": "A ruined gothic hall at night: braziers and candlelight against cold moonlight, and a far fortress on misty cliffs.",
@@ -34,7 +34,7 @@
   "credits": [
     "ph_castle_wall_varriation", "ph_monastery_stone_floor", "ph_broken_wall", "ph_rogland_moonlit_night", "ph_wooden_crate_01",
     "acg_Wood060", "acg_Metal046B", "acg_Fabric061", "acg_Rock035",
-    "kenney_castle-kit", "kenney_particle-pack", "kenney_rpg-audio",
+    "kenney_particle-pack", "kenney_rpg-audio",
     "oga_fireplace-sound-loop", "oga_fire-crackling", "oga_wind-whoosh-loop", "oga_short-wind-sound", "oga_tree-creaking", "oga_100-cc0-sfx-2"
   ]
 }
