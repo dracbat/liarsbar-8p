@@ -59,6 +59,45 @@ internal sealed class MapFxDef
     internal JsonElement Raw;
 }
 
+/// <summary>
+/// A map's own chair (design §1.14, maps:chairs): one prefab in the map's assets bundle, shown at every seat in place
+/// of the game's chair. Its frame is the seat's: metres, x to the sitter's right, y up from the floor, z towards the
+/// table; the prefab's root is the pivot, at the chair's base centre. Offset, rotation and scale fine-tune it from
+/// there. The game's chair stays (its collider included); only its renderers are switched off (MapChairs.cs).
+/// </summary>
+internal sealed class MapChairDef
+{
+    /// <summary>The <c>needs</c> word of a map that cannot be shown without its chairs.</summary>
+    internal const string Need = "chairs";
+
+    /// <summary><see cref="Layers"/>: the game chair's light and decal layers (lit like the players). The default.</summary>
+    internal const string LayersPlayers = "players";
+    /// <summary><see cref="Layers"/>: the prefab's own layers, as authored.</summary>
+    internal const string LayersOwn = "own";
+
+    // The limits of the fine-tune. The model itself is made to fit (pivot, seat height, footprint): these only
+    // nudge it, so a large value is a mistake in the definition, not a style.
+    internal const float MaxShift = 0.15f;      // offset x and z, metres
+    internal const float MaxLift = 0.05f;       // offset y, metres
+    internal const float MaxTilt = 10f;         // rotation x and z, degrees (y is free)
+    internal const float MinScale = 0.8f, MaxScale = 1.25f;
+    internal const int MaxNameLength = 64;
+
+    /// <summary>The prefab's asset name in the map's bundles (no path).</summary>
+    internal string Prefab;
+    internal float OffsetX, OffsetY, OffsetZ;
+    /// <summary>Euler degrees, as Unity's Quaternion.Euler takes them.</summary>
+    internal float RotX, RotY, RotZ;
+    internal float ScaleX = 1f, ScaleY = 1f, ScaleZ = 1f;
+    internal string Layers = LayersPlayers;
+
+    /// <summary>For the driver's lines.</summary>
+    internal string Describe() =>
+        string.Format(CultureInfo.InvariantCulture,
+            "{0} offset ({1:0.###}, {2:0.###}, {3:0.###}), rotation ({4:0.#}, {5:0.#}, {6:0.#}), scale ({7:0.###}, {8:0.###}, {9:0.###}), layers {10}",
+            Prefab, OffsetX, OffsetY, OffsetZ, RotX, RotY, RotZ, ScaleX, ScaleY, ScaleZ, Layers);
+}
+
 /// <summary>Where a map stands with its files' SHA-256 (checked lazily, design §1.4).</summary>
 internal enum MapFilesState { Unchecked, Checking, Ok, Bad }
 
@@ -110,6 +149,12 @@ internal sealed partial class MapDefinition
     internal readonly List<MapOneShot> OneShots = new();
     internal readonly List<MapFxDef> Fx = new();
     internal readonly List<MapMaterial> Materials = new();
+
+    // the chair (optional, cosmetic).
+    /// <summary>The map's own chair, or null: the game's chairs show (no entry, or one that failed its checks).</summary>
+    internal MapChairDef Chair;
+    /// <summary>Why the chair entry was dropped, for the log; null when it was taken or there was none.</summary>
+    internal string ChairWhy;
 
     /// <summary>The map's folder (the maps folder itself: every map's files sit side by side).</summary>
     internal string Folder;
@@ -496,6 +541,16 @@ internal static class MapIndex
                 if (!string.IsNullOrEmpty(one.Name)) def.Materials.Add(one);
             }
 
+        // The chair is cosmetic: an entry that fails its checks is dropped (the game's chairs show) and the map
+        // stays, as an unsafe description or a bad thumbnail name does. Only a map that says it cannot be shown
+        // without its chairs ("needs": ["chairs"]) is refused for it.
+        if (m.TryGetProperty("chair", out var chair) && chair.ValueKind != JsonValueKind.Null)
+            def.Chair = ReadChair(chair, out def.ChairWhy);
+        if (def.Chair == null && Contains(def.Needs, MapChairDef.Need))
+            return Refuse(entry, MapWords.Damaged, def.ChairWhy != null
+                ? $"it needs its chairs, and its chair entry cannot be used: {def.ChairWhy}"
+                : "it needs its chairs, and names none");
+
         // The thumbnail is optional: without it the picker shows a plain card with the name. A name that
         // is not a plain file is ignored rather than refused (it is only a picture).
         def.Thumb = Str(m, "thumb");
@@ -534,6 +589,85 @@ internal static class MapIndex
         if (!info.Exists) return $"{name} is missing";
         if (info.Length != bytes) return $"{name} is {info.Length} bytes, not the {bytes} the index lists";
         return null;
+    }
+
+    /// <summary>
+    /// The map's "chair" entry (maps:chairs), checked. Null and why when it cannot be used: the map then shows the
+    /// game's chairs. The shape:
+    /// <code>"chair": { "prefab": "CH_keep", "offset": [0, 0, 0], "rotation": [0, 0, 0], "scale": 1, "layers": "players" }</code>
+    /// Only "prefab" is required. "scale" is one number or three. Unknown fields are left for a later mod.
+    /// </summary>
+    internal static MapChairDef ReadChair(JsonElement e, out string why)
+    {
+        why = null;
+        if (e.ValueKind != JsonValueKind.Object) { why = "the chair entry is not a JSON object"; return null; }
+        var c = new MapChairDef { Prefab = Str(e, "prefab") };
+        if (string.IsNullOrWhiteSpace(c.Prefab)) { why = "the chair names no prefab"; return null; }
+        if (!AssetName(c.Prefab)) { why = $"the chair's prefab '{Clip(c.Prefab)}' is not a plain asset name (letters, digits, space, _ - . ( ), at most {MapChairDef.MaxNameLength})"; return null; }
+
+        if (e.TryGetProperty("offset", out _))
+        {
+            if (!Floats(e, "offset", 3, out var o)) { why = "the chair's offset is not three numbers"; return null; }
+            c.OffsetX = o[0]; c.OffsetY = o[1]; c.OffsetZ = o[2];
+            if (Math.Abs(c.OffsetX) > MapChairDef.MaxShift || Math.Abs(c.OffsetZ) > MapChairDef.MaxShift || Math.Abs(c.OffsetY) > MapChairDef.MaxLift)
+            {
+                why = string.Format(CultureInfo.InvariantCulture,
+                    "the chair's offset ({0:0.###}, {1:0.###}, {2:0.###}) is past the fine-tune limits (x and z within {3} m, y within {4} m): make the model fit instead",
+                    c.OffsetX, c.OffsetY, c.OffsetZ, MapChairDef.MaxShift, MapChairDef.MaxLift);
+                return null;
+            }
+        }
+        if (e.TryGetProperty("rotation", out _))
+        {
+            if (!Floats(e, "rotation", 3, out var r)) { why = "the chair's rotation is not three numbers (Euler degrees)"; return null; }
+            c.RotX = r[0]; c.RotY = r[1]; c.RotZ = r[2];
+            if (Math.Abs(c.RotX) > MapChairDef.MaxTilt || Math.Abs(c.RotZ) > MapChairDef.MaxTilt || Math.Abs(c.RotY) > 360f)
+            {
+                why = string.Format(CultureInfo.InvariantCulture,
+                    "the chair's rotation ({0:0.#}, {1:0.#}, {2:0.#}) tilts it more than {3} degrees (or turns it past 360): a chair stands upright",
+                    c.RotX, c.RotY, c.RotZ, MapChairDef.MaxTilt);
+                return null;
+            }
+        }
+        if (e.TryGetProperty("scale", out var s))
+        {
+            if (s.ValueKind == JsonValueKind.Number)
+            {
+                if (!s.TryGetDouble(out double one) || double.IsNaN(one) || double.IsInfinity(one)) { why = "the chair's scale is not a number"; return null; }
+                c.ScaleX = c.ScaleY = c.ScaleZ = (float)one;
+            }
+            else if (Floats(e, "scale", 3, out var three)) { c.ScaleX = three[0]; c.ScaleY = three[1]; c.ScaleZ = three[2]; }
+            else { why = "the chair's scale is not one number or three"; return null; }
+            foreach (float v in new[] { c.ScaleX, c.ScaleY, c.ScaleZ })
+                if (v < MapChairDef.MinScale || v > MapChairDef.MaxScale)
+                {
+                    why = string.Format(CultureInfo.InvariantCulture,
+                        "the chair's scale ({0:0.###}, {1:0.###}, {2:0.###}) is outside {3}-{4}: model the chair at its real size",
+                        c.ScaleX, c.ScaleY, c.ScaleZ, MapChairDef.MinScale, MapChairDef.MaxScale);
+                    return null;
+                }
+        }
+        if (e.TryGetProperty("layers", out var layers))
+        {
+            string l = layers.ValueKind == JsonValueKind.String ? layers.GetString() : null;
+            if (l != MapChairDef.LayersPlayers && l != MapChairDef.LayersOwn)
+            {
+                why = $"the chair's layers is '{Clip(l ?? layers.ValueKind.ToString())}', not '{MapChairDef.LayersPlayers}' or '{MapChairDef.LayersOwn}'";
+                return null;
+            }
+            c.Layers = l;
+        }
+        return c;
+    }
+
+    /// <summary>An asset's name as a bundle lists it: no path, no wildcard, nothing a log or a lookup could misread.</summary>
+    private static bool AssetName(string name)
+    {
+        if (name.Length > MapChairDef.MaxNameLength || name.Trim().Length != name.Length) return false;
+        foreach (char ch in name)
+            if (!(ch >= 'a' && ch <= 'z') && !(ch >= 'A' && ch <= 'Z') && !(ch >= '0' && ch <= '9') &&
+                ch != '_' && ch != '-' && ch != '.' && ch != ' ' && ch != '(' && ch != ')') return false;
+        return true;
     }
 
     /// <summary>FNV-1a, 32 bits, over UTF-8 of the version then every file's SHA-256 (lower-case hex), in order. The pipeline's MapBuild.Fnv.</summary>
@@ -587,8 +721,15 @@ internal static class MapIndex
     {
         long bytes = 0;
         foreach (var f in d.Files) bytes += f.Bytes;
-        return string.Format(CultureInfo.InvariantCulture, "{0} file(s), {1:F1} MB{2}", d.Files.Count, bytes / 1048576.0, d.ThumbPath != null ? ", thumbnail" : ", no thumbnail");
+        return string.Format(CultureInfo.InvariantCulture, "{0} file(s), {1:F1} MB{2}{3}", d.Files.Count, bytes / 1048576.0,
+            d.ThumbPath != null ? ", thumbnail" : ", no thumbnail", ChairNote(d));
     }
+
+    /// <summary>The map list's word on the chair: its prefab, or why the game's chairs show instead.</summary>
+    internal static string ChairNote(MapDefinition d) =>
+        d.Chair != null ? $", chair {d.Chair.Prefab}"
+        : d.ChairWhy != null ? $", the game's chairs (chair entry dropped: {d.ChairWhy})"
+        : "";
 
     // ------------------------------------------------------------------ JSON helpers (lenient on shape, strict on meaning)
 

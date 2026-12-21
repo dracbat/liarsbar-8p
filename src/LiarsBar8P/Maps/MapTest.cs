@@ -31,7 +31,8 @@ namespace LiarsBar8P.Maps;
 internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
-                                "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label]";
+                                "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], " +
+                                "chairs [off|on]";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -72,6 +73,7 @@ internal static partial class MapTest
                 case "cycle": Cycle(rest); break;
                 case "tier": Tier(rest); break;
                 case "seats": Begin("seats", Seats(rest.Length > 0 ? rest : "seats")); break;
+                case "chairs": Chairs(rest); break;
                 default: MapApi.Log($"map: '{line}' is not a map command. {Help}"); break;
             }
         }
@@ -162,6 +164,18 @@ internal static partial class MapTest
     private static void UnloadHere()
     {
         MapApi.Log(MapLoader.TestUnloadHere(out string said) ? $"map unloadhere: {said}" : $"map unloadhere: {said ?? "the loader is not in this build"}");
+    }
+
+    /// <summary>
+    /// <c>map chairs</c>: what the chair swap did, seat by seat (the game chair, whether its renderers are off, the
+    /// map's chair and where it stands). <c>map chairs off</c> puts the game's chairs back for this map (A/B shots, the
+    /// restore check); <c>map chairs on</c> brings the map's back.
+    /// </summary>
+    private static void Chairs(string rest)
+    {
+        if (rest == "off" || rest == "on") MapApi.Log($"map chairs {rest}: {MapChairs.Pause(rest == "off")}");
+        else if (rest.Length > 0) { MapApi.Log("map chairs: say nothing, off or on"); return; }
+        foreach (string l in MapChairs.Lines()) MapApi.Log($"map chairs: {l}");
     }
 
     private static void Tier(string t)
