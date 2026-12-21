@@ -441,6 +441,9 @@ internal static class PreviewHub
         if (UpdatePrompt.Showing) return "the update window is up";
         if (WhatsNew.Holding) return "the changelog is up";
         if (FullyLoadedSwitch.Offering) return "the FULLY LOADED switch is asking something";
+#if NEXUS
+        if (NexusNote.Showing) return "the Nexus Mods build's note is up";
+#endif
         return null;
     }
 
