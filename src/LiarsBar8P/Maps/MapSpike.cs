@@ -1427,7 +1427,7 @@ internal static class MapSpike
             return;
         }
         if (_map == null) { Warn("lookat: no map is loaded"); return; }
-        var target = _map.Root.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r != null && string.Equals(r.name, what, StringComparison.OrdinalIgnoreCase)) // drive lines arrive lower-cased;
+        var target = _map.Root.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r != null && string.Equals(r.name, what, StringComparison.OrdinalIgnoreCase)); // drive lines arrive lower-cased
         if (target == null) { Warn($"lookat: no renderer named '{what}' in the map"); return; }
         if (_heldBrain == null)
         {
