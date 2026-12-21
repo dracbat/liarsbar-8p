@@ -11,6 +11,8 @@ project that holds the scenes and third-party assets is local only and never pub
 | `unity-tools/BaseBars/Underground.json` | the base bar as measured in game: table pose (yaw 0), cameras, keyword sets the game's shaders use |
 | `defs/_schema.json` | the definition format (JSON Schema) |
 | `defs/<id>.json` | one definition per map; `_example.json` is the one to copy |
+| `thumbs/<id>.jpg` | the picker's picture per map (150 KB or less) |
+| `assets-manifest.json`, `CREDITS.md` | every third-party asset the maps ship: source, licence, files and SHA-256, what was changed |
 | `../tools/build-maps.ps1` | runs the build in Unity batchmode |
 
 ## Setting up the Unity project (once)
@@ -53,8 +55,13 @@ project that holds the scenes and third-party assets is local only and never pub
    `build-report.txt`. Fix until the report says `RESULT: OK`. The report gives each map's size **in the release
    zip**: the budget is about **20 MB per map**, because the whole release zip stays at or under 200 MiB.
    `-ValidateOnly` checks without building; `-SelfTest` proves the validator still rejects seeded faults.
-5. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), then make the
-   thumbnail from an in-game shot.
+5. **Look at it before the game does.** `LB8P.PreviewRender.Render "<id>" "<dir>"` (an open editor) or
+   `-executeMethod LB8P.PreviewRender.Batch -maps <id> [-out <dir>]` (batchmode with a GPU) renders the 8 seat views,
+   the WaitingCamera (aimed at the table, and as logged), the overview and the far spectator cameras, plus a contact
+   sheet and `views.txt`. `PreviewRender.Thumb` renders any pose into a JPG kept under 150 KB: the picker's picture
+   goes in `thumbs/<id>.jpg`.
+6. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), and retake the
+   thumbnail from an in-game shot if the in-game look differs.
 
 ## What the build checks for you
 - **Our shaders' variants.** A shader's optional variants are compiled into a bundle only when a material in the
