@@ -80,7 +80,8 @@ project that holds the scenes and third-party assets is local only and never pub
    seats, overview and waiting view again as at quality 0 and 3 (`*-apv`: the players' probe light off, the rig's
    ApvOnly fill on), plus a contact sheet and `views.txt`. `RenderWith "<id>" "<dir>" "ev=<n> views=<a,b> q=<level>"`
    is for calibration runs. `PreviewRender.Thumb` renders any pose into a JPG kept under 150 KB: the picker's picture
-   goes in `thumbs/<id>.jpg`.
+   goes in the build folder's `thumbs/<id>.jpg` (`Build/maps/thumbs/`), never in the repo (release.ps1 refuses any
+   picture outside docs/images).
 6. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), and retake the
    thumbnail from an in-game shot if the in-game look differs.
 
