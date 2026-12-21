@@ -164,6 +164,8 @@ internal static class MapThumb
         _coverShows = IntPtr.Zero;
         _coverWhy = "not built";
         if (room == null) return;
+        // Nothing of ours goes near ranked, not even a hidden object under the game's loading film.
+        if (RankedGuard.Near) { _coverWhy = "ranked"; return; }
 
         var loading = room.Loading;
         var film = loading != null ? loading.transform.Find(FilmPath) : null;
