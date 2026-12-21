@@ -36,6 +36,9 @@ internal static partial class MapTest
     private static IEnumerator _job;
     private static string _jobName;
     private static Action _undo;
+    /// <summary>Jobs asked for while another runs, started in order as each one ends (so "seats" then "perf" both run).</summary>
+    private static readonly Queue<(string Name, IEnumerator Job)> _queued = new();
+    private const int MaxQueued = 8;
 
     static partial void InstallPart(Func<Type, string, bool, bool> apply)
     {
@@ -95,7 +98,7 @@ internal static partial class MapTest
                    (loader != null ? $" ({loader})" : "") +
                    $", holding {MapSync.Holding}, custom maps {(MapApi.Enabled ? "on" : "off")}, effects {MapApi.Effects}, " +
                    $"feature {(FeatureHealth.On(Feature.Maps) ? "on" : "off")}, maps {MapRegistry.Count}, fingerprint {MapRegistry.PrintState}" +
-                   $", quality {QualitySettings.GetQualityLevel()}, job {(_jobName ?? "none")}");
+                   $", quality {QualitySettings.GetQualityLevel()}, job {(_jobName ?? "none")}{(_queued.Count > 0 ? $" (+{_queued.Count} queued)" : "")}");
         // Added at the merge: the sync's and the strip's own lines, so one "map state" shows the whole table.
         MapApi.Log($"map state: sync {MapSync.Describe()}");
         MapApi.Log($"map state: strip {MapPicker.Describe()}");
@@ -187,11 +190,13 @@ internal static partial class MapTest
 
     // ------------------------------------------------------------------ jobs: one at a time, stepped at 4 Hz
 
+    /// <summary>Start a job, or queue it behind the one running: a driver's "seats" then "perf" both run, in that order.</summary>
     private static void Begin(string name, IEnumerator job)
     {
-        if (_job != null) { MapApi.Log($"map {name}: refused: '{_jobName}' is still running"); return; }
-        _job = job;
-        _jobName = name;
+        if (_job == null) { _job = job; _jobName = name; return; }
+        if (_queued.Count >= MaxQueued) { MapApi.Log($"map {name}: refused: {_queued.Count} job(s) already wait behind '{_jobName}'"); return; }
+        _queued.Enqueue((name, job));
+        MapApi.Log($"map {name}: queued, it starts when '{_jobName}' ends ({_queued.Count} waiting)");
     }
 
     /// <summary>Four times a second, from MapRegistry's tick (so it runs with no maps installed too).</summary>
@@ -204,14 +209,31 @@ internal static partial class MapTest
         catch (Exception e)
         {
             Plugin.Log.LogWarning($"{MapApi.Tag} map {_jobName} failed: {e.GetType().Name}: {e.Message}");
-            Abandon();
+            Stop();
+            Next();
             return;
         }
-        if (!more) { _job = null; _jobName = null; _undo = null; }
+        if (!more) { _job = null; _jobName = null; _undo = null; Next(); }
     }
 
-    /// <summary>Stop the running job and put back whatever it changed (vsync, the camera).</summary>
+    /// <summary>The next queued job, if any, starts at the next step.</summary>
+    private static void Next()
+    {
+        if (_job != null || _queued.Count == 0) return;
+        (_jobName, _job) = _queued.Dequeue();
+        MapApi.Log($"map {_jobName}: starting (it was queued)");
+    }
+
+    /// <summary>Stop the running job and every queued one, and put back whatever the running one changed (vsync, the camera).</summary>
     internal static void Abandon()
+    {
+        if (_queued.Count > 0) MapApi.Log($"map: {_queued.Count} queued job(s) dropped");
+        _queued.Clear();
+        Stop();
+    }
+
+    /// <summary>Stop the running job only and put back what it changed.</summary>
+    private static void Stop()
     {
         var undo = _undo;
         _job = null;
@@ -394,52 +416,80 @@ internal static partial class MapTest
         if (poses.Count == 0) { MapApi.Log("map seats: no seat cameras found (not at a table?)"); yield break; }
 
         var brain = cam.GetComponent<CinemachineBrain>();
-        var was = (cam.transform.position, cam.transform.rotation, cam.fieldOfView, brain != null && brain.enabled);
+        var was = (cam.transform.position, cam.transform.rotation, cam.fieldOfView, brain != null && brain.enabled, cam.nearClipPlane);
         _undo = () =>
         {
             if (cam == null) return;
             cam.transform.SetPositionAndRotation(was.position, was.rotation);
             cam.fieldOfView = was.fieldOfView;
+            cam.nearClipPlane = was.nearClipPlane;
             if (brain != null) brain.enabled = was.Item4;
         };
         if (brain != null) brain.enabled = false;
 
-        foreach (var (name, pos, rot, fov) in poses)
+        foreach (var (name, pos, rot, fov, near) in poses)
         {
             cam.transform.SetPositionAndRotation(pos, rot);
-            if (fov > 1f) cam.fieldOfView = fov;
+            cam.fieldOfView = fov > 1f ? fov : was.fieldOfView;
+            cam.nearClipPlane = near > 0f ? near : was.nearClipPlane;
             // Three ticks (0.75 s) for the automatic exposure and the temporal effects to settle.
             yield return null; yield return null; yield return null;
             string file = Shot($"{label}-{name}");
             ScreenCapture.CaptureScreenshot(file);
             yield return null;
-            MapApi.Log($"map seats: {name} at ({pos.x:F2}, {pos.y:F2}, {pos.z:F2}) yaw {rot.eulerAngles.y:F0} -> {file}");
+            MapApi.Log($"map seats: {name} at ({pos.x:F2}, {pos.y:F2}, {pos.z:F2}) yaw {rot.eulerAngles.y:F0}" +
+                       $"{(near > 0f ? $", near clip {near:F2} m" : "")} -> {file}");
         }
         _undo();
         _undo = null;
         MapApi.Log($"map seats: {poses.Count} shots, the camera is the brain's again");
     }
 
-    /// <summary>Each seated player's head camera, then the waiting camera (its own if the scene has it, else the Underground's pose).</summary>
+    /// <summary>
+    /// How far in front of a seated player's eye the eye shots start drawing. The head camera sits inside
+    /// the head, and only the local player's own head is hidden from it, so at the default near clip
+    /// every other seat's shot was skin or hair. 0.3 m clears a head and a hat brim; the table is further.
+    /// </summary>
+    private const float EyeNearClip = 0.3f;
+
+    /// <summary>
+    /// Per seat, by the seat number the game carries: its fixed camera (the slot's own, the one the game
+    /// cuts to when that seat wins: the player and the map behind them), then the player's eye (the head
+    /// camera with the near clip pushed past the head: what that player sees of the map). Then the
+    /// waiting camera (its own if the scene has it, else the Underground's pose).
+    /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static List<(string Name, Vector3 Pos, Quaternion Rot, float Fov)> SeatPoses()
+    private static List<(string Name, Vector3 Pos, Quaternion Rot, float Fov, float Near)> SeatPoses()
     {
-        var poses = new List<(string, Vector3, Quaternion, float)>();
-        int seat = 0;
+        var poses = new List<(string, Vector3, Quaternion, float, float)>();
+        var m = Manager.Instance;
+        int at = 0;
         foreach (var p in Dev.TablePlayers())
         {
-            seat++;
+            at++;
             if (p == null) continue;
-            var v = p.GetComponentInChildren<CinemachineVirtualCamera>(true);
-            if (v == null) continue;
-            poses.Add(($"seat{seat}", v.transform.position, v.transform.rotation, v.m_Lens.FieldOfView));
+            int number = p.Slot;
+            string name = $"seat{(number >= 0 ? number + 1 : at)}";
+
+            var slot = number >= 0 ? BaseTable.SeatOf(m, number)?.GetComponent<Slot>() : null;
+            var fixedCam = slot != null ? slot.Cameraa : null;
+            if (fixedCam != null)
+            {
+                var fv = fixedCam.GetComponentInChildren<CinemachineVirtualCamera>(true);
+                var ft = fv != null ? fv.transform : fixedCam.transform;
+                poses.Add(($"{name}-fixed", ft.position, ft.rotation, fv != null ? fv.m_Lens.FieldOfView : 0f, 0f));
+            }
+
+            var eye = p.GetComponentInChildren<CinemachineVirtualCamera>(true);
+            if (eye != null)
+                poses.Add(($"{name}-eye", eye.transform.position, eye.transform.rotation, eye.m_Lens.FieldOfView, EyeNearClip));
         }
         CinemachineVirtualCamera waiting = null;
         foreach (var v in Object.FindObjectsOfType<CinemachineVirtualCamera>(true))
             if (v != null && v.name == "WaitingCamera") { waiting = v; break; }
         poses.Add(waiting != null
-            ? ("waiting", waiting.transform.position, waiting.transform.rotation, waiting.m_Lens.FieldOfView)
-            : ("waiting", WaitingAt, Quaternion.Euler(0f, 90f, 0f), 0f));
+            ? ("waiting", waiting.transform.position, waiting.transform.rotation, waiting.m_Lens.FieldOfView, 0f)
+            : ("waiting", WaitingAt, Quaternion.Euler(0f, 90f, 0f), 0f, 0f));
         return poses;
     }
 
