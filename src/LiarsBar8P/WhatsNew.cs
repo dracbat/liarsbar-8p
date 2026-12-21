@@ -85,6 +85,12 @@ internal static class WhatsNew
     /// </summary>
     internal static bool Holding => _open || Time.frameCount <= _closedFrame + 1;
 
+    /// <summary>
+    /// What changed is still to be shown this session, or is up: the Nexus Mods build's note at the
+    /// main menu waits for it, so the two never come up together.
+    /// </summary>
+    internal static bool Pending => _notes != null;
+
     /// <summary>For the self test.</summary>
     internal static Button ContinueButton { get; private set; }
 

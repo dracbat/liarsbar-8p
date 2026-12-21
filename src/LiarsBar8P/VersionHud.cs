@@ -7,7 +7,8 @@ namespace LiarsBar8P;
 /// The plain version of <see cref="VersionTag"/>: draws the running mod version at the top of the
 /// screen, in the middle, with its lines under it, for good if <see cref="ModCanvas"/> ever fails.
 /// While that is up the version sits in the game's own small print instead (<see cref="VersionLines"/>).
-/// Also where the update window gets drawn, because that has to be from an OnGUI.
+/// Also where the update window gets drawn, because that has to be from an OnGUI, and in the Nexus
+/// Mods build its note that it doesn't update itself.
 ///
 /// Version drift between players has repeatedly broken sessions, and spotting it meant
 /// reading each person's log by hand. Putting the version on screen means anyone can
@@ -29,16 +30,16 @@ internal sealed class VersionHud : MonoBehaviour
 
     private void OnGUI()
     {
-        // In front of every other window of the mod's while the update window is up, and first
-        // to be offered the clicks.
-        GUI.depth = UpdatePrompt.Showing ? -100 : 0;
+        // In front of every other window of the mod's while the update window (or the Nexus Mods
+        // build's note) is up, and first to be offered the clicks.
+        GUI.depth = WindowUp() ? -100 : 0;
 
         if (ModCanvas.Ready)
         {
             try { DrawPlainWarning(); }
             catch { /* never let a HUD draw break the game */ }
 
-            UpdatePrompt.Draw();
+            Windows();
             return;
         }
 
@@ -47,7 +48,7 @@ internal sealed class VersionHud : MonoBehaviour
         // the plain tag is always there.
         if (!ModCanvas.Failed && !News())
         {
-            UpdatePrompt.Draw();
+            Windows();
             return;
         }
 
@@ -114,7 +115,26 @@ internal sealed class VersionHud : MonoBehaviour
 
         // Last, so it is drawn over the rest, and outside the catch above: whatever goes wrong
         // there, the window still gets the chance to switch the game's menus back on.
+        Windows();
+    }
+
+    /// <summary>Whether a window of the mod's drawn here is up: the update window, or the Nexus Mods build's note.</summary>
+    private static bool WindowUp() =>
+#if NEXUS
+        NexusNote.Showing ||
+#endif
+        UpdatePrompt.Showing;
+
+    /// <summary>
+    /// The mod's windows drawn with Unity's immediate GUI, over the rest: the update window, and in
+    /// the Nexus Mods build, which has none, its note that it doesn't update itself (NexusNote).
+    /// </summary>
+    private static void Windows()
+    {
         UpdatePrompt.Draw();
+#if NEXUS
+        NexusNote.Draw();
+#endif
     }
 
     /// <summary>Anything for the strip to say: the updater's line, what is off, a differing build, a saved report.</summary>

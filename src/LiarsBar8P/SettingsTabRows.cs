@@ -20,8 +20,11 @@ namespace LiarsBar8P;
 /// Max Players is read once per start (<see cref="Limits.Pin"/>): a change here is saved at once and
 /// used from the next start, and Restart Now offers that start. Both are on the main menu's page only,
 /// so the lobby's ESC menu and a match's pause menu never offer a restart; they get every other row
-/// but the previews'. Mod Updates, in the GitHub build only, is on every page and is read when the
-/// game starts, as its help says, so it waits for the next start wherever it is changed.
+/// but the previews'. Mod Updates, in the GitHub build, is on every page and is read when the
+/// game starts, as its help says, so it waits for the next start wherever it is changed. The Nexus
+/// Mods build has no updater, so its Mod Updates is no setting: a row on every page that says so,
+/// and whose second press opens the GitHub releases page, where the download that updates itself is
+/// (<c>NexusNote</c>).
 ///
 /// The previews' own setting (<c>[Previews] Show</c>, <see cref="Plugin.ShowPreviews"/>) has a row
 /// too, on the main menu's page only, as the previews are on the main menu only.
@@ -80,6 +83,16 @@ internal static class SettingsTabRows
     private const string UpdatesHelp = "Checked when the game starts. Ask shows a window first, Automatic installs by itself, Off never checks.";
     private const string UpdateWaiting = "An update is waiting for the game to close: close it and start it again.";
 #endif
+#if NEXUS
+    // The Nexus Mods build's Mod Updates: no setting, only where the download that updates itself is.
+    // The address stays as it is in every language, as in the note at the main menu (NexusNote).
+    private const string UpdatesLabel = "Mod Updates";
+    private const string NotHere = "Not in This Download";
+    private const string LinkHelp = "This Nexus Mods download doesn't update itself. For automatic updates, get the GitHub version: " +
+                                    "github.com/dracbat/liarsbar-8p/releases. Press to open it.";
+    private const string LinkAgain = "Open GitHub? Click Again";
+    private const string LinkDone = "Opening GitHub...";
+#endif
 
     /// <summary>Every English key above, for the test driver's check of the word table (<c>flset words</c>).</summary>
     internal static readonly string[] EveryWord =
@@ -92,6 +105,9 @@ internal static class SettingsTabRows
         MaxPlayersHelp, MaxExperimental, MaxKeeps, MaxBelowFour, MaxHeld, RestartHelp, ResetHelp, SaveFailed, MaxSaveFailed,
 #if !NEXUS
         UpdatesLabel, Ask, Automatic, UpdatesHelp, UpdateWaiting,
+#endif
+#if NEXUS
+        UpdatesLabel, NotHere, LinkHelp, LinkAgain, LinkDone,
 #endif
     };
 
@@ -150,6 +166,16 @@ internal static class SettingsTabRows
         internal bool InMenu = true, InPause = true;
         /// <summary>An action row's words while armed and once done.</summary>
         internal string ArmedWord, DoneWord;
+        /// <summary>
+        /// An action row's word where a value would be, the same whatever happens (the Nexus Mods build's
+        /// Mod Updates), or null: the row then shows its label alone, as Restart Now and Reset do.
+        /// </summary>
+        internal string ValueWord;
+        /// <summary>
+        /// What an action row's second press does, or null for Restart Now's restart and Reset's reset
+        /// (<see cref="SettingsTab"/>). A row with one writes nothing to the settings file.
+        /// </summary>
+        internal Action Act;
         /// <summary>Extra help lines for the value shown, in order, after the row's own.</summary>
         internal Func<object, List<Line>> Extras;
         /// <summary>Every line <see cref="Extras"/> can give, its blank filled with the widest number: for the test driver's fit check.</summary>
@@ -191,6 +217,18 @@ internal static class SettingsTabRows
             Kind = Kind.Numbers, Group = Group.JustForYou, Entry = () => Plugin.EmoteCooldownSeconds,
             Numbers = new[] { 1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f, 10f, 12f, 15f, 20f, 30f, 45f, 60f }, Format = Seconds,
         },
+#if NEXUS
+        new Row
+        {
+            // The Nexus Mods build has no updater: this row only says so and, pressed twice, opens the
+            // GitHub releases page in the player's browser (a test copy only logs it, NexusNote.Open).
+            // On every page, as the GitHub build's Mod Updates is, and with this player's own rows:
+            // it is about this copy of the mod, and takes effect at no restart.
+            Key = "UpdatesLink", Label = UpdatesLabel, Help = LinkHelp, ValueWord = NotHere,
+            Kind = Kind.Action, Group = Group.JustForYou, ArmedWord = LinkAgain, DoneWord = LinkDone,
+            Act = () => NexusNote.Open("Mod Updates on the FULLY LOADED tab"),
+        },
+#endif
         new Row
         {
             Key = "AllowBots", Label = AllowBotsLabel, Help = AllowBotsHelp,
@@ -421,8 +459,8 @@ internal static class SettingsTabRows
     private static Line FailedLine(Row row, object stays) =>
         row.RevertOnFail ? new Line(MaxSaveFailed, stays) : new Line(SaveFailed);
 
-    /// <summary>A row that writes the settings file, so a failed save can show under it: every row but Restart Now.</summary>
-    private static bool Saves(Row row) => row.Key != "Restart";
+    /// <summary>A row that writes the settings file, so a failed save can show under it: every row but Restart Now and an action of a row's own.</summary>
+    private static bool Saves(Row row) => row.Key != "Restart" && row.Act == null;
 
     /// <summary>
     /// For the test driver's fit check: every help the row can show, as the help area puts it. Its own

@@ -33,7 +33,9 @@ namespace LiarsBar8P;
 /// clicks from the lobby underneath (<see cref="LobbyPause"/>). The tab is there too, with a match's
 /// rows: Max Players and Restart Now stay on the main menu's page, so neither the lobby nor a match
 /// ever offers a restart. Mod Updates (GitHub build) is on those pages too, under its After a Restart
-/// header: it is read when the game starts, as its help says, and offers no restart of its own. Only
+/// header: it is read when the game starts, as its help says, and offers no restart of its own. The
+/// Nexus Mods build's Mod Updates, which only says that download doesn't update itself and opens the
+/// GitHub releases page on its second press (<c>NexusNote</c>), is on every page as well. Only
 /// the screen is found from the game's objects, never its settings object
 /// (<c>ChangeSettings</c>, which in the lobby sits apart from the screen and gained a field in that
 /// update): the tab neither reads nor calls it.
@@ -826,7 +828,8 @@ internal static class SettingsTab
                 row.kind = SettingsRow.Kind.Button;
                 view.Left.gameObject.SetActive(false);
                 view.Right.gameObject.SetActive(false);
-                view.Value.gameObject.SetActive(false);
+                // Kept only for a word of the row's own there (the Nexus Mods build's Mod Updates), with no arrows.
+                view.Value.gameObject.SetActive(spec.ValueWord != null);
                 view.Press = PressArea(copy);
                 row.button = view.Press;
                 view.Press.onClick.AddListener(new Action(() => Pressed(made, view)));
@@ -1432,6 +1435,8 @@ internal static class SettingsTab
         foreach (var view in made.Views)
         {
             if (view.Label != null) view.Label.text = Words.T(LabelWord(view));
+            // An action row's own word where a value would be: it never changes, so only here.
+            if (view.Spec.ValueWord != null && view.Value != null) view.Value.text = Words.T(view.Spec.ValueWord);
             view.Shown = "";
             Show(view);
         }
@@ -1677,7 +1682,9 @@ internal static class SettingsTab
 
     /// <summary>
     /// An action row pressed: the first press arms it for four seconds, a second press after that
-    /// does it. A second press sooner than 0.4 s only arms, as the FULLY LOADED switch does.
+    /// does it. A second press sooner than 0.4 s only arms, as the FULLY LOADED switch does. The
+    /// deed is Restart Now's restart, the row's own (<see cref="SettingsTabRows.Row.Act"/>: the Nexus
+    /// Mods build's Mod Updates opens the GitHub releases page), or else Reset's reset.
     /// </summary>
     private static void Pressed(Built made, View view)
     {
@@ -1692,6 +1699,11 @@ internal static class SettingsTab
                 view.ArmedUntil = 0f;
                 Plugin.Log.LogInfo($"[settings] {view.Spec.Key}: pressed again - done");
                 if (view.Spec.Key == "Restart") Restart(view, now);
+                else if (view.Spec.Act != null)
+                {
+                    view.Spec.Act();
+                    view.DoneUntil = now + DoneSeconds;
+                }
                 else
                 {
                     Wrote(view, SettingsTabRows.Reset(made.Paused, out _));
@@ -1954,6 +1966,9 @@ internal static class SettingsTab
         keys.AddRange(EveryWord);
         keys.AddRange(Matchmaking.TabWords);
         keys.AddRange(UpdatePrompt.TabWords);
+#if NEXUS
+        keys.AddRange(NexusNote.EveryWord);   // the note at the main menu, beside its Mod Updates row
+#endif
         keys.Add(FeatureHealth.SettingsName);
         int gaps = 0;
         var seen = new HashSet<string>();
@@ -2167,7 +2182,8 @@ internal static class SettingsTab
         return $"{view.Spec.Key}: shows '{shown}', entry {(entry != null ? SettingsTabRows.Show(entry.BoxedValue) : "none")}, " +
                $"active {view.Go.activeInHierarchy}, interactable {view.Row.interactable}, selected {selected}, armed {Armed(view)}, " +
                $"face '{(view.Label != null && view.Label.font != null ? view.Label.font.name : "none")}'" +
-               (view.Left != null && view.Spec.Kind == SettingsTabRows.Kind.Numbers ? $", arrows {(view.Left.interactable ? "<" : "-")}{(view.Right.interactable ? ">" : "-")}" : "");
+               (view.Left != null && view.Spec.Kind == SettingsTabRows.Kind.Numbers ? $", arrows {(view.Left.interactable ? "<" : "-")}{(view.Right.interactable ? ">" : "-")}" : "") +
+               (view.Spec.ValueWord != null ? $", its own value '{view.Spec.ValueWord}' {(view.Value != null && view.Value.gameObject.activeSelf ? "shown" : "HIDDEN")}" : "");
     }
 
     private static string Read(Built made, string key)

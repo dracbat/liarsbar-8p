@@ -154,6 +154,11 @@ internal static class MatchmakingSelfTest
         "poolhint", "copyinvite", "fakecomeback", "versionwords",
         "practice", "quickbots", "quicknobody", "leavematch", "logostate", "lobbypause", "lobbycap", "switchstate",
         "flset",
+#if NEXUS
+        // The Nexus Mods build's note at the main menu: its state, and its buttons as a click or a key
+        // would press them. Its reset forgets only a developer copy's own file, never the player's.
+        "nexusnote",
+#endif
         // The previews: main menu only and offline by their own guard, so nothing here reaches a
         // table. "preview do" hands its line to the open preview, which may do only what its
         // player could there (IPreview.Drive).
@@ -822,6 +827,13 @@ internal static class MatchmakingSelfTest
                 // The FULLY LOADED tab in the game's settings, through its own controls (SettingsTab.ForTest).
                 Plugin.Log.LogInfo($"[matchmaking] drive: flset: {SettingsTab.ForTest(rest, OpenSettings)}");
                 break;
+#if NEXUS
+            case "nexusnote":
+                // The Nexus Mods build's note at the main menu (NexusNote.ForTest): state, reset, open, ok,
+                // link, key enter|esc|a|b, fit. A test copy never opens a browser: it logs the address.
+                Plugin.Log.LogInfo($"[matchmaking] drive: nexusnote: {NexusNote.ForTest(rest)}");
+                break;
+#endif
             // The lobby's own outfit picker, and its "skin" and "skinrace" commands, went when the game's
             // 14 Nov 2026 update gave the lobby a SKINS tab of its own.
             case "skinstate":
