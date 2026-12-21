@@ -374,6 +374,12 @@ internal static class MapDist
 
     private static void Missing()
     {
+        // CUSTOM MAPS off means the game's own bars, always: neither a download nor a note about one.
+        if (!MapApi.Enabled)
+        {
+            Plugin.Log.LogInfo($"{MapApi.Tag} custom maps are switched off, so the maps are not offered");
+            return;
+        }
 #if NEXUS
         // Nexus Mods does not allow a mod to download anything, so this build only says how to put
         // the maps back. Once a version, like the GitHub build's offer.
