@@ -103,6 +103,8 @@ internal static class SettingsTabRows
         RestartAgain, Restarting, RestartRefused, ResetAgain, ResetDone,
         PreviewsHelp, PreviewsLater, LobbySearchHelp, EmoteHelp, AllowBotsHelp, AutoReadyHelp, KickHelp,
         MaxPlayersHelp, MaxExperimental, MaxKeeps, MaxBelowFour, MaxHeld, RestartHelp, ResetHelp, SaveFailed, MaxSaveFailed,
+        Maps.MapWords.CustomMapsLabel, Maps.MapWords.CustomMapsHelp, Maps.MapWords.EffectsLabel, Maps.MapWords.EffectsHelp,
+        Maps.MapWords.Auto, Maps.MapWords.Low, Maps.MapWords.Full,
 #if !NEXUS
         UpdatesLabel, Ask, Automatic, UpdatesHelp, UpdateWaiting,
 #endif
@@ -216,6 +218,22 @@ internal static class SettingsTabRows
             Key = "EmoteCooldownSeconds", Label = EmoteLabel, Help = EmoteHelp,
             Kind = Kind.Numbers, Group = Group.JustForYou, Entry = () => Plugin.EmoteCooldownSeconds,
             Numbers = new[] { 1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f, 10f, 12f, 15f, 20f, 30f, 45f, 60f }, Format = Seconds,
+        },
+        new Row
+        {
+            // The custom maps, this player's own: hidden until a map is installed (Maps.MapApi.RowsShown),
+            // so with none the tab is as it was. The file's keys are [Maps] Enabled and Effects.
+            Key = "CustomMaps", Label = Maps.MapWords.CustomMapsLabel, Help = Maps.MapWords.CustomMapsHelp,
+            Kind = Kind.Toggle, Group = Group.JustForYou, Entry = () => Plugin.CustomMaps,
+            Visible = () => Maps.MapApi.RowsShown,
+        },
+        new Row
+        {
+            Key = "MapEffects", Label = Maps.MapWords.EffectsLabel, Help = Maps.MapWords.EffectsHelp,
+            Kind = Kind.List, Group = Group.JustForYou, Entry = () => Plugin.MapEffectsLevel,
+            Choices = new object[] { Maps.MapEffects.Auto, Maps.MapEffects.Low, Maps.MapEffects.Full },
+            ChoiceWords = new[] { Maps.MapWords.Auto, Maps.MapWords.Low, Maps.MapWords.Full },
+            Visible = () => Maps.MapApi.RowsShown,
         },
 #if NEXUS
         new Row

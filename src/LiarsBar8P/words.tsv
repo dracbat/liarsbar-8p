@@ -101,6 +101,30 @@ Save Bug Report	Hata Raporu Kaydet	Сохранить отчёт об ошибк
 Bug report saved: 	Hata raporu kaydedildi: 	Отчёт сохранён: 	错误报告已保存:
 Could not save the bug report	Hata raporu kaydedilemedi	Не удалось сохранить отчёт	无法保存错误报告
 #
+# Custom maps in the lobby: the MAP strip, its status lines and the reasons a copy shows the game's own bar, and the start hold. Map names stay English and have no rows.
+MAP	HARİTA	КАРТА	地图
+RANDOM	RASTGELE	СЛУЧАЙНАЯ	随机
+A different map each match, shown when it starts.	Her maçta farklı bir harita, maç başlarken gösterilir.	Каждый матч новая карта, она откроется при старте.	每局一张不同的地图, 开局时揭晓.
+Everyone sees this map.	Herkes bu haritayı görüyor.	Эту карту видят все.	所有人都能看到这张地图.
+{0} players will see the game's bar.	{0} oyuncu oyunun kendi barını görecek.	{0} игрок увидит обычный бар игры.|{0} игрока увидят обычный бар игры.|{0} игроков увидят обычный бар игры.	{0} 名玩家将看到游戏原本的酒吧.
+You will see the game's bar: {0}	Oyunun kendi barını göreceksin: {0}	Ты увидишь обычный бар игры: {0}	你将看到游戏原本的酒吧: {0}
+not installed	kurulu değil	не установлена	未安装
+a different version	farklı bir sürüm	другая версия	版本不同
+custom maps are off	özel haritalar kapalı	свои карты выключены	自定义地图已关闭
+it could not load	yüklenemedi	не удалось загрузить	无法加载
+its files are damaged	dosyaları bozuk	файлы повреждены	文件已损坏
+it needs a newer mod	daha yeni bir mod gerekiyor	нужна более новая версия мода	需要更新版本的模组
+not checked on this game version	bu oyun sürümünde denenmedi	не проверена на этой версии игры	未在此游戏版本上检查过
+The map just changed	Harita az önce değişti	Карта только что изменилась	地图刚刚改变
+# Custom maps missing or out of date at the start: the GitHub download offers them, the Nexus Mods download says how to put them back. install.bat, GitHub and Nexus Mods stay.
+{0} - MAPS MISSING	{0} - HARİTALAR EKSİK	{0} - НЕТ КАРТ	{0} - 缺少地图
+The custom maps for v{0} are missing or out of date.\nDownload them now? About {1} MB.	v{0} için özel haritalar eksik ya da eski.\nŞimdi indirilsin mi? Yaklaşık {1} MB.	Своих карт для v{0} нет или они устарели.\nСкачать их сейчас? Около {1} МБ.	v{0} 的自定义地图缺失或已过时.\n现在下载吗? 约 {1} MB.
+DOWNLOAD MAPS   (Y / A)	HARİTALARI İNDİR   (Y / A)	СКАЧАТЬ КАРТЫ   (Y / A)	下载地图   (Y / A)
+Downloading the maps... {0}%	Haritalar indiriliyor... %{0}	Загрузка карт... {0}%	正在下载地图... {0}%
+The maps are installed.	Haritalar kuruldu.	Карты установлены.	地图已安装.
+The maps could not be installed ({0})	Haritalar kurulamadı ({0})	Не удалось установить карты ({0})	地图安装失败 ({0})
+The custom maps for v{0} are missing or out of date. Run install.bat from the Nexus Mods download again to put them back.	v{0} için özel haritalar eksik ya da eski. Geri getirmek için Nexus Mods indirmesindeki install.bat dosyasını yeniden çalıştır.	Своих карт для v{0} нет или они устарели. Чтобы вернуть их, снова запусти install.bat из загрузки с Nexus Mods.	v{0} 的自定义地图缺失或已过时. 请重新运行 Nexus Mods 下载中的 install.bat 来恢复它们.
+#
 # At the table: the turn line and the Tab board. The mode names stay as the game writes them.
 Seat {0}'s turn	Sıra: koltuk {0}	Ход: место {0}	轮到座位 {0}
 seat {0}	koltuk {0}	место {0}	座位 {0}
@@ -242,6 +266,7 @@ fair play checks	adil oyun denetimleri	проверки честной игры	
 big-table fixes	büyük masa düzeltmeleri	исправления для больших столов	大牌桌修复
 ultrawide screens	ultra geniş ekranlar	сверхширокие экраны	超宽屏
 the settings tab	ayarlar sekmesi	вкладка настроек	设置标签页
+custom maps	özel haritalar	свои карты	自定义地图
 This lobby seats {0}\nOn this game version FULLY LOADED holds tables to four	Bu lobide {0} koltuk var\nBu oyun sürümünde FULLY LOADED masaları dört kişide tutuyor	В этом лобби мест: {0}\nВ этой версии игры FULLY LOADED ограничивает столы четырьмя игроками	该大厅有 {0} 个座位\n在此游戏版本中 FULLY LOADED 将牌桌限制为四人
 #
 # Easy Anti-Cheat in the game: the main menu's line while the mod has switched itself off
@@ -320,6 +345,13 @@ On this game version FULLY LOADED holds tables to four.	Bu oyun sürümünde FUL
 Closes the game and starts it again, so Max Players becomes {0}.	Oyunu kapatıp yeniden başlatır, böylece Maks. Oyuncu {0} olur.	Закрывает и снова запускает игру, чтобы макс. игроков стало {0}.	关闭并重新启动游戏, 使最大玩家数变为 {0}.
 An update is waiting for the game to close: close it and start it again.	Bir güncelleme oyunun kapanmasını bekliyor: oyunu kapatıp yeniden başlat.	Обновление ждёт закрытия игры: закрой её и запусти снова.	有更新正在等待游戏关闭: 请关闭游戏后再启动.
 Checked when the game starts. Ask shows a window first, Automatic installs by itself, Off never checks.	Oyun açılırken denetlenir. Sor önce bir pencere gösterir, Otomatik kendiliğinden kurar, Kapalı hiç denetlemez.	Проверяется при запуске игры. Спрашивать: сначала окно. Автоматически: ставит само. Выкл: не проверяет.	游戏启动时检查. 询问: 先弹窗, 自动: 自行安装, 关: 从不检查.
+Custom Maps	Özel Haritalar	Свои карты	自定义地图
+Map Effects	Harita Efektleri	Эффекты карт	地图特效
+Auto	Otomatik	Авто	自动
+Low	Düşük	Низкие	低
+Full	Tam	Полные	全部
+The maps a host can pick for a FULLY LOADED table. Off: you always see the game's own bars.	Ev sahibinin FULLY LOADED masası için seçebileceği haritalar. Kapalı: her zaman oyunun kendi barlarını görürsün.	Карты, которые хост может выбрать для стола FULLY LOADED. Выкл: ты всегда видишь бары самой игры.	房主可以为 FULLY LOADED 牌桌选择的地图. 关: 你总是看到游戏自带的酒吧.
+Auto follows the game's graphics quality. Low turns off particles, moving scenery and extra lights. Full shows them all.	Otomatik, oyunun grafik kalitesini izler. Düşük; parçacıkları, hareketli dekoru ve ek ışıkları kapatır. Tam hepsini gösterir.	Авто: как качество графики игры. Низкие: без частиц, движущихся декораций и дополнительного света. Полные: всё.	自动: 跟随游戏的画质设置. 低: 关闭粒子, 动态布景和额外灯光. 全部: 全部显示.
 # The Nexus Mods download's Mod Updates row (its label is Mod Updates above): its value, help, confirm and done words. The address stays.
 Not in This Download	Bu İndirmede Yok	Нет в этой копии	此版本不提供
 This Nexus Mods download doesn't update itself. For automatic updates, get the GitHub version: github.com/dracbat/liarsbar-8p/releases. Press to open it.	Bu Nexus Mods indirmesi kendini güncellemez. Otomatik güncellemeler için GitHub sürümünü al: github.com/dracbat/liarsbar-8p/releases. Açmak için bas.	Эта копия с Nexus Mods не обновляется сама. Для автоматических обновлений возьми версию с GitHub: github.com/dracbat/liarsbar-8p/releases. Нажми, чтобы открыть.	这个 Nexus Mods 版本不会自行更新. 如需自动更新, 请获取 GitHub 版本: github.com/dracbat/liarsbar-8p/releases. 按下即可打开.
