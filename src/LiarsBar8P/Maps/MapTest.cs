@@ -1,0 +1,491 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Runtime.CompilerServices;
+using Cinemachine;
+using UnityEngine;
+using UnityEngine.Profiling;
+using Object = UnityEngine.Object;
+
+namespace LiarsBar8P.Maps;
+
+// The driver's "map ..." lines (design §6.1, task maps:testkit). The driver only passes them on inside
+// the loopback harness with developer mode on (MatchmakingSelfTest: Fair.TestsAllowed), and every job
+// here stops by itself if that ever stops being true.
+//
+// What the spike proved about measuring (spike-results.md P14): every ProfilerRecorder counter throws
+// (its constructor is stripped), FrameTimingManager is off (no GPU time) and the graphics-driver memory
+// reads 0. So `map perf` measures what does work: the frame rate from the frame count over real time,
+// Profiler's allocated and reserved memory, and the process's private bytes and working set. Draw calls
+// and batches are not readable in the game; in their place it counts the renderers the cameras drew last
+// frame and their triangles, which do not depend on the PC.
+//
+// The commands that change the scene (hide, show, hideall, loadhere, unloadhere, tier) belong to the
+// loader, which knows what it hid and loaded. They reach it through the Test... parts declared at the end
+// of this file; MapLoader.cs fills them. Until it does, hide, show and tier fall back to the spike's
+// proven code (MapSpike), and loadhere, unloadhere and cycle say the loader is missing.
+
+internal static partial class MapTest
+{
+    private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
+                                "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label]";
+
+    private static IEnumerator _job;
+    private static string _jobName;
+    private static Action _undo;
+
+    static partial void InstallPart(Func<Type, string, bool, bool> apply)
+    {
+        // No patch: the driver's lines come in through MatchmakingSelfTest.
+    }
+
+    static partial void RunPart(string line, ref bool handled)
+    {
+        handled = true;
+        int space = line.IndexOf(' ');
+        string word = space < 0 ? line : line.Substring(0, space);
+        string rest = space < 0 ? "" : line.Substring(space + 1).Trim();
+        try
+        {
+            switch (word)
+            {
+                case "": case "help": MapApi.Log(Help); break;
+                case "list": List(); break;
+                case "state": State(); break;
+                case "rescan": MapRegistry.Rescan("map rescan"); List(); break;
+                case "check": Check(rest); break;
+                case "fingerprint": MapRegistry.FingerprintNow(); MapApi.Log($"map fingerprint: {MapRegistry.PrintState}; {MapRegistry.FactsLine}"); break;
+                case "thumb": Thumb(rest); break;
+                case "pick": Pick(rest); break;
+                case "perf": Perf(rest); break;
+                case "hide": Scene("bar"); break;
+                case "show": Scene("show"); break;
+                case "hideall": Scene("all"); break;
+                case "loadhere": LoadHere(rest); break;
+                case "unloadhere": UnloadHere(); break;
+                case "cycle": Cycle(rest); break;
+                case "tier": Tier(rest); break;
+                case "seats": Begin("seats", Seats(rest.Length > 0 ? rest : "seats")); break;
+                default: MapApi.Log($"map: '{line}' is not a map command. {Help}"); break;
+            }
+        }
+        catch (Exception e)
+        {
+            Plugin.Log.LogWarning($"{MapApi.Tag} map {word} failed: {e.GetType().Name}: {e.Message}");
+        }
+    }
+
+    // ------------------------------------------------------------------ the registry's lines
+
+    private static void List()
+    {
+        MapRegistry.Rescan("map list");
+        var lines = MapIndex.Lines(MapRegistry.Index, MapRegistry.PrintState, MapRegistry.PrintFailure);
+        foreach (string l in lines) MapApi.Log($"map list: {l}");
+        MapApi.Log($"map list: {MapRegistry.Describe()}");
+    }
+
+    private static void State()
+    {
+        string loader = MapLoader.TestState();
+        MapApi.Log($"map state: picked {MapSync.Picked}, shown {MapSync.Shown}, live {MapSync.Live ?? "none"}, loader {MapLoader.State}" +
+                   (loader != null ? $" ({loader})" : "") +
+                   $", holding {MapSync.Holding}, custom maps {(MapApi.Enabled ? "on" : "off")}, effects {MapApi.Effects}, " +
+                   $"feature {(FeatureHealth.On(Feature.Maps) ? "on" : "off")}, maps {MapRegistry.Count}, fingerprint {MapRegistry.PrintState}" +
+                   $", quality {QualitySettings.GetQualityLevel()}, job {(_jobName ?? "none")}");
+    }
+
+    private static void Check(string what)
+    {
+        var defs = new List<MapDefinition>();
+        if (what == "all" || what.Length == 0) defs.AddRange(MapRegistry.All());
+        else if (MapRegistry.TryGet(what, out var def, out string why)) defs.Add(def);
+        else { MapApi.Log($"map check {what}: refused: {why}"); return; }
+        if (defs.Count == 0) { MapApi.Log("map check: no maps to check"); return; }
+        foreach (var d in defs)
+        {
+            var clock = Stopwatch.StartNew();
+            string bad = MapRegistry.CheckNow(d);
+            MapApi.Log($"map check {d.Id}: {(bad == null ? "files match" : $"refused: {bad}")} ({clock.ElapsedMilliseconds} ms)");
+        }
+    }
+
+    private static void Thumb(string id)
+    {
+        if (!MapRegistry.TryGet(id, out var def, out string why)) { MapApi.Log($"map thumb {id}: refused: {why}"); return; }
+        var tex = MapRegistry.Thumbnail(def);
+        MapApi.Log(tex != null
+            ? $"map thumb {id}: decoded {tex.width}x{tex.height} from {def.ThumbPath}"
+            : $"map thumb {id}: none ({(def.ThumbPath == null ? "no thumbnail file" : "it did not decode")}): a plain card with the name");
+    }
+
+    private static void Pick(string id)
+    {
+        if (id.Length == 0) { MapApi.Log("map pick: say an ID, stock or random"); return; }
+        // Through the lobby strip's own arrows when the strip is up (as "rules" presses RuleRow), so the
+        // test walks the same path as a host's click; otherwise through the sync's API.
+        if (MapPicker.TestPress(id, out string said)) { MapApi.Log($"map pick {id}: {said}"); return; }
+        MapApi.Log($"map pick {id}: {(said != null ? said + "; " : "")}through the API: {MapSync.HarnessPick(id)}");
+    }
+
+    // ------------------------------------------------------------------ the loader's lines
+
+    private static void Scene(string what)
+    {
+        if (MapLoader.TestHide(what, out string said)) { MapApi.Log($"map {Word(what)}: {said}"); return; }
+        // The loader has no part for it yet: the spike's hider (proven on the Underground) does the bar.
+        // With no custom map live, "hideall" is the same as "hide": characters and UI are all that stay.
+        string spike = what == "show" ? "show" : "hide";
+        MapApi.Log($"map {Word(what)}: the loader has no test part yet; the spike's '{spike}' instead" +
+                   (what == "all" ? " (no custom map can be live without the loader, so this hides everything but the characters and UI)" : ""));
+        MapSpike.Run(spike);
+    }
+
+    private static string Word(string what) => what == "bar" ? "hide" : what == "all" ? "hideall" : "show";
+
+    private static void LoadHere(string id)
+    {
+        if (id.Length == 0) { MapApi.Log("map loadhere: say a map's ID"); return; }
+        if (!MapRegistry.TryGet(id, out _, out string why)) { MapApi.Log($"map loadhere {id}: refused: {why}"); return; }
+        MapApi.Log(MapLoader.TestLoadHere(id, out string said) ? $"map loadhere {id}: {said}" : $"map loadhere {id}: {said ?? "the loader is not in this build"}");
+    }
+
+    private static void UnloadHere()
+    {
+        MapApi.Log(MapLoader.TestUnloadHere(out string said) ? $"map unloadhere: {said}" : $"map unloadhere: {said ?? "the loader is not in this build"}");
+    }
+
+    private static void Tier(string t)
+    {
+        if (t == "medium") t = "med";
+        if (t != "auto" && t != "low" && t != "med" && t != "high") { MapApi.Log("map tier: say auto, low, med or high"); return; }
+        if (MapLoader.TestTier(t, out string said)) { MapApi.Log($"map tier {t}: {said}"); return; }
+        MapApi.Log($"map tier {t}: the loader has no test part yet; the spike's tier instead");
+        MapSpike.Run($"tier {t}");
+    }
+
+    private static void Cycle(string rest)
+    {
+        var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length < 1 || !int.TryParse(words[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) || n < 1 || n > 50)
+        {
+            MapApi.Log("map cycle: say how many times (1-50), and optionally a map's ID");
+            return;
+        }
+        string id = words.Length > 1 ? words[1] : MapSync.Live ?? (MapSync.Picked != MapApi.StockId && MapSync.Picked != MapApi.RandomId ? MapSync.Picked : null);
+        if (id == null) { MapApi.Log("map cycle: no map is live or picked; say which"); return; }
+        if (!MapRegistry.TryGet(id, out _, out string why)) { MapApi.Log($"map cycle {id}: refused: {why}"); return; }
+        if (!MapLoader.TestCan) { MapApi.Log("map cycle: the loader is not in this build"); return; }
+        Begin("cycle", Cycles(n, id));
+    }
+
+    // ------------------------------------------------------------------ jobs: one at a time, stepped at 4 Hz
+
+    private static void Begin(string name, IEnumerator job)
+    {
+        if (_job != null) { MapApi.Log($"map {name}: refused: '{_jobName}' is still running"); return; }
+        _job = job;
+        _jobName = name;
+    }
+
+    /// <summary>Four times a second, from MapRegistry's tick (so it runs with no maps installed too).</summary>
+    internal static void Step()
+    {
+        if (_job == null) return;
+        if (!Fair.TestsAllowed) { MapApi.Log($"map {_jobName}: stopped, no longer in the test harness"); Abandon(); return; }
+        bool more;
+        try { more = _job.MoveNext(); }
+        catch (Exception e)
+        {
+            Plugin.Log.LogWarning($"{MapApi.Tag} map {_jobName} failed: {e.GetType().Name}: {e.Message}");
+            Abandon();
+            return;
+        }
+        if (!more) { _job = null; _jobName = null; _undo = null; }
+    }
+
+    /// <summary>Stop the running job and put back whatever it changed (vsync, the camera).</summary>
+    internal static void Abandon()
+    {
+        var undo = _undo;
+        _job = null;
+        _jobName = null;
+        _undo = null;
+        try { undo?.Invoke(); }
+        catch (Exception e) { Plugin.Log.LogWarning($"{MapApi.Tag} could not put back after a job: {e.Message}"); }
+    }
+
+    // ------------------------------------------------------------------ perf (design §6.1, without ProfilerRecorder)
+
+    private static void Perf(string rest)
+    {
+        var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length < 1 || !int.TryParse(words[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int frames) || frames < 30 || frames > 20000)
+        {
+            MapApi.Log("map perf: say how many frames (30-20000), and optionally a label");
+            return;
+        }
+        Begin("perf", Measure(frames, words.Length > 1 ? words[1] : "now"));
+    }
+
+    private static IEnumerator Measure(int frames, string label)
+    {
+        // Test copies only (the driver's gate): no vsync and no frame cap, so the number is what the PC
+        // can draw, not the monitor's rate. Put back at the end, or when the job is abandoned.
+        int vsync = QualitySettings.vSyncCount, target = Application.targetFrameRate;
+        _undo = () => { QualitySettings.vSyncCount = vsync; Application.targetFrameRate = target; };
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = -1;
+        yield return null; // a quarter second for the change to take
+
+        var before = Memory();
+        int f0 = Time.frameCount;
+        float t0 = Time.realtimeSinceStartup;
+        float worst = 0f;
+        int samples = 0;
+        while (Time.frameCount - f0 < frames && Time.realtimeSinceStartup - t0 < 120f)
+        {
+            // One frame's time per tick: a sampled worst, not every frame's, but spikes that last show.
+            worst = Math.Max(worst, Time.unscaledDeltaTime);
+            samples++;
+            yield return null;
+        }
+        int counted = Time.frameCount - f0;
+        float secs = Time.realtimeSinceStartup - t0;
+        var after = Memory();
+        var (visible, total, tris) = Drawn();
+        _undo();
+        _undo = null;
+
+        float fps = secs > 0f ? counted / secs : 0f;
+        float ms = counted > 0 ? secs * 1000f / counted : 0f;
+        // One line of key=value for maps-perf.ps1, then nothing else: the kit reads this line only.
+        MapApi.Log(string.Format(CultureInfo.InvariantCulture,
+            "map perf result label={0} frames={1} secs={2:F2} fps={3:F1} ms={4:F2} worst={5:F1} samples={6} " +
+            "used={7:F1} usedDelta={8:F1} reserved={9:F1} private={10:F1} ws={11:F1} gc={12:F1} " +
+            "visible={13} renderers={14} tris={15} q={16} live={17} vsyncWas={18} targetWas={19}",
+            label, counted, secs, fps, ms, worst * 1000f, samples,
+            after.Used, after.Used - before.Used, after.Reserved, after.Private, after.WorkingSet, after.Gc,
+            visible, total, tris, QualitySettings.GetQualityLevel(), MapSync.Live ?? MapApi.StockId, vsync, target));
+    }
+
+    private struct Mem { internal double Used, Reserved, Private, WorkingSet, Gc; }
+
+    /// <summary>Memory in MB. Profiler's two totals work in a release player (spike P14); a failed read is -1.</summary>
+    private static Mem Memory()
+    {
+        const double MB = 1048576.0;
+        var m = new Mem { Used = -1, Reserved = -1, Private = -1, WorkingSet = -1 };
+        try { m.Used = ProfilerUsed() / MB; m.Reserved = ProfilerReserved() / MB; } catch { }
+        try
+        {
+            using var p = Process.GetCurrentProcess();
+            m.Private = p.PrivateMemorySize64 / MB;
+            m.WorkingSet = p.WorkingSet64 / MB;
+        }
+        catch { }
+        m.Gc = GC.GetTotalMemory(false) / MB;
+        return m;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static long ProfilerUsed() => Profiler.GetTotalAllocatedMemoryLong();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static long ProfilerReserved() => Profiler.GetTotalReservedMemoryLong();
+
+    /// <summary>
+    /// The renderers some camera drew last frame, of all active ones, and their triangles: the stand-in
+    /// for draw calls, which no counter in the game can read. Static-batched renderers count only their
+    /// own sub-meshes of the combined mesh. -1 for a part the engine refused.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (int Visible, int Total, long Tris) Drawn()
+    {
+        int visible = 0, total = 0;
+        long tris = 0;
+        try
+        {
+            foreach (var r in Object.FindObjectsOfType<Renderer>())
+            {
+                if (r == null || !r.enabled) continue;
+                total++;
+                if (!r.isVisible) continue;
+                visible++;
+                if (tris >= 0) tris = AddTris(r, tris);
+            }
+        }
+        catch { return (visible, total, -1); }
+        return (visible, total, tris);
+    }
+
+    private static long AddTris(Renderer r, long tris)
+    {
+        try
+        {
+            Mesh mesh = null;
+            int first = 0, count;
+            var mr = r.TryCast<MeshRenderer>();
+            if (mr != null)
+            {
+                var mf = r.GetComponent<MeshFilter>();
+                mesh = mf != null ? mf.sharedMesh : null;
+                if (mr.isPartOfStaticBatch) first = mr.subMeshStartIndex;
+            }
+            else
+            {
+                var smr = r.TryCast<SkinnedMeshRenderer>();
+                mesh = smr != null ? smr.sharedMesh : null;
+            }
+            if (mesh == null) return tris;
+            count = Math.Min(r.sharedMaterials.Length, mesh.subMeshCount - first);
+            for (int i = 0; i < count; i++) tris += mesh.GetIndexCount(first + i) / 3;
+            return tris;
+        }
+        catch { return -1; }
+    }
+
+    // ------------------------------------------------------------------ cycle (design §6.1, §6.3 "memory does not keep growing")
+
+    private static IEnumerator Cycles(int n, string id)
+    {
+        var start = Memory();
+        MapApi.Log(string.Format(CultureInfo.InvariantCulture, "map cycle {0} x{1}: start used {2:F1} MB, private {3:F1} MB", id, n, start.Used, start.Private));
+        for (int i = 1; i <= n; i++)
+        {
+            if (!MapLoader.TestLoadHere(id, out string said)) { MapApi.Log($"map cycle {i}/{n}: load refused: {said}"); yield break; }
+            foreach (var w in Settle(60f)) yield return w;
+            var loaded = Memory();
+            if (!MapLoader.TestUnloadHere(out said)) { MapApi.Log($"map cycle {i}/{n}: unload refused: {said}"); yield break; }
+            foreach (var w in Settle(60f)) yield return w;
+            var after = Memory();
+            MapApi.Log(string.Format(CultureInfo.InvariantCulture,
+                "map cycle result i={0} n={1} id={2} loadedUsed={3:F1} used={4:F1} usedDelta={5:F1} private={6:F1} privateDelta={7:F1}",
+                i, n, id, loaded.Used, after.Used, after.Used - start.Used, after.Private, after.Private - start.Private));
+        }
+        MapApi.Log($"map cycle {id}: done");
+    }
+
+    /// <summary>Wait for the loader to finish (at most <paramref name="timeout"/> s), then 3 s more for the frame to calm.</summary>
+    private static IEnumerable<object> Settle(float timeout)
+    {
+        float until = Time.realtimeSinceStartup + timeout;
+        while (MapLoader.TestBusy && Time.realtimeSinceStartup < until) yield return null;
+        if (MapLoader.TestBusy) MapApi.Log($"map cycle: the loader was still busy after {timeout:0} s ({MapLoader.State})");
+        float calm = Time.realtimeSinceStartup + 3f;
+        while (Time.realtimeSinceStartup < calm) yield return null;
+    }
+
+    // ------------------------------------------------------------------ seats (design §6.1: every seat's view and the waiting camera)
+
+    private static readonly Vector3 WaitingAt = new(9.19f, 2.27f, -9.33f); // the Underground's WaitingCamera (spike-results.md), yaw 90
+
+    private static IEnumerator Seats(string label)
+    {
+        var cam = Camera.main;
+        if (cam == null) { MapApi.Log("map seats: no Main Camera"); yield break; }
+        var poses = SeatPoses();
+        if (poses.Count == 0) { MapApi.Log("map seats: no seat cameras found (not at a table?)"); yield break; }
+
+        var brain = cam.GetComponent<CinemachineBrain>();
+        var was = (cam.transform.position, cam.transform.rotation, cam.fieldOfView, brain != null && brain.enabled);
+        _undo = () =>
+        {
+            if (cam == null) return;
+            cam.transform.SetPositionAndRotation(was.position, was.rotation);
+            cam.fieldOfView = was.fieldOfView;
+            if (brain != null) brain.enabled = was.Item4;
+        };
+        if (brain != null) brain.enabled = false;
+
+        foreach (var (name, pos, rot, fov) in poses)
+        {
+            cam.transform.SetPositionAndRotation(pos, rot);
+            if (fov > 1f) cam.fieldOfView = fov;
+            // Three ticks (0.75 s) for the automatic exposure and the temporal effects to settle.
+            yield return null; yield return null; yield return null;
+            string file = Shot($"{label}-{name}");
+            ScreenCapture.CaptureScreenshot(file);
+            yield return null;
+            MapApi.Log($"map seats: {name} at ({pos.x:F2}, {pos.y:F2}, {pos.z:F2}) yaw {rot.eulerAngles.y:F0} -> {file}");
+        }
+        _undo();
+        _undo = null;
+        MapApi.Log($"map seats: {poses.Count} shots, the camera is the brain's again");
+    }
+
+    /// <summary>Each seated player's head camera, then the waiting camera (its own if the scene has it, else the Underground's pose).</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static List<(string Name, Vector3 Pos, Quaternion Rot, float Fov)> SeatPoses()
+    {
+        var poses = new List<(string, Vector3, Quaternion, float)>();
+        int seat = 0;
+        foreach (var p in Dev.TablePlayers())
+        {
+            seat++;
+            if (p == null) continue;
+            var v = p.GetComponentInChildren<CinemachineVirtualCamera>(true);
+            if (v == null) continue;
+            poses.Add(($"seat{seat}", v.transform.position, v.transform.rotation, v.m_Lens.FieldOfView));
+        }
+        CinemachineVirtualCamera waiting = null;
+        foreach (var v in Object.FindObjectsOfType<CinemachineVirtualCamera>(true))
+            if (v != null && v.name == "WaitingCamera") { waiting = v; break; }
+        poses.Add(waiting != null
+            ? ("waiting", waiting.transform.position, waiting.transform.rotation, waiting.m_Lens.FieldOfView)
+            : ("waiting", WaitingAt, Quaternion.Euler(0f, 90f, 0f), 0f));
+        return poses;
+    }
+
+    private static string Shot(string name)
+    {
+        string role = Environment.GetEnvironmentVariable("LIARSBAR8P_ROLE") ?? "game";
+        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LiarsBar8P", "mmshots");
+        Directory.CreateDirectory(dir);
+        return Path.Combine(dir, $"{role}-map-{name}.png");
+    }
+}
+
+// ---------------------------------------------------------------------- the loader's and picker's test parts
+//
+// Declared here so the driver builds on its own; filled by MapLoader.cs and MapPicker.cs. A part nobody
+// fills is compiled out, and its wrapper answers "not in this build". Each Part sets done = true when it
+// handled the line, and said = what to log.
+
+internal static partial class MapLoader
+{
+    /// <summary>what: "bar" (hide the base bar only), "all" (the bar and the map: characters and UI only), "show" (put everything back).</summary>
+    static partial void TestHidePart(string what, ref bool done, ref string said);
+    /// <summary>Load a map into the running match now, over the base bar (A/B at the same moment of play).</summary>
+    static partial void TestLoadHerePart(string id, ref bool done, ref string said);
+    /// <summary>Unload whatever map is loaded and put the bar back.</summary>
+    static partial void TestUnloadHerePart(ref bool done, ref string said);
+    /// <summary>Force a tier: auto, low, med or high.</summary>
+    static partial void TestTierPart(string tier, ref bool done, ref string said);
+    /// <summary>The loader's step, tier and hidden counts for <c>map state</c>.</summary>
+    static partial void TestStatePart(ref string said);
+    /// <summary>True while a load or unload is under way (cycle waits on it).</summary>
+    static partial void TestBusyPart(ref bool busy, ref bool known);
+
+    internal static bool TestHide(string what, out string said) { bool done = false; string s = null; TestHidePart(what, ref done, ref s); said = s; return done; }
+    internal static bool TestLoadHere(string id, out string said) { bool done = false; string s = null; TestLoadHerePart(id, ref done, ref s); said = s; return done; }
+    internal static bool TestUnloadHere(out string said) { bool done = false; string s = null; TestUnloadHerePart(ref done, ref s); said = s; return done; }
+    internal static bool TestTier(string tier, out string said) { bool done = false; string s = null; TestTierPart(tier, ref done, ref s); said = s; return done; }
+    internal static string TestState() { string s = null; TestStatePart(ref s); return s; }
+
+    internal static bool TestBusy { get { bool busy = false, known = false; TestBusyPart(ref busy, ref known); return busy; } }
+
+    /// <summary>The loader filled its test parts (cycle needs load, unload and busy).</summary>
+    internal static bool TestCan { get { bool busy = false, known = false; TestBusyPart(ref busy, ref known); return known; } }
+}
+
+internal static partial class MapPicker
+{
+    /// <summary>Press the lobby strip's arrows until it shows <paramref name="id"/>; done = false when the strip is not up.</summary>
+    static partial void TestPressPart(string id, ref bool done, ref string said);
+
+    internal static bool TestPress(string id, out string said) { bool done = false; string s = null; TestPressPart(id, ref done, ref s); said = s; return done; }
+}
