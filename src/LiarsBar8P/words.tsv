@@ -41,6 +41,11 @@ Downloading {0} v{1}... {2} MB	{0} v{1} indiriliyor... {2} MB	Загрузка {
 {0} UPDATE	{0} GÜNCELLEMESİ	ОБНОВЛЕНИЕ {0}	{0} 更新
 WHAT'S NEW	YENİLİKLER	ЧТО НОВОГО	更新内容
 CONTINUE	DEVAM ET	ПРОДОЛЖИТЬ	继续
+# The Nexus Mods download's note at the main menu: it doesn't update itself. FULLY LOADED, GitHub, Nexus Mods, the address and the key names stay.
+THIS DOWNLOAD DOESN'T UPDATE ITSELF	BU İNDİRME KENDİNİ GÜNCELLEMEZ	ЭТА КОПИЯ НЕ ОБНОВЛЯЕТСЯ САМА	此版本不会自行更新
+You got FULLY LOADED from Nexus Mods, which doesn't allow mods to update themselves. New versions are on the mod's Nexus Mods page.\nFor automatic updates, use the GitHub version instead:	FULLY LOADED'ı Nexus Mods sitesinden aldın ve Nexus Mods, modların kendini güncellemesine izin vermiyor. Yeni sürümler modun Nexus Mods sayfasında.\nOtomatik güncellemeler için bunun yerine GitHub sürümünü kullan:	Эта копия FULLY LOADED скачана с Nexus Mods, а там модам нельзя обновляться самим. Новые версии - на странице мода на Nexus Mods.\nДля автоматических обновлений возьми версию с GitHub:	你的 FULLY LOADED 来自 Nexus Mods, 而 Nexus Mods 不允许模组自行更新. 新版本在该模组的 Nexus Mods 页面上.\n如需自动更新, 请改用 GitHub 版本:
+OPEN GITHUB   (ENTER / A)	GITHUB'I AÇ   (ENTER / A)	ОТКРЫТЬ GITHUB   (ENTER / A)	打开 GITHUB   (ENTER / A)
+OK   (ESC / B)	TAMAM   (ESC / B)	ОК   (ESC / B)	确定   (ESC / B)
 #
 # Finding a game: the box over the lobby list, and the host's label
 Looking for a lobby	Lobi aranıyor	Поиск лобби	正在寻找大厅
