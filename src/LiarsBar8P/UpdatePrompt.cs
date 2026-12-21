@@ -19,8 +19,9 @@ namespace LiarsBar8P;
 /// While it is up, the game's own menus are switched off underneath it, so a click on one of
 /// its buttons cannot also press whatever button of the game's is behind it; the moment it goes
 /// they are back. It can be answered with the mouse, the keyboard (Y or Enter for yes, N for
-/// no) or a controller (A for yes, B for no) - the game's own menu navigation, which a
-/// controller would otherwise use, is one of the things switched off.
+/// no) or a controller (A for yes, B for no) - the game's own menu navigation, its menus' own
+/// keys and its pad buttons, which a controller would otherwise reach, are among the things
+/// switched off (<see cref="Hold"/>).
 ///
 /// If drawing it ever fails, it is put away for good and the menus switched back on: a window
 /// nobody can close, over a menu nobody can click, would be far worse than no window.
@@ -30,6 +31,15 @@ internal static class UpdatePrompt
     private static bool _automatic, _off;   // the two tick boxes
     private static bool _broken;
     private static readonly List<EventSystem> _paused = new();
+
+    // The menus' own input managers, switched off with the event system while the window is up
+    // (Hold), how many of each kind for the log, when they are next looked for, and whether they
+    // cannot be in this version of the game.
+    private static readonly List<Behaviour> _quieted = new();
+    private static int _inputsHeld, _padsHeld;
+    private static float _nextLook;
+    private static bool _quietFailed;
+    private const float LookEvery = 1f;
 
     // After a yes, the countdown to the restart: long enough to read the window and pick a button.
     private const float RestartDelay = 10f;
@@ -147,27 +157,92 @@ internal static class UpdatePrompt
         catch { return false; }
     }
 
-    /// <summary>While the window is up, the game's menus are off; back on the moment it goes.</summary>
+    /// <summary>
+    /// While the window is up, the game's menus are off; back on the moment it goes.
+    ///
+    /// The event system goes off, so no click, key or pad press reaches a menu of the game's under
+    /// the window; the window needs none of it, as it draws itself and reads its keys and the pad
+    /// straight from Unity's input. Before it, every UIInputManager (a menu canvas's own Submit,
+    /// Navigate and Cancel) and every GamepadManager (the menu's pad buttons, read with no event
+    /// system at all) goes off too. A UIInputManager copies the event system's selection every frame
+    /// without a check, so with the event system off it threw about 150 times a second for as long
+    /// as the window was up (the in-game proof, 20 Dec 2026), and its keys, like the pad manager's
+    /// buttons, still reached the menu under the window. Switched off, each hears nothing; each comes
+    /// back as it was, after the event system, so none runs a frame without one. They are looked for
+    /// whenever a new event system turns up and once a second besides, and if they cannot be found in
+    /// this version of the game the event system is held alone, as before.
+    /// </summary>
     private static void Hold(bool on)
     {
         if (on)
         {
+            int held = _paused.Count + _quieted.Count;
+
             // Checked every time: a new scene brings a new set of menus with it.
             var events = EventSystem.current;
-            if (events != null && events.enabled)
+            bool fresh = events != null && events.enabled;
+            float now = Time.unscaledTime;
+            if (fresh || now >= _nextLook)
+            {
+                _nextLook = now + LookEvery;
+                QuietMenus();
+            }
+            if (fresh)
             {
                 events.enabled = false;
                 _paused.Add(events);
             }
+
+            if (_paused.Count + _quieted.Count != held)
+                Plugin.Log.LogInfo($"[update] the menus under the window are held: {_paused.Count} event system(s) off, " +
+                                   $"{_inputsHeld} menu input manager(s) and {_padsHeld} pad manager(s) switched off");
             return;
         }
 
-        if (_paused.Count > 0)
+        _nextLook = 0f;
+        if (_paused.Count == 0 && _quieted.Count == 0) return;
+
+        int back = 0, parts = 0;
+        foreach (var events in _paused)
+            if (events != null) { events.enabled = true; back++; }
+        _paused.Clear();
+
+        // After the event system: a UIInputManager reads it in its first frame back.
+        foreach (var part in _quieted)
+            if (part != null) { part.enabled = true; parts++; }
+        _quieted.Clear();
+        _inputsHeld = _padsHeld = 0;
+        Plugin.Log.LogInfo($"[update] the menus under the window are back ({back} event system(s), {parts} input and pad manager(s))");
+    }
+
+    /// <summary>The menus' input managers that are still on, switched off and kept to be switched back on. Never throws.</summary>
+    private static void QuietMenus()
+    {
+        if (_quietFailed) return;
+        try { QuietAll(); }
+        catch (Exception e)
         {
-            foreach (var events in _paused)
-                if (events != null) events.enabled = true;
-            _paused.Clear();
+            _quietFailed = true;
+            Plugin.Log.LogWarning($"[update] the menus' own keys could not be held under the update window ({e.Message}) - its event system still is");
         }
+    }
+
+    /// <summary>Apart from <see cref="QuietMenus"/>, so that a game update that renames either class fails this call, inside its try.</summary>
+    private static void QuietAll()
+    {
+        foreach (var manager in UnityEngine.Object.FindObjectsOfType<UIInputManager>())
+            if (Quiet(manager)) _inputsHeld++;
+        foreach (var pad in UnityEngine.Object.FindObjectsOfType<GamepadManager>())
+            if (Quiet(pad)) _padsHeld++;
+    }
+
+    /// <summary>A part that is on, switched off and kept. Whether it was.</summary>
+    private static bool Quiet(Behaviour part)
+    {
+        if (part == null || !part.enabled) return false;
+        part.enabled = false;
+        _quieted.Add(part);
+        return true;
     }
 
     /// <summary>

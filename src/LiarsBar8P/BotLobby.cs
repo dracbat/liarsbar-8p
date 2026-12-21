@@ -116,7 +116,8 @@ internal static class BotLobby
     /// From <see cref="ModTicker"/>, on the host. As many bots leave as people came, newest first,
     /// until the room is back to the seats it had or no bot is left; the host's own ADD BOT and
     /// REMOVE BOT move the seats. A bot that already gave way at a full table counts. Only in the
-    /// lobby: anybody who came during a match takes a seat once the table is back in it.
+    /// lobby, and not once it has begun to start its match (<see cref="BotManager.Starting"/>):
+    /// anybody who came then, or during the match, takes a seat once the table is back in the lobby.
     /// </summary>
     internal static void Tick()
     {
@@ -127,7 +128,7 @@ internal static class BotLobby
             _warm = false;
             return;
         }
-        if (LobbyController.Instance == null || Manager.Instance != null) return;
+        if (LobbyController.Instance == null || Manager.Instance != null || BotManager.Starting(LobbyController.Instance)) return;
 
         int people = BotManager.People(), bots = BotManager.Count;
         if (people > _people)

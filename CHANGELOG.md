@@ -56,6 +56,11 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   five or more and the Y or N answer to Quick Join's offer of bots wait for it, as the game's own
   lobby keys do.
 - **SAVE BUG REPORT is in the lobby's settings too**, now that the lobby has its own.
+- **ADD BOT and REMOVE BOT step aside once START is pressed.** A bot added while the match was
+  loading came back to the lobby with no place of its own: the game's log filled with errors until it
+  was removed, and START could then stay dark with eight at the table.
+- **The update window no longer fills the game's log with errors** while it is up, and a
+  controller's buttons no longer reach the main menu under it.
 
 ### Settings in the game
 

@@ -478,19 +478,62 @@ internal static class BotManager
     /// <summary>
     /// Whether this copy hosts a lobby bots could ever sit in: the host, at a table where everybody
     /// runs the mod, away from ranked, matchmaking and the Velvet Room, with bots switched on and
-    /// working. Where bots are welcome at the moment is <see cref="Unwelcome"/>'s and the count's.
+    /// working, and not once the lobby has begun to start its match (<see cref="Starting"/>). Where
+    /// bots are welcome at the moment is <see cref="Unwelcome"/>'s and the count's.
     /// </summary>
     internal static bool Offered
     {
         get
         {
             var nm = Net;
+            var lobby = LobbyController.Instance;
             return NetworkServer.active && Allowed && BotSeats.Works && FeatureHealth.On(Feature.Bots) &&
                    !BotTurnGuard.Tripped && !RankedGuard.Near &&
-                   Table.Modded && LobbyController.Instance != null && Manager.Instance == null &&
-                   nm != null && !nm.Matchmaking && !nm.isVelvetRoom;
+                   Table.Modded && lobby != null && Manager.Instance == null &&
+                   nm != null && !nm.Matchmaking && !nm.isVelvetRoom && !Starting(lobby);
         }
     }
+
+    private static bool _saidStartUnread;
+
+    /// <summary>
+    /// The lobby has begun to start its match, and its bots stay as they are until the table:
+    /// nothing adds one, and the host takes none away (ADD BOT and REMOVE BOT step aside, Quick
+    /// Join's offer goes, a Kick on a bot does nothing, and the seats kept warm wait). A person who
+    /// arrives at a full table still takes a bot's seat, more people than seats still send the
+    /// newest away, and bots still leave a table they cannot play: each keeps the table one that can
+    /// be played. The host has pressed START (the game's own <c>gamestarted</c>, which nothing
+    /// clears: every lobby is a new scene), a ranked lobby's countdown runs (<c>countdownstarted</c>;
+    /// no bot sits there, but it means the same), or the server is changing scene (Mirror's
+    /// <c>isLoadingScene</c>). A casual START changes scene at once and cannot be taken back, so
+    /// nothing is left to put right afterwards.
+    ///
+    /// While the server changes scene the host's own copy is shown nothing new until the next scene
+    /// is up, so a bot made after START joined the game's list of players only at the table, where
+    /// the podium call made for it had no lobby to seat it in. It played the match with no podium of
+    /// that lobby's, and back in the lobby the game, which puts a player who comes back from a match
+    /// on their podium by looking it up by name every frame until it is found, threw about 95 times a
+    /// second until the bot was removed. Removed, it stayed on the game's list, since the game's own
+    /// leaving looks the podium up the same way and threw before taking it off, and START counted one
+    /// player too many: dark with eight at the table (the in-game proof, 20 Dec 2026).
+    /// </summary>
+    internal static bool Starting(LobbyController lobby)
+    {
+        try { return StartFlags(lobby); }
+        catch (Exception e)
+        {
+            if (!_saidStartUnread)
+            {
+                _saidStartUnread = true;
+                Plugin.Log.LogWarning($"[bot] whether the lobby is starting its match cannot be read in this version of the game ({e.Message}) - bots are not held while it starts");
+            }
+            return false;
+        }
+    }
+
+    /// <summary>Apart from <see cref="Starting"/>, so that a game update that renames a flag fails this call, inside its try.</summary>
+    private static bool StartFlags(LobbyController lobby) =>
+        NetworkServer.isLoadingScene || (lobby != null && (lobby.gamestarted || lobby.countdownstarted));
 
     /// <summary>Why no bot can be added now, or null when one can.</summary>
     private static string WhyNot(CustomNetworkManager nm) => WhyNot(nm, out _);
@@ -511,6 +554,9 @@ internal static class BotManager
         // game's own seating throws for it, and it arrives at a table that has already been dealt.
         var lobby = LobbyController.Instance;
         if (lobby == null) return "bots can only be added from the lobby, not during a match";
+
+        // Nor once the lobby has begun to start its match: a bot made then has no podium in it (Starting).
+        if (Starting(lobby)) return "the match is starting: the table's bots stay as they are until it";
         if (!Table.Modded) return "bots sit only at a table where everybody runs the mod";
 
         string unwelcome = Unwelcome(lobby);
@@ -734,10 +780,26 @@ internal static class BotManager
 
     // ------------------------------------------------------------------ remove
 
+    /// <summary>
+    /// The newest bot leaves, whatever the lobby is doing: the test tools' path (the developer
+    /// panel's F2 and the test driver), whose loops empty a table with it. The host's own REMOVE
+    /// BOT is <see cref="RemoveFromLobby"/>.
+    /// </summary>
     internal static void RemoveBot()
     {
         if (!NetworkServer.active) { Plugin.Log.LogWarning("[bot] only the host can remove bots"); return; }
         if (!RemoveOne()) Plugin.Log.LogWarning("[bot] there are no bots to remove");
+    }
+
+    /// <summary>The lobby's REMOVE BOT: the newest bot leaves, unless the lobby has begun to start its match (<see cref="Starting"/>).</summary>
+    internal static void RemoveFromLobby()
+    {
+        if (NetworkServer.active && Starting(LobbyController.Instance))
+        {
+            Plugin.Log.LogWarning("[bot] no bot removed: the match is starting, and the table's bots stay as they are until it");
+            return;
+        }
+        RemoveBot();
     }
 
     /// <summary>The newest bot leaves, through the game's own leaving: it frees the podium and the roster entry.</summary>
@@ -778,10 +840,15 @@ internal static class BotManager
         return null;
     }
 
-    /// <summary>This bot leaves, the way the newest does at REMOVE BOT. Only in the lobby.</summary>
+    /// <summary>This bot leaves, the way the newest does at REMOVE BOT. Only in the lobby, and not once it has begun to start its match.</summary>
     internal static bool Remove(PlayerObjectController bot, string how)
     {
         if (!NetworkServer.active || LobbyController.Instance == null || !IsBot(bot) || Leaving(bot)) return false;
+        if (Starting(LobbyController.Instance))
+        {
+            Plugin.Log.LogWarning($"[bot] no bot removed ({how}): the match is starting, and the table's bots stay as they are until it");
+            return false;
+        }
         try
         {
             _pending.RemoveAll(p => p.Bot == null || p.Bot.Pointer == bot.Pointer);
