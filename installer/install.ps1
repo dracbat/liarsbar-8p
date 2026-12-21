@@ -207,13 +207,10 @@ if (Test-Path -LiteralPath $plugDir) {
         $targets += $stray.FullName
     }
 }
-foreach ($old in ($targets | Select-Object -Unique)) {
-    if (Test-Path -LiteralPath $old) {
-        try { [IO.File]::Delete($old); Good "removed old $(Split-Path $old -Leaf)" } catch { }
-    }
-}
-
-# The custom maps are a folder of the mod's own, and they go as a whole: copied over the old one,
+# The custom maps are a folder of the mod's own, and they go as a whole, and first: if one is held
+# open the install stops here, before the old plugin and settings are deleted, so the copy is
+# left as it was (at worst some old map files are gone, and those maps show the game's bar).
+# Copied over the old one,
 # a bundle a newer version no longer has would stay behind. The updater's half-done folders
 # (.new waiting for the next start, .old not yet deleted, .partial cut off) go with it.
 # Never when this package was unpacked into the game folder itself: the folder to remove would then
@@ -229,9 +226,15 @@ foreach ($n in @($mapsName, "$mapsName.new", "$mapsName.old", "$mapsName.partial
         catch {
             Say ""
             Bad "Could not remove the old maps folder $n : $($_.Exception.Message)"
-            Say "  Nothing else was changed. Close anything that has it open and run this again." Gray
+            Say "  The old plugin and settings were left as they were. Close anything that has it open and run this again." Gray
             exit 1
         }
+    }
+}
+
+foreach ($old in ($targets | Select-Object -Unique)) {
+    if (Test-Path -LiteralPath $old) {
+        try { [IO.File]::Delete($old); Good "removed old $(Split-Path $old -Leaf)" } catch { }
     }
 }
 

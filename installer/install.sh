@@ -380,6 +380,27 @@ if [ "$HERE" -ef "$GAME" ]; then
     say "The mod's files are already in the game folder - nothing to copy."
 else
     say "Installing..."
+    # The custom maps are a folder of the mod's own, and they go as a whole: copied over the old
+    # one, a bundle a newer version no longer has would stay behind. The updater's half-done
+    # folders (.new waiting for the next start, .old not yet deleted, .partial cut off) go with
+    # it. A link is removed, never what it points at (no trailing slash on rm). They go FIRST: a
+    # folder that will not go stops the install here, while the old plugin and settings are still
+    # in place, so the player keeps a working copy instead of BepInEx with no mod.
+    for n in LiarsBar8P.Maps LiarsBar8P.Maps.new LiarsBar8P.Maps.old LiarsBar8P.Maps.partial; do
+        d="$GAME/BepInEx/plugins/$n"
+        if [ -e "$d" ] || [ -L "$d" ]; then
+            if rm -rf -- "$d"; then good "removed old $n"
+            else
+                say ""
+                bad "Could not remove the old maps folder $n."
+                dim "  The old plugin and settings were left as they were."
+                dim "  Check the game folder is yours:"
+                dim "      ls -ld $(printf '%q' "$GAME/BepInEx/plugins")"
+                exit 1
+            fi
+        fi
+    done
+
     # A stale plugin or leftover config has broken sessions before: an old setting
     # survived an update and silently disabled a fix. Every install starts from a clean
     # slate for this mod's own files. BepInEx's generated interop folder is left alone
@@ -395,24 +416,6 @@ else
         else warn "could not remove ${old##*/}"; fi
     done < <(find "$GAME/BepInEx/config" -maxdepth 1 \( -type f -o -type l \) -iname '*liarsbar.eightplayers.cfg' -print0 2> /dev/null
              find "$GAME/BepInEx/plugins" -mindepth 1 \( -type f -o -type l \) -iname '*liarsbar8p*' -print0 2> /dev/null)
-
-    # The custom maps are a folder of the mod's own, and they go as a whole: copied over the old
-    # one, a bundle a newer version no longer has would stay behind. The updater's half-done
-    # folders (.new waiting for the next start, .old not yet deleted, .partial cut off) go with
-    # it. A link is removed, never what it points at (no trailing slash on rm).
-    for n in LiarsBar8P.Maps LiarsBar8P.Maps.new LiarsBar8P.Maps.old LiarsBar8P.Maps.partial; do
-        d="$GAME/BepInEx/plugins/$n"
-        if [ -e "$d" ] || [ -L "$d" ]; then
-            if rm -rf -- "$d"; then good "removed old $n"
-            else
-                say ""
-                bad "Could not remove the old maps folder $n."
-                dim "  Check the game folder is yours:"
-                dim "      ls -ld $(printf '%q' "$GAME/BepInEx/plugins")"
-                exit 1
-            fi
-        fi
-    done
 
     # --remove-destination: where a file in the game folder is a symlink - a plugin linked
     # to someone's own build, a loader shared between games - replace the link rather than
