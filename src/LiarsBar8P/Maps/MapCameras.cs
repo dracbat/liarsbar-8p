@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using Cinemachine;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace LiarsBar8P.Maps;
+
+/// <summary>
+/// The map's optional camera markers (design §1.13). By default a map keeps the base bar's camera
+/// corridors open and nothing moves. A small map can name:
+/// - <c>cameras.waiting</c>: a marker the waiting view's camera moves to (the Underground's stands 9 m
+///   out, at (9.19, 2.27, -9.33), looking at the table);
+/// - <c>cameras.spectators</c>: markers for the spectators' far cameras. Each marker takes the far
+///   camera nearest to it, so an author puts it where the bar's camera was, just inside their walls.
+///   Only cameras farther than about 4 m from the table move: the nearer ones are the mod's own seat
+///   spectator cameras (DiceTable.SpectatorCams) and are never touched.
+/// Only the transform moves: each virtual camera keeps its own look target, so it still aims at the
+/// table. Applied at the swap and once more a few seconds later, after the game's Manager.Start and the
+/// mod's own camera moves. The poses are recorded and put back on a mid-match unload; at the end of a
+/// match the scene goes, cameras and all.
+/// </summary>
+internal static class MapCameras
+{
+    private static readonly List<(Transform Camera, Vector3 Pos, Quaternion Rot)> _was = new();
+    private static readonly List<(Transform Camera, Transform Marker)> _moves = new();
+
+    /// <summary>Finds the markers and the cameras they move, and moves them. Says what it did.</summary>
+    internal static string Apply(GameObject root, Scene bar, BaseBar b, MapPlan plan)
+    {
+        Restore();
+        _moves.Clear();
+        var notes = new List<string>();
+
+        if (!string.IsNullOrEmpty(plan.CamWaiting))
+        {
+            var marker = root.transform.Find(plan.CamWaiting);
+            var cam = MapScenes.Named(bar, b.WaitingCamera);
+            if (marker == null) notes.Add($"waiting marker {plan.CamWaiting} missing");
+            else if (cam == null) notes.Add($"the bar's {b.WaitingCamera} not found");
+            else _moves.Add((cam, marker));
+        }
+
+        if (plan.CamSpectators.Count > 0)
+        {
+            var table = MapScenes.Table(bar, b);
+            var far = FarCameras(bar, b, table);
+            foreach (string path in plan.CamSpectators)
+            {
+                var marker = root.transform.Find(path);
+                if (marker == null) { notes.Add($"spectator marker {path} missing"); continue; }
+                Transform best = null; float bestD = float.MaxValue;
+                foreach (var c in far)
+                {
+                    float d = Vector3.Distance(c.position, marker.position);
+                    if (d < bestD) { best = c; bestD = d; }
+                }
+                if (best == null) { notes.Add($"no far spectator camera left for {path}"); continue; }
+                far.Remove(best);
+                _moves.Add((best, marker));
+            }
+        }
+
+        foreach (var (cam, _) in _moves) _was.Add((cam, cam.position, cam.rotation));
+        int moved = Reapply();
+        if (_moves.Count == 0 && notes.Count == 0) return "cameras: the bar's own (no markers)";
+        return $"cameras: {moved} moved{(notes.Count > 0 ? "; " + string.Join("; ", notes) : "")}";
+    }
+
+    /// <summary>The moves again (idempotent): after the game's and the mod's own camera set-up.</summary>
+    internal static int Reapply()
+    {
+        int n = 0;
+        foreach (var (cam, marker) in _moves)
+        {
+            if (cam == null || marker == null) continue;
+            cam.SetPositionAndRotation(marker.position, marker.rotation);
+            n++;
+        }
+        return n;
+    }
+
+    /// <summary>The cameras back where they were (a mid-match unload; the bar is still there). Never throws.</summary>
+    internal static void Restore()
+    {
+        foreach (var (cam, pos, rot) in _was)
+            try { if (cam != null) cam.SetPositionAndRotation(pos, rot); } catch { }
+        _was.Clear();
+        _moves.Clear();
+    }
+
+    /// <summary>The bar's scene is gone.</summary>
+    internal static void Forget()
+    {
+        _was.Clear();
+        _moves.Clear();
+    }
+
+    private static List<Transform> FarCameras(Scene bar, BaseBar b, Transform table)
+    {
+        var list = new List<Transform>();
+        var root = MapScenes.Named(bar, b.SpecCamsRoot);
+        if (root == null || table == null) return list;
+        foreach (var t in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (t == null || !IsVirtualCamera(t)) continue;
+            var flat = t.position - table.position;
+            flat.y = 0f;
+            if (flat.magnitude > b.FarCamera) list.Add(t);
+        }
+        return list;
+    }
+
+    /// <summary>In a method of its own: a Cinemachine that changed fails here, inside the caller's try.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool IsVirtualCamera(Transform t) => t.GetComponent<CinemachineVirtualCamera>() != null;
+}
