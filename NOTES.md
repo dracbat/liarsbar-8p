@@ -588,14 +588,19 @@ developer solo-test hook.
   shoulders change the wardrobe's skin, which saves the game's PlayerPrefs) and the main menu's own
   `ChangeSettings` (its only frame resets every setting of the game on F7 while the main menu is up),
   and make the mod's update window and changelog wait, since a yes there restarts the game.
-  Disabling the event system instead, as the update window does, leaves `EventSystem.current` empty,
-  and `UIInputManager.Update` reads it unchecked (read in the code, not yet seen in a log); clearing the
-  selection starts a fight with the canvas's `UIAlwaysSelect`, which selects the last selection again
-  on every frame it is empty, and `UIInputManager`'s callbacks read the selection unchecked. The mod's
-  own buttons there take no part in navigation, so a click on one never takes the menu's selection
-  (a click anywhere empties it for a frame, as on the menu itself, and `UIAlwaysSelect` puts it back),
-  and everything held comes back the frame after the window closes, so the key that closed it reaches
-  nothing.
+  Disabling the event system instead leaves `EventSystem.current` empty, and `UIInputManager.Update`
+  (all it does is copy the selection) reads it unchecked. The update window does disable it, since it
+  is drawn with Unity's immediate GUI, which no event system sees, so only that keeps a click on it
+  off the menu underneath; with nothing else held, the window threw about 150 times a second in
+  `UIInputManager.Update` for as long as it was up (the in-game proof, 20 Dec 2026), and that
+  manager's keys and the pad manager's buttons still reached the menu. So it switches every
+  `UIInputManager` and `GamepadManager` off first and back on after the event system
+  (`UpdatePrompt.Hold`). Clearing the selection starts a fight with the canvas's `UIAlwaysSelect`,
+  which selects the last selection again on every frame it is empty, and `UIInputManager`'s
+  callbacks read the selection unchecked. The mod's own buttons there take no part in navigation, so
+  a click on one never takes the menu's selection (a click anywhere empties it for a frame, as on the
+  menu itself, and `UIAlwaysSelect` puts it back), and everything held comes back the frame after
+  the window closes, so the key that closed it reaches nothing.
 - **A pad's buttons in the previews are read by their place on the pad, not their number.** The
   developers' code inside the previews and the game's menu read the pad through the Input System by
   place (the bottom button, the right one); Unity's older input numbers buttons as an Xbox pad does,
