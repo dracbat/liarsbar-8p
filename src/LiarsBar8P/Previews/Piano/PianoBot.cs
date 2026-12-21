@@ -1,4 +1,6 @@
 using System;
+using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Town;
 using Town.Piano;
 
@@ -74,16 +76,31 @@ internal sealed class PianoBot
         int count = targets != null ? targets.Length : 0;
         _notes = new PianoNote[count];
         _index = new int[count];
-        for (int i = 0; i < count; i++)
-        {
-            _notes[i] = targets[i];
-            _index[i] = i;
-        }
+        if (count > 0) Read(targets, _notes);
+        for (int i = 0; i < count; i++) _index[i] = i;
         Array.Sort(_notes, _index, Comparer.Instance);
 
         _next = 0;
         while (_next < _notes.Length && _notes[_next].Time < now - 0.1) _next++;
         Plugin.Log.LogInfo($"[preview] piano: the test bot plays session {_session}: {count - _next} note(s) ahead");
+    }
+
+    /// <summary>
+    /// The notes read where the game keeps them. The interop's copy of PianoNote gives its fields
+    /// the game's places but no size, so .NET makes it 23 bytes where the game's is 24 (padded to
+    /// its double), and the interop's array reads every note after the first a byte further off than
+    /// the one before: times and lanes that are not the song's (in the game, 16 presses and grade F
+    /// for a whole song). So each note is read at the game's own step from the array's first one;
+    /// the fields within a note are where the interop says.
+    /// </summary>
+    private static unsafe void Read(Il2CppStructArray<PianoNote> targets, PianoNote[] into)
+    {
+        IntPtr array = targets.Pointer;
+        int size = IL2CPP.il2cpp_array_element_size(IL2CPP.il2cpp_object_get_class(array));
+        if (size < sizeof(PianoNote)) size = sizeof(PianoNote);
+        // An il2cpp array's elements follow its header: its class, monitor, bounds and length.
+        byte* first = (byte*)array + 4 * IntPtr.Size;
+        for (int i = 0; i < into.Length; i++) into[i] = *(PianoNote*)(first + (long)i * size);
     }
 
     private sealed class Comparer : System.Collections.Generic.IComparer<PianoNote>
