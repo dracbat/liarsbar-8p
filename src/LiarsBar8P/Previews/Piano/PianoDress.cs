@@ -16,7 +16,8 @@ namespace LiarsBar8P;
 /// own words, in their own English, as they left them.
 ///
 /// Found once, when the screens are built: by the fields their code writes the amounts through,
-/// and by their own words and names (their coin pictures are all called "Coin", their amounts
+/// and by their own words and names (their coin pictures are all called "Coin", or on the song
+/// board's prize table "Coin" and the grade, "CoinS" to "CoinF"; their amounts
 /// "Amount"). Their code writes some of these again every frame (the fee on PLAY, the prize on the
 /// results), so <see cref="Apply"/> runs after their late frame, every frame. A word the developers
 /// change is simply not found, and their own shows; <see cref="Describe"/> says what was found.
@@ -56,7 +57,7 @@ internal sealed class PianoDress
         var dress = new PianoDress();
 
         foreach (var image in root.GetComponentsInChildren<Image>(true))
-            if (image != null && image.name == "Coin" && dress.Hide(image)) dress._coins++;
+            if (image != null && IsCoin(image.name) && dress.Hide(image)) dress._coins++;
 
         foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
         {
@@ -114,6 +115,13 @@ internal sealed class PianoDress
         if (texts == null) yield break;
         for (int i = 0; i < texts.Length; i++) yield return texts[i];
     }
+
+    /// <summary>
+    /// One of their coin pictures, by its name. The song board names its prize table's coins after
+    /// their grades, so "Coin" alone missed those six: with no coin picture on the menu, each showed
+    /// as a white box under NO PRIZES IN THIS PREVIEW.
+    /// </summary>
+    private static bool IsCoin(string name) => name != null && name.StartsWith("Coin", StringComparison.Ordinal);
 
     private bool First(Component part) => part != null && _seen.Add(part.Pointer);
 
