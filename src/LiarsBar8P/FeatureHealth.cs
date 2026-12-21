@@ -41,6 +41,8 @@ internal enum Feature
     BugReport = 23,
     Practice = 24,
     Settings = 25,
+    /// <summary>The custom maps (Maps/): cosmetic, never core, so a failure never holds tables to four.</summary>
+    Maps = 26,
 }
 
 /// <summary>
@@ -122,6 +124,7 @@ internal static class FeatureHealth
         { Feature.BugReport,   "Save Bug Report" },
         { Feature.Practice,    "hosting with bots" },
         { Feature.Settings,    SettingsName },
+        { Feature.Maps,        LiarsBar8P.Maps.MapWords.FeatureName },
     };
 
     /// <summary>The settings tab's name in the menu line, also checked by the tab's word test.</summary>

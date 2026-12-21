@@ -37,6 +37,11 @@ internal enum ModKind : ushort
 
     // 80-95: the hidden tables (TwoCardPoker).
     HiddenTable = 80,
+
+    // 96-111: the custom maps (Maps/MapSync). Map: host to clients, kept for late joiners (the pick,
+    // then the lock frame). MapsHave: client to host, the maps that copy can show.
+    Map = 96,
+    MapsHave = 97,
 }
 
 /// <summary><paramref name="from"/> is <see cref="ModNet.FromHost"/> on a client, and the sender's connection id on the host.</summary>

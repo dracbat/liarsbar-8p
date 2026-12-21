@@ -47,6 +47,8 @@ public class Plugin : BasePlugin
     public static ConfigEntry<bool> ShowUnmoddedLobbies;
     public static ConfigEntry<bool> AllowBots;
     public static ConfigEntry<bool> ShowPreviews;
+    public static ConfigEntry<bool> CustomMaps;
+    internal static ConfigEntry<Maps.MapEffects> MapEffectsLevel;
     public static ConfigEntry<bool> FullyLoaded;
     public static ConfigEntry<string> ChangelogShownFor;
     public static ConfigEntry<bool> Verbose;
@@ -160,6 +162,16 @@ public class Plugin : BasePlugin
             "Off: no entry on the main menu, and nothing of the previews runs. The installer writes this file " +
             "afresh, so this is on again after reinstalling. Also in the game: SETTINGS, then the FULLY LOADED " +
             "tab, at the main menu.");
+        // The custom maps (Maps/): the player's own two, also the CUSTOM MAPS and MAP EFFECTS rows on the
+        // FULLY LOADED tab, which show once a map is installed (Maps.MapApi.RowsShown).
+        CustomMaps = Config.Bind("Maps", "Enabled", true,
+            "The custom maps a host can pick for a FULLY LOADED table. Off: you always see the game's own " +
+            "bars, whatever the host picks; the game plays the same either way. The installer writes this file " +
+            "afresh, so this is on again after reinstalling. Also in the game: SETTINGS, then the FULLY LOADED tab.");
+        MapEffectsLevel = Config.Bind("Maps", "Effects", Maps.MapEffects.Auto,
+            "How much a custom map moves and lights. Auto follows the game's graphics quality; Low turns off " +
+            "particles, moving scenery and extra lights; Full shows them all. Also in the game: SETTINGS, then " +
+            "the FULLY LOADED tab.");
         // A wide display size is not a setting here: the installers start this file afresh on every
         // install, so the player's choice is kept where they cannot reach it (Ultrawide.Memory).
 
@@ -495,6 +507,12 @@ public class Plugin : BasePlugin
             Step("previews: the entry on the main menu, its list and their windows",
                  () => PreviewHub.Install((patch, label) => Apply(harmony, patch, label, Feature.None, needed: false)),
                  Feature.None, needed: false);
+
+        // The custom maps (Maps/): one step for the framework, and each of its patches through Apply
+        // under the same feature. With no map installed it lists none, picks none and loads none.
+        Step("custom maps: the framework",
+             () => Maps.MapApi.Install((patch, label, needed) => Apply(harmony, patch, label, Feature.Maps, needed)),
+             Feature.Maps);
 
         // What went on and what did not, feature by feature: a piece of the core that failed holds
         // every table to four from here on (FeatureHealth, Limits.Max).
