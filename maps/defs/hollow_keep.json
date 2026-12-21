@@ -1,6 +1,6 @@
 {
   "id": "hollow_keep",
-  "version": 1,
+  "version": 2,
   "name": "THE HOLLOW KEEP",
   "description": {
     "en": "A ruined gothic hall at night: braziers and candlelight against cold moonlight, and a far fortress on misty cliffs.",
@@ -15,8 +15,8 @@
   "root": "MAP_hollow_keep",
   "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
   "clear": { "radius": 2.5, "height": 3.2 },
-  "cameras": { "waiting": null, "spectators": [] },
-  "lighting": { "probes": "LP_hollow_keep", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100 },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "lighting": { "probes": "LP_hollow_keep", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
   "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
   "audio": {
     "mixerFrom": "SFX/EnvSFX (1)",

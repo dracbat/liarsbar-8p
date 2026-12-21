@@ -49,7 +49,9 @@
       "type": "object",
       "properties": {
         "probes": { "type": "string" }, "barApv": { "enum": ["keep", "off"] },
-        "keepKeyLight": { "type": "boolean" }, "volumePriority": { "type": "number", "exclusiveMinimum": 0 }
+        "keepKeyLight": { "type": "boolean" }, "volumePriority": { "type": "number", "exclusiveMinimum": 0 },
+        "players": { "type": "string", "default": "Lights/Players",
+          "description": "The players' rig under the root: realtime, shadowless lights on the players' light layer only. The loader keeps it on at every tier without shadows, and switches its ApvOnly child on only at the quality levels that light dynamic objects with probe volumes (0 and 3)." }
       }
     },
     "tiers": {

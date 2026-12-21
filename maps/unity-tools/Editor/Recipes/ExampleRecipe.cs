@@ -118,6 +118,9 @@ namespace LB8P
             }
             AddLight("RT_Fill", lights, new Vector3(0, 4.2f, 0), new Color(0.9f, 0.85f, 0.8f), 1200f, 8f, LightmapBakeType.Realtime, false);
 
+            // The template's rig and exposure stay as they are; every renderer and light goes on its light layer.
+            Debug.Log("[recipe] " + MapLook.ApplyLayers(root));
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();

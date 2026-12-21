@@ -49,6 +49,24 @@ project that holds the scenes and third-party assets is local only and never pub
    - only Unity renderers, lights, probes, audio, particles, animators, LOD groups and HDRP's light, probe, fog and
      Volume components; no colliders, cameras, scripts of our own, Terrain or TextMeshPro;
    - at most 3 realtime lights and 1 shadow caster; at most 3 lightmaps of 1024.
+   - **the look every map shares** (`unity-tools/Editor/MapLook.cs`; the validator refuses a map without it):
+     - **Exposure is owned** by the map's Volume: `MapLook.OwnVolume(profile, ev)` writes Fixed exposure with every
+       parameter overridden (the bar's Automatic 2.08-4.50 EV limits blew a hall out when only the mode was set), sets
+       the indirect multipliers and turns SSR and SSGI off. Light the map for EV 8 or more: below that the game's own
+       leftover light on the players (the bar's probe volumes, CharLights and key light) shows. The Hollow Keep raises
+       every source by `LightStops` in its recipe so its hall reads at EV 8.
+     - **Light layers:** `MapLook.ApplyLayers(root)` puts every map renderer on light layer 7 only (the players, cards,
+       guns and props the game spawns are on the default layer), map lights on both, reflection probes on both.
+     - **The players' rig**, `Lights/Players`: realtime, shadowless lights on the players' layer only (a warm key over
+       the table, fire or lamp fills, a cool rim), on at every tier. `Lights/Players/ApvOnly` is switched on by the
+       loader only at quality 0 and 3, where the game lights the players with the bar's probe volumes and a map's light
+       probes never reach them: after the bake, `MapLook.ApvFill(root)` sets it from the map's own probes at the seats.
+       A map with hot probes at the seats scales them on the players' layer only (`OwnVolume(..., playersIndirect)`).
+     - **Directional lightmaps** (CombinedDirectional): the game renders every lightmap with `DIRLIGHTMAP_COMBINED`. A
+       non-directional bake shows black floors and glowing edges on every surface facing -X, -Y or -Z.
+     - **The waiting view:** `Anchors/Cam_Waiting` (`MapLook.WaitingMarker`), named in the definition's
+       `cameras.waiting`. The game's WaitingCamera has no look-at target and faces the bar's sign wall, away from the
+       table, unless a marker moves it.
 4. **Build.** `tools\build-maps.ps1 -Maps <id>` validates, bakes, builds and writes `Build/maps/`:
    `lb8p_map_<id>` (the scene), `lb8p_map_<id>_assets` (materials, light probes, one-shot clips),
    `lb8p_shared`, `fragments/<id>.json` (the definition plus files, hashes, materials and stats) and
@@ -57,8 +75,11 @@ project that holds the scenes and third-party assets is local only and never pub
    `-ValidateOnly` checks without building; `-SelfTest` proves the validator still rejects seeded faults.
 5. **Look at it before the game does.** `LB8P.PreviewRender.Render "<id>" "<dir>"` (an open editor) or
    `-executeMethod LB8P.PreviewRender.Batch -maps <id> [-out <dir>]` (batchmode with a GPU) renders the 8 seat views,
-   the WaitingCamera (aimed at the table, and as logged), the overview and the far spectator cameras, plus a contact
-   sheet and `views.txt`. `PreviewRender.Thumb` renders any pose into a JPG kept under 150 KB: the picker's picture
+   the WaitingCamera as the game will show it (the `cameras.waiting` marker, plus the stock pose), the overview and the
+   far spectator cameras with grey stand-in players at the seats (on the characters' rendering layers), then the
+   seats, overview and waiting view again as at quality 0 and 3 (`*-apv`: the players' probe light off, the rig's
+   ApvOnly fill on), plus a contact sheet and `views.txt`. `RenderWith "<id>" "<dir>" "ev=<n> views=<a,b> q=<level>"`
+   is for calibration runs. `PreviewRender.Thumb` renders any pose into a JPG kept under 150 KB: the picker's picture
    goes in `thumbs/<id>.jpg`.
 6. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), and retake the
    thumbnail from an in-game shot if the in-game look differs.
