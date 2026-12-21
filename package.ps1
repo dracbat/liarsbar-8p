@@ -8,7 +8,7 @@
   -BepInExPack builds only the loader pack that Vortex installs for Liar's Bar (see
   tools\package-bepinex-pack.ps1), and leaves the player zip and its staging folder alone.
 
-  The custom maps ship inside this zip, in BepInEx\plugins\LiarsBar8P.Maps\ (josh, 21 Dec 2026).
+  The custom maps ship inside this zip, in BepInEx\plugins\LiarsBar8P.Maps\ (decided 21 Dec 2026).
   They come from a maps build folder: -MapsDir, or dist\LiarsBar8P.Maps when that exists (where
   tools\build-maps.ps1 is to put the finished maps.json and bundles). tools\maps-release.ps1 decides
   what ships from it and refuses a folder that does not match its maps.json. -NoMaps packages

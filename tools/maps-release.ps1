@@ -1,7 +1,7 @@
 <#
   The custom maps' part of packaging and releasing, dot-sourced by package.ps1 and release.ps1.
 
-  The maps ship inside the main zip, in BepInEx/plugins/LiarsBar8P.Maps/ (josh, 21 Dec 2026).
+  The maps ship inside the main zip, in BepInEx/plugins/LiarsBar8P.Maps/ (decided 21 Dec 2026).
   Everything that installs the mod replaces that folder as a whole, and the mod itself checks it
   at every start, so what goes into it has to be exactly what the build made and nothing else:
 
@@ -22,7 +22,7 @@
 $script:MapsFolderName  = 'LiarsBar8P.Maps'
 $script:MapsZipPrefix   = 'BepInEx/plugins/LiarsBar8P.Maps/'
 $script:MapsReleaseName = 'release.txt'
-$script:MapsUnity       = '2022.3.27f1'        # josh: the maps are built with this Unity only
+$script:MapsUnity       = '2022.3.27f1'        # the maps are built with this Unity only (decided 21 Dec 2026)
 $script:MapsBudgetBytes = 20MB                 # per map, compressed, in the zip (the DECISION's budget)
 $script:MapsZipCap      = 200MB                # v3.3.x's in-game updater refuses a bigger zip
 
