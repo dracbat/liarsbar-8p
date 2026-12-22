@@ -144,8 +144,10 @@ prefab in its place, as a child of the game's chair, for every player and bot, j
   - the seat top at 0.47-0.51 m over x +-0.15, z -0.10 to +0.20 (the seated pose rests at 0.49 m);
   - nothing above 0.62 m ahead of z +0.10 (arms and finials off the cards, hands and gun, and under the table's
     edge), and above 0.75 m only the backrest, behind z -0.15;
-  - 3,000 LOD0 triangles, 4 renderers and 2 materials at most (aim for about 1,500 triangles and the map's own trim
-    sheet; a LODGroup is welcome);
+  - by default 3,000 LOD0 triangles, 4 renderers and 2 materials (aim for about 1,500 triangles and the map's own
+    trim sheet). A definition may raise them in `budgets` (`chairTris`, `chairRenderers`, `chairMaterials`), but the mod
+    never takes more than 12,000 triangles with all LODs together, 8 renderers and 4 materials. A LODGroup is welcome,
+    and its lower LODs count towards the 12,000;
   - meshes only: Transform, MeshFilter, MeshRenderer and LODGroup. No colliders (the game's chair keeps its own; the
     dice mode's falling bottle lands on it), lights, audio, animation, particles or scripts;
   - materials are asset files on HDRP/Lit or HDRP/Unlit with a keyword set the game's materials use (the game's own

@@ -598,6 +598,17 @@ namespace LB8P
                 ("a high seat", "CHAIR_SEAT", C, names, g => g.transform.Find("Seat").localPosition += new Vector3(0, 0.1f, 0)),
                 ("too wide", "CHAIR_SIZE", C, names, g => g.transform.Find("Seat").localScale = new Vector3(0.9f, 0.04f, 0.5f)),
                 ("a fifth renderer", "CHAIR_COST", C, names, g => ChairBox(g, "Extra", new Vector3(0, 0.2f, 0), Vector3.one * 0.05f, mat)),
+                // LOD0 within its budget, 14,436 triangles with LOD1: the mod counts both
+                ("heavy with its LODs", "CHAIR_COST", C, names, g =>
+                {
+                    var m = new Mesh { name = "Seeded_Lod1", vertices = new[] { Vector3.zero, Vector3.forward * 0.1f, Vector3.up * 0.1f } };
+                    m.triangles = Enumerable.Range(0, 14400 * 3).Select(i => i % 3).ToArray();
+                    UnityEngine.Object.DestroyImmediate(g.transform.Find("Side_R").gameObject);   // keeps it at four renderers
+                    var lod0 = g.GetComponentsInChildren<Renderer>();
+                    ChairBox(g, "Low", Vector3.zero, Vector3.one, mat);
+                    var low = g.transform.Find("Low"); low.GetComponent<MeshFilter>().sharedMesh = m;
+                    g.AddComponent<LODGroup>().SetLODs(new[] { new LOD(0.5f, lod0), new LOD(0.1f, new[] { low.GetComponent<Renderer>() }) });
+                }),
                 ("no such prefab", "CHAIR_MISSING", A + "_D", names + $",\"{A}_D\"", g => { }),
                 ("a path for a name", "CHAIR_DEF", null, names + ",\"Assets/D.prefab\"", g => { }),
                 ("eight of them", "CHAIR_DEF", null, string.Join(",", Enumerable.Repeat($"\"{B}\"", 8)), g => { }),

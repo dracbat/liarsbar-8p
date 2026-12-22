@@ -55,8 +55,8 @@ internal static class MapChairs
     /// </summary>
     internal const float FloorAbovePivot = 0.019f;
 
-    // A safety net for a damaged or hand-made bundle; the map tools' validator holds the real, tighter limits
-    // (maps-chairs.md: footprint 0.64 x 0.74 m, seat top 0.47-0.51 m, at most 1.35 m tall, 3,000 triangles).
+    // A safety net for a damaged or hand-made bundle. The map tools' validator is tighter on the shape (footprint
+    // 0.64 x 0.74 m, seat top 0.47-0.51 m, at most 1.35 m tall); a map's budgets may go up to these same three counts.
     private const int MaxTriangles = 12000;
     private const int MaxRenderers = 8;
     private const int MaxMaterials = 4;

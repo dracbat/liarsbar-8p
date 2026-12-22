@@ -14,7 +14,9 @@
 //   in front    nothing above 0.62 m ahead of z +0.10        (arms and finials stay off the cards, hands and gun,
 //                                                             and under a map table's edge)
 //   back        above 0.75 m only behind z -0.15             (the backrest frames the sitter, never stands beside them)
-//   cost        3,000 LOD0 triangles, 4 renderers, 2 materials (budgets.chairTris, chairRenderers, chairMaterials)
+//   cost        3,000 LOD0 triangles, 4 renderers, 2 materials by default; the definition's budgets (chairTris,
+//               chairRenderers, chairMaterials) may raise them. The mod itself never takes more than 12,000 triangles
+//               with all LODs, 8 renderers and 4 materials, so neither does this
 //   parts       Transform, MeshFilter, MeshRenderer, LODGroup only: no colliders (the game's chair keeps its own, and
 //               the dice mode's bottle lands on it), lights, audio, animation, particles or scripts
 //   materials   asset files on HDRP/Lit or HDRP/Unlit with a keyword set the game's materials use (route B: the mod
@@ -36,6 +38,9 @@ namespace LB8P
         public const float HalfWidth = 0.32f, Back = -0.40f, Front = 0.34f, Top = 1.35f, Floor = -0.005f, FloatAbove = 0.02f;
         public const float SeatMin = 0.47f, SeatMax = 0.51f, SeatProbeTop = 0.70f;
         public const float FrontLine = 0.10f, FrontMaxY = 0.62f, BackLine = -0.15f, ArmTop = 0.75f;
+        /// <summary>The most the mod takes, whatever the budgets say (MaxTriangles, all LODs together, MaxRenderers and
+        /// MaxMaterials in src/LiarsBar8P/Maps/MapChairs.cs): above it the seats show the game's chair, or the base for a variant.</summary>
+        public const int ModTris = 12000, ModRenderers = 8, ModMaterials = 4;
         /// <summary>Where the seat is sampled: a 3x3 grid under the sitter.</summary>
         static readonly float[] SeatX = { -0.15f, 0f, 0.15f }, SeatZ = { -0.10f, 0.05f, 0.20f };
         /// <summary>Where the previews stand a chair: the pivot of the most common seated character's chair (z -0.121 behind
@@ -117,7 +122,8 @@ namespace LB8P
 
             var renderers = prefab.GetComponentsInChildren<Renderer>(true);
             if (renderers.Length == 0) r.Add(E, "CHAIR_PARTS", at, "no renderer");
-            if (renderers.Length > def.Budget.ChairRenderers) r.Add(E, "CHAIR_COST", at, $"{renderers.Length} renderers (max {def.Budget.ChairRenderers})");
+            int maxRenderers = Mathf.Min(def.Budget.ChairRenderers, ModRenderers), maxMaterials = Mathf.Min(def.Budget.ChairMaterials, ModMaterials);
+            if (renderers.Length > maxRenderers) r.Add(E, "CHAIR_COST", at, $"{renderers.Length} renderers (max {maxRenderers})");
             var mats = new HashSet<Material>();
             foreach (var rd in renderers)
             {
@@ -130,7 +136,7 @@ namespace LB8P
                     r.Add(MapValidate.Sev.Warn, "CHAIR_LAYERS", Part(rd.transform),
                           "layers \"own\" on the map's layer 7 only: the players' rig never lights it and the chair is not lightmapped; \"players\" lights it like the players");
             }
-            if (mats.Count > def.Budget.ChairMaterials) r.Add(E, "CHAIR_COST", at, $"{mats.Count} materials (max {def.Budget.ChairMaterials}): share the map's trim sheet");
+            if (mats.Count > maxMaterials) r.Add(E, "CHAIR_COST", at, $"{mats.Count} materials (max {maxMaterials}): share the map's trim sheet");
             foreach (var m in mats)
             {
                 string mp = AssetDatabase.GetAssetPath(m);
@@ -147,11 +153,12 @@ namespace LB8P
             // LOD0's triangles and shape, in the seat frame after the definition's fine-tune.
             var tris = new List<(Vector3 A, Vector3 B, Vector3 C)>();
             bool unread = false;
-            int count = 0;
+            int count = 0, withLods = 0;
             foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
                 var mesh = mf.sharedMesh;
                 if (!mesh) { r.Add(E, "CHAIR_PARTS", Part(mf.transform), "a MeshFilter without a mesh"); continue; }
+                withLods += TriCount(mesh);   // the mod counts every mesh
                 var rd = mf.GetComponent<Renderer>();
                 if (rd && InLowerLod(rd)) continue;
                 count += TriCount(mesh);
@@ -170,6 +177,7 @@ namespace LB8P
             }
             r.ChairTris = Mathf.Max(r.ChairTris, count);
             if (count > def.Budget.ChairTris) r.Add(E, "CHAIR_COST", at, $"{count} LOD0 triangles (max {def.Budget.ChairTris}; the game's chair has 16,278, which is why it goes)");
+            if (withLods > ModTris) r.Add(E, "CHAIR_COST", at, $"{withLods} triangles with every LOD (max {ModTris}): the mod would refuse this chair");
             if (tris.Count == 0) { r.Add(E, "CHAIR_PARTS", at, "no mesh"); return; }
 
             var all = tris.SelectMany(t => new[] { t.A, t.B, t.C }).ToList();

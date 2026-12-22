@@ -75,7 +75,7 @@
     "chair": {
       "type": ["object", "null"],
       "required": ["prefab"],
-      "description": "The map's own chair (maps:chairs): a prefab under Assets/Maps/<Id>/ that the mod shows at every seat (or, with variants, turn about) in place of the game's chair (the game's chair keeps its collider; only its renderers go off). The prefab's root is the pivot: the chair's base centre on the floor, +Z towards the table, scale 1. The model's rules (footprint, seat top 0.47-0.51 m, at most 1.35 m tall, 3,000 triangles, meshes only, the game's shaders) are in maps/README.md and unity-tools/Editor/MapChair.cs. An entry the mod cannot use is dropped (the game's chairs show) unless needs lists \"chairs\", which refuses the map instead.",
+      "description": "The map's own chair (maps:chairs): a prefab under Assets/Maps/<Id>/ that the mod shows at every seat (or, with variants, turn about) in place of the game's chair (the game's chair keeps its collider; only its renderers go off). The prefab's root is the pivot: the chair's base centre on the floor, +Z towards the table, scale 1. The model's rules (footprint, seat top 0.47-0.51 m, at most 1.35 m tall, 3,000 LOD0 triangles unless budgets says more, meshes only, the game's shaders) are in maps/README.md and unity-tools/Editor/MapChair.cs. An entry the mod cannot use is dropped (the game's chairs show) unless needs lists \"chairs\", which refuses the map instead.",
       "properties": {
         "prefab": { "type": "string", "pattern": "^[A-Za-z0-9_.()-]([A-Za-z0-9_.() -]{0,62}[A-Za-z0-9_.()-])?$", "description": "The prefab's asset name, no path (the build puts it in lb8p_map_<id>_assets)." },
         "offset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3,
@@ -107,7 +107,7 @@
         "textureMax": { "type": "integer", "default": 1024 },
         "textureHeroMax": { "type": "integer", "default": 2048 },
         "textureGpuMB": { "type": "number", "default": 128 },
-        "chairTris": { "type": "integer", "default": 3000, "description": "The chair's LOD0 triangles (one chair; the mod shows it at up to 8 seats). Each variant by itself, as for chairRenderers and chairMaterials." },
+        "chairTris": { "type": "integer", "default": 3000, "description": "The chair's LOD0 triangles (one chair; the mod shows it at up to 8 seats). Each variant by itself, as for chairRenderers and chairMaterials. The mod never takes a chair over 12,000 triangles with all LODs, 8 renderers or 4 materials." },
         "chairRenderers": { "type": "integer", "default": 4 },
         "chairMaterials": { "type": "integer", "default": 2 }
       }
