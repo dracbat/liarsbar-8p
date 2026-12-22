@@ -53,6 +53,8 @@ project that holds the scenes and third-party assets is local only and never pub
      (listed in `BaseBars/Underground.json`), or on one of our shaders in `Assets/LB8P/Shaders`; no GPU instancing;
    - only Unity renderers, lights, probes, audio, particles, animators, LOD groups and HDRP's light, probe, fog and
      Volume components; no colliders, cameras, scripts of our own, Terrain or TextMeshPro;
+   - save `Tier_MediumUp` and `Tier_HighOnly` switched on: the mod turns them on and off by itself, and what is off in
+     the saved scene is not checked;
    - at most 3 realtime lights and 1 shadow caster; at most 3 lightmaps of 1024.
    - **what moves** gets its clip from `MapAnim.Make`, `Store` and `Play` (`unity-tools/Editor/MapAnim.cs`). Place, turn
      and scale the object first, then give the channels that move: Make holds the others at the object's own value. (A

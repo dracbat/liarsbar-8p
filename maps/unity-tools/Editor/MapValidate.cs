@@ -272,6 +272,12 @@ namespace LB8P
 
             foreach (var g in new[] { "Static", "Table", "Dynamic", "Tier_MediumUp", "Tier_HighOnly", "Lights", "Probes", "Volumes", "Anchors" })
                 if (!rt.Find(g)) r.Add(Sev.Warn, "GROUP", g, "a template group is missing");
+            // The mod switches the tier groups itself, so what is saved switched off is unchecked here and still shows in the game.
+            var tiers = def.Raw.Obj("tiers");
+            var tierNames = new[] { tiers?.Str("medium") ?? "Tier_MediumUp", tiers?.Str("high") ?? "Tier_HighOnly" };
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (!t.gameObject.activeSelf && tierNames.Contains(t.name) && !IsEditorOnly(t))
+                    r.Add(Sev.Error, "TIER_INACTIVE", PathOf(t, rt), "a quality tier's group must be saved ACTIVE: the mod switches it on and off itself, and what is off here is neither checked nor static-batched");
             foreach (var rd in renderers.Where(x => Under(x.transform, rt, "Static")))
                 if (!GameObjectUtility.AreStaticEditorFlagsSet(rd.gameObject, StaticEditorFlags.BatchingStatic))
                     r.Add(Sev.Warn, "NOT_STATIC", PathOf(rd.transform, rt), "under Static but not Batching Static");
@@ -475,6 +481,7 @@ namespace LB8P
                 }),
                 ("ROOT_POSE", root => root.transform.rotation = Quaternion.Euler(0, 180, 0)),
                 ("ROOT_INACTIVE", root => root.SetActive(false)),
+                ("TIER_INACTIVE", root => root.transform.Find("Tier_HighOnly").gameObject.SetActive(false)),
                 ("SHADER", root => Cube(root, "Dynamic/Seeded_Legacy", new Vector3(0, 1, 8), Vector3.one, new Material(Shader.Find("Unlit/Color")) { name = "Seeded" })),
                 ("INSTANCING", root => { var m = FirstMat(root); m.enableInstancing = true; }),
                 ("SHADOW_LIGHTS", root =>
