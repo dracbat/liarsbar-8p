@@ -31,7 +31,7 @@ namespace LiarsBar8P.Maps;
 internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
-                                "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], " +
+                                "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
                                 "chairs [off|on], life";
 
     private static IEnumerator _job;
@@ -73,6 +73,7 @@ internal static partial class MapTest
                 case "cycle": Cycle(rest); break;
                 case "tier": Tier(rest); break;
                 case "seats": Begin("seats", Seats(rest.Length > 0 ? rest : "seats")); break;
+                case "pano": Begin("pano", Pano(rest)); break;
                 case "life":
                     foreach (string row in MapLoader.TestLife().Split('\n')) MapApi.Log("map life: " + row);
                     break;
@@ -432,23 +433,14 @@ internal static partial class MapTest
         var poses = SeatPoses();
         if (poses.Count == 0) { MapApi.Log("map seats: no seat cameras found (not at a table?)"); yield break; }
 
-        var brain = cam.GetComponent<CinemachineBrain>();
-        var was = (cam.transform.position, cam.transform.rotation, cam.fieldOfView, brain != null && brain.enabled, cam.nearClipPlane);
-        _undo = () =>
-        {
-            if (cam == null) return;
-            cam.transform.SetPositionAndRotation(was.position, was.rotation);
-            cam.fieldOfView = was.fieldOfView;
-            cam.nearClipPlane = was.nearClipPlane;
-            if (brain != null) brain.enabled = was.Item4;
-        };
-        if (brain != null) brain.enabled = false;
+        float fovWas = cam.fieldOfView, nearWas = cam.nearClipPlane;
+        _undo = TakeCamera(cam);
 
         foreach (var (name, pos, rot, fov, near) in poses)
         {
             cam.transform.SetPositionAndRotation(pos, rot);
-            cam.fieldOfView = fov > 1f ? fov : was.fieldOfView;
-            cam.nearClipPlane = near > 0f ? near : was.nearClipPlane;
+            cam.fieldOfView = fov > 1f ? fov : fovWas;
+            cam.nearClipPlane = near > 0f ? near : nearWas;
             // Three ticks (0.75 s) for the automatic exposure and the temporal effects to settle.
             yield return null; yield return null; yield return null;
             string file = Shot($"{label}-{name}");
@@ -510,6 +502,96 @@ internal static partial class MapTest
         return poses;
     }
 
+    /// <summary>The main camera off its Cinemachine brain; what is returned puts it back as it was.</summary>
+    private static Action TakeCamera(Camera cam)
+    {
+        var brain = cam.GetComponent<CinemachineBrain>();
+        bool on = brain != null && brain.enabled;
+        Vector3 pos = cam.transform.position;
+        Quaternion rot = cam.transform.rotation;
+        float fov = cam.fieldOfView, near = cam.nearClipPlane;
+        if (brain != null) brain.enabled = false;
+        return () =>
+        {
+            if (cam == null) return;
+            cam.transform.SetPositionAndRotation(pos, rot);
+            cam.fieldOfView = fov;
+            cam.nearClipPlane = near;
+            if (brain != null) brain.enabled = on;
+        };
+    }
+
+    // ------------------------------------------------------------------ pano (the whole room, every way a player can look)
+
+    /// <summary>In the map root's own space: over the table's centre, and low beside it as a dead player's camera lies.</summary>
+    private static readonly (string Name, Vector3 At)[] PanoFrom = { ("centre", new(0f, 1.35f, 0f)), ("low", new(1.9f, 0.45f, -1.4f)) };
+
+    /// <summary>Forward is the root's +Z, right its +X. At a 90 degree vertical field of view the middle squares join into a cube.</summary>
+    private static readonly (string Name, Vector3 Turn)[] PanoFaces =
+    {
+        ("forward", new(0f, 0f, 0f)), ("right", new(0f, 90f, 0f)), ("back", new(0f, 180f, 0f)),
+        ("left", new(0f, 270f, 0f)), ("up", new(-90f, 0f, 0f)), ("down", new(90f, 0f, 0f)),
+    };
+
+    /// <summary>Eight ticks (2 s) a face: an up or down view can be far brighter than the one before it.</summary>
+    private const int PanoSettle = 8;
+
+    private static IEnumerator Pano(string label)
+    {
+        var cam = Camera.main;
+        var root = MapLoader.TestRoot;
+        if (cam == null || root == null) { MapApi.Log($"map pano: {(cam == null ? "no Main Camera" : "no map is live")}"); yield break; }
+        if (label.Length == 0) label = MapLoader.TestRootId;
+
+        var drawn = new List<Renderer>();
+        var canvases = new List<Canvas>();
+        var camera = TakeCamera(cam);
+        _undo = () =>
+        {
+            foreach (var r in drawn) if (r != null) r.forceRenderingOff = false;
+            foreach (var c in canvases) if (c != null) c.enabled = true;
+            camera();
+        };
+
+        int shots = 0;
+        foreach (var (from, at) in PanoFrom)
+            foreach (var (face, turn) in PanoFaces)
+            {
+                for (int i = 0; i < PanoSettle; i++)
+                {
+                    if (cam == null || root == null) { _undo(); MapApi.Log($"map pano {label}: stopped after {shots} shots, the map or the camera is gone"); yield break; }
+                    // Every tick: the game deals new parts and opens new panels while this runs.
+                    HideTheRest(root, drawn, canvases);
+                    cam.transform.SetPositionAndRotation(root.TransformPoint(at), root.rotation * Quaternion.Euler(turn));
+                    cam.fieldOfView = 90f;
+                    yield return null;
+                }
+                string file = Shot($"{label}-{from}-{face}");
+                ScreenCapture.CaptureScreenshot(file);
+                yield return null;
+                shots++;
+                MapApi.Log($"map pano: {label} {from} {face} -> {file}");
+            }
+        _undo();
+        _undo = null;
+        MapApi.Log($"map pano {label}: {shots} shots, {drawn.Count} renderer(s) and {canvases.Count} canvas(es) were hidden and are back, the camera is the brain's again");
+    }
+
+    /// <summary>
+    /// Everything the map did not bring out of the picture: the seated characters (with the chairs they carry),
+    /// their name plates, the game's signs and cards, and every canvas. Each is noted once so it can be put back.
+    /// Renderers go through forceRenderingOff, which the game never sets: whatever it switches on or off
+    /// meanwhile keeps its own value.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void HideTheRest(Transform root, List<Renderer> drawn, List<Canvas> canvases)
+    {
+        foreach (var r in Object.FindObjectsOfType<Renderer>())
+            if (r != null && !r.forceRenderingOff && !r.transform.IsChildOf(root)) { r.forceRenderingOff = true; drawn.Add(r); }
+        foreach (var c in Object.FindObjectsOfType<Canvas>())
+            if (c != null && c.enabled) { c.enabled = false; canvases.Add(c); }
+    }
+
     private static string Shot(string name)
     {
         string role = Environment.GetEnvironmentVariable("LIARSBAR8P_ROLE") ?? "game";
@@ -550,6 +632,10 @@ internal static partial class MapLoader
     internal static string TestLife() { string s = null; TestLifePart(ref s); return s ?? "not in this build"; }
 
     internal static bool TestBusy { get { bool busy = false, known = false; TestBusyPart(ref busy, ref known); return busy; } }
+
+    /// <summary>The live map's root and ID (<c>map pano</c>), or null.</summary>
+    internal static Transform TestRoot => Showing && _load.Root != null ? _load.Root.transform : null;
+    internal static string TestRootId => _load?.Id;
 
     /// <summary>The loader filled its test parts (cycle needs load, unload and busy).</summary>
     internal static bool TestCan { get { bool busy = false, known = false; TestBusyPart(ref busy, ref known); return known; } }
