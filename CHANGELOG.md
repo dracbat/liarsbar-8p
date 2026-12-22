@@ -18,16 +18,19 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
-## v4.0.0 — Custom maps
+## v4.0.0 — Eight custom maps
 
-Not released yet. This section collects v4.0.0's changes as they are made (the mod shows a
-version's notes only once that version runs).
-
-- **Custom maps (in progress).** A host can pick a custom map for a FULLY LOADED table in the
-  lobby, and everyone with the mod sees it. A map only changes what the bar looks like: the
-  table, the seats and every rule play exactly as in the game's own bar, and anyone without
-  the map sees the game's bar. Two settings on the FULLY LOADED tab, Custom Maps and Map
-  Effects, show once a map is installed.
+- **Choose a new setting for your table.** The host can select a map in the Fully Loaded
+  lobby or choose Random. Guests see the selection before the match. Choose Stock or
+  use Switch Bar to go back to the game's own bars.
+- **Eight original rooms** come with their own tables, chairs, lighting and animated
+  views. Play in Hollow Keep, Twin-Sun Cantina, Crafting Lodge, The Drowned Observatory,
+  Dead Man's Saloon, Neon Vice, The Blackwake or The Last Horizon.
+- **Keep playing together.** Guests without the matching map see the original bar.
+  The rules, cards and seats stay the same for everyone. You can switch off custom maps
+  or lower Map Effects in the Fully Loaded settings.
+- **The maps ship with the mod.** If a previous GitHub updater installed only the plugin,
+  accept the map download when prompted and restart the game, or run the installer again.
 
 ## v3.3.1 — The previews on the game's latest update
 

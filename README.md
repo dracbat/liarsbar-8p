@@ -14,31 +14,37 @@
   <img alt="Licence" src="https://img.shields.io/badge/licence-MIT-444?style=flat-square">
 </p>
 
-## Coming soon: custom maps
+## Eight custom maps in v4.0.0
 
-**Eight new maps are on the way, made for Fully Loaded.** They are being built now and are **not
-in this version yet**, and their names and details may still change. The plan: the host picks a
-map in the lobby and the whole table plays the match there, at up to eight seats and with bots.
-The game's own bars stay as they are and stay the default, and every map is meant to run well on
-modest PCs.
+**Pick the setting for your next match.** In a Fully Loaded lobby, the host can use the
+map arrows to choose a room or select **Random**. Guests see the choice in the lobby.
+Choose **Stock** or use **Switch Bar** to return to the game's own bars.
 
-| Map | What it is |
+Each map has a custom table, chairs, lighting and animated scenery. The rules and seat
+positions stay the same. A guest who has custom maps switched off or lacks the matching
+map plays at the same table in the original bar.
+
+| Map | Inside and beyond the windows |
 |---|---|
-| **The Hollow Keep** | A ruined gothic castle hall under a stormy moon, lit by braziers and candle chandeliers. |
-| **The Twin-Sun Cantina** | A worn sci-fi cantina with a wide window onto a desert world under two suns. |
-| **The Crafting Lodge** | A cosy block-built workshop round a giant crafting-bench table, with a blocky valley at sunset outside. |
-| **The Drowned Observatory** | A dry brass-and-glass tavern on the sea floor, with reefs, ruins and passing fish beyond the glass. |
-| **Dead Man's Saloon** | A frontier saloon at sundown: green felt, wagon-wheel chandeliers and an old upright piano. |
-| **Neon Vice** | A cyberpunk gambling den high above a rain-soaked neon city. |
-| **The Blackwake** | A haunted pirate captain's cabin in a storm, with lightning beyond the stern windows. |
-| **The Last Horizon** | A starship observation deck in deep space, with a huge window onto a ringed gas giant. |
+| **Hollow Keep** | A candlelit hall overlooks a moonlit Gothic city, with towers rising through the mist. |
+| **Twin-Sun Cantina** | Curved booths and a stocked bar face a canyon settlement under twin suns. |
+| **Crafting Lodge** | A fire lights the block-built workshop as a windmill turns above the valley. |
+| **The Drowned Observatory** | Brass gauges, specimens and charts surround a glass dome looking onto a reef and sunken ruins. |
+| **Dead Man's Saloon** | A piano, a gallery of guest rooms and a green felt table sit beside a frontier street at sunset. |
+| **Neon Vice** | Paper lanterns and a neon mountain relief frame an elevated railway and a bustling night market. |
+| **The Blackwake** | Chart desks and rigging line a captain's cabin overlooking a fortress on a stormy coast. |
+| **The Last Horizon** | Pilot stations flank the observation deck beneath a ringed planet and a passing satellite. |
+
+The release ZIP includes all eight maps. If an older in-game updater installed only the
+plugin, accept the map download when prompted and restart the game. You can also rerun
+the installer. **Custom Maps** and **Map Effects** are on the **Fully Loaded** settings
+tab when maps are installed. Lower Map Effects to reduce the cost of scenery.
 
 > **Unofficial.** A fan-made mod, not affiliated with or endorsed by Curve Animation, the makers
 > of Liar's Bar. You need your own copy of the game.
 
-> **Written by an AI.** Every line of this mod was produced by Claude, directed by one person, as
-> a for-fun experiment. Nothing about playing a match shipped on the strength of "it should work",
-> and what has not been tried yet is listed under [What still is not true](#what-still-is-not-true).
+> **AI-assisted project.** One person directs this project with help from Claude and Codex.
+> See [What still is not true](#what-still-is-not-true) for the limits of testing.
 
 **It started as the 8 Player Mod, and it is now an overhaul.** Four chairs became eight in every
 mode, and around that table there is now a way to find strangers who have the mod, bots for the

@@ -73,6 +73,10 @@ table.
 Prefer to do it by hand? Download the zip, extract it, and run install.bat (Windows) or
 `bash install.sh` (Linux).
 
+All eight maps are included. If you updated with an older in-game updater and only
+the plugin was installed, accept the maps offer at startup and restart the game.
+Running the installer again also restores the maps.
+
 The first game launch after installing is slow (a few minutes) while the loader sets
 itself up. That happens once.
 
