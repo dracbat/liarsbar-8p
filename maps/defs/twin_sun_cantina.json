@@ -14,7 +14,7 @@
   "scene": "Assets/Maps/TwinSunCantina/TwinSunCantina.unity",
   "root": "MAP_twin_sun_cantina",
   "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
-  "chair": { "prefab": "CH_twin_sun_cantina" },
+  "chair": { "prefab": "CH_twin_sun_cantina", "variants": ["CH_twin_sun_cantina_B", "CH_twin_sun_cantina_C", "CH_twin_sun_cantina_D"] },
   "clear": { "radius": 2.5, "height": 3.2 },
   "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
   "lighting": { "probes": "LP_twin_sun_cantina", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },

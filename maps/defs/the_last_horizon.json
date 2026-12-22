@@ -14,7 +14,7 @@
   "scene": "Assets/Maps/TheLastHorizon/TheLastHorizon.unity",
   "root": "MAP_the_last_horizon",
   "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
-  "chair": { "prefab": "CH_the_last_horizon" },
+  "chair": { "prefab": "CH_the_last_horizon", "variants": ["CH_the_last_horizon_B", "CH_the_last_horizon_C", "CH_the_last_horizon_D"] },
   "clear": { "radius": 2.5, "height": 3.2 },
   "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
   "lighting": { "probes": "LP_the_last_horizon", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },

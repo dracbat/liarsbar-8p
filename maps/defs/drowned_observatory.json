@@ -14,7 +14,7 @@
   "scene": "Assets/Maps/DrownedObservatory/DrownedObservatory.unity",
   "root": "MAP_drowned_observatory",
   "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
-  "chair": { "prefab": "CH_drowned_observatory" },
+  "chair": { "prefab": "CH_drowned_observatory", "variants": ["CH_drowned_observatory_B", "CH_drowned_observatory_C", "CH_drowned_observatory_D"] },
   "clear": { "radius": 2.5, "height": 3.2 },
   "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
   "lighting": { "probes": "LP_drowned_observatory", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
