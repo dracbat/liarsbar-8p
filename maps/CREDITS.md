@@ -39,7 +39,7 @@ Original work: the industrial room, panoramic opening, bar and booths, machinery
 
 ## The Crafting Lodge (`crafting_lodge`)
 
-Our own work, not listed below: every texture of the map, drawn as pixel art in our own palette by the map recipe (the 512 px block atlas: planks, logs and beams, fieldstone, stone-brick paving, soot and cut stone, iron and gold, cloth, books, scrolls, potions, a crystal, plants and vines, our four tool emblems (a cog, a hammer and wrench, a saw and axe, an anvil), chest, crate, barrel, lantern, candle, door, grass, soil, rock, snow, water, falls, bark, pines, roofs, plaster, timber and lit windows, with hazed copies for the far land; the 128 px crafting top with its square grid; the stepped rug; the banner and its device, a gold cog round a cream anvil; the painted pixel sunset sky; the pixel flame, waterfall, sail, spray and light-shaft sprites). The map recipe builds the workshop from blocks: the lodge (plank and log walls on a fieldstone base, the stepped ceiling, cubic beams, the windows, the open bay and its railing, the door), the voxel crafting workbench, the hearth, lanterns, chests, crates, barrels, shelves and their clutter, the extruded tools, chairs, plants and vines, and the workshop fittings. The village, bridge, mill and waterfall use the same voxel style. An additional pixel atlas shades the stepped valley, snowcaps, pine groves and autumn orchards at four distances. Also the lighting and the layout. No third-party texture or model is used.
+Our own work, not listed below: every texture of the map, drawn as pixel art in our own palette by the map recipe (the 512 px block atlas: planks, logs and beams, fieldstone, stone-brick paving, soot and cut stone, iron and gold, cloth, books, scrolls, potions, a crystal, plants and vines, our four tool emblems (a cog, a hammer and wrench, a saw and axe, an anvil), chest, crate, barrel, lantern, candle, door, grass, soil, rock, snow, water, falls, bark, pines, roofs, plaster, timber and lit windows, with hazed copies for the far land; the 128 px crafting top with its square grid; the stepped rug; the banner and its device, a gold cog round a cream anvil; the painted pixel sunset sky; the pixel flame, waterfall, sail, spray and light-shaft sprites). The map recipe builds the workshop from blocks: the lodge (plank and log walls on a fieldstone base, the stepped ceiling, cubic beams, the windows, the open bay and its railing, the door), the voxel crafting workbench, the hearth, lanterns, chests, crates, barrels, shelves and their clutter, the extruded tools, chairs, plants and vines, and the workshop fittings, including a stepped clock and bracket lamps at the entrance. The village, bridge, mill and waterfall use the same voxel style. An additional pixel atlas shades the stepped valley, snowcaps, pine groves and autumn orchards at four distances. Also the lighting and the layout. No third-party texture or model is used.
 
 | Asset | Creator | Source | Licence | What we did with it |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ Our own work, not listed below: every texture of the map, drawn as pixel art in 
 
 ## The Drowned Observatory (`drowned_observatory`)
 
-The recipe builds the dome, bar, pressure gauges, compass table, scallop chairs, reef, ruined sanctuary and marine life. It paints the underwater light, caustics, reef palette, deck, compass face and rug. A synthesized pump hum accompanies the water sounds.
+The recipe builds the dome, bar, pressure gauges, wet laboratory, specimen reliefs, sampling cases, ballast pipes, compass table, scallop chairs, reef, ruined sanctuary and marine life. It paints the underwater light, caustics, reef palette, deck, compass face and rug. A synthesized pump hum accompanies the water sounds.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ The recipe builds the dome, bar, pressure gauges, compass table, scallop chairs,
 
 ## Dead Man's Saloon (`dead_mans_saloon`)
 
-The recipe builds a timber saloon, piano, gallery, bar, wheel chandeliers, spindle chairs and an octagonal poker table. It also builds the frontier street, wagon, scrub and eroded canyon, paints the dusty ground and shop signs, and animates the doors, hanging sign and tumbleweed.
+The recipe builds a timber saloon, piano, gallery rooms, bar, banjo, tufted benches, carved sideboard, wheel chandeliers, spindle chairs and an octagonal poker table. It also builds the frontier street, wagon, scrub and eroded canyon, paints the dusty ground, playbills, framed landscape, woven floor rugs and shop signs, and animates the doors, hanging sign and tumbleweed.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -76,7 +76,7 @@ The recipe builds a timber saloon, piano, gallery, bar, wheel chandeliers, spind
 
 ## Neon Vice (`neon_vice`)
 
-The recipe builds the lounge, bar, plants, table, chairs, night market, lattice observation tower and elevated rail line. It paints the wet flooring, upholstery, foliage, façades, storm clouds, roof surfaces and displays. The shop signs use original hand-drawn Japanese lettering and illustrations. A train and passing traffic animate the skyline. The equipment hum is synthesized.
+The recipe builds the lounge, neon mountain relief, paper lanterns, serving sets, bar, plants, table, chairs, night market, lattice observation tower and elevated rail line. It paints the wet flooring, upholstery, foliage, façades, storm clouds, roof surfaces and displays. The shop signs use original hand-drawn Japanese lettering and illustrations. A train and passing traffic animate the skyline. The equipment hum is synthesized.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ The recipe builds the lounge, bar, plants, table, chairs, night market, lattice 
 
 ## The Blackwake (`the_blackwake`)
 
-The recipe builds the curved hull, stern windows, navigation instruments, cabin furniture, compass chairs and riveted table. It paints the chart, rug, sea, coastal cliffs, fortress masonry, moon and storm clouds. Animated waves, lanterns and a distant vessel frame the island fortress. The cabin resonance, swell, timber creaks and distant thunder are synthesized.
+The recipe builds the curved hull, stern windows, navigation instruments, fitted cabinets, rigging, helm, chart desks, deck inlay, window seats, compass chairs and riveted table. It paints the chart, cabin flags, ship portrait, rug, sea, coastal cliffs, fortress masonry, moon and storm clouds. Animated waves, lanterns and a distant vessel frame the island fortress. The cabin resonance, swell, timber creaks and distant thunder are synthesized.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ The recipe builds the curved hull, stern windows, navigation instruments, cabin 
 
 ## The Last Horizon (`the_last_horizon`)
 
-The recipe builds the observation deck, pilot stations, metallic table, swivel chairs and survey bow. It paints the nebula, planetary weather, cratered moon, rings, charts and hull plating. Native animations turn the cloud bands and move a survey satellite. Both the engine hum and telemetry tones are synthesized.
+The recipe builds the observation deck, pilot stations, flight seats, safety rails, service cylinders, illuminated deck guides, metallic table, swivel chairs and survey bow. It paints the nebula, planetary weather, cratered moon, rings, charts and hull plating. Native animations turn the cloud bands and move a survey satellite. Both the engine hum and telemetry tones are synthesized.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
