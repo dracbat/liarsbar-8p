@@ -16,7 +16,7 @@
 
 ## Coming soon: custom maps
 
-**Seven new maps are on the way, made for Fully Loaded.** They are being built now and are **not
+**Eight new maps are on the way, made for Fully Loaded.** They are being built now and are **not
 in this version yet**, and their names and details may still change. The plan: the host picks a
 map in the lobby and the whole table plays the match there, at up to eight seats and with bots.
 The game's own bars stay as they are and stay the default, and every map is meant to run well on
@@ -31,6 +31,7 @@ modest PCs.
 | **Dead Man's Saloon** | A frontier saloon at sundown: green felt, wagon-wheel chandeliers and an old upright piano. |
 | **Neon Vice** | A cyberpunk gambling den high above a rain-soaked neon city. |
 | **The Blackwake** | A haunted pirate captain's cabin in a storm, with lightning beyond the stern windows. |
+| **The Last Horizon** | A starship observation deck in deep space, with a huge window onto a ringed gas giant. |
 
 > **Unofficial.** A fan-made mod, not affiliated with or endorsed by Curve Animation, the makers
 > of Liar's Bar. You need your own copy of the game.
