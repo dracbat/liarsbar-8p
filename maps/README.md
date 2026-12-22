@@ -125,8 +125,15 @@ prefab in its place, as a child of the game's chair, for every player and bot, j
   `"layers": "players"` (the default: the game chair's light and decal layers, so it is lit like the players) or
   `"own"`. An entry the mod cannot use is dropped and the game's chairs show; list `"chairs"` in `needs` only if the
   map cannot be shown without them (then it is refused instead).
-- **The prefab** lives anywhere under `Assets/Maps/<Id>/`; the build puts it in `lb8p_map_<id>_assets` and its
-  materials in the definition's materials table.
+- **Different chairs round the table (optional):** `"variants": ["CH_<id>_B", "CH_<id>_C", "CH_<id>_D"]` in the chair
+  entry, at most 7 more prefabs. The seat with the game's number n (from 0) shows chair n modulo (1 + variants), `prefab`
+  being chair 0, so every player at the table sees the same chair at the same seat. At a table of eight, seat 0 is at
+  -Z, 1 at 45 degrees from it towards +X, 2 at +X, and so on round; the previews show exactly that. The fine-tunes, the
+  rules below and the chair budgets apply to each variant by itself. The validator refuses a map with a variant that is
+  missing or breaks a rule; in the game such a variant's seats show `prefab` instead, with one line in the log. A mod
+  from before variants ignores the list and shows `prefab` at every seat.
+- **The prefab** lives anywhere under `Assets/Maps/<Id>/`, as do its variants; the build puts them in
+  `lb8p_map_<id>_assets` and their materials in the definition's materials table.
 - **The seat frame:** the prefab's root is the pivot, at position 0, rotation 0, scale 1: the chair's base centre on
   the floor, +Z the way the sitter faces (towards the table), +Y up, metres. The mod puts that pivot where the game's
   chair stands under each character (each sits its own 0.03-0.47 m behind the seat point).
@@ -145,7 +152,8 @@ prefab in its place, as a child of the game's chair, for every player and bot, j
 - **Light:** the chair is made at run time, so it is not lightmapped. With `"layers": "players"` it takes the light
   the players get: the players' rig, the game's key light, the probes. Shadow casting is the prefab's own (the game's
   chair casts).
-- The previews draw the chair at all 8 seats; in game, `map chairs` lists what was swapped, seat by seat.
+- The previews draw the chair at all 8 seats; in game, `map chairs` lists what was swapped, seat by seat, and which model
+  each seat shows.
 
 ## What the build checks for you
 - **Our shaders' variants.** A shader's optional variants are compiled into a bundle only when a material in the

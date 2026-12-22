@@ -75,7 +75,7 @@
     "chair": {
       "type": ["object", "null"],
       "required": ["prefab"],
-      "description": "The map's own chair (maps:chairs): a prefab under Assets/Maps/<Id>/ that the mod shows at every seat in place of the game's chair (the game's chair keeps its collider; only its renderers go off). The prefab's root is the pivot: the chair's base centre on the floor, +Z towards the table, scale 1. The model's rules (footprint, seat top 0.47-0.51 m, at most 1.35 m tall, 3,000 triangles, meshes only, the game's shaders) are in maps/README.md and unity-tools/Editor/MapChair.cs. An entry the mod cannot use is dropped (the game's chairs show) unless needs lists \"chairs\", which refuses the map instead.",
+      "description": "The map's own chair (maps:chairs): a prefab under Assets/Maps/<Id>/ that the mod shows at every seat (or, with variants, turn about) in place of the game's chair (the game's chair keeps its collider; only its renderers go off). The prefab's root is the pivot: the chair's base centre on the floor, +Z towards the table, scale 1. The model's rules (footprint, seat top 0.47-0.51 m, at most 1.35 m tall, 3,000 triangles, meshes only, the game's shaders) are in maps/README.md and unity-tools/Editor/MapChair.cs. An entry the mod cannot use is dropped (the game's chairs show) unless needs lists \"chairs\", which refuses the map instead.",
       "properties": {
         "prefab": { "type": "string", "pattern": "^[A-Za-z0-9_.()-]([A-Za-z0-9_.() -]{0,62}[A-Za-z0-9_.()-])?$", "description": "The prefab's asset name, no path (the build puts it in lb8p_map_<id>_assets)." },
         "offset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3,
@@ -85,6 +85,9 @@
         "scale": { "oneOf": [ { "type": "number", "minimum": 0.8, "maximum": 1.25 },
                               { "type": "array", "items": { "type": "number", "minimum": 0.8, "maximum": 1.25 }, "minItems": 3, "maxItems": 3 } ],
                    "description": "One number or three. Model at real size; this is a fine-tune." },
+        "variants": { "type": ["array", "null"], "maxItems": 7,
+                      "items": { "type": "string", "pattern": "^[A-Za-z0-9_.()-]([A-Za-z0-9_.() -]{0,62}[A-Za-z0-9_.()-])?$" },
+                      "description": "Up to 7 more chair prefabs, e.g. [\"CH_<id>_B\", \"CH_<id>_C\"]. The seat with the game's number n (from 0) shows chair n modulo (1 + variants), prefab being chair 0, the same for every player at the table. Offset, rotation, scale, layers and the chair budgets apply to each. The validator checks each like the prefab; in the game one that is missing or refused is replaced by the prefab. A mod from before variants shows the prefab at every seat." },
         "layers": { "enum": ["players", "own"], "default": "players",
                     "description": "players: every chair renderer takes the game chair's light and decal layers, so the players' rig and the game's key light light it like the players (the chair is not lightmapped). own: the prefab's own layers." }
       }
@@ -104,7 +107,7 @@
         "textureMax": { "type": "integer", "default": 1024 },
         "textureHeroMax": { "type": "integer", "default": 2048 },
         "textureGpuMB": { "type": "number", "default": 128 },
-        "chairTris": { "type": "integer", "default": 3000, "description": "The chair's LOD0 triangles (one chair; the mod shows it at up to 8 seats)." },
+        "chairTris": { "type": "integer", "default": 3000, "description": "The chair's LOD0 triangles (one chair; the mod shows it at up to 8 seats). Each variant by itself, as for chairRenderers and chairMaterials." },
         "chairRenderers": { "type": "integer", "default": 4 },
         "chairMaterials": { "type": "integer", "default": 2 }
       }

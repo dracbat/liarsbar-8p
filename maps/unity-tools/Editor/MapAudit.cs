@@ -623,7 +623,7 @@ namespace LB8P
         {
             var list = new List<string>();
             var all = root.GetComponentsInChildren<Renderer>(true).Where(r => !MapLook.IsEditorOnly(r.transform)).Select(r => (r, MapValidate.PathOf(r.transform, root)))
-                .Concat((chairs ?? new List<GameObject>()).Take(1).SelectMany(c => c.GetComponentsInChildren<Renderer>(true)).Select(r => (r, "chairs/" + r.name)));
+                .Concat((chairs ?? new List<GameObject>()).SelectMany(c => c.GetComponentsInChildren<Renderer>(true).Select(r => (r, $"chairs/{c.name}/{r.name}"))));
             foreach (var (r, name) in all)
             {
                 if (r is MeshRenderer && (!r.TryGetComponent(out MeshFilter mf) || !mf.sharedMesh)) list.Add($"{name}: no mesh");

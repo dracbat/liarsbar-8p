@@ -20,6 +20,9 @@
 //   materials   asset files on HDRP/Lit or HDRP/Unlit with a keyword set the game's materials use (route B: the mod
 //               re-points them to the game's shaders); never one of our own shaders
 //   pivot       the root at position 0, rotation 0, scale 1
+//
+// A definition may name up to 7 more prefabs ("variants"). Seat n of the game then shows model n modulo (1 + variants),
+// the base prefab being 0; every one of them has to pass all of the above by itself, within the same budgets.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,21 +48,33 @@ namespace LB8P
         };
         static readonly string[] GameShaders = { "HDRP/Lit", "HDRP/Unlit" };
 
-        /// <summary>The definition's chair prefab, anywhere under the map's folder (Assets/Maps/&lt;Id&gt;), or null.</summary>
-        public static GameObject FindPrefab(MapDef def)
+        /// <summary>The definition's (base) chair prefab, anywhere under the map's folder (Assets/Maps/&lt;Id&gt;), or null.</summary>
+        public static GameObject FindPrefab(MapDef def) => def?.Chair == null ? null : FindPrefab(def, def.Chair.Prefab);
+
+        /// <summary>Every chair prefab the definition names that is there, the base first (the variants never go without it).</summary>
+        public static List<GameObject> FindPrefabs(MapDef def)
         {
-            if (def?.Chair == null || !AssetDatabase.IsValidFolder(MapPaths.MapDir(def.Id))) return null;
-            foreach (var guid in AssetDatabase.FindAssets($"t:Prefab {def.Chair.Prefab}", new[] { MapPaths.MapDir(def.Id) }))
+            var list = new List<GameObject>();
+            if (!FindPrefab(def)) return list;
+            foreach (var name in def.Chair.Names) { var p = FindPrefab(def, name); if (p) list.Add(p); }
+            return list;
+        }
+
+        static GameObject FindPrefab(MapDef def, string name)
+        {
+            if (!AssetDatabase.IsValidFolder(MapPaths.MapDir(def.Id))) return null;
+            foreach (var guid in AssetDatabase.FindAssets($"t:Prefab {name}", new[] { MapPaths.MapDir(def.Id) }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (string.Equals(System.IO.Path.GetFileNameWithoutExtension(path), def.Chair.Prefab, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(System.IO.Path.GetFileNameWithoutExtension(path), name, StringComparison.OrdinalIgnoreCase))
                     return AssetDatabase.LoadAssetAtPath<GameObject>(path);
             }
             return null;
         }
 
-        /// <summary>The definition's chair against the rules: the entry, the prefab and the model. Adds issues to r.</summary>
-        public static void Validate(MapDef def, BaseBar bar, MapValidate.Result r)
+        /// <summary>The definition's chair and its variants against the rules: the entry, the prefabs and the models. Adds
+        /// issues to r. find: where the prefabs come from, by name (the self-test's stand-ins); the map's folder when null.</summary>
+        public static void Validate(MapDef def, BaseBar bar, MapValidate.Result r, Func<string, GameObject> find = null)
         {
             string where = def.Path ?? def.Id;
             if (def.ChairWhy != null) { r.Add(MapValidate.Sev.Error, "CHAIR_DEF", where, def.ChairWhy + " (the mod would show the game's chairs)"); return; }
@@ -68,16 +83,17 @@ namespace LB8P
                 if (def.NeedsChairs) r.Add(MapValidate.Sev.Error, "CHAIR_DEF", where, "needs lists \"chairs\" but the definition names no chair: the mod would refuse the map");
                 return;
             }
-            var prefab = FindPrefab(def);
-            if (!prefab)
+            if (def.Chair.VariantsWhy != null) r.Add(MapValidate.Sev.Error, "CHAIR_DEF", where, def.Chair.VariantsWhy + $" (the mod would show {def.Chair.Prefab} instead)");
+            foreach (var name in def.Chair.Names)
             {
-                r.Add(MapValidate.Sev.Error, "CHAIR_MISSING", def.Chair.Prefab, $"no prefab named {def.Chair.Prefab} under {MapPaths.MapDir(def.Id)}");
-                return;
+                var prefab = find != null ? find(name) : FindPrefab(def, name);
+                if (prefab) Check(prefab, def, bar, r);
+                else r.Add(MapValidate.Sev.Error, "CHAIR_MISSING", name, $"no prefab named {name} under {MapPaths.MapDir(def.Id)}");
             }
-            Check(prefab, def, bar, r);
         }
 
-        /// <summary>The model's rules (the header), as issues on r. Counts its LOD0 triangles into r.ChairTris.</summary>
+        /// <summary>One model's rules (the header), as issues on r. Its LOD0 triangles go into r.ChairTris, which keeps the
+        /// most of any chair checked.</summary>
         public static void Check(GameObject prefab, MapDef def, BaseBar bar, MapValidate.Result r)
         {
             var c = def.Chair;
@@ -85,6 +101,7 @@ namespace LB8P
             string at = AssetDatabase.GetAssetPath(prefab);
             if (string.IsNullOrEmpty(at)) at = prefab.name;
             var E = MapValidate.Sev.Error;
+            string Part(Transform t) => $"{prefab.name}/{MapValidate.PathOf(t, root)}";   // which chair, now that a map may have several
 
             if (root.localPosition.sqrMagnitude > 1e-8f || Quaternion.Angle(root.localRotation, Quaternion.identity) > 0.01f || (root.localScale - Vector3.one).sqrMagnitude > 1e-8f)
                 r.Add(E, "CHAIR_PIVOT", at, "the prefab's root is the pivot: position 0, rotation 0, scale 1 (move the meshes under it instead)");
@@ -94,7 +111,7 @@ namespace LB8P
                 if (comp == null) { r.Add(E, "CHAIR_PARTS", at, "a missing script"); continue; }
                 string tn = comp.GetType().FullName;
                 if (!Allowed.Contains(tn))
-                    r.Add(E, "CHAIR_PARTS", MapValidate.PathOf(comp.transform, root), $"{tn}: a chair is meshes only (Transform, MeshFilter, MeshRenderer, LODGroup); " +
+                    r.Add(E, "CHAIR_PARTS", Part(comp.transform), $"{tn}: a chair is meshes only (Transform, MeshFilter, MeshRenderer, LODGroup); " +
                           "no colliders (the game's chair keeps its own), lights, audio, animation, particles or scripts");
             }
 
@@ -105,12 +122,12 @@ namespace LB8P
             foreach (var rd in renderers)
             {
                 foreach (var m in rd.sharedMaterials)
-                    if (!m) r.Add(E, "CHAIR_MATERIAL", MapValidate.PathOf(rd.transform, root), "an empty material slot");
+                    if (!m) r.Add(E, "CHAIR_MATERIAL", Part(rd.transform), "an empty material slot");
                     else mats.Add(m);
                 if (GameObjectUtility.GetStaticEditorFlags(rd.gameObject) != 0)
-                    r.Add(MapValidate.Sev.Warn, "CHAIR_STATIC", MapValidate.PathOf(rd.transform, root), "static flags mean nothing on a chair the mod makes at run time; clear them");
+                    r.Add(MapValidate.Sev.Warn, "CHAIR_STATIC", Part(rd.transform), "static flags mean nothing on a chair the mod makes at run time; clear them");
                 if (c.Layers == "own" && (rd.renderingLayerMask & MapLook.LightBits) == (uint)MapLook.MapLayer)
-                    r.Add(MapValidate.Sev.Warn, "CHAIR_LAYERS", MapValidate.PathOf(rd.transform, root),
+                    r.Add(MapValidate.Sev.Warn, "CHAIR_LAYERS", Part(rd.transform),
                           "layers \"own\" on the map's layer 7 only: the players' rig never lights it and the chair is not lightmapped; \"players\" lights it like the players");
             }
             if (mats.Count > def.Budget.ChairMaterials) r.Add(E, "CHAIR_COST", at, $"{mats.Count} materials (max {def.Budget.ChairMaterials}): share the map's trim sheet");
@@ -134,7 +151,7 @@ namespace LB8P
             foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
                 var mesh = mf.sharedMesh;
-                if (!mesh) { r.Add(E, "CHAIR_PARTS", MapValidate.PathOf(mf.transform, root), "a MeshFilter without a mesh"); continue; }
+                if (!mesh) { r.Add(E, "CHAIR_PARTS", Part(mf.transform), "a MeshFilter without a mesh"); continue; }
                 var rd = mf.GetComponent<Renderer>();
                 if (rd && InLowerLod(rd)) continue;
                 count += TriCount(mesh);
@@ -151,7 +168,7 @@ namespace LB8P
                 var p = v.Select(x => c.ToSeat(toRoot.MultiplyPoint3x4(x))).ToArray();
                 for (int i = 0; i + 2 < ix.Length; i += 3) tris.Add((p[ix[i]], p[ix[i + 1]], p[ix[i + 2]]));
             }
-            r.ChairTris = count;
+            r.ChairTris = Mathf.Max(r.ChairTris, count);
             if (count > def.Budget.ChairTris) r.Add(E, "CHAIR_COST", at, $"{count} LOD0 triangles (max {def.Budget.ChairTris}; the game's chair has 16,278, which is why it goes)");
             if (tris.Count == 0) { r.Add(E, "CHAIR_PARTS", at, "no mesh"); return; }
 
@@ -269,16 +286,22 @@ namespace LB8P
         }
 
         // ------------------------------------------------------------------ the previews
+        /// <summary>The game's number (from 0) for the stand-in seat at i x 45 degrees from +Z towards +X: at a table of eight
+        /// the game's seat 0 is at 180 degrees and its numbers run the other way round, 1 at 135, 4 at 0, 7 at 225.</summary>
+        public static int GameSeat(int i) => (12 - i) % 8;
+
         /// <summary>The chair at the stand-in seats of PreviewRender (editor-only, never saved): seat i at i x 45 degrees,
-        /// its pivot PreviewRadius out, facing the table, with the definition's fine-tune. Null when the map names none.</summary>
+        /// its pivot PreviewRadius out, facing the table, with the definition's fine-tune. With variants each seat shows the
+        /// chair it has at a full table in the game. Null when the map names none.</summary>
         public static List<GameObject> PreviewChairs(MapDef def, Transform root)
         {
             var prefab = FindPrefab(def);
             if (!prefab) return null;
+            var models = Enumerable.Range(0, def.Chair.Models).Select(m => FindPrefab(def, def.Chair.ModelName(m))).Select(p => p ? p : prefab).ToArray();
             var list = new List<GameObject>();
             for (int i = 0; i < 8; i++)
             {
-                var g = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                var g = (GameObject)PrefabUtility.InstantiatePrefab(models[def.Chair.ModelAt(GameSeat(i))]);
                 PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.hideFlags = HideFlags.HideAndDontSave;
                 var seat = root.rotation * Quaternion.Euler(0, i * 45f + 180f, 0);   // faces the table centre

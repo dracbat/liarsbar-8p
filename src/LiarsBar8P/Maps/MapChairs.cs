@@ -27,6 +27,12 @@ namespace LiarsBar8P.Maps;
 /// be. Then, and only then, the game chair's renderers are switched off. Its GameObject, its collider (the dice
 /// mode's falling bottle lands on it) and everything else stay exactly as they were.
 ///
+/// <b>Which chair.</b> A map may name variants of its chair: seat n shows model n modulo (1 + variants), the base prefab
+/// being model 0 (<see cref="MapChairDef.ModelAt"/>). The number is <c>PlayerStats.Slot</c>, which the host gives out and
+/// syncs, so it is the same chair on every screen whatever order the players arrived in. A copy can see a character
+/// before its number has caught up, and a table that shrinks is renumbered as its players move up, so the number is read
+/// again on every look and the chair changed with it. A variant that is missing or refused is shown as the base.
+///
 /// <b>Keeping up.</b> Four times a second it looks again: a player who joins, a bot who takes a seat or a character
 /// the game spawns anew gets the chair; one who leaves takes theirs along (the whole character goes); a game chair
 /// that something switched back on goes off again, and a chair of ours that vanished is put back.
@@ -65,6 +71,17 @@ internal static class MapChairs
 
     private static readonly string[] GameShaders = { "HDRP/Lit", "HDRP/Unlit" };
 
+    /// <summary>One chair prefab that passed its checks, with its figures for the log.</summary>
+    private sealed class Model
+    {
+        internal string Name;
+        internal GameObject Prefab;
+        internal int Tris, Renderers, Materials;
+        internal Vector3 Min, Max;
+        internal string Figures() => string.Format(CultureInfo.InvariantCulture,
+            "{0} triangles, {1} renderer(s), {2} material(s), seat-frame box {3} to {4}", Tris, Renderers, Materials, MapPlan.V(Min), MapPlan.V(Max));
+    }
+
     /// <summary>One character whose chair is the map's.</summary>
     private sealed class Seat
     {
@@ -75,6 +92,8 @@ internal static class MapChairs
         /// <summary>The game's renderers on its chair, each with whether it was on before the swap.</summary>
         internal readonly List<(Renderer Part, bool Was)> Hidden = new();
         internal GameObject Ours;
+        /// <summary>The model <see cref="Ours"/> is a copy of.</summary>
+        internal Model Shown;
         internal string Who;
         internal int Number;
         internal bool SaidBackOn;
@@ -88,16 +107,16 @@ internal static class MapChairs
     private const float SkipSeconds = 5f;
 
     private static MapChairDef _def;
-    private static GameObject _prefab;
+    /// <summary>What each model number shows: the base at 0, then the variants, the base again where one cannot be used.
+    /// Null: this map shows the game's chairs.</summary>
+    private static Model[] _models;
     private static string _mapId;
     private static Scene _bar;
     private static bool _live;
     private static bool _paused;
     private static string _none;      // why this map shows the game's chairs (no entry, prefab missing, refused)
     private static string _broken;   // a failure: no map chairs for the rest of the session
-    private static int _prefabTris, _prefabRenderers, _prefabMaterials;
-    private static Vector3 _prefabMin, _prefabMax;
-    private static int _backOn, _remade;
+    private static int _backOn, _remade, _changed;
 
     /// <summary>How many seats show the map's chair now (the loader's state line).</summary>
     internal static int Count => _seats.Count;
@@ -105,8 +124,8 @@ internal static class MapChairs
     // ---------------------------------------------------------------- the loader's calls
 
     /// <summary>
-    /// Before the map's scene loads (its materials are already on the game's shaders): find the chair prefab in the
-    /// map's bundles and check it. Says what it found. Never throws.
+    /// Before the map's scene loads (its materials are already on the game's shaders): find the chair prefab and its
+    /// variants in the map's bundles and check them. Says what it found. Never throws.
     /// </summary>
     internal static string Prepare(IEnumerable<AssetBundle> bundles, string mapId, MapChairDef def)
     {
@@ -119,22 +138,21 @@ internal static class MapChairs
         if (_broken != null) { _none = $"map chairs are off this session ({_broken})"; return $"chairs: the game's ({_none})"; }
         try
         {
-            _prefab = FindPrefab(bundles, def.Prefab);
-            if (_prefab == null)
+            var prefabs = FindPrefabs(bundles, def);
+            if (!prefabs.TryGetValue(def.Prefab, out var prefab))
             {
                 _none = $"its chair prefab {def.Prefab} is not in its bundles";
                 return $"chairs: the game's ({_none})";
             }
-            string refused = CheckPrefab(_prefab, def);
+            string refused = CheckPrefab(prefab, def, out var first);
             if (refused != null)
             {
-                _prefab = null;
                 _none = $"its chair {def.Prefab} is refused: {refused}";
                 return $"chairs: the game's ({_none})";
             }
-            return string.Format(CultureInfo.InvariantCulture,
-                "chairs: {0} ready ({1} triangles, {2} renderer(s), {3} material(s), seat-frame box {4} to {5})",
-                def.Prefab, _prefabTris, _prefabRenderers, _prefabMaterials, MapPlan.V(_prefabMin), MapPlan.V(_prefabMax));
+            _models = Variants(def, first, prefabs);
+            return $"chairs: {def.Prefab} ready ({first.Figures()})" +
+                   (_models.Length > 1 ? $"; by seat number, over and over: {ModelNames()}" : "");
         }
         catch (Exception e)
         {
@@ -143,16 +161,48 @@ internal static class MapChairs
         }
     }
 
+    /// <summary>
+    /// The base and its variants, by model number, each through the base's own checks. One that is missing, refused or
+    /// cannot be read leaves the base in its place; one line in the log names them all.
+    /// </summary>
+    private static Model[] Variants(MapChairDef def, Model first, Dictionary<string, GameObject> prefabs)
+    {
+        var models = new Model[def.Models];
+        models[0] = first;
+        var done = new Dictionary<string, Model>(StringComparer.OrdinalIgnoreCase) { [def.Prefab] = first };
+        var faults = new List<string>();
+        if (def.VariantsWhy != null) faults.Add(def.VariantsWhy);
+        for (int i = 1; i < models.Length; i++)
+        {
+            models[i] = first;
+            string name = def.ModelName(i);
+            if (name == null) continue;   // not a usable name: VariantsWhy has it
+            if (done.TryGetValue(name, out var again)) { models[i] = again; continue; }
+            string why;
+            Model model = null;
+            try { why = prefabs.TryGetValue(name, out var prefab) ? CheckPrefab(prefab, def, out model) : "not in the map's bundles"; }
+            catch (Exception e) { why = $"unreadable ({e.GetType().Name}: {e.Message})"; }
+            if (why != null) { faults.Add($"{name}: {why}"); model = first; }
+            done[name] = models[i] = model;
+        }
+        if (faults.Count > 0) Plugin.Log.LogWarning($"{MapApi.Tag} chairs: variants of {def.Prefab} that cannot be used, so it stands in for them: {string.Join("; ", faults)}");
+        return models;
+    }
+
+    private static string ModelNames() => string.Join(", ", Array.ConvertAll(_models, m => m.Name));
+
+    private static Model ModelFor(int seat) => _models[_def.ModelAt(seat)];
+
     /// <summary>At the swap: the map is up over this bar. Swaps every chair already there. Says what it did. Never throws.</summary>
     internal static string Start(Scene bar)
     {
         _bar = bar;
-        if (_prefab == null) return $"chairs: the game's{(_none != null ? $" ({_none})" : "")}";
+        if (_models == null) return $"chairs: the game's{(_none != null ? $" ({_none})" : "")}";
         _live = true;
         try
         {
             int now = Apply(out string said);
-            return $"chairs: {_def.Prefab} at {now} seat(s) so far, the rest as they sit down{(said != null ? $" ({said})" : "")}";
+            return $"chairs: {(_models.Length > 1 ? $"{_def.Prefab} and its variants" : _def.Prefab)} at {now} seat(s) so far, the rest as they sit down{(said != null ? $" ({said})" : "")}";
         }
         catch (Exception e)
         {
@@ -164,7 +214,7 @@ internal static class MapChairs
     /// <summary>Four times a second while the map is live: joins, leaves, bots, anything switched back on. Never throws.</summary>
     internal static void Tick()
     {
-        if (!_live || _paused || _broken != null || _prefab == null) return;
+        if (!_live || _paused || _broken != null || _models == null) return;
         try
         {
             Apply(out string said);
@@ -201,7 +251,7 @@ internal static class MapChairs
                 return $"the game's chairs are back ({PutBack()}); 'map chairs on' puts the map's back";
             }
             _paused = false;
-            if (!_live || _prefab == null) return $"nothing to put back: {(_none ?? _broken ?? "no map is live")}";
+            if (!_live || _models == null) return $"nothing to put back: {(_none ?? _broken ?? "no map is live")}";
             int n = Apply(out _);
             return $"the map's chairs are back at {n} seat(s)";
         }
@@ -221,11 +271,12 @@ internal static class MapChairs
             : _paused ? "paused by a test (the game's chairs show)"
             : "on";
         lines.Add($"state {state}; map {_mapId ?? "none"}, chair {(_def != null ? _def.Describe() : "none")}");
-        if (_prefab != null)
-            lines.Add(string.Format(CultureInfo.InvariantCulture,
-                "prefab {0}: {1} triangles, {2} renderer(s), {3} material(s), seat-frame box {4} to {5}",
-                _prefab.name, _prefabTris, _prefabRenderers, _prefabMaterials, MapPlan.V(_prefabMin), MapPlan.V(_prefabMax)));
-        lines.Add($"{_seats.Count} seat(s) swapped, {_skipped.Count} character(s) skipped, game chairs switched back on and hidden again {_backOn}, chairs of ours re-made {_remade}");
+        if (_models != null)
+        {
+            foreach (var m in new HashSet<Model>(_models)) lines.Add($"prefab {m.Name}: {m.Figures()}");
+            if (_models.Length > 1) lines.Add($"by seat number, over and over: {ModelNames()}");
+        }
+        lines.Add($"{_seats.Count} seat(s) swapped, {_skipped.Count} character(s) skipped, game chairs switched back on and hidden again {_backOn}, chairs of ours re-made {_remade}, changed with their seat's number {_changed}");
 
         // The bar the map is over; with none live, the scene in front (so the game's chairs can be read in any bar).
         var scene = _bar.IsValid() && _bar.isLoaded ? _bar : SceneManager.GetActiveScene();
@@ -265,7 +316,7 @@ internal static class MapChairs
                 foreach (var r in s.Ours.GetComponentsInChildren<Renderer>(true)) { rs++; mask = r.renderingLayerMask; }
                 ours = $"{t.name} {(s.Ours.activeInHierarchy ? "showing" : "inactive")} at seat frame {MapPlan.V(seatFrame)} " +
                        $"(world {MapPlan.V(t.position)}, yaw {MapPlan.F(t.eulerAngles.y, "F1")}), {rs} renderer(s), layer {s.Ours.layer}, " +
-                       $"light and decal layers {mask}, child of {MapScenes.PathOf(t.parent)}";
+                       $"light and decal layers {mask}, child of {MapScenes.PathOf(t.parent)}, model {s.Shown.Name}";
             }
             return $"seat {s.Number} {s.Who}: game chair {ChairLine(s.GameChair)}; its renderers off {off}, on {on}; ours {ours}";
         }
@@ -292,7 +343,7 @@ internal static class MapChairs
     private static int Apply(out string said)
     {
         said = null;
-        if (!_live || _paused || _prefab == null) return _seats.Count;
+        if (!_live || _paused || _models == null) return _seats.Count;
         if (!_bar.IsValid() || !_bar.isLoaded) return _seats.Count;
 
         var changes = new List<string>();
@@ -321,10 +372,28 @@ internal static class MapChairs
                 _backOn++;
                 if (!s.SaidBackOn) { s.SaidBackOn = true; changes.Add($"seat {s.Number} {s.Who}: something switched the game chair back on; hidden again"); }
             }
+            // The seat's number caught up, or the table was renumbered: the chair goes by the number.
+            int number = s.Player != null ? SlotOf(s.Player) : -1;
+            if (number >= 0 && number != s.Number)
+            {
+                int before = s.Number;
+                s.Number = number;
+                var want = ModelFor(number);
+                if (want != s.Shown && s.Ours != null)
+                {
+                    var old = s.Ours;
+                    s.Ours = Make(s.Root, s.GameChair, want);   // first: if it throws, the old one is still on record
+                    old.SetActive(false);
+                    Object.Destroy(old);
+                    _changed++;
+                    changes.Add($"seat {before} {s.Who} is seat {number} now: {want.Name} in place of {s.Shown.Name}");
+                }
+                s.Shown = want;
+            }
             if (s.Ours == null)
             {
                 // Removed by something else: rebuild it in place (the record keeps what was hidden).
-                s.Ours = Make(s.Root, s.GameChair);
+                s.Ours = Make(s.Root, s.GameChair, s.Shown);
                 _remade++;
                 changes.Add($"seat {s.Number} {s.Who}: the map's chair was gone; made again");
             }
@@ -349,7 +418,7 @@ internal static class MapChairs
             _skipped.Remove(id);
             var s = Swap(p, root, chair);
             _seats[id] = s;
-            changes.Add($"seat {s.Number} {s.Who}: {s.Hidden.Count} game chair renderer(s) off, {_def.Prefab} in their place");
+            changes.Add($"seat {s.Number} {s.Who}: {s.Hidden.Count} game chair renderer(s) off, {s.Shown.Name} in their place");
         }
         if (_skipped.Count > 32) _skipped.Clear();   // a long match of comings and goings: forget the old ones
 
@@ -361,10 +430,11 @@ internal static class MapChairs
     private static Seat Swap(PlayerStats p, Transform root, Transform chair)
     {
         var s = new Seat { Id = root.GetInstanceID(), Root = root, Player = p, GameChair = chair, Who = root.name, Number = SlotOf(p) };
+        s.Shown = ModelFor(s.Number);
         // The game's renderers first, before anything of ours is under the chair.
         foreach (var r in chair.GetComponentsInChildren<Renderer>(true))
             if (r != null && !IsOurs(r.transform)) s.Hidden.Add((r, r.enabled));
-        s.Ours = Make(root, chair);
+        s.Ours = Make(root, chair, s.Shown);
         // Last: if anything above threw, the game's chair is still showing.
         foreach (var (r, _) in s.Hidden) r.enabled = false;
         return s;
@@ -374,12 +444,12 @@ internal static class MapChairs
     /// One chair of ours: placed in the character's frame where the game's chair stands, then made a child of the
     /// game chair (keeping that pose), so it follows whatever moves the game's chair. Drawn and lit like it.
     /// </summary>
-    private static GameObject Make(Transform root, Transform chair)
+    private static GameObject Make(Transform root, Transform chair, Model model)
     {
         GameObject go = null;
         try
         {
-            go = Object.Instantiate(_prefab, root, false);
+            go = Object.Instantiate(model.Prefab, root, false);
             go.name = InstanceName;
             if (!go.activeSelf) go.SetActive(true);   // a prefab saved switched off would otherwise never show
             var t = go.transform;
@@ -461,9 +531,12 @@ internal static class MapChairs
 
     // ---------------------------------------------------------------- the prefab
 
-    private static GameObject FindPrefab(IEnumerable<AssetBundle> bundles, string name)
+    /// <summary>The definition's chairs that are in the map's bundles, the base and the variants, by name in any case.</summary>
+    private static Dictionary<string, GameObject> FindPrefabs(IEnumerable<AssetBundle> bundles, MapChairDef def)
     {
-        GameObject found = null;
+        var wanted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < def.Models; i++) if (def.ModelName(i) != null) wanted.Add(def.ModelName(i));
+        var found = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
         foreach (var ab in bundles)
         {
             if (ab == null || ab.isStreamedSceneAssetBundle) continue;
@@ -472,19 +545,20 @@ internal static class MapChairs
             foreach (var o in all)
             {
                 var go = o != null ? o.TryCast<GameObject>() : null;
-                if (go != null && string.Equals(go.name, name, StringComparison.OrdinalIgnoreCase)) { found = go; break; }
+                if (go != null && wanted.Contains(go.name)) found.TryAdd(go.name, go);
             }
-            if (found != null) break;
+            if (found.Count == wanted.Count) break;
         }
         return found;
     }
 
     /// <summary>
     /// The prefab against what a chair may be: meshes only, on the game's own shaders, within a few thousand
-    /// triangles and the seat's box. Null when it passes, else why not. Fills the prefab's figures for the log.
+    /// triangles and the seat's box. Null when it passes, else why not. The base and every variant go through this.
     /// </summary>
-    private static string CheckPrefab(GameObject prefab, MapChairDef def)
+    private static string CheckPrefab(GameObject prefab, MapChairDef def, out Model model)
     {
+        model = null;
         var root = prefab.transform;
         foreach (var c in prefab.GetComponentsInChildren<Component>(true))
         {
@@ -538,14 +612,10 @@ internal static class MapChairs
             }
         }
         if (!any) return "it has no mesh";
-        _prefabTris = (int)Math.Min(tris, int.MaxValue);
-        _prefabRenderers = renderers;
-        _prefabMaterials = materials.Count;
-        _prefabMin = min;
-        _prefabMax = max;
         if (tris > MaxTriangles) return $"{tris} triangles (at most {MaxTriangles}, LODs included)";
         if (min.x < EnvelopeMin.x || min.y < EnvelopeMin.y || min.z < EnvelopeMin.z || max.x > EnvelopeMax.x || max.y > EnvelopeMax.y || max.z > EnvelopeMax.z)
             return $"it reaches {MapPlan.V(min)} to {MapPlan.V(max)} in the seat frame, outside {MapPlan.V(EnvelopeMin)} to {MapPlan.V(EnvelopeMax)}";
+        model = new Model { Name = prefab.name, Prefab = prefab, Tris = (int)tris, Renderers = renderers, Materials = materials.Count, Min = min, Max = max };
         return null;
     }
 
@@ -609,16 +679,14 @@ internal static class MapChairs
     {
         _seats.Clear();
         _skipped.Clear();
-        _prefab = null;
+        _models = null;
         _def = null;
         _mapId = null;
         _bar = default;
         _live = false;
         _paused = false;
         _none = null;
-        _prefabTris = _prefabRenderers = _prefabMaterials = 0;
-        _prefabMin = _prefabMax = Vector3.zero;
-        _backOn = _remade = 0;
+        _backOn = _remade = _changed = 0;
     }
 
     /// <summary>
@@ -633,7 +701,7 @@ internal static class MapChairs
         catch (Exception inner) { back = $"putting them back failed too ({inner.GetType().Name})"; }
         _broken = why;
         _live = false;
-        _prefab = null;
+        _models = null;
         _none = $"map chairs are off this session ({why})";
         Plugin.Log.LogWarning($"{MapApi.Tag} chairs: {why}; the game's chairs are back ({back}); no map shows its own chairs for the rest of the session, the map stays");
     }

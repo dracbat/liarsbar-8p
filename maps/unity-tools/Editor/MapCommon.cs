@@ -133,8 +133,20 @@ namespace LB8P
         public sealed class ChairDef
         {
             public const float MaxShift = 0.15f, MaxLift = 0.05f, MaxTilt = 10f, MinScale = 0.8f, MaxScale = 1.25f;
-            public const int MaxNameLength = 64;
+            public const int MaxNameLength = 64, MaxVariants = 7;
             public string Prefab;
+            /// <summary>The other chairs' prefabs: seat n shows model n modulo (1 + variants), the base prefab being 0.
+            /// Null for a name the mod could not use: it would show the base there.</summary>
+            public List<string> Variants = new List<string>();
+            /// <summary>What is wrong with the variants list (the mod would show the base instead): a validator error.</summary>
+            public string VariantsWhy;
+            public int Models => 1 + Variants.Count;
+            /// <summary>Which model a seat of the game shows, by the seat's number (from 0). As the mod's MapChairDef.ModelAt.</summary>
+            public int ModelAt(int seat) => seat <= 0 ? 0 : seat % Models;
+            /// <summary>A model's prefab name, the base's for a variant without a usable name.</summary>
+            public string ModelName(int model) => model == 0 ? Prefab : Variants[model - 1] ?? Prefab;
+            /// <summary>Every prefab named, the base first, each once.</summary>
+            public IEnumerable<string> Names => Enumerable.Range(0, Models).Select(ModelName).Distinct(StringComparer.OrdinalIgnoreCase);
             public Vector3 Offset = Vector3.zero, Rotation = Vector3.zero, Scale = Vector3.one;
             /// <summary>"players" (the game chair's light and decal layers, the default) or "own".</summary>
             public string Layers = "players";
@@ -180,7 +192,19 @@ namespace LB8P
                 if (l != "players" && l != "own") { why = $"the chair's layers is '{l}', not 'players' or 'own'"; return null; }
                 c.Layers = l;
             }
+            if (o["variants"] != null) ReadVariants(o["variants"], c);
             return c;
+        }
+
+        /// <summary>The chair's "variants", read as the mod reads them: a list that is no list, or too long, is left out
+        /// whole; a bad name costs only its own seats.</summary>
+        static void ReadVariants(object raw, ChairDef c)
+        {
+            if (!(raw is List<object> list)) { c.VariantsWhy = "the chair's variants is not a list of prefab names"; return; }
+            if (list.Count > ChairDef.MaxVariants) { c.VariantsWhy = $"the chair has {list.Count} variants, at most {ChairDef.MaxVariants}"; return; }
+            c.Variants = list.Select(v => v is string n && !string.IsNullOrWhiteSpace(n) && ChairName.IsMatch(n) && n.Trim().Length == n.Length ? n : null).ToList();
+            var bad = list.Where((v, i) => c.Variants[i] == null).Select(v => $"'{v}'").ToList();
+            if (bad.Count > 0) c.VariantsWhy = $"not a plain asset name in the chair's variants: {string.Join(", ", bad)}";
         }
 
         static bool Three(List<object> a, out Vector3 v)

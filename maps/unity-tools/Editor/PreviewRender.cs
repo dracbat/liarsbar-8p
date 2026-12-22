@@ -135,7 +135,7 @@ namespace LB8P
                 if (q >= 0 && q < QualitySettings.names.Length && q != qWas) QualitySettings.SetQualityLevel(q, true);
                 if (players) figures = new Figures(root);
                 chairs = MapChair.PreviewChairs(def, root);
-                sb.AppendLine($"chairs: {(chairs != null ? $"{def.Chair.Prefab} at the 8 seats" : def.Chair != null ? $"{def.Chair.Prefab} NOT FOUND, none drawn" : "the game's (not drawn)")}");
+                sb.AppendLine($"chairs: {(chairs != null ? $"{string.Join(", ", def.Chair.Names)} at the 8 seats" : def.Chair != null ? $"{def.Chair.Prefab} NOT FOUND, none drawn" : "the game's (not drawn)")}");
                 if (apvGroup) apvGroup.gameObject.SetActive(false);
                 using (var s = new Session(root, ev))
                 {
@@ -206,7 +206,7 @@ namespace LB8P
             File.WriteAllBytes(jpgPath, jpg);
             File.WriteAllBytes(Path.ChangeExtension(jpgPath, ".png"), tex.EncodeToPNG());
             Debug.Log($"[preview] {id}: thumbnail {jpgPath} {iw}x{ih}, {jpg.Length} bytes, mean luminance {Mean(tex):0.000}" +
-                      (chairs != null ? $", {def.Chair.Prefab} at the 8 seats" : ""));
+                      (chairs != null ? $", {string.Join(", ", def.Chair.Names)} at the 8 seats" : ""));
             UnityEngine.Object.DestroyImmediate(tex);
         }
 

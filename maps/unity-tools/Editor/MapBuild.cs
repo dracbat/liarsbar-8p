@@ -9,9 +9,9 @@
 //
 // Output (<out>, default Build/maps):
 //   lb8p_map_<id>              the scene only (Unity puts scenes in scene-only bundles)
-//   lb8p_map_<id>_assets       the map's materials, LP_<id>, one-shot clips and the chair prefab, if the definition
-//                              names one (loaded first, so the mod can re-point the materials to the game's HDRP/Lit
-//                              and Unlit before the scene loads; the chair's materials are in the same table)
+//   lb8p_map_<id>_assets       the map's materials, LP_<id>, one-shot clips and the chair prefabs, if the definition
+//                              names any (loaded first, so the mod can re-point the materials to the game's HDRP/Lit
+//                              and Unlit before the scene loads; the chairs' materials are in the same table)
 //   lb8p_shared                our own shaders (Assets/LB8P/Shaders) + variant carrier materials
 //   fragments/<id>.json        maps/defs/<id>.json + the computed fields (files, hash, materials, stats, zip)
 //   fragments/_shared.json     lb8p_shared's file entry
@@ -79,15 +79,16 @@ namespace LB8P
                 if (!it.Val.Ok) { ok = false; continue; }
 
                 var root = scene.GetRootGameObjects().First(g => g.name == def.Root);
-                // The map's own chair (maps:chairs): the validator passed it, so it is there. Its materials join the
-                // map's, so maps.json's table re-points them with the scene's, and the prefab rides in the assets bundle.
-                var chair = MapChair.FindPrefab(def);
+                // The map's own chairs (maps:chairs), the base and its variants: the validator passed them, so they are
+                // there. Their materials join the map's, so maps.json's table re-points them with the scene's, and the
+                // prefabs ride in the assets bundle.
+                var chairs = MapChair.FindPrefabs(def);
                 it.Mats = root.GetComponentsInChildren<Renderer>(true)
-                    .Concat(chair ? chair.GetComponentsInChildren<Renderer>(true) : new Renderer[0])
+                    .Concat(chairs.SelectMany(c => c.GetComponentsInChildren<Renderer>(true)))
                     .SelectMany(r => r.sharedMaterials).Where(m => m).Distinct()
                     .OrderBy(m => m.name, StringComparer.Ordinal).ToList();
                 it.Assets.AddRange(it.Mats.Select(AssetDatabase.GetAssetPath));
-                if (chair) it.Assets.Add(AssetDatabase.GetAssetPath(chair));
+                it.Assets.AddRange(chairs.Select(AssetDatabase.GetAssetPath));
                 string lp = ProbesPath(def);
                 if (File.Exists(lp)) it.Assets.Add(lp);
                 foreach (var clip in OneShotClips(def)) it.Assets.Add(clip);

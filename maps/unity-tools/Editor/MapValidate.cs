@@ -306,7 +306,7 @@ namespace LB8P
                 if (lms.Length > def.Budget.Lightmaps) r.Add(Sev.Error, "LIGHTMAPS", root.name, $"{lms.Length} lightmaps (max {def.Budget.Lightmaps})");
             }
 
-            // ---- the chair (maps:chairs): the prefab the mod shows at every seat in place of the game's chair
+            // ---- the chair (maps:chairs): the prefab the mod shows at the seats in place of the game's chair, and its variants
             MapChair.Validate(def, bar, r);
 
             // ---- budgets
@@ -551,6 +551,47 @@ namespace LB8P
                     ok &= good;
                 }
                 finally { UnityEngine.Object.DestroyImmediate(g); }
+            }
+            return ok & VariantSelfTest(id, bar, mat);
+        }
+
+        /// <summary>The variants: a base and two more that pass; then each fault in the last one only, so a validator that
+        /// looks at the base alone, or stops at the first good variant, misses it. The issue must name the chair at fault.</summary>
+        static bool VariantSelfTest(string id, BaseBar bar, Material mat)
+        {
+            const string A = "SelfTestChair", B = A + "_B", C = A + "_C";
+            string names = $"\"{B}\",\"{C}\"";
+            var faults = new List<(string name, string code, string where, string variants, Action<GameObject> seed)>
+            {
+                ("two good ones", null, null, names, g => { }),
+                ("a collider", "CHAIR_PARTS", C, names, g => g.transform.Find("Seat").gameObject.AddComponent<BoxCollider>()),
+                ("a high seat", "CHAIR_SEAT", C, names, g => g.transform.Find("Seat").localPosition += new Vector3(0, 0.1f, 0)),
+                ("too wide", "CHAIR_SIZE", C, names, g => g.transform.Find("Seat").localScale = new Vector3(0.9f, 0.04f, 0.5f)),
+                ("a fifth renderer", "CHAIR_COST", C, names, g => ChairBox(g, "Extra", new Vector3(0, 0.2f, 0), Vector3.one * 0.05f, mat)),
+                ("no such prefab", "CHAIR_MISSING", A + "_D", names + $",\"{A}_D\"", g => { }),
+                ("a path for a name", "CHAIR_DEF", null, names + ",\"Assets/D.prefab\"", g => { }),
+                ("eight of them", "CHAIR_DEF", null, string.Join(",", Enumerable.Repeat($"\"{B}\"", 8)), g => { }),
+                ("no list", "CHAIR_DEF", null, null, g => { }),
+            };
+            bool ok = true;
+            foreach (var (name, code, where, variants, seed) in faults)
+            {
+                var d = MapDef.Load(id);
+                d.Chair = MapDef.ReadChair(Json.Parse($"{{\"prefab\":\"{A}\",\"variants\":{(variants != null ? $"[{variants}]" : $"\"{B}\"")}}}"), out d.ChairWhy);
+                var made = new[] { A, B, C }.ToDictionary(n => n, n => { var g = StandInChair(mat); g.name = n; return g; });
+                try
+                {
+                    seed(made[C]);
+                    var res = new Result();
+                    MapChair.Validate(d, bar, res, n => made.TryGetValue(n, out var g) ? g : null);
+                    var errors = res.Issues.Where(i => i.Sev == Sev.Error).ToList();
+                    bool good = code == null ? errors.Count == 0
+                        : errors.Count > 0 && errors.All(i => i.Code == code && (where == null || i.Where.Contains(where)));
+                    Debug.Log($"[selftest] chair variants, {name}: {(good ? code == null ? "PASSES (good)" : "REJECTED (good)" : code == null ? "FAILED" : "NOT CAUGHT")}" +
+                              (res.Issues.Count > 0 ? "; got " + string.Join(", ", res.Issues.Select(i => $"{i.Code} {i.Where}")) : ""));
+                    ok &= good;
+                }
+                finally { foreach (var g in made.Values) UnityEngine.Object.DestroyImmediate(g); }
             }
             return ok;
         }

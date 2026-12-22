@@ -64,6 +64,9 @@ internal sealed class MapFxDef
 /// of the game's chair. Its frame is the seat's: metres, x to the sitter's right, y up from the floor, z towards the
 /// table; the prefab's root is the pivot, at the chair's base centre. Offset, rotation and scale fine-tune it from
 /// there. The game's chair stays (its collider included); only its renderers are switched off (MapChairs.cs).
+/// A map may name up to <see cref="MaxVariants"/> more prefabs, "variants": seat n then shows model n modulo
+/// (1 + variants), the base prefab being model 0. The seat's number is the synced one, so every player at the table sees
+/// the same chair at the same seat. A build without variants ignores the list and shows the base at every seat.
 /// </summary>
 internal sealed class MapChairDef
 {
@@ -82,20 +85,37 @@ internal sealed class MapChairDef
     internal const float MaxTilt = 10f;         // rotation x and z, degrees (y is free)
     internal const float MinScale = 0.8f, MaxScale = 1.25f;
     internal const int MaxNameLength = 64;
+    /// <summary>With the base prefab that is one for each of the eight seats.</summary>
+    internal const int MaxVariants = 7;
 
     /// <summary>The prefab's asset name in the map's bundles (no path).</summary>
     internal string Prefab;
+    /// <summary>The other chairs' asset names, in the definition's order. Null for a name that cannot be used: it keeps its
+    /// place, and its seats show the base, so the other seats' chairs do not move up.</summary>
+    internal string[] Variants = Array.Empty<string>();
+    /// <summary>What is wrong with the variants list, for the log; null when nothing is. The base chair is shown all the same.</summary>
+    internal string VariantsWhy;
     internal float OffsetX, OffsetY, OffsetZ;
     /// <summary>Euler degrees, as Unity's Quaternion.Euler takes them.</summary>
     internal float RotX, RotY, RotZ;
     internal float ScaleX = 1f, ScaleY = 1f, ScaleZ = 1f;
     internal string Layers = LayersPlayers;
 
+    /// <summary>How many models the seats share out: the base and every variant listed, usable or not.</summary>
+    internal int Models => 1 + Variants.Length;
+
+    /// <summary>Which model a seat shows: its number modulo <see cref="Models"/>. 0 (the base) for a number not known yet.</summary>
+    internal int ModelAt(int seat) => seat <= 0 ? 0 : seat % Models;
+
+    /// <summary>A model's asset name: 0 is the base. Null for a variant whose name cannot be used.</summary>
+    internal string ModelName(int model) => model == 0 ? Prefab : Variants[model - 1];
+
     /// <summary>For the driver's lines.</summary>
     internal string Describe() =>
         string.Format(CultureInfo.InvariantCulture,
             "{0} offset ({1:0.###}, {2:0.###}, {3:0.###}), rotation ({4:0.#}, {5:0.#}, {6:0.#}), scale ({7:0.###}, {8:0.###}, {9:0.###}), layers {10}",
-            Prefab, OffsetX, OffsetY, OffsetZ, RotX, RotY, RotZ, ScaleX, ScaleY, ScaleZ, Layers);
+            Prefab, OffsetX, OffsetY, OffsetZ, RotX, RotY, RotZ, ScaleX, ScaleY, ScaleZ, Layers) +
+        (Variants.Length > 0 ? $", variants {string.Join(", ", Array.ConvertAll(Variants, v => v ?? "(unusable)"))}" : "");
 }
 
 /// <summary>Where a map stands with its files' SHA-256 (checked lazily, design §1.4).</summary>
@@ -594,8 +614,10 @@ internal static class MapIndex
     /// <summary>
     /// The map's "chair" entry (maps:chairs), checked. Null and why when it cannot be used: the map then shows the
     /// game's chairs. The shape:
-    /// <code>"chair": { "prefab": "CH_keep", "offset": [0, 0, 0], "rotation": [0, 0, 0], "scale": 1, "layers": "players" }</code>
-    /// Only "prefab" is required. "scale" is one number or three. Unknown fields are left for a later mod.
+    /// <code>"chair": { "prefab": "CH_keep", "offset": [0, 0, 0], "rotation": [0, 0, 0], "scale": 1, "layers": "players",
+    ///   "variants": ["CH_keep_B", "CH_keep_C"] }</code>
+    /// Only "prefab" is required. "scale" is one number or three. Unknown fields are left for a later mod. A fault in
+    /// "variants" never costs the map its chair: it is noted in <see cref="MapChairDef.VariantsWhy"/> and the base stands in.
     /// </summary>
     internal static MapChairDef ReadChair(JsonElement e, out string why)
     {
@@ -657,7 +679,31 @@ internal static class MapIndex
             }
             c.Layers = l;
         }
+        if (e.TryGetProperty("variants", out var variants) && variants.ValueKind != JsonValueKind.Null) ReadVariants(variants, c);
         return c;
+    }
+
+    /// <summary>
+    /// The chair's "variants": at most <see cref="MapChairDef.MaxVariants"/> names under the prefab's own name rules. A
+    /// list that is no list, or too long, is left out whole; one bad name costs only its own seats, which show the base.
+    /// </summary>
+    private static void ReadVariants(JsonElement list, MapChairDef c)
+    {
+        if (list.ValueKind != JsonValueKind.Array) { c.VariantsWhy = "the chair's variants is not a list of prefab names"; return; }
+        int n = list.GetArrayLength();
+        if (n > MapChairDef.MaxVariants) { c.VariantsWhy = $"the chair has {n} variants, at most {MapChairDef.MaxVariants}"; return; }
+        var names = new string[n];
+        var bad = new List<string>();
+        int i = 0;
+        foreach (var v in list.EnumerateArray())
+        {
+            string name = v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            if (!string.IsNullOrWhiteSpace(name) && AssetName(name)) names[i] = name;
+            else bad.Add(v.ValueKind == JsonValueKind.String ? $"'{Clip(name)}'" : $"number {i + 1} ({v.ValueKind})");
+            i++;
+        }
+        c.Variants = names;
+        if (bad.Count > 0) c.VariantsWhy = $"not a plain asset name in the chair's variants: {string.Join(", ", bad)}";
     }
 
     /// <summary>An asset's name as a bundle lists it: no path, no wildcard, nothing a log or a lookup could misread.</summary>
@@ -727,7 +773,9 @@ internal static class MapIndex
 
     /// <summary>The map list's word on the chair: its prefab, or why the game's chairs show instead.</summary>
     internal static string ChairNote(MapDefinition d) =>
-        d.Chair != null ? $", chair {d.Chair.Prefab}"
+        d.Chair != null ? $", chair {d.Chair.Prefab}" +
+                          (d.Chair.Variants.Length > 0 ? $" and {d.Chair.Variants.Length} variant(s)" : "") +
+                          (d.Chair.VariantsWhy != null ? $" ({d.Chair.VariantsWhy})" : "")
         : d.ChairWhy != null ? $", the game's chairs (chair entry dropped: {d.ChairWhy})"
         : "";
 
