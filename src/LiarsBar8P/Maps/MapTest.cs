@@ -32,7 +32,7 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
-                                "chairs [off|on], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
+                                "chairs [off|on], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -213,13 +213,19 @@ internal static partial class MapTest
     /// <c>map music</c>: what is on the game's start and bar music sources. <c>tones</c> plays made tones in place of
     /// every map's music (start 8 s, pieces 20 s, 5 s of quiet, unless told), <c>off</c> ends that; <c>start</c> begins
     /// the start music as the host's message does; <c>pause</c> and <c>unpause</c> do to the bar's music what a shot
-    /// does; <c>fault</c> fails it, and the game's music stays for the session.
+    /// does; <c>fault</c> fails it, and the game's music stays for the session. <c>level</c> listens for 3 seconds and says
+    /// how loud what plays is, and what its sliders add up to (MapLevels): on a stock bar as well as on a map.
     /// </summary>
     private static void Music(string rest)
     {
         var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         float Seconds(int at, float otherwise, float least, float most) =>
             words.Length > at && float.TryParse(words[at], NumberStyles.Float, CultureInfo.InvariantCulture, out float s) ? Math.Clamp(s, least, most) : otherwise;
+        if (words.Length > 0 && words[0] == "level")
+        {
+            Begin("music level", MapLevels.Measure(words.Length > 1 ? words[1] : "", undo => _undo = undo));
+            return;
+        }
         string said;
         switch (words.Length > 0 ? words[0] : "")
         {
@@ -229,7 +235,7 @@ internal static partial class MapTest
             case "start": said = MapMusic.TestStart(); break;
             case "pause": case "unpause": said = MapMusic.TestPause(words[0] == "pause"); break;
             case "fault": MapMusic.TestFault(); said = MapMusic.Describe(); break;
-            default: said = "say nothing, tones [start s] [piece s] [gap s], off, start, pause, unpause or fault"; break;
+            default: said = "say nothing, tones [start s] [piece s] [gap s], off, start, pause, unpause, fault or level [label]"; break;
         }
         MapApi.Log($"map music{(rest.Length > 0 ? " " + rest : "")}: {said}");
     }

@@ -111,6 +111,11 @@
     <EmbeddedResource Include="words.tsv" LogicalName="words.tsv" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- How loud a map's sound may be, and the meter: the one file the map tools check the maps with. -->
+    <Compile Include="..\..\maps\unity-tools\Editor\MapLoudness.cs" Link="Maps\MapLoudness.cs" />
+  </ItemGroup>
+
   <!--
     The version is written twice: here, and as a const in Plugin.cs, because the BepInPlugin
     attribute needs a compile-time constant and cannot read this one. They drifted apart
