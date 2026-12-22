@@ -221,7 +221,7 @@ namespace LB8P
             return d;
         }
 
-        static Transform OpenRoot(MapDef def)
+        internal static Transform OpenRoot(MapDef def)
         {
             var scene = SceneManager.GetActiveScene();
             if (scene.path != def.Scene) scene = EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single);
@@ -232,7 +232,7 @@ namespace LB8P
 
         /// <summary>Instant exposure adaptation (and a calibration EV), the players' indirect switch and simulated
         /// particles while the views render; undone on dispose.</summary>
-        sealed class Session : IDisposable
+        internal sealed class Session : IDisposable
         {
             readonly GameObject vol; readonly VolumeProfile prof; readonly IndirectLightingController ilc;
             public Session(Transform root, float? ev)
@@ -266,7 +266,7 @@ namespace LB8P
         }
 
         /// <summary>Eight grey stand-in players with card fans, on the game characters' rendering layers.</summary>
-        sealed class Figures : IDisposable
+        internal sealed class Figures : IDisposable
         {
             readonly List<GameObject> seats = new List<GameObject>();
             readonly Material body, cards;

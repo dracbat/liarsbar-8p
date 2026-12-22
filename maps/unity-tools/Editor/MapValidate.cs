@@ -8,6 +8,9 @@
 // itself does not have (CLIP_PIN), and nothing may enter the players' ring round the table (MOTION_CLEAR). The static
 // rules below only ever see the pose the scene was saved in.
 //
+// The opening shot (INTRO) is checked by MapIntro: the map's own LIAR'S BAR FULLY LOADED sign, the camera that waits in
+// front of it, how the sign fills the picture, and that nothing is in the way of the camera's glide to the seats.
+//
 // The map's own chair (the definition's "chair" entry, maps:chairs) is checked by MapChair: the entry as the mod reads
 // it, the prefab, and the model against the seat (footprint, seat height, what stands in front, cost, parts, materials).
 //
@@ -282,6 +285,9 @@ namespace LB8P
                     r.Add(zoneSev, "MOTION_CLEAR", where, $"{clip.name}: at {path.NearLowTime:0.0} s it is {path.NearLow:0.00} m from the table's axis at {path.NearLowAt:F2}; nothing that moves may come within {bar.BodyRing} m below {bar.BodyTop} m");
             }
 
+            // ---- the opening shot: the map's own sign, the waiting camera and its glide to the seats
+            MapIntro.Check(rt, def, renderers, r);
+
             // ---- lightmaps (after the bake)
             if (postBake)
             {
@@ -501,6 +507,7 @@ namespace LB8P
             AssetDatabase.Refresh();
             EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single);   // discard the seeded copy
             ok &= ChairSelfTest(id);
+            ok &= MapIntro.SelfTest(id, FirstMat(EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single).GetRootGameObjects().First(g => g.name == def.Root)));
             return ok;
         });
 
