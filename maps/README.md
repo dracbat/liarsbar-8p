@@ -54,6 +54,11 @@ project that holds the scenes and third-party assets is local only and never pub
    - only Unity renderers, lights, probes, audio, particles, animators, LOD groups and HDRP's light, probe, fog and
      Volume components; no colliders, cameras, scripts of our own, Terrain or TextMeshPro;
    - at most 3 realtime lights and 1 shadow caster; at most 3 lightmaps of 1024.
+   - **what moves** gets its clip from `MapAnim.Make`, `Store` and `Play` (`unity-tools/Editor/MapAnim.cs`). Place, turn
+     and scale the object first, then give the channels that move: Make holds the others at the object's own value. (A
+     position, rotation or scale channel that a clip leaves out plays as 0, which takes a prop to the table.) Nothing
+     that moves may come within 1.7 m of the table's axis below 2.6 m at any point of its loop. The validator plays
+     every clip through and refuses both faults;
    - **the look every map shares** (`unity-tools/Editor/MapLook.cs`; the validator refuses a map without it):
      - **Exposure is owned** by the map's Volume: `MapLook.OwnVolume(profile, ev)` writes Fixed exposure with every
        parameter overridden (the bar's Automatic 2.08-4.50 EV limits blew a hall out when only the mode was set), sets

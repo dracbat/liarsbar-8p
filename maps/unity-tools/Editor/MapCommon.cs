@@ -43,6 +43,8 @@ namespace LB8P
         public Vector3 TablePos;
         public float TableYaw, PosTol, YawTol, TopY;
         public float ClearRadius, ClearHeight, HangMinY, CorridorHalfWidth;
+        /// <summary>The ring the seated players and their reach fill: nothing that moves may enter it.</summary>
+        public float BodyRing, BodyTop;
         public float DressRMin, DressRMax, DressMaxAboveTop;
         public int CullingMask, VolumeLayerMask;
         public readonly List<Cam> Cameras = new List<Cam>();
@@ -68,6 +70,7 @@ namespace LB8P
             var c = d.Obj("clear");
             b.ClearRadius = (float)c.Num("radius", 2.5); b.ClearHeight = (float)c.Num("height", 3.2);
             b.HangMinY = (float)c.Num("hangMinY", 3.4);
+            b.BodyRing = (float)c.Num("bodyRing", 1.7); b.BodyTop = (float)c.Num("bodyTop", 2.6);
             b.CorridorHalfWidth = (float)(c.Obj("corridor")?.Num("halfWidth", 0.35) ?? 0.35);
             var dr = c.Obj("dressing");
             b.DressRMin = (float)(dr?.Num("rMin", 0.45) ?? 0.45); b.DressRMax = (float)(dr?.Num("rMax", 0.75) ?? 0.75);

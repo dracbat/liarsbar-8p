@@ -4,6 +4,10 @@
 //   Batchmode:  -executeMethod LB8P.MapValidate.Batch -maps <id,id|all>
 //               -executeMethod LB8P.MapValidate.SelfTest   (the example map must pass; seeded faults must fail)
 //
+// Everything that moves is played through its whole loop (MapAnim): no clip may hold a channel at a value the object
+// itself does not have (CLIP_PIN), and nothing may enter the players' ring round the table (MOTION_CLEAR). The static
+// rules below only ever see the pose the scene was saved in.
+//
 // The map's own chair (the definition's "chair" entry, maps:chairs) is checked by MapChair: the entry as the mod reads
 // it, the prefab, and the model against the seat (footprint, seat height, what stands in front, cost, parts, materials).
 //
@@ -267,6 +271,17 @@ namespace LB8P
             if (root.GetComponentsInChildren<Volume>(true).All(v => !v.isGlobal || v.priority <= 0))
                 r.Add(Sev.Warn, "VOLUME", root.name, "no global Volume above priority 0: the bar's look stays");
 
+            // ---- what moves: every clip, played through on a hidden copy of its object
+            foreach (var (owner, clip) in MapAnim.Clips(rt))
+            {
+                string where = PathOf(owner.transform, rt);
+                foreach (var pin in MapAnim.Pins(owner, clip))
+                    r.Add(Sev.Error, "CLIP_PIN", where, $"{clip.name}: {pin}, so the object jumps there when the clip plays; build clips with MapAnim.Make, which fills the channels a clip leaves unset");
+                var path = MapAnim.Follow(owner, clip, rt, MapAnim.Samples(clip), bar.BodyTop);
+                if (path.NearLow < bar.BodyRing)
+                    r.Add(zoneSev, "MOTION_CLEAR", where, $"{clip.name}: at {path.NearLowTime:0.0} s it is {path.NearLow:0.00} m from the table's axis at {path.NearLowAt:F2}; nothing that moves may come within {bar.BodyRing} m below {bar.BodyTop} m");
+            }
+
             // ---- lightmaps (after the bake)
             if (postBake)
             {
@@ -451,6 +466,17 @@ namespace LB8P
                     var l = MapLook.PlayerLight(root.transform, "Seeded_Shadowed", LightType.Point, new Vector3(0, 3, 0), Vector3.zero, Color.white, 100f);
                     l.shadows = LightShadows.Soft;
                 }),
+                // the pin without MapAnim: a prop well outside the room whose clip names y and z only, so x plays as 0
+                ("CLIP_PIN", root => Drifter(root, "Seeded_Pinned", new Vector3(-30, 5, -40), (g, y, z) =>
+                {
+                    var clip = new AnimationClip { name = "Seeded_Pinned", legacy = true, wrapMode = WrapMode.Loop };
+                    clip.SetCurve("", typeof(Transform), "m_LocalPosition.y", y);
+                    clip.SetCurve("", typeof(Transform), "m_LocalPosition.z", z);
+                    return clip;
+                })),
+                // a well-built clip whose path crosses the players' ring half way through the loop
+                ("MOTION_CLEAR", root => Drifter(root, "Seeded_Crossing", new Vector3(1.2f, 1.4f, -9),
+                    (g, y, z) => MapAnim.Make(g, "Seeded_Crossing", new[] { ("m_LocalPosition.z", z) }))),
             };
 
             var clean = Run(EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single), def);
@@ -468,8 +494,8 @@ namespace LB8P
                 var res = Run(scene, d);
                 foreach (var kv in shared) kv.Key.enableInstancing = kv.Value;   // never leave a seeded change on an asset
                 bool caught = res.Issues.Any(i => i.Sev == Sev.Error && i.Code == code);
-                Debug.Log($"[selftest] fault {code}: {(caught ? "REJECTED (good)" : "NOT CAUGHT")}" +
-                          (caught ? "" : "; got " + string.Join(", ", res.Issues.Select(i => i.Code))));
+                Debug.Log($"[selftest] fault {code}: {(caught ? "REJECTED (good)" : "NOT CAUGHT")}; got " +
+                          string.Join(", ", res.Issues.Where(i => i.Sev == Sev.Error).Select(i => i.Code).Distinct()));
                 ok &= caught;
             }
             AssetDatabase.Refresh();
@@ -553,6 +579,16 @@ namespace LB8P
             g.transform.localScale = size;
             g.AddComponent<MeshFilter>().sharedMesh = FirstMesh(root);
             g.AddComponent<MeshRenderer>().sharedMaterial = m;
+        }
+        /// <summary>A small cube under Dynamic that drifts along z to the far side of the table and back in 20 s, on the clip
+        /// that build makes from the y and z curves.</summary>
+        static void Drifter(GameObject root, string name, Vector3 from, Func<GameObject, AnimationCurve, AnimationCurve, AnimationClip> build)
+        {
+            Cube(root, "Dynamic/" + name, from, Vector3.one * 0.4f, FirstMat(root));
+            var g = root.transform.Find("Dynamic/" + name).gameObject;
+            var y = new AnimationCurve(new Keyframe(0, from.y), new Keyframe(10, from.y + 0.5f), new Keyframe(20, from.y));
+            var z = new AnimationCurve(new Keyframe(0, from.z), new Keyframe(10, -from.z), new Keyframe(20, from.z));
+            MapAnim.Play(g, build(g, y, z));
         }
         static Mesh FirstMesh(GameObject root) => root.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh).First(m => m);
     }

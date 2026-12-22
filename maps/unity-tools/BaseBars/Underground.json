@@ -23,6 +23,7 @@
     "height": 3.2,
     "hangMinY": 3.4,
     "bodyRing": 1.7,
+    "bodyTop": 2.6,
     "seatRadius": 1.33,
     "dressing": {
       "rMin": 0.45,
