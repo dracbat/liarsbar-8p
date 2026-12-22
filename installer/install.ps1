@@ -12,6 +12,7 @@
   overwrites the bundled BepInEx loader and dotnet runtime if they are already present.
   Other mods' plugins are left alone.
 #>
+param([string]$GameDirectory)
 
 $ErrorActionPreference = 'Stop'
 $AppId = '3097560'
@@ -97,10 +98,20 @@ function Get-GameDir {
 }
 
 Say "Looking for Liar's Bar..."
-$steam = Get-SteamRoot
-if ($steam) { Good "Steam: $steam" } else { Warn "Steam not found in the registry" }
-
-$game = Get-GameDir -SteamRoot $steam
+$game = $null
+if ($GameDirectory) {
+    # The online installer has already selected a folder. Validate it here too;
+    # never fall back to another Steam install when an explicit folder is wrong.
+    $game = $GameDirectory.Trim('"').Trim()
+    if (-not (Test-Path -LiteralPath (Join-Path $game "Liar's Bar.exe") -PathType Leaf)) {
+        Bad "The selected folder does not contain Liar's Bar.exe. Nothing was changed."
+        exit 1
+    }
+} else {
+    $steam = Get-SteamRoot
+    if ($steam) { Good "Steam: $steam" } else { Warn "Steam not found in the registry" }
+    $game = Get-GameDir -SteamRoot $steam
+}
 
 # last resort: let the user point at it
 if (-not $game) {
@@ -179,32 +190,145 @@ if ($missing -contains 'BepInEx' -or $missing -contains 'winhttp.dll') {
     Say "  Extract the whole zip first, then run install.bat from inside it." Gray
     exit 1
 }
+$sourcePlugin = Get-Item -LiteralPath (Join-Path $Here 'BepInEx\plugins\LiarsBar8P.dll') -Force -ErrorAction SilentlyContinue
+if (-not $sourcePlugin -or $sourcePlugin.PSIsContainer -or $sourcePlugin.Length -le 0) {
+    Say ""
+    Bad "This package is missing LiarsBar8P.dll, or the plugin file is empty."
+    Say "  Extract the whole zip again. The previous plugin, settings and maps were left untouched." Gray
+    exit 1
+}
 
 # ------------------------------------------------------------------ install
 Say ""
 Say "Installing..."
-# A stale plugin or leftover config has broken sessions before: an old setting
-# survived an update and silently disabled a fix. Every install starts from a clean
-# slate for this mod's own files. BepInEx's generated interop folder is left alone
-# on purpose - it is expensive to rebuild and is not ours.
-$cfgPath = Join-Path $game 'BepInEx\config\liarsbar.eightplayers.cfg'
-$targets = @((Join-Path $game 'BepInEx\plugins\LiarsBar8P.dll'), $cfgPath)
-# Earlier versions used a differently prefixed settings file. Match on the suffix so any
-# of them is cleared, and a stale option cannot survive an update.
-$cfgDir = Join-Path $game 'BepInEx\config'
-if (Test-Path -LiteralPath $cfgDir) {
-    foreach ($oldCfg in Get-ChildItem -LiteralPath $cfgDir -Filter '*liarsbar.eightplayers.cfg' -File -ErrorAction SilentlyContinue) {
-        $targets += $oldCfg.FullName
+# Resolve the two roots once. An archive unpacked straight into the game is already in
+# place: deleting its plugin/config or copying a loader onto itself destroys that install.
+$gameRoot = (Get-Item -LiteralPath $game -Force).FullName.TrimEnd('\')
+$sourceRoot = (Get-Item -LiteralPath $Here -Force).FullName.TrimEnd('\')
+$samePlace = $sourceRoot -ieq $gameRoot
+$gamePrefix = $gameRoot + '\'
+function Assert-InGame([string]$Path) {
+    $full = [IO.Path]::GetFullPath($Path)
+    if (-not $full.StartsWith($gamePrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Not inside the selected game folder: $Path"
     }
 }
-# Any other copy of the plugin - renamed, switched off, kept as a backup - goes too. This
-# used to match '*LiarsBar*', which also took every other Liar's Bar mod in the folder
-# (LiarsBarEnhance.dll, say) without a word. The plugin has only ever been LiarsBar8P.dll,
-# so only names with that in them are this mod's.
+function Assert-NoLinkedParents([string]$Path) {
+    $at = [IO.Path]::GetFullPath($Path)
+    Assert-InGame $at
+    while ($at.Length -ge $gameRoot.Length) {
+        $item = Get-Item -LiteralPath $at -Force -ErrorAction SilentlyContinue
+        if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Linked path left untouched: $at"
+        }
+        if ($at -ieq $gameRoot) { break }
+        $at = Split-Path -Parent $at
+    }
+}
+function Get-TreeWithoutLinks([string]$Root) {
+    $pending = New-Object System.Collections.Generic.Stack[string]
+    $pending.Push($Root)
+    while ($pending.Count) {
+        foreach ($item in Get-ChildItem -LiteralPath $pending.Pop() -Force) {
+            $item
+            if ($item.PSIsContainer -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                $pending.Push($item.FullName)
+            }
+        }
+    }
+}
+$mapsName = 'LiarsBar8P.Maps'
 $plugDir = Join-Path $game 'BepInEx\plugins'
+$cfgDir = Join-Path $game 'BepInEx\config'
+$cfgPath = Join-Path $cfgDir 'liarsbar.eightplayers.cfg'
+$canonicalPlugin = Join-Path $plugDir 'LiarsBar8P.dll'
+$backupRoot = Join-Path $game 'LiarsBar8P-settings-backups'
+try {
+    # Reject linked destination paths before changing anything. Copy-Item can otherwise
+    # write through a link into another installation. Unrelated linked mod folders are
+    # not traversed by the plugin cleanup below and remain as their owner arranged them.
+    foreach ($p in @($plugDir, $cfgDir, $backupRoot, $canonicalPlugin, $cfgPath)) { Assert-NoLinkedParents $p }
+    if (-not $samePlace) {
+        foreach ($name in $payload) {
+            $src = Get-Item -LiteralPath (Join-Path $Here $name) -Force -ErrorAction SilentlyContinue
+            if (-not $src) { continue }
+            $items = @($src)
+            if ($src.PSIsContainer) {
+                if ($src.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked package folder: $($src.FullName)" }
+                $items += @(Get-TreeWithoutLinks $src.FullName)
+            }
+            foreach ($item in $items) {
+                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked package file: $($item.FullName)" }
+                $rel = $item.FullName.Substring($sourceRoot.Length + 1)
+                Assert-NoLinkedParents (Join-Path $gameRoot $rel)
+            }
+        }
+    }
+    # These folders are removed recursively. Check their entire owned trees, including
+    # stale entries not present in the package, without ever following a directory link.
+    foreach ($name in @($mapsName, "$mapsName.new", "$mapsName.old", "$mapsName.partial")) {
+        $path = Join-Path $plugDir $name
+        Assert-NoLinkedParents $path
+        if (Test-Path -LiteralPath $path -PathType Container) {
+            foreach ($item in Get-TreeWithoutLinks $path) {
+                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked map entry left untouched: $($item.FullName)" }
+            }
+        }
+    }
+} catch {
+    Bad "Install stopped before changing files: $($_.Exception.Message)"
+    Say "  Use ordinary folders for the packaged loader and this mod, then run this again." Gray
+    exit 1
+}
+# A stale plugin or leftover config has broken sessions before: an old setting
+# survived an update and silently disabled a fix. Every install starts from a clean
+# slate for this mod's own files, with the old settings backed up first. BepInEx's
+# generated interop folder is left alone - it is expensive to rebuild and is not ours.
+$targets = @()
+if (-not $samePlace) { $targets += $canonicalPlugin }
+$oldConfigs = @()
+# Earlier versions used a differently prefixed settings file. Match on the suffix so any
+# of them is cleared, and a stale option cannot survive an update.
+if (Test-Path -LiteralPath $cfgDir) {
+    foreach ($oldCfg in Get-ChildItem -LiteralPath $cfgDir -Filter '*liarsbar.eightplayers.cfg' -File -ErrorAction SilentlyContinue) {
+        if ($samePlace -and $oldCfg.FullName -ieq $cfgPath) { continue }
+        $oldConfigs += $oldCfg.FullName
+    }
+}
+# Recognised copies of this plugin go too, including nested versioned copies and DLLs
+# renamed .old/.bak/.disabled. A broad substring match would also take personal notes
+# or another mod's files. Links are left alone, and linked directories are not entered.
+$pluginCopyPattern = '^LiarsBar8P(?:[-_.](?:v?\d+(?:[._-]\d+)*|copy(?:[-_.]?\d+)?|old|backup|bak))?\.dll(?:\.(?:old|bak|backup|disabled))?$'
 if (Test-Path -LiteralPath $plugDir) {
-    foreach ($stray in Get-ChildItem -LiteralPath $plugDir -Filter '*LiarsBar8P*' -File -ErrorAction SilentlyContinue) {
+    foreach ($stray in Get-TreeWithoutLinks $plugDir) {
+        if ($stray.PSIsContainer -or ($stray.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            $stray.Name -notmatch $pluginCopyPattern) { continue }
+        if ($samePlace -and $stray.FullName -ieq $canonicalPlugin) { continue }
         $targets += $stray.FullName
+    }
+}
+# Preserve the former settings byte for byte outside the active .cfg names. This keeps
+# the established migration reset without losing the player's previous preferences.
+$configBackup = $null
+if ($oldConfigs.Count) {
+    try {
+        foreach ($old in $oldConfigs) { Assert-NoLinkedParents $old }
+        $configBackup = Join-Path $backupRoot ((Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+        Assert-NoLinkedParents $configBackup
+        New-Item -ItemType Directory -Path $configBackup -ErrorAction Stop | Out-Null
+        foreach ($old in $oldConfigs) {
+            $backup = Join-Path $configBackup ((Split-Path $old -Leaf) + '.backup')
+            Copy-Item -LiteralPath $old -Destination $backup -ErrorAction Stop
+            if ((Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash) {
+                throw 'A settings backup did not copy whole'
+            }
+        }
+        Good "previous settings saved in $configBackup"
+        $targets += $oldConfigs
+    } catch {
+        Bad "Could not back up the previous settings: $($_.Exception.Message)"
+        Say "  The old plugin, settings and maps were left as they were." Gray
+        exit 1
     }
 }
 # The custom maps are a folder of the mod's own, and they go as a whole, and first: if one is held
@@ -215,14 +339,11 @@ if (Test-Path -LiteralPath $plugDir) {
 # (.new waiting for the next start, .old not yet deleted, .partial cut off) go with it.
 # Never when this package was unpacked into the game folder itself: the folder to remove would then
 # be the one to copy.
-$mapsName = 'LiarsBar8P.Maps'
-$samePlace = $false
-try { $samePlace = (Get-Item -LiteralPath $Here).FullName.TrimEnd('\') -ieq (Get-Item -LiteralPath $game).FullName.TrimEnd('\') } catch { }
 foreach ($n in @($mapsName, "$mapsName.new", "$mapsName.old", "$mapsName.partial")) {
     $d = Join-Path $plugDir $n
     if ($samePlace -and $n -eq $mapsName) { continue }
     if (Test-Path -LiteralPath $d) {
-        try { Remove-Item -LiteralPath $d -Recurse -Force; Good "removed old $n" }
+        try { Assert-InGame $d; Remove-Item -LiteralPath $d -Recurse -Force; Good "removed old $n" }
         catch {
             Say ""
             Bad "Could not remove the old maps folder $n : $($_.Exception.Message)"
@@ -233,18 +354,23 @@ foreach ($n in @($mapsName, "$mapsName.new", "$mapsName.old", "$mapsName.partial
 }
 
 foreach ($old in ($targets | Select-Object -Unique)) {
-    if (Test-Path -LiteralPath $old) {
-        try { [IO.File]::Delete($old); Good "removed old $(Split-Path $old -Leaf)" } catch { }
+    if (Get-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue) {
+        try { Assert-InGame $old; [IO.File]::Delete($old); Good "removed old $(Split-Path $old -Leaf)" }
+        catch { Bad "Could not remove the previous plugin or settings: $($_.Exception.Message)"; exit 1 }
     }
 }
 
 try {
-    foreach ($item in $payload) {
-        $src = Join-Path $Here $item
-        if (-not (Test-Path -LiteralPath $src)) { continue }
-        Copy-Item -LiteralPath $src -Destination $game -Recurse -Force
+    if ($samePlace) {
+        Good "already in the game folder - checking the extracted files"
+    } else {
+        foreach ($item in $payload) {
+            $src = Join-Path $Here $item
+            if (-not (Test-Path -LiteralPath $src)) { continue }
+            Copy-Item -LiteralPath $src -Destination $game -Recurse -Force
+        }
+        Good "Files copied"
     }
-    Good "Files copied"
 } catch {
     Say ""
     Bad "Copy failed: $($_.Exception.Message)"
@@ -252,7 +378,7 @@ try {
     exit 1
 }
 
-Good "fresh config written"
+if ($samePlace) { Good "extracted config retained" } else { Good "fresh config written" }
 
 # ------------------------------------------------------------------- verify
 Say ""

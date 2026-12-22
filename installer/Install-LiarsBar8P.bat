@@ -3,8 +3,8 @@ setlocal
 title Liar's Bar - 8 Player Mod (online installer)
 
 rem ---------------------------------------------------------------------------
-rem  One-file installer. Removes any previous install of this mod, then downloads
-rem  and installs the latest release from GitHub.
+rem  One-file installer. Downloads and checks the latest release from GitHub,
+rem  then installs it with the package's guarded Windows installer.
 rem
 rem  This is a batch script with a PowerShell script embedded at the end of the
 rem  file. cmd exits before reaching it, so you can open this in Notepad and read
@@ -184,65 +184,8 @@ if ($vortexManifests.Count -gt 0) {
     exit 1
 }
 
-# A stale plugin or leftover config has broken sessions before: an old setting
-# survived an update and silently disabled a fix. Every install now starts from a
-# clean slate for this mod's own files. BepInEx's generated interop folder is left
-# alone on purpose - it is expensive to rebuild and is not ours.
-#
-# Defined here but NOT called until the replacement has been downloaded, extracted and
-# checked. It used to run before the download: a player updating with their connection
-# down had their plugin deleted, then "Could not reach GitHub", and was left with BepInEx
-# and no mod - a game that launches and looks completely normal while being, in effect, a
-# vanilla client. They would then join a friend's eight player lobby and desync, having
-# done nothing wrong. Never take the working copy away before the new one is in hand.
-function Remove-Previous {
-Say ""
-Say "Removing any previous install of this mod..."
-$gone = 0
-$targets = @(
-    (Join-Path $game 'BepInEx\plugins\LiarsBar8P.dll'),
-    (Join-Path $game 'BepInEx\config\liarsbar.eightplayers.cfg')
-)
-# Earlier versions used a differently prefixed settings file. Match on the suffix so any
-# of them is cleared, and a stale option cannot survive an update.
-$cfgDir = Join-Path $game 'BepInEx\config'
-if (Test-Path -LiteralPath $cfgDir) {
-    foreach ($oldCfg in Get-ChildItem -LiteralPath $cfgDir -Filter '*liarsbar.eightplayers.cfg' -File -ErrorAction SilentlyContinue) {
-        $targets += $oldCfg.FullName
-    }
-}
-# Any other copy of the plugin - renamed, switched off, kept as a backup - goes too. This
-# used to match '*LiarsBar*', which also took every other Liar's Bar mod in the folder
-# (LiarsBarEnhance.dll, say) without a word. The plugin has only ever been LiarsBar8P.dll,
-# so only names with that in them are this mod's.
-$plugDir = Join-Path $game 'BepInEx\plugins'
-if (Test-Path -LiteralPath $plugDir) {
-    foreach ($stray in Get-ChildItem -LiteralPath $plugDir -Filter '*LiarsBar8P*' -File -ErrorAction SilentlyContinue) {
-        $targets += $stray.FullName
-    }
-}
-# The custom maps are a folder of the mod's own, and they go as a whole: copied over the old one,
-# a bundle a newer version no longer has would stay behind. The updater's half-done folders
-# (.new waiting for the next start, .old not yet deleted, .partial cut off) go with it.
-# They go FIRST: a folder held open stops the install here, while the old plugin and settings
-# are still in place, so the player keeps a working copy instead of BepInEx with no mod.
-foreach ($n in @('LiarsBar8P.Maps', 'LiarsBar8P.Maps.new', 'LiarsBar8P.Maps.old', 'LiarsBar8P.Maps.partial')) {
-    $d = Join-Path $plugDir $n
-    if (Test-Path -LiteralPath $d) {
-        # A failure stops the install, in the catch around the caller.
-        try { Remove-Item -LiteralPath $d -Recurse -Force }
-        catch { throw "could not remove the old maps folder $n ($($_.Exception.Message)). The old plugin and settings were left as they were. Close anything that has it open and run this again." }
-        Good "removed $n"; $gone++
-    }
-}
-foreach ($old in ($targets | Select-Object -Unique)) {
-    if (Test-Path -LiteralPath $old) {
-        try { [IO.File]::Delete($old); Good "removed $(Split-Path $old -Leaf)"; $gone++ }
-        catch { Warn "could not remove $(Split-Path $old -Leaf): $($_.Exception.Message)" }
-    }
-}
-if ($gone -eq 0) { Say "         nothing previous found - clean machine" Gray }
-}
+# The downloaded package's install.ps1 owns installation, cleanup and settings backups.
+# Never remove the working copy before the replacement has been downloaded and checked.
 
 Say ""
 Say "Checking for the latest release..."
@@ -331,18 +274,24 @@ try {
         exit 1
     }
 
-    # Only now, with a verified payload extracted and ready to copy, is it safe to take the
-    # previous install away. Inside the same try, so a failure lands in the catch below.
-    Remove-Previous
-    $hadMaps = Test-Path -LiteralPath (Join-Path $srcRoot 'BepInEx\plugins\LiarsBar8P.Maps')
-
-    Say ""
-    Say "Installing fresh..."
-    foreach ($item in @('BepInEx','dotnet','winhttp.dll','doorstop_config.ini','.doorstop_version','changelog.txt')) {
-        $src = Join-Path $srcRoot $item
-        if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $game -Recurse -Force }
+    # Use the same guarded cleanup, config backup and copy logic as a manual installation.
+    # The explicit folder prevents a second discovery/prompt or a different Steam library.
+    $installer = Join-Path $srcRoot 'install.ps1'
+    if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
+        throw 'The downloaded package has no install.ps1. The previous install was left untouched.'
     }
-    Good "Files copied"
+    $command = Get-Command -Name $installer -ErrorAction Stop
+    if (-not $command.Parameters.ContainsKey('GameDirectory')) {
+        throw 'This package has an older Windows installer. Download its complete ZIP and run its install.bat, or wait for the matching release. The previous install was left untouched.'
+    }
+    $hadMaps = Test-Path -LiteralPath (Join-Path $srcRoot 'BepInEx\plugins\LiarsBar8P.Maps')
+    $global:LASTEXITCODE = 0
+    $installOutput = @(& $installer -GameDirectory $game *>&1)
+    if ($LASTEXITCODE -ne 0) {
+        $installOutput | ForEach-Object { Say $_.ToString() }
+        throw 'The package installer reported a failure. See its message above.'
+    }
+    $installOutput | Where-Object { $_.ToString() -match '^\s+\[(OK|!)\]' } | ForEach-Object { Say $_.ToString() }
 }
 catch {
     Say ""

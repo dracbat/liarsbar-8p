@@ -31,6 +31,10 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   or lower Map Effects in the Fully Loaded settings.
 - **The maps ship with the mod.** If a previous GitHub updater installed only the plugin,
   accept the map download when prompted and restart the game, or run the installer again.
+- **Windows installer fixes.** Installing from a separate folder backs up the mod's old
+  settings in `LiarsBar8P-settings-backups` under the game folder. Reinstalling clears
+  duplicate plugin copies, and running the installer after extracting into the game
+  folder keeps the files you just extracted.
 
 ## v3.3.1 — The previews on the game's latest update
 
