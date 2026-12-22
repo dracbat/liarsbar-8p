@@ -43,8 +43,9 @@ project that holds the scenes and third-party assets is local only and never pub
    - keep `Anchors/TableTop` and `table.top` at +0.830 m. The anchor is a reference, not the mesh height.
      Put the flat playing surface at **+0.825 m** so cards clear it during the deal and on landing.
      Leave the game's collider alone. Check both animations in a match, not just a still preview;
-   - author ambience and one-shots at their relative levels. The loader applies a common 0.7 gain before
-     the game's mixer; do not apply it a second time in the map;
+   - keep ambience and one-shots well under voice chat ("How loud a map may be" below; the validator measures it). The
+     loader applies a common 0.7 gain, and the game's mixer then lifts the ambience by 12 dB: a flat wind of -20 LUFS
+     belongs at a volume of about 0.016, not 0.5;
    - nothing within **r 2.5 m, up to 3.2 m** except the floor, `Table` (r 1.12 or less) and
      `Tier_MediumUp/TableDressing` (r 0.45-0.75, at most 0.25 m above the top); things hanging over the table
      start at 3.4 m;
@@ -164,14 +165,43 @@ prefab in its place, as a child of the game's chair, for every player and bot, j
 - The previews draw the chair at all 8 seats; in game, `map chairs` lists what was swapped, seat by seat, and which model
   each seat shows.
 
+## How loud a map may be
+People play with voice chat. **A map's sound stays well under a voice: loud enough to hear, never so loud that somebody has to
+turn it down to follow a friend.** This comes before every other wish about sound. With the game's sliders at full, a voice
+reaches a player at about -20 dB (an assumption: the game levels voices itself). At a seat:
+
+| What | Aim | Under a voice | Never above |
+|---|---|---|---|
+| start music | -32 dB | 12 dB | -29 dB |
+| match music | -43 dB | 23 dB | -40 dB, in any 3 seconds |
+| all steady sounds of the room together | -47 dB | 27 dB | -44 dB |
+| a single sound now and then (thunder, an owl), its loudest 0.4 s | -38 dB | 18 dB | -33 dB |
+
+10 dB less is heard as about half as loud. To compare: the game's own start music is at about -25 dB there and its bar music at
+about -48.
+
+- **Bring every music file to -20 LUFS** (ITU-R BS.1770, the average most sound editors show). Then one volume means the same on
+  every map: **0.25 for the start music, 0.115 for the match music**, which is also what a definition gets that names none.
+- **No surges.** The loudest 3 seconds of a match piece stand at most 3 dB over its average at that volume, or the volume goes down.
+- **The mod holds the top.** It plays start music at 0.35 and match music at 0.16 at most (9 and 20 dB under a voice for a file at
+  -20 LUFS). A higher number in a definition is brought down to that, and the log says so in one line.
+- **The validator measures every clip** as the build stores it, works out the level at a seat, and refuses what is over "never above"
+  (`MUSIC_LEVEL`, `AMBIENCE_LEVEL`) with the volume that would fit. It warns about music that nobody would hear: start music under
+  -37 dB, match music under -48. It prints every level, also when all is well.
+- It counts the scene's sources that play by themselves, at the loudest of the 8 seats, and the one-shots at their anchors. It does
+  not count reverb zones, a source's pitch, or how the engine spreads a mono sound over two speakers (up to 3 dB each): aim for
+  the aim, not for the limit.
+- **In the game,** `map music level` in the test kit listens for 3 seconds and says how loud the music really is and what its
+  sliders add up to. It works on a stock bar too, so both can be compared in one session.
+
 ## The map's own music (optional)
 A map may bring its own start music and its own music for the match. Without the fields the game's plays, as in its own
 bars. The winner music is always the game's.
 
 ```json
 "audio": {
-  "start": { "clip": "mus_<xx>_start", "volume": 0.6 },
-  "music": { "clips": ["mus_<xx>_1", "mus_<xx>_2"], "volume": 0.3, "gap": [20, 60] }
+  "start": { "clip": "mus_<xx>_start", "volume": 0.25 },
+  "music": { "clips": ["mus_<xx>_1", "mus_<xx>_2"], "volume": 0.115, "gap": [20, 60] }
 }
 ```
 
@@ -185,14 +215,14 @@ bars. The winner music is always the game's.
   any one of them. In Liar's Texas the game begins its music again with a new hand: there the next clip fades in, so
   how each one begins matters most. **`gap`** is the quiet between two plays in seconds, least and most. Without it one
   clip follows the other at once, and a single clip loops. **45 s to 7 min** each, at most 8 clips.
-- **`volume`** is the source's own, 0 to 1 (0.6 and 0.3 when left out); the player's music slider comes after it. To
-  compare: the game's start music is at 0.68, and the Underground's bar music at 0.41. Nothing scales it: the 0.7 gain of
-  the room's ambience does not apply here.
+- **`volume`** is the source's own (0.25 and 0.115 when left out, at most 0.35 and 0.16); the player's music slider comes after
+  it. The numbers are for files at -20 LUFS and keep the music well under voice chat: see "How loud a map may be". The 0.7
+  gain of the room's ambience does not apply here.
 - **What stays the game's.** In Liar's Deck and Liar's Chaos every new round has a short music of its own (5.6 s). It is
   heard over a map's music as it is over the bar's: choose pieces that bear it.
-- **How it sounds in the room.** Both play from the game's own sources. The start music is heard flat, in full stereo. The
-  Underground's match music comes from one point about 4.6 m from the table's centre, so there a stereo recording is heard
-  almost as mono: choose pieces that survive that, and judge the volume in the game, from a seat.
+- **How it sounds in the room.** Both play from the game's own sources, and both are heard flat, in full stereo and equally loud
+  at every seat. (The Underground's own bar music comes from one point 4.6 m from the table's centre, 5 dB louder at one seat
+  than at another. That source is flat only while a map's piece is on it.)
 - **The files** lie anywhere under `Assets/Maps/<Id>/`, named as the definition names them, letter for letter and without
   the extension. The build puts them in `lb8p_map_<id>_assets`. Names that begin with `mus_` get the right import settings
   by themselves: Vorbis quality 35, Compressed In Memory, channels kept (`sfx_*` and `*_3d` are made mono). Streaming is
@@ -200,13 +230,14 @@ bars. The winner music is always the game's.
 - **At most 6 MB** for all sound of a map together, the room's own included.
 - **What the validator refuses** (`unity-tools/Editor/MapSound.cs`): a field the mod could not read (`MUSIC_DEF`), a clip that
   is not there (`MUSIC_CLIP`), a length outside the limits (`MUSIC_LENGTH`), anything but mono or stereo Vorbis
-  (`MUSIC_FORMAT`), the wrong load type (`MUSIC_LOAD`), too much sound (`SOUND_SIZE`), and, when `gap` begins under 1 s, a
+  (`MUSIC_FORMAT`), the wrong load type (`MUSIC_LOAD`), too much sound (`SOUND_SIZE`), music that gets in the way of voices
+  (`MUSIC_LEVEL`), and, when `gap` begins under 1 s, a
   click or a leap in loudness between the end of a clip and the beginning of the next (`MUSIC_JOIN`). It warns about
-  music that stops at full level (`MUSIC_END`) and start music over 16 s (`MUSIC_LENGTH`).
+  music that stops at full level (`MUSIC_END`), start music over 16 s (`MUSIC_LENGTH`) and music nobody would hear (`MUSIC_LEVEL`).
 - **If something is wrong in the game,** the game's own music plays and the log says why, on a line with `music:`. A player can
   turn it off for themselves with Map Music. Record the tracks in `assets-manifest.json` like every other asset.
 - **To try it without tracks,** `map music tones` in the test kit plays made tones in place of every map's music, and
-  `map music` says what is on the game's two sources.
+  `map music` says what is on the game's two sources. The tones are as loud as a map's music.
 
 ## What the build checks for you
 - **Our shaders' variants.** A shader's optional variants are compiled into a bundle only when a material in the
