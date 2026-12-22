@@ -586,8 +586,17 @@ internal static partial class MapTest
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void HideTheRest(Transform root, List<Renderer> drawn, List<Canvas> canvases)
     {
-        foreach (var r in Object.FindObjectsOfType<Renderer>())
-            if (r != null && !r.forceRenderingOff && !r.transform.IsChildOf(root)) { r.forceRenderingOff = true; drawn.Add(r); }
+        void Off(IEnumerable<Renderer> parts)
+        {
+            foreach (var r in parts)
+                if (r != null && !r.forceRenderingOff && !r.transform.IsChildOf(root)) { r.forceRenderingOff = true; drawn.Add(r); }
+        }
+        Off(Object.FindObjectsOfType<Renderer>());
+        // The search leaves the bots' badges beside their names on screen, so the plates and the players are walked too.
+        foreach (var p in Dev.TablePlayers()) Off(p.GetComponentsInChildren<Renderer>(true));
+        var plates = Manager.Instance != null ? Manager.Instance.NameTexts : null;
+        for (int i = 0; plates != null && i < plates.Count; i++)
+            if (plates[i] != null) Off(plates[i].GetComponentsInChildren<Renderer>(true));
         foreach (var c in Object.FindObjectsOfType<Canvas>())
             if (c != null && c.enabled) { c.enabled = false; canvases.Add(c); }
     }
