@@ -89,7 +89,10 @@
       }
     },
     "fx": { "type": "array", "items": { "type": "object", "required": ["kind"],
-      "properties": { "kind": { "enum": ["flicker", "lightning", "oneShot"] } } } },
+      "properties": { "kind": { "enum": ["flicker", "lightning", "oneShot"] },
+        "clips": { "type": "array", "items": { "type": "string" }, "description": "lightning: the thunders, oneShot: the sounds. As in audio.oneShots, volume and at included: the build takes them along, and the validator measures them by the same rule." },
+        "volume": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 },
+        "at": { "type": "string" } } } },
     "chair": {
       "type": ["object", "null"],
       "required": ["prefab"],

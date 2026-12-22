@@ -16,7 +16,7 @@ namespace LB8P
         internal const double Voice = -20;
         /// <summary>What to aim for: 12 dB under a voice for the start music, 23 for the match music, 27 for the room.</summary>
         internal const double StartAim = -32, MatchAim = -43, RoomAim = -47, ShotAim = -38;
-        /// <summary>Never above: the start music on average, the match music in any 3 seconds, the room's steady sounds together, a single sound's loudest 0.4 s.</summary>
+        /// <summary>Never above: the start music and the match music in any 3 seconds, the room's steady sounds together, a single sound's loudest 0.4 s.</summary>
         internal const double StartMost = -29, MatchMost = -40, RoomMost = -44, ShotMost = -33;
         /// <summary>Under this nobody hears it.</summary>
         internal const double StartLeast = -37, MatchLeast = -48;
