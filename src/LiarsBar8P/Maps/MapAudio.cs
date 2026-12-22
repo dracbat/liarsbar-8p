@@ -18,6 +18,8 @@ namespace LiarsBar8P.Maps;
 /// </summary>
 internal static class MapAudio
 {
+    // Relative to authored levels, before the player's mixer and volume settings.
+    private const float MapGain = 0.7f;
     private static AudioMixerGroup _group;
     private static readonly Dictionary<string, AudioClip> _clips = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, AudioSource> _pool = new(StringComparer.Ordinal);
@@ -45,6 +47,7 @@ internal static class MapAudio
     /// <summary>At the swap: every map sound on the game's mixer group. Says what it did.</summary>
     internal static string Hook(GameObject root, Scene bar, string mixerFrom)
     {
+        bool firstHook = _root != root;
         _root = root;
         _group = null;
         var from = MapScenes.Find(bar, mixerFrom);
@@ -54,6 +57,7 @@ internal static class MapAudio
         foreach (var a in root.GetComponentsInChildren<AudioSource>(true))
         {
             if (a == null) continue;
+            if (firstHook) a.volume *= MapGain;
             if (_group != null) a.outputAudioMixerGroup = _group;
             n++;
         }
@@ -82,7 +86,7 @@ internal static class MapAudio
             if (_group != null) source.outputAudioMixerGroup = _group;
             _pool[key] = source;
         }
-        source.PlayOneShot(clip, Mathf.Clamp01(volume));
+        source.PlayOneShot(clip, Mathf.Clamp01(volume) * MapGain);
         return true;
     }
 

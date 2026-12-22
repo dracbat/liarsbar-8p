@@ -138,7 +138,7 @@ internal static partial class MapLoader
     {
         try
         {
-            if (_load != null && BarGone(_load)) Gone();
+            CheckScenes();
 
             if (_job != null)
             {
@@ -191,7 +191,7 @@ internal static partial class MapLoader
         try
         {
             PollClosing();
-            if (_load != null && BarGone(_load)) Gone();
+            CheckScenes();
             if (_load == null && _job == null && _step == Step.Stock && SceneManager.GetActiveScene().handle != _decided) _step = Step.Idle;
 
             if (_load != null && _step == Step.Live)
@@ -467,8 +467,9 @@ internal static partial class MapLoader
         // The swap, in one frame.
         string hidden = BarHider.Hide(L.Bar, L.Base, plan.HideGameTable);
         string tier = MapTiers.Apply(root, plan);
-        root.SetActive(true);
+        // Route and trim play-on-awake ambience before activating its sources.
         string audio = MapAudio.Hook(root, L.Bar, plan.MixerFrom);
+        root.SetActive(true);
         string light = MapLighting.Apply(L.Probes, root, L.Bar, plan.VolumePriority);
         string cams = MapCameras.Apply(root, L.Bar, L.Base, plan);
         string fx = MapFx.Start(root, plan);
@@ -612,6 +613,16 @@ internal static partial class MapLoader
         _closing.Add(c);
         L.Bundles.Clear();
         PollClosing();
+    }
+
+    // A destroyed map root need not mean the game's bar has gone too.
+    private static void CheckScenes()
+    {
+        var L = _load;
+        if (L == null) return;
+        if (BarGone(L)) Gone();
+        else if (_step == Step.Live && L.Root == null)
+            Stock(L.Id, "the map root disappeared", MapWords.CouldNotLoad, restore: true);
     }
 
     /// <summary>The bar's scene went (the match ended or the copy left): our scene went with it.</summary>
@@ -859,7 +870,9 @@ internal static partial class MapLoader
     /// <summary>The game's settings apply (lights_High / lights_Baked swapped, APV touched): the bar stays hidden, the tier stays.</summary>
     internal static void SettingsApplied()
     {
-        if (_load == null || _step != Step.Live) return;
+        // Returning to the lobby can apply settings after Unity has torn down the
+        // map but before the next frame notices. Leave cleanup to CheckScenes.
+        if (_load == null || _step != Step.Live || BarGone(_load) || _load.Root == null) return;
         int back = BarHider.BackOn();
         string hidden = back > 0 ? BarHider.Hide(_load.Bar, _load.Base, _load.Plan.HideGameTable) : "nothing was back on";
         string tier = MapTiers.Apply(_load.Root, _load.Plan);

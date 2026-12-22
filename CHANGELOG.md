@@ -18,6 +18,13 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
+## v4.0.1 — Custom map fixes
+
+- Cards stay visible when they spread across the table and when someone plays a hand. All eight maps now leave room for the cards without changing the game's physics.
+- Returning to the lobby no longer turns off custom maps when the game reapplies settings as the previous map closes.
+- Custom map ambience and effects play at 70% of their previous levels. Music, voices and the original bar are unchanged.
+- The stone floor in The Hollow Keep now continues through the doorway opposite the breach.
+
 ## v4.0.0 — Eight custom maps
 
 - **Choose a new setting for your table.** The host can select a map in the Fully Loaded

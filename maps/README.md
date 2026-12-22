@@ -39,7 +39,12 @@ project that holds the scenes and third-party assets is local only and never pub
    The rules:
    - the root stays at the table pose (Underground: (0.363, 0.309, -8.459), **yaw 0**) and stays **active**;
      local (0,0,0) is the table centre on the floor, the floor top is at y 0;
-   - nothing within **r 2.5 m, up to 3.2 m** except the floor, `Table` (top at +0.830, r 1.12 or less) and
+   - keep `Anchors/TableTop` and `table.top` at +0.830 m. The anchor is a reference, not the mesh height.
+     Put the flat playing surface at **+0.825 m** so cards clear it during the deal and on landing.
+     Leave the game's collider alone. Check both animations in a match, not just a still preview;
+   - author ambience and one-shots at their relative levels. The loader applies a common 0.7 gain before
+     the game's mixer; do not apply it a second time in the map;
+   - nothing within **r 2.5 m, up to 3.2 m** except the floor, `Table` (r 1.12 or less) and
      `Tier_MediumUp/TableDressing` (r 0.45-0.75, at most 0.25 m above the top); things hanging over the table
      start at 3.4 m;
    - keep the base cameras' sight lines open (the `_Guides/BaseCameras` markers), or give an anchor in
