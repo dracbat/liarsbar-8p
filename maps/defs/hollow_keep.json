@@ -1,6 +1,6 @@
 {
   "id": "hollow_keep",
-  "version": 7,
+  "version": 8,
   "name": "THE HOLLOW KEEP",
   "description": {
     "en": "A ruined gothic hall at night: braziers and candlelight against cold moonlight, and a far fortress on misty cliffs.",
@@ -29,7 +29,7 @@
     ]
   },
   "fx": [ { "kind": "flicker", "lights": "Lights/RT_Brazier_*", "amount": 0.25, "speed": 9.0 } ],
-  "budgets": { "zipMB": 20, "trisLod0": 250000, "renderers": 400, "materials": 24, "realtimeLights": 3, "shadowLights": 1,
+  "budgets": { "zipMB": 22, "trisLod0": 250000, "renderers": 400, "materials": 24, "realtimeLights": 3, "shadowLights": 1,
                "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
   "credits": [
     "ph_castle_wall_varriation", "ph_monastery_stone_floor", "ph_broken_wall", "ph_rogland_moonlit_night", "ph_wooden_crate_01",
