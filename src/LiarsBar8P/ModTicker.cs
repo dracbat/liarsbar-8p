@@ -69,6 +69,9 @@ internal sealed class ModTicker : MonoBehaviour
             // Never in the Arena: anything of the previews' still open closes.
             try { PreviewHub.Shut("the Arena is up"); }
             catch (Exception e) { Plugin.Log.LogError($"[preview] could not close for the Arena: {e.Message}"); }
+
+            try { Maps.MapOpening.Away(); }
+            catch (Exception e) { Plugin.Log.LogError($"[maps] the opening could not be put away: {e.Message}"); }
         }
 
         // A wide test copy's window, held where the harness put it. Nothing outside a test.

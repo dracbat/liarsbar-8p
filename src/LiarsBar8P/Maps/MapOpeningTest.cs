@@ -15,7 +15,8 @@ namespace LiarsBar8P.Maps;
 // Said in the lobby, before the start. The game's loading picture is taken twice a second, then, from
 // the first frame of the table's scene, a picture every 100 ms (or every frame) until the camera has
 // sat at the seat for a second. One log line a picture, with what the player's camera was doing, and one
-// at the end that counts the frames in which the game's own bar could be seen.
+// at the end that counts the frames in which the game's own bar could be seen, the fastest turn of the
+// view in one frame, how far a scripted look (map turn) got before the seat, and when the mouse and voice chat opened.
 internal static partial class MapTest
 {
     private sealed class Opening
@@ -32,10 +33,15 @@ internal static partial class MapTest
         internal int Bare;           // frames that showed the game's bar, uncovered
         internal float BareLast;
         internal float SeatSince = -1f;
-        internal float StartedAt = -1f, SwapAt = -1f;
+        internal float StartedAt = -1f, SwapAt = -1f, MouseAt = -1f, VoiceAt = -1f;
+        internal Quaternion Was;
+        internal bool Seen;         // the frame before showed the room too, so the view can be compared
+        internal float Turned, TurnedAt;
+        internal float Look0 = float.NaN, LookSeat;
     }
 
     private static Opening _opening;
+    private static float _turn;
 
     /// <summary><c>map opening [label] [ms between pictures, 0 = every frame] [longest, seconds]</c>.</summary>
     private static void ArmOpening(string rest)
@@ -99,7 +105,9 @@ internal static partial class MapTest
         var on = brain != null ? brain.ActiveVirtualCamera : null;
         string who = on != null ? on.Name : "none";
         bool blending = brain != null && brain.IsBlending;
-        bool seat = started && on != null && !blending && who != BaseBars.Underground.WaitingCamera && !MapOpening.Holding && MapOpening.Shade <= 0f;
+        bool seat = started && on != null && !blending && who != BaseBars.Underground.WaitingCamera && who != MapOpening.CameraName && MapOpening.Shade <= 0f;
+        Turns(o, cam, t, seat);
+        if (o.VoiceAt < 0f && VoiceChat.LocalVoiceOpen) o.VoiceAt = t;
         if (!seat) o.SeatSince = -1f;
         else if (o.SeatSince < 0f) o.SeatSince = t;
         bool last = t > o.Longest || (o.SeatSince >= 0f && t - o.SeatSince > 1f && !MapLoader.Busy);
@@ -120,9 +128,33 @@ internal static partial class MapTest
 
         _opening = null;
         MapApi.Log(string.Format(CultureInfo.InvariantCulture,
-            "map opening {0} result: pictures={1} frames={2} started={3:F2} swap={4:F2} seat={5:F2} bareFrames={6} bareLast={7:F2}",
-            o.Label, o.Shots, Time.frameCount - o.Frame0, o.StartedAt, o.SwapAt, o.SeatSince, o.Bare, o.BareLast));
+            "map opening {0} result: pictures={1} frames={2} started={3:F2} swap={4:F2} seat={5:F2} bareFrames={6} bareLast={7:F2} fastestTurn={8:F1} at={9:F2} lookedBeforeSeat={10:F1} mouse={11:F2} voice={12:F2}",
+            o.Label, o.Shots, Time.frameCount - o.Frame0, o.StartedAt, o.SwapAt, o.SeatSince, o.Bare, o.BareLast, o.Turned, o.TurnedAt, o.LookSeat, o.MouseAt, o.VoiceAt));
         SayEyes(o.Label, cam);
+    }
+
+    /// <summary>
+    /// The view's biggest turn between two frames in plain sight, and a scripted look: added where the game
+    /// adds the mouse, and only while the game itself would take the mouse.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void Turns(Opening o, Camera cam, float t, bool seat)
+    {
+        bool seen = cam != null && MapOpening.Shade <= 0f;
+        if (seen && o.Seen)
+        {
+            float by = Quaternion.Angle(o.Was, cam.transform.rotation);
+            if (by > o.Turned) { o.Turned = by; o.TurnedAt = t; }
+        }
+        o.Seen = seen;
+        if (seen) o.Was = cam.transform.rotation;
+
+        var me = DiceTable.Local;
+        if (me == null) return;
+        if (float.IsNaN(o.Look0)) o.Look0 = me._cinemachineTargetYaw;
+        if (seat && o.SeatSince < 0f) o.LookSeat = me._cinemachineTargetYaw - o.Look0;
+        if (o.MouseAt < 0f && me.mouseunlocked) o.MouseAt = t;
+        if (_turn != 0f && me.mouseunlocked) me._cinemachineTargetYaw += _turn * Time.unscaledDeltaTime;
     }
 
     /// <summary>Where the picture is taken from now, and every player's own camera, in the map's space (the table's centre, on the floor).</summary>
