@@ -5,7 +5,7 @@
 //                                      [-rays <n>] [-time <s>] [-quality <0-3>]         (batchmode WITH a GPU)
 //
 // Everything is in the map root's axes: 0,0,0 is the table's centre on the floor, forward is +Z, right is +X. Three
-// viewpoints: "centre", over the table at 1.35 m; "seat", a seated eye at (0, 1.25, 1.15); "low", beside the table at
+// viewpoints: "centre", over the table at 1.35 m; "seat", a seated eye at (0, 1.56, 1.48); "low", beside the table at
 // (1.9, 0.45, -1.4). Six 90 degree faces from each: forward, right, back, left, up, down. They join into a cube, and the
 // mod's "map pano" command takes the same faces in game, so the two can be laid side by side (the bar's own lens effect
 // bows the game's a little).
@@ -48,7 +48,7 @@ namespace LB8P
 
         static readonly (string Name, Vector3 At)[] Views =
         {
-            ("centre", new Vector3(0, 1.35f, 0)), ("seat", new Vector3(0, 1.25f, 1.15f)), ("low", new Vector3(1.9f, 0.45f, -1.4f)),
+            ("centre", new Vector3(0, 1.35f, 0)), ("seat", MapIntro.SeatCamera(0)), ("low", new Vector3(1.9f, 0.45f, -1.4f)),
         };
         static readonly (string Name, string Axis, Quaternion Turn)[] Faces =
         {

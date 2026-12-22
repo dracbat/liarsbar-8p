@@ -26,9 +26,13 @@ namespace LB8P
     {
         public const string SignName = "Sign_FullyLoaded";
         public const float Fov = 60f, Aspect = 16f / 9f, Seconds = 2f;
-        /// <summary>Where the game's seat cameras are, seen from the table's centre: every 45 degrees from +Z. Measured in the
-        /// game: a player's own view is 1.44 to 1.52 m out and 1.56 to 1.57 m high (it rides the character's head).</summary>
+        /// <summary>The seat camera the pictures are taken from, seen from the table's centre: every 45 degrees from +Z. It rides
+        /// the character's head, so it differs by character. This is one character's (measured 1.44 to 1.52 m out, 1.56 to
+        /// 1.57 m high); over the eleven measured it runs from 1.16 to 1.73 m out and from 1.30 to 1.66 m high.</summary>
         public const float SeatRadius = 1.48f, SeatEye = 1.56f;
+        /// <summary>The seat cameras a glide is checked to, as metres out and metres high: the one above, a low, a near and a far
+        /// one. Every camera measured in the game has its glide within 0.16 m of one of these.</summary>
+        static readonly Vector2[] SeatViews = { new Vector2(SeatRadius, SeatEye), new Vector2(1.44f, 1.38f), new Vector2(1.28f, 1.50f), new Vector2(1.64f, 1.58f) };
         public const float SignNear = 7f, SignFar = 13f, CamNear = 3f, CamFar = 6f, CamLow = 1.6f, CamHigh = 2.4f, CamReach = 9.5f;
         public const float WidthMin = 0.55f, WidthMax = 0.75f, Margin = 0.12f, Clear = 0.35f;
         const float HeadRadius = 1.5f, HeadHeight = 1.46f, HeadClear = 0.21f;
@@ -52,7 +56,8 @@ namespace LB8P
                 "glide clearance by seat " + string.Join(" ", GlideClear.Select(c => float.IsInfinity(c) ? "1+" : c.ToString("0.00"))));
         }
 
-        public static Vector3 SeatCamera(int seat) => Quaternion.Euler(0, seat * 45f, 0) * new Vector3(0, SeatEye, SeatRadius);
+        public static Vector3 SeatCamera(int seat) => SeatCamera(seat, new Vector2(SeatRadius, SeatEye));
+        static Vector3 SeatCamera(int seat, Vector2 view) => Quaternion.Euler(0, seat * 45f, 0) * new Vector3(0, view.y, view.x);
 
         sealed class Solid { public Renderer R; public string Path; public Vector3[] V; public int[] T; public Bounds B; public bool Clear; }
 
@@ -134,10 +139,10 @@ namespace LB8P
                     if (shot.Hidden > 0.1f) Say(by ?? where, $"stands between the camera and the sign: {shot.Hidden * 100:0} % of the sign is hidden");
                 }
 
-                // ---- the glide to each seat
-                for (int i = 0; i < 8; i++)
+                // ---- the glide to each seat, whoever sits there: the smallest clearance over the seat views
+                for (int i = 0; i < 8; i++) foreach (var view in SeatViews)
                 {
-                    var to = SeatCamera(i); var box = new Bounds(c, Vector3.zero); box.Encapsulate(to); box.Expand(2f);
+                    var to = SeatCamera(i, view); var box = new Bounds(c, Vector3.zero); box.Encapsulate(to); box.Expand(2f);
                     foreach (var s in solids)
                     {
                         if (!s.B.Intersects(box)) continue;
@@ -342,10 +347,14 @@ namespace LB8P
                 ("camera looks at the table", "behind the camera", (root, sign, cam, d) => cam.localRotation = Quaternion.Euler(0, 180, 0) * cam.localRotation),
                 ("post before the sign", "stands between", (root, sign, cam, d) => Box(root, "Seeded_Post", cam.localPosition + Out * 1.8f, new Vector3(1.2f, 4f, 1.2f), mat)),
                 ("lamp in the glide", "of the camera's glide", (root, sign, cam, d) => Box(root, "Seeded_Lamp", new Vector3(0, 2.3f, 0) + Out * 3f, Vector3.one * 0.3f, mat)),
-                // Where the glide ends, in plain numbers, so a wrong seat camera fails here: something at head
-                // height right behind the seat opposite spoils the shot, a low lantern on the table's edge does not.
+                // Where the glide ends, in plain numbers, so a wrong seat camera fails here: something at head height right
+                // behind the seat opposite spoils the shot, a low lantern on the table's edge does not. The three after it
+                // are clear of the usual seat camera and only in the way of a low, a near or a far one.
                 ("post behind the seat opposite", "glide to seat 5;", (root, sign, cam, d) => Box(root, "Seeded_Rail", new Vector3(0, 1.56f, -1.75f), Vector3.one * 0.1f, mat)),
-                ("lantern on the table's edge", null, (root, sign, cam, d) => Box(root, "Lantern", new Vector3(0, 0.95f, -1.05f), Vector3.one * 0.14f, mat)),
+                ("lantern on the table's edge", null, (root, sign, cam, d) => Box(root, "Lantern", new Vector3(0, 0.90f, -1.05f), Vector3.one * 0.14f, mat)),
+                ("tall lantern, low camera", "glide to seat 5;", (root, sign, cam, d) => Box(root, "Seeded_Lantern", new Vector3(0, 0.98f, -1.05f), new Vector3(0.14f, 0.3f, 0.14f), mat)),
+                ("lamp on this side of the table, near camera", "glide to seat 1;", (root, sign, cam, d) => Box(root, "Seeded_Shade", new Vector3(0, 1.20f, 1.05f), Vector3.one * 0.1f, mat)),
+                ("shelf behind the seat, far camera", "glide to seat 5;", (root, sign, cam, d) => Box(root, "Seeded_Shelf", new Vector3(0, 1.56f, -1.93f), Vector3.one * 0.1f, mat)),
             };
             bool ok = true;
             foreach (var (name, says, seed) in faults)

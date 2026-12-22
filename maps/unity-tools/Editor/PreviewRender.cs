@@ -7,8 +7,8 @@
 //   LB8P.PreviewRender.Thumb "<id>" "<jpg>" "<w>" "<h>" "<x y z yaw pitch fov>"   (world pose; the picker's picture)
 //
 // Views (the base bar's data, BaseBars/<bar>.json, map-local around the table):
-//   seat1..seat8   the 8 seats on the ring, eye 1.31 m up at r 1.15 m (the game's seat vcams sit at r 1.0-1.16,
-//                  y 1.311, pitch 0), looking level at the table's centre; seat1 at +Z, then every 45 deg towards +X
+//   seat1..seat8   the 8 seats on the ring, from the usual seat camera measured in the game (MapIntro.SeatCamera: 1.48 m
+//                  out, 1.56 m up), looking level at the table's centre; seat1 at +Z, then every 45 deg towards +X
 //   waiting        what the game shows while it waits for the first claim: the definition's cameras.waiting marker
 //                  (the loader moves the WaitingCamera there; that vcam has no look-at, so the marker's rotation is
 //                  the view), else the WaitingCamera's own logged pose, which faces the bar's sign wall (+X)
@@ -51,7 +51,7 @@ namespace LB8P
 {
     public static class PreviewRender
     {
-        public const float SeatRadius = 1.15f, EyeY = 1.311f, Fov = 60f, FigureRadius = 1.5f;
+        public const float SeatRadius = MapIntro.SeatRadius, EyeY = MapIntro.SeatEye, Fov = 60f, FigureRadius = 1.5f;
         public const int W = 1280, H = 720, Warm = 6, Cols = 4, CellDiv = 4;
 
         public static void Batch() => Cli.Run("preview", () =>

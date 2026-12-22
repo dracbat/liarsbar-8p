@@ -107,7 +107,8 @@ project that holds the scenes and third-party assets is local only and never pub
    7 to 13 m from the table and faces it; the camera stands 3 to 6 m in front of it, 1.6 to 2.4 m high and at most 9.5 m
    from the table's centre; the sign fills 55 to 75 percent of the picture's width with its lettering out of the outer
    12 percent; and 0.35 m stays free along the straight lines to the eight seats' cameras, 1.48 m from the table's
-   centre and 1.56 m high as measured in the game. The validator's INTRO rule refuses the
+   centre and 1.56 m high as measured in the game, and to a low, a near and a far one, because the camera rides the
+   character's head (1.16 to 1.73 m out, 1.30 to 1.66 m high). The validator's INTRO rule refuses the
    rest (developer maps get warnings). `-executeMethod LB8P.MapIntro.Batch -maps <id> [-out <dir>]` renders the shot, the
    same with the margins drawn in, eight moments of the glide to two opposite seats, and `intro.txt` with the numbers.
 6. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), and retake the
@@ -148,7 +149,8 @@ prefab in its place, as a child of the game's chair, for every player and bot, j
   - meshes only: Transform, MeshFilter, MeshRenderer and LODGroup. No colliders (the game's chair keeps its own; the
     dice mode's falling bottle lands on it), lights, audio, animation, particles or scripts;
   - materials are asset files on HDRP/Lit or HDRP/Unlit with a keyword set the game's materials use (the game's own
-    chair uses `_DISABLE_SSR_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE`), no GPU instancing.
+    chair uses `_DISABLE_SSR_TRANSPARENT,_MASKMAP,_NORMALMAP,_NORMALMAP_TANGENT_SPACE`), no GPU instancing. Their
+    textures keep the map's texture sizes and count in its texture budget (one the room uses too counts once).
 - **Light:** the chair is made at run time, so it is not lightmapped. With `"layers": "players"` it takes the light
   the players get: the players' rig, the game's key light, the probes. Shadow casting is the prefab's own (the game's
   chair casts).

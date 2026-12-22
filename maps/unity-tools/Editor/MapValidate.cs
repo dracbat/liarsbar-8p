@@ -13,6 +13,7 @@
 //
 // The map's own chair (the definition's "chair" entry, maps:chairs) is checked by MapChair: the entry as the mod reads
 // it, the prefab, and the model against the seat (footprint, seat height, what stands in front, cost, parts, materials).
+// The textures of every chair are checked and counted here with the room's own, each once.
 //
 // A dev map (id starting with "_") whose definition says "dev": { "placementWarnings": true } gets the
 // clear-zone, corridor, table and floor rules as warnings, because test scenes such as the spike put probes
@@ -146,6 +147,7 @@ namespace LB8P
 
             r.Materials = mats.Count;
             var textures = new HashSet<Texture>();
+            void Textures(Material m) { foreach (int id in m.GetTexturePropertyNameIDs()) { var t = m.GetTexture(id); if (t) textures.Add(t); } }
             foreach (var m in mats)
             {
                 string where = AssetDatabase.GetAssetPath(m);
@@ -169,12 +171,11 @@ namespace LB8P
                     if (!sets.Contains(set))
                         r.Add(Sev.Error, "KEYWORD_SET", where, $"{sn} keyword set [{set}] is not one the game's materials use, so the variant may be missing (route B); pick maps that match a game set");
                 }
-                foreach (int id in m.GetTexturePropertyNameIDs())
-                {
-                    var t = m.GetTexture(id);
-                    if (t) textures.Add(t);
-                }
+                Textures(m);
             }
+            // The chairs' textures ship with the map too. Their materials are MapChair's business and not in the room's count.
+            foreach (var rd in MapChair.FindPrefabs(def).SelectMany(p => p.GetComponentsInChildren<Renderer>(true)))
+                foreach (var m in rd.sharedMaterials) if (m) Textures(m);
 
             int ti = 0;
             foreach (var t in textures)
