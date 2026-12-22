@@ -25,12 +25,13 @@ namespace LiarsBar8P.Maps;
 ///         own. The first comes 16 s or more after the start: a start music that still plays makes way for it.
 /// </code>
 ///
-/// The game's clips, volumes and loop settings go back whenever the map does (<see cref="MapGone"/>), which is
+/// Music is background here: people talk over voice chat while it plays. So the map's is heard flat, equally loud at every
+/// seat (the Underground's own bar music comes from a point in the room, 5 dB louder at one seat than at another), and
+/// its volume has a top (MapStartMusic, MapMatchMusic). Nothing scales the volumes: there is no MapAudio gain.
+///
+/// The game's clips, volumes, loop and space settings go back whenever the map does (<see cref="MapGone"/>), which is
 /// before its bundles close: a source left with an unloaded clip would be silent from then on. A fault does the
 /// same and leaves the game's music alone for the rest of the session; the map stays.
-///
-/// Volumes in a definition are the source's own (no MapAudio gain), and the source is left where it is: the
-/// Underground's bar music comes from a point in the room, its start music from everywhere.
 /// </summary>
 internal static class MapMusic
 {
@@ -47,8 +48,19 @@ internal static class MapMusic
         internal AudioClip Clip;
         internal float Volume;
         internal bool Loop;
+        /// <summary>0 is flat, 1 a point in the room. One number in every bar's sources, so it goes back exactly.</summary>
+        internal float Blend;
 
-        internal static Own Of(AudioSource s) => new() { Clip = s.clip, Volume = s.volume, Loop = s.loop };
+        internal static Own Of(AudioSource s) => new() { Clip = s.clip, Volume = s.volume, Loop = s.loop, Blend = s.spatialBlend };
+
+        /// <summary>All of it on the source again. The clip only if it is another: setting one stops the source.</summary>
+        internal void Back(AudioSource s)
+        {
+            if (s.clip != Clip) s.clip = Clip;
+            s.volume = Volume;
+            s.loop = Loop;
+            s.spatialBlend = Blend;
+        }
     }
 
     private static bool _off;
@@ -102,12 +114,23 @@ internal static class MapMusic
         try
         {
             string said = null;
+            Lowered(def);
             if (def.Start != null) said = Ask(def.Start.Clip);
             if (def.Music != null)
                 foreach (string name in def.Music.Clips) said = (said != null ? said + ", " : "") + Ask(name);
             return said != null ? $"music: {said}" : null;
         }
         catch (Exception e) { Fault(e); return null; }
+    }
+
+    /// <summary>One line a session for a map whose definition asks for louder music than a map may have.</summary>
+    private static void Lowered(MapDefinition def)
+    {
+        string Of(string what, float asked, float volume) => asked > volume ? FormattableString.Invariant($"{what} from {asked:0.###} to {volume:0.###}") : null;
+        string start = def.Start != null ? Of("start music", def.Start.Asked, def.Start.Volume) : null;
+        string match = def.Music != null ? Of("match music", def.Music.Asked, def.Music.Volume) : null;
+        if ((start ?? match) == null || !_told.Add("lowered " + def.Id)) return;
+        MapApi.Log($"music: {def.Id} asks for more than a map may have, so that voices stay clear; brought down: {start}{(start != null && match != null ? ", " : "")}{match}");
     }
 
     private static string Ask(string name)
@@ -188,8 +211,8 @@ internal static class MapMusic
             else Enter();
         }
         if (_music is null || _enter is null) return;   // none taken yet
-        // The scene has gone, and its sources with it.
-        if (_music == null || _enter == null) { Forget(); return; }
+        // The scene has gone, and its sources with it. Should one of them be left, it is the game's again.
+        if (_music == null || _enter == null) { Leave("the table is gone"); Forget(); return; }
 
         if (_held) Decide(now, coming);
         if (_startOn && !_enter.isPlaying) StartOver();
@@ -243,6 +266,7 @@ internal static class MapMusic
                 _music.clip = next;
                 _music.loop = true;
                 _music.volume = _score.Soft ? 0f : _musicDef.Volume;
+                _music.spatialBlend = 0f;
                 _music.Play();
                 _score.Begun();
                 Said("match music", next, _musicDef.Volume, _music, _ownMusic, "");
@@ -330,9 +354,10 @@ internal static class MapMusic
     /// <summary>The game's own clip on its music source, looped and unheard: it plays, pauses and stops as the game says.</summary>
     private static void Silent()
     {
+        _music.volume = 0f;
         if (_music.clip != _ownMusic.Clip) _music.clip = _ownMusic.Clip;
         _music.loop = true;
-        _music.volume = 0f;
+        _music.spatialBlend = _ownMusic.Blend;
     }
 
     /// <summary>
@@ -347,9 +372,7 @@ internal static class MapMusic
         {
             bool piece = _score != null && _score.On;
             bool playing = _music.isPlaying || (piece && _score.Over(_music.time, _music.clip != null ? _music.clip.length : 0f));
-            if (_music.clip != _ownMusic.Clip) _music.clip = _ownMusic.Clip;
-            _music.loop = _ownMusic.Loop;
-            _music.volume = _ownMusic.Volume;
+            _ownMusic.Back(_music);
             if (piece && _music.isActiveAndEnabled)
             {
                 _music.Play();
@@ -429,6 +452,7 @@ internal static class MapMusic
             if (_enter.clip == _start) _enter.clip = _ownEnter.Clip;
             _enter.volume = _ownEnter.Volume;
             _enter.loop = _ownEnter.Loop;
+            _enter.spatialBlend = _ownEnter.Blend;
             _startOn = false;
         }
         // The game sets this clip by the mode, just before it plays it.
@@ -455,13 +479,16 @@ internal static class MapMusic
                 _next = 0f;
                 return;
             case MapScore.StartCall.Map:
-                _held = false;
+                // Said first: whatever goes wrong from here on, the source is put back, and the game's own is played.
+                _startOn = _duck = true;
+                _hush = false;
                 _enter.clip = _start;
                 _enter.loop = false;
                 _enter.volume = _startDef.Volume;
+                // The game's is flat in every bar and every mode. This makes sure of the map's.
+                _enter.spatialBlend = 0f;
                 _enter.Play();
-                _startOn = _duck = true;
-                _hush = false;
+                _held = false;
                 Said("start music", _start, _startDef.Volume, _enter, _theirs == null ? default : _theirs == _enter ? _ownEnter : Own.Of(_theirs), Waited(held));
                 break;
             default:
@@ -495,9 +522,7 @@ internal static class MapMusic
     private static void StartOver()
     {
         _startOn = _hush = false;
-        _enter.clip = _ownEnter.Clip;
-        _enter.volume = _ownEnter.Volume;
-        _enter.loop = _ownEnter.Loop;
+        _ownEnter.Back(_enter);
         // The game's may be longer than the map's: no last seconds of it.
         if (_intro != null && _intro.mute) { _intro.Stop(); _intro.mute = false; }
         MapApi.Log("music: the start music is over");
@@ -520,7 +545,7 @@ internal static class MapMusic
     }
 
     private static void Said(string what, AudioClip clip, float volume, AudioSource source, Own own, string more) =>
-        MapApi.Log($"music: {what} {Name(clip)} ({clip.length:F1} s) at volume {volume:F2} on the mixer group {Group(source)}, instead of " +
+        MapApi.Log($"music: {what} {Name(clip)} ({clip.length:F1} s) at volume {volume:0.###}, {Space(source)}, on the mixer group {Group(source)}, instead of " +
                    (own.Clip != null ? $"the game's {Name(own.Clip)} ({own.Clip.length:F1} s, {own.Volume:F2})" : "none in this mode") + more);
 
     /// <summary>One of the game's own, the first time it is seen this session.</summary>
@@ -528,9 +553,10 @@ internal static class MapMusic
     {
         if (source == null || source.clip == null || !_told.Add(what + source.clip.name)) return;
         MapApi.Log($"music: the game's {what} is {Name(source.clip)}, {source.clip.length:F1} s, volume {source.volume:F2}, " +
-                   $"{(source.spatialBlend > 0f ? "from a point" : "flat")}, mixer group {Group(source)}");
+                   $"{Space(source)}, mixer group {Group(source)}");
     }
 
+    private static string Space(AudioSource s) => s.spatialBlend > 0f ? "from a point" : "flat";
     private static string Name(AudioClip clip) => clip != null ? $"'{clip.name}'" : "none";
     private static string Group(AudioSource s) => s.outputAudioMixerGroup != null ? s.outputAudioMixerGroup.name : "none";
 
@@ -549,11 +575,11 @@ internal static class MapMusic
     internal static string TestTones(float start, float piece, float gap)
     {
         DropTones();
-        _testStart = new MapStartMusic { Clip = Tone("test_start", start, 440f, 660f), Volume = 0.3f };
+        _testStart = new MapStartMusic { Clip = Tone("test_start", start, 440f, 660f) };
         _testMusic = new MapMatchMusic
         {
             Clips = new[] { Tone("test_piece_1", piece, 220f, 277f), Tone("test_piece_2", piece, 330f, 415f) },
-            Volume = 0.3f, GapMin = gap, GapMax = gap,
+            GapMin = gap, GapMax = gap,
         };
         Again();
         return $"tones instead of every map's music: start {start:F0} s, two pieces of {piece:F0} s, {gap:F0} s between them. {Describe()}";
@@ -599,6 +625,9 @@ internal static class MapMusic
         return Describe();
     }
 
+    /// <summary>Whose music is on one of the game's sources: the map's (a piece, or its start music), or the game's.</summary>
+    internal static bool Ours(AudioSource s) => s != null && ((_startOn && s == _enter) || (_score != null && _score.On && s == _music));
+
     /// <summary>For the driver: what is on the game's two sources now.</summary>
     internal static string Describe()
     {
@@ -614,9 +643,9 @@ internal static class MapMusic
     }
 
     private static string Source(AudioSource s) =>
-        $"{Name(s.clip)} {(s.isPlaying ? "playing" : "still")} at {s.time:F1} of {(s.clip != null ? s.clip.length : 0f):F1} s, volume {s.volume:F2}{(s.loop ? ", looped" : "")}, group {Group(s)}";
+        $"{Name(s.clip)} {(s.isPlaying ? "playing" : "still")} at {s.time:F1} of {(s.clip != null ? s.clip.length : 0f):F1} s, volume {s.volume:0.###}, {Space(s)}{(s.loop ? ", looped" : "")}, group {Group(s)}";
 
-    /// <summary>A chord of two tones that swells and fades, so beginnings, ends and jumps are heard. Its name.</summary>
+    /// <summary>A chord of two tones that swells and fades, so beginnings, ends and jumps are heard. As loud as a map's file (-20 LUFS). Its name.</summary>
     private static string Tone(string name, float seconds, float low, float high)
     {
         const int rate = 22050;
@@ -626,7 +655,7 @@ internal static class MapMusic
         {
             double t = i / (double)rate;
             double edge = Math.Min(1.0, Math.Min(t, (n - i) / (double)rate) / 0.05);
-            data[i] = (float)(edge * 0.2 * (Math.Sin(2 * Math.PI * low * t) + Math.Sin(2 * Math.PI * high * t) * (0.5 + 0.5 * Math.Sin(2 * Math.PI * 0.5 * t))));
+            data[i] = (float)(edge * 0.13 * (Math.Sin(2 * Math.PI * low * t) + Math.Sin(2 * Math.PI * high * t) * (0.5 + 0.5 * Math.Sin(2 * Math.PI * 0.5 * t))));
         }
         var clip = AudioClip.Create(name, n, 1, rate, false);
         if (clip == null || !clip.SetData(data, 0)) throw new InvalidOperationException("this game cannot make a clip");

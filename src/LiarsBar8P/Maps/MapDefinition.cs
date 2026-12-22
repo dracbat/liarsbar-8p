@@ -50,16 +50,24 @@ internal sealed class MapOneShot
 
 /// <summary>
 /// "audio.start": the map's own start music. It plays once, where the game would play its own (<c>MapMusic</c>).
-/// Volumes here and in <see cref="MapMatchMusic"/> are the AudioSource's own, 0 to 1, on the game's source: its
-/// start music sits at 0.68 and its bar music at 0.41, so those are the levels to compare with.
+/// Volumes here and in <see cref="MapMatchMusic"/> are the AudioSource's own, 0 to 1, on the game's source, heard flat.
+///
+/// People play with voice chat, so music stays well under a voice. The numbers are for a file at -20 LUFS, which every
+/// map's music is brought to: <c>Usual</c> puts the start music 12 dB under a voice and the match music 23 dB, and
+/// <c>Top</c> is the most the mod plays (9 and 20 dB under), whatever a definition asks for. The map tools hold the
+/// same numbers (MapSound.cs) and measure the files.
 /// </summary>
 internal sealed class MapStartMusic
 {
     /// <summary>The clip's asset name in the map's bundles (no path).</summary>
     internal string Clip;
-    internal float Volume = 0.6f;
+    internal const float Usual = 0.25f, Top = 0.35f;
+    /// <summary>What is played, and what the definition asked for: more than <see cref="Top"/> is brought down to it.</summary>
+    internal float Volume = Usual, Asked = Usual;
 
-    internal string Describe() => string.Format(CultureInfo.InvariantCulture, "{0} at {1:0.##}", Clip, Volume);
+    internal string Describe() => string.Format(CultureInfo.InvariantCulture, "{0} at {1:0.###}{2}", Clip, Volume, Lowered(Asked, Volume));
+
+    internal static string Lowered(float asked, float volume) => asked > volume ? string.Format(CultureInfo.InvariantCulture, " (brought down from {0:0.###})", asked) : "";
 }
 
 /// <summary>"audio.music": what the map plays through the match instead of the bar's music, piece after piece.</summary>
@@ -70,11 +78,13 @@ internal sealed class MapMatchMusic
 
     /// <summary>Clip names in the order they play. A match begins with any one of them.</summary>
     internal string[] Clips = Array.Empty<string>();
-    internal float Volume = 0.3f;
+    internal const float Usual = 0.115f, Top = 0.16f;
+    /// <summary>What is played, and what the definition asked for, as in <see cref="MapStartMusic"/>.</summary>
+    internal float Volume = Usual, Asked = Usual;
     /// <summary>Seconds of quiet between two plays, picked anew each time. Both 0: one after the other, no pause.</summary>
     internal float GapMin, GapMax;
 
-    internal string Describe() => string.Format(CultureInfo.InvariantCulture, "{0} at {1:0.##}, gap {2:0.#}-{3:0.#} s", string.Join(", ", Clips), Volume, GapMin, GapMax);
+    internal string Describe() => string.Format(CultureInfo.InvariantCulture, "{0} at {1:0.###}{4}, gap {2:0.#}-{3:0.#} s", string.Join(", ", Clips), Volume, GapMin, GapMax, MapStartMusic.Lowered(Asked, Volume));
 }
 
 /// <summary>One of the framework's fixed effects (design §1.3 "fx"). Unknown kinds are kept and skipped by the effects.</summary>
@@ -750,7 +760,7 @@ internal static class MapIndex
 
     /// <summary>
     /// The map's "audio.start" entry, checked. Null and why when it cannot be used: the game's own start music plays.
-    /// <code>"start": { "clip": "mus_hk_start", "volume": 0.6 }</code>
+    /// <code>"start": { "clip": "mus_hk_start", "volume": 0.25 }</code>
     /// </summary>
     internal static MapStartMusic ReadStart(JsonElement e, out string why)
     {
@@ -759,13 +769,14 @@ internal static class MapIndex
         var s = new MapStartMusic { Clip = Str(e, "clip") };
         if (string.IsNullOrWhiteSpace(s.Clip)) { why = "audio.start names no clip"; return null; }
         if (!AssetName(s.Clip)) { why = $"audio.start's clip '{Clip(s.Clip)}' is not a plain asset name"; return null; }
-        why = Volume(e, "audio.start", ref s.Volume);
+        why = Volume(e, "audio.start", ref s.Asked);
+        s.Volume = Math.Min(s.Asked, MapStartMusic.Top);
         return why == null ? s : null;
     }
 
     /// <summary>
     /// The map's "audio.music" entry, checked. Null and why when it cannot be used: the bar's music plays.
-    /// <code>"music": { "clips": ["mus_hk_1", "mus_hk_2"], "volume": 0.3, "gap": [20, 60] }</code>
+    /// <code>"music": { "clips": ["mus_hk_1", "mus_hk_2"], "volume": 0.115, "gap": [20, 60] }</code>
     /// </summary>
     internal static MapMatchMusic ReadMusic(JsonElement e, out string why)
     {
@@ -790,8 +801,9 @@ internal static class MapIndex
             names.Add(name);
         }
         var m = new MapMatchMusic { Clips = names.ToArray() };
-        why = Volume(e, "audio.music", ref m.Volume);
+        why = Volume(e, "audio.music", ref m.Asked);
         if (why != null) return null;
+        m.Volume = Math.Min(m.Asked, MapMatchMusic.Top);
         if (e.TryGetProperty("gap", out _))
         {
             if (!Floats(e, "gap", 2, out var gap) || gap[0] < 0f || gap[1] < gap[0] || gap[1] > MapMatchMusic.MaxGap)
