@@ -340,7 +340,8 @@ namespace LB8P
             if (r.Materials > def.Budget.Materials) r.Add(Sev.Error, "MATERIALS", root.name, $"{r.Materials} materials (max {def.Budget.Materials})");
             if (r.TextureBytes / 1048576f > def.Budget.TextureGpuMB) r.Add(Sev.Error, "TEXTURE_MB", root.name, $"{r.TextureBytes / 1048576f:0.0} MB of textures (max {def.Budget.TextureGpuMB})");
             // The zip estimate, an early warning only (the build measures the real zip): pictures keep their stored size, vertices are
-            // halved by the build and then pack well. The shares come from ten built rooms and always land a little above the real zip.
+            // halved by the build and then pack well. The shares come from ten built rooms and landed a little above their real zips.
+            // Not counted: the chairs' meshes, and the copies the build makes of a static mesh that is used more than once.
             r.EstimateZipMB = (r.TextureBytes + r.MeshBytes * 0.35f + (r.LightmapBytes + r.AudioBytes) * 0.8f) / 1048576f;
             if (r.EstimateZipMB > def.Budget.ZipMB)
                 r.Add(Sev.Error, "SIZE", root.name, $"estimated {r.EstimateZipMB:0.0} MB in the zip, over the {def.Budget.ZipMB} MB per-map budget");
@@ -452,10 +453,13 @@ namespace LB8P
             return all;
         });
 
+        /// <summary>The maps -maps names. Never none: a run that looked at nothing must not end with OK.</summary>
         public static List<string> Ids(string arg)
         {
-            if (string.IsNullOrEmpty(arg) || arg == "all") return MapDef.AllIds().Where(i => !i.StartsWith("_")).ToList();
-            return arg.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+            var ids = string.IsNullOrEmpty(arg) || arg == "all" ? MapDef.AllIds().Where(i => !i.StartsWith("_")).ToList()
+                : arg.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+            if (ids.Count == 0) throw new Exception($"no maps to work on (-maps <id,id|all>; the definitions are read from {MapPaths.DefsDir})");
+            return ids;
         }
 
         public static void Log(string id, Result res)

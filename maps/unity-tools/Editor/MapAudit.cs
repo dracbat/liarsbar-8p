@@ -59,7 +59,9 @@ namespace LB8P
         public static void Batch() => Cli.Run("audit", () =>
         {
             string outDir = Cli.Arg("out") ?? "Build/audit";
-            var only = (Cli.Arg("only") ?? "motion,rays,pictures,holes").Split(',');
+            const string Parts = "motion,rays,pictures,holes";
+            var only = (Cli.Arg("only") ?? Parts).Split(',').Select(p => p.Trim()).ToArray();
+            foreach (var p in only) if (!Parts.Split(',').Contains(p)) throw new Exception($"-only: there is no part '{p}' ({Parts})");
             int rays = int.Parse(Cli.Arg("rays") ?? RayCount, CultureInfo.InvariantCulture);
             float clock = float.Parse(Cli.Arg("time") ?? Clock, CultureInfo.InvariantCulture);
             int quality = int.Parse(Cli.Arg("quality") ?? Quality, CultureInfo.InvariantCulture);

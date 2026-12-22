@@ -44,7 +44,6 @@ namespace LB8P
         public static void Build() => Cli.Run("mapbuild", () =>
         {
             var ids = MapValidate.Ids(Cli.Arg("maps"));
-            if (ids.Count == 0) throw new Exception("no maps to build (-maps <id,id|all>)");
             return BuildMaps(ids, Cli.Arg("out") ?? "Build/maps", !Cli.Flag("nobake"), !Cli.Flag("noverify"));
         });
 
