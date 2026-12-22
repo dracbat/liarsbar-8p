@@ -219,6 +219,9 @@ internal static class MapThumb
         if (!go.activeSelf) go.SetActive(true);
     }
 
+    /// <summary>True while a map's picture is over the loading film.</summary>
+    internal static bool Covering => _cover != null && _coverShows != IntPtr.Zero;
+
     /// <summary>The part of the picture that fills a box of this shape, cut evenly from both sides or top and bottom.</summary>
     private static Rect Fill(float boxWide, float boxHigh, int picWide, int picHigh)
     {

@@ -49,6 +49,7 @@ public class Plugin : BasePlugin
     public static ConfigEntry<bool> ShowPreviews;
     public static ConfigEntry<bool> CustomMaps;
     internal static ConfigEntry<Maps.MapEffects> MapEffectsLevel;
+    internal static ConfigEntry<bool> MapOpeningShot;
     public static ConfigEntry<bool> FullyLoaded;
     public static ConfigEntry<string> ChangelogShownFor;
     public static ConfigEntry<bool> Verbose;
@@ -172,6 +173,9 @@ public class Plugin : BasePlugin
             "How much a custom map moves and lights. Auto follows the game's graphics quality; Low turns off " +
             "particles, moving scenery and extra lights; Full shows them all. Also in the game: SETTINGS, then " +
             "the FULLY LOADED tab.");
+        MapOpeningShot = Config.Bind("Maps", "OpeningShot", true,
+            "A match on a custom map opens on the map's own waiting view: the loading picture stays up until the " +
+            "room is in, then the camera glides to your seat. Off: the game's bar shows for a moment first.");
         // A wide display size is not a setting here: the installers start this file afresh on every
         // install, so the player's choice is kept where they cannot reach it (Ultrawide.Memory).
 
