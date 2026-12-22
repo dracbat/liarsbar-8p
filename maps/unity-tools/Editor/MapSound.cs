@@ -1,7 +1,8 @@
 // A map's own music: "audio.start" (once, where the game plays its start music) and "audio.music" (through the match,
 // in place of the bar's music). Both are optional: a map without them keeps the game's.
 //   MapBuild      puts every clip the definition names into lb8p_map_<id>_assets (ClipPaths)
-//   MapValidate   refuses what the mod could not play, or a player would hear as a fault (Validate, SelfTest)
+//   MapValidate   refuses what the mod could not play, or a player would hear as a fault (Validate, SelfTest), and what is
+//                 loud enough to get in the way of voice chat: the music, and the room's own sounds (levels: MapLoudness.cs)
 // The fields are read as the mod reads them (src/LiarsBar8P/Maps/MapDefinition.cs, ReadStart and ReadMusic), so a
 // definition the tools accept is one the mod takes.
 using System;
@@ -28,9 +29,12 @@ namespace LB8P
         const float Pause = 1f;
         /// <summary>Long enough to hold a beat or two, so a loop that begins on a drum is not taken for a leap.</summary>
         const float Window = 0.5f;
+        /// <summary>The volumes for a file at -20 LUFS: what a definition gets that names none, and the most the mod plays (MapDefinition.cs has the same).</summary>
+        public const float StartUsual = 0.25f, StartTop = 0.35f, MusicUsual = 0.115f, MusicTop = 0.16f;
 
-        public sealed class Start { public string Clip; public float Volume = 0.6f; }
-        public sealed class Music { public List<string> Clips = new List<string>(); public float Volume = 0.3f, GapMin, GapMax; }
+        /// <summary><c>Volume</c> is what the mod plays, <c>Asked</c> what the definition says.</summary>
+        public sealed class Start { public string Clip; public float Volume = StartUsual, Asked = StartUsual; }
+        public sealed class Music { public List<string> Clips = new List<string>(); public float Volume = MusicUsual, Asked = MusicUsual, GapMin, GapMax; }
 
         /// <summary>What the rules need to know about one clip.</summary>
         public sealed class Facts
@@ -43,6 +47,19 @@ namespace LB8P
             public long Bytes;
             /// <summary>Its first and last half second as the game will hear them, channels interleaved. Null: could not be read.</summary>
             public float[] Head, Tail;
+            /// <summary>Its loudness in LUFS: on average, and in its loudest 3 s and 0.4 s. NaN: could not be measured.</summary>
+            public double Lufs = double.NaN, Top3 = double.NaN, Top04 = double.NaN;
+        }
+
+        /// <summary>One of the room's own sounds: a steady one, or one the definition's "oneShots" plays now and then.</summary>
+        public sealed class RoomSound
+        {
+            public string Name;
+            public bool Once;
+            public float Volume = 1f;
+            public Facts Facts;
+            /// <summary>What the distance leaves of it at each of the 8 seats, 0 to 1.</summary>
+            public double[] Left;
         }
 
         static readonly Regex Name = new Regex(@"^[A-Za-z0-9_.() -]{1,64}$");
@@ -56,7 +73,8 @@ namespace LB8P
             if (!(raw is JObj o)) { why = "audio.start is not a JSON object"; return null; }
             var s = new Start { Clip = o.Str("clip") };
             if (!Plain(s.Clip)) { why = $"audio.start's clip '{s.Clip}' is not a plain asset name"; return null; }
-            why = Volume(o, "audio.start", ref s.Volume);
+            why = Volume(o, "audio.start", ref s.Asked);
+            s.Volume = Math.Min(s.Asked, StartTop);
             return why == null ? s : null;
         }
 
@@ -73,8 +91,9 @@ namespace LB8P
                 if (!Plain(c as string)) { why = $"audio.music's clip {m.Clips.Count + 1} ('{c}') is not a plain asset name"; return null; }
                 m.Clips.Add((string)c);
             }
-            why = Volume(o, "audio.music", ref m.Volume);
+            why = Volume(o, "audio.music", ref m.Asked);
             if (why != null) return null;
+            m.Volume = Math.Min(m.Asked, MusicTop);
             if (o.ContainsKey("gap"))
             {
                 var g = o.Arr("gap");
@@ -125,8 +144,13 @@ namespace LB8P
             return (long)(length * 16000);   // Vorbis q50, about 128 kbit/s
         }
 
+        /// <summary>Measured clips, by path and import: a room plays the same file from several places, and a build validates twice.</summary>
+        static readonly Dictionary<string, Facts> Measured = new Dictionary<string, Facts>(StringComparer.Ordinal);
+
         static Facts Look(string path, bool samples)
         {
+            string key = path + "|" + AssetDatabase.GetAssetDependencyHash(path);
+            if (Measured.TryGetValue(key, out var known)) return known;
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
             var importer = AssetImporter.GetAtPath(path) as AudioImporter;
             if (!clip || !importer) return null;
@@ -136,15 +160,16 @@ namespace LB8P
                 Path = path, Length = clip.length, Channels = clip.channels, Rate = clip.frequency, Format = s.compressionFormat, LoadType = s.loadType,
                 Bytes = StoredBytes(path, clip.length),
             };
-            if (samples) Ends(path, importer, s, f);
-            return f;
+            if (!samples) return f;
+            Hear(path, importer, s, f);
+            return Measured[key] = f;
         }
 
         /// <summary>
-        /// The clip's two ends as they will be decoded. A clip kept compressed cannot be read, so a copy with the same
-        /// compression is imported to be decompressed at load, and deleted again.
+        /// The clip's loudness and its two ends, as they will be decoded. A clip kept compressed cannot be read, so a copy with
+        /// the same compression is imported to be decompressed at load, and deleted again.
         /// </summary>
-        static void Ends(string path, AudioImporter importer, AudioImporterSampleSettings s, Facts f)
+        static void Hear(string path, AudioImporter importer, AudioImporterSampleSettings s, Facts f)
         {
             string copy = AssetDatabase.GenerateUniqueAssetPath("Assets/_lb8p_sound_check" + Path.GetExtension(path));
             try
@@ -159,6 +184,19 @@ namespace LB8P
                 c.SaveAndReimport();
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(copy);
                 if (!clip || !clip.LoadAudioData()) return;
+                var loud = new Loudness(clip.channels, clip.frequency);
+                float[] block = null;
+                bool whole = true;
+                for (int at = 0; whole && at < clip.samples;)
+                {
+                    // GetData fills the array it gets, and begins again at the clip's start when that is too long.
+                    int take = Math.Min(clip.samples - at, 1 << 16);
+                    if (block == null || block.Length != take * clip.channels) block = new float[take * clip.channels];
+                    whole = clip.GetData(block, at);
+                    loud.Add(block, block.Length);
+                    at += take;
+                }
+                if (whole) { f.Lufs = loud.Average(); f.Top3 = loud.Loudest(3); f.Top04 = loud.Loudest(0.4); }
                 int n = Math.Min(clip.samples, (int)(Window * clip.frequency));
                 var head = new float[n * clip.channels];
                 var tail = new float[n * clip.channels];
@@ -198,6 +236,97 @@ namespace LB8P
             long bytes = all.Where(p => p.Length > 0).Sum(p => (facts.Values.FirstOrDefault(f => f != null && f.Path == p) ?? Look(p, false))?.Bytes ?? 0);
             r.AudioBytes += facts.Values.Where(f => f != null).Sum(f => f.Bytes);   // into the zip estimate, beside the room's own
             Check(def.Id, start, music, n => facts.TryGetValue(n, out var f) ? f : null, bytes, r);
+
+            var room = Room(audio, root, paths);
+            CheckRoom(def.Id, room, r);
+            string levels = Levels(start, music, n => facts.TryGetValue(n, out var f) ? f : null, room);
+            if (levels.Length > 0) Debug.Log($"[validate] {def.Id}: at a seat, sliders at full, a voice being about {SoundLevels.Voice:0} dB: {levels}");
+        }
+
+        // ------------------------------------------------------------------ how loud at a seat
+
+        /// <summary>From the table's middle to a player's head: the game's ring of seats, and a seated head's height, metres.</summary>
+        const float SeatRing = 1.33f, HeadHeight = 1.25f;
+        const int Seats = 8;
+
+        /// <summary>
+        /// The room's own sounds as the mod plays them (MapAudio.cs): every source of the scene that plays by itself, and
+        /// the one-shots at their anchors. Not counted: pitch, reverb zones, and how a mono sound is spread over two speakers.
+        /// </summary>
+        static List<RoomSound> Room(JObj audio, GameObject root, List<string> clips)
+        {
+            var room = new List<RoomSound>();
+            var heads = Enumerable.Range(0, Seats).Select(i => i * 2f * Mathf.PI / Seats)
+                .Select(a => root.transform.TransformPoint(new Vector3(SeatRing * Mathf.Cos(a), HeadHeight, SeatRing * Mathf.Sin(a)))).ToArray();
+            foreach (var a in root.GetComponentsInChildren<AudioSource>(true))
+            {
+                if (!a.clip || !a.playOnAwake || !a.enabled || a.mute || a.volume <= 0f || !a.gameObject.activeInHierarchy || MapLook.IsEditorOnly(a.transform)) continue;
+                var curve = a.rolloffMode == AudioRolloffMode.Custom ? a.GetCustomCurve(AudioSourceCurveType.CustomRolloff) : null;
+                double Left(Vector3 head)
+                {
+                    float d = Vector3.Distance(head, a.transform.position);
+                    if (curve == null) return SoundLevels.Fall(a.rolloffMode == AudioRolloffMode.Linear, d, a.minDistance, a.maxDistance, a.spatialBlend);
+                    return Mathf.Lerp(1f, Mathf.Clamp01(curve.Evaluate(d / Mathf.Max(a.maxDistance, 0.01f))), a.spatialBlend);
+                }
+                string path = AssetDatabase.GetAssetPath(a.clip);
+                room.Add(new RoomSound { Name = $"{a.name} ({a.clip.name})", Volume = a.volume, Facts = Look(path, true), Left = heads.Select(Left).ToArray() });
+            }
+            foreach (var shot in (audio?.Arr("oneShots") ?? new List<object>()).OfType<JObj>())
+            {
+                string at = shot.Str("at");
+                var from = string.IsNullOrEmpty(at) ? null : root.transform.Find(at);
+                if (!string.IsNullOrEmpty(at) && !from) continue;   // the mod finds no place for it either, and plays nothing
+                foreach (string n in (shot.Arr("clips") ?? new List<object>()).OfType<string>())
+                {
+                    string path = clips.FirstOrDefault(p => string.Equals(Path.GetFileNameWithoutExtension(p), n, StringComparison.OrdinalIgnoreCase));
+                    if (path == null) continue;
+                    room.Add(new RoomSound
+                    {
+                        Name = n, Once = true, Volume = Mathf.Clamp01((float)shot.Num("volume", 0.5)), Facts = Look(path, true),
+                        Left = heads.Select(h => from ? SoundLevels.Fall(false, Vector3.Distance(h, from.position), 4, 60, 1) : 1.0).ToArray(),
+                    });
+                }
+            }
+            return room;
+        }
+
+        static double StartAt(Start s, double lufs) => lufs + SoundLevels.Db(s.Asked) + SoundLevels.StingersGroup;
+        static double MusicAt(Music m, double lufs) => lufs + SoundLevels.Db(m.Asked) + SoundLevels.MusicGroup;
+        static double RoomAt(RoomSound s, double lufs, double left) => lufs + SoundLevels.Db(s.Volume * SoundLevels.RoomGain * left) + SoundLevels.AmbienceGroup;
+        static IEnumerable<double> RoomSeats(List<RoomSound> room) =>
+            Enumerable.Range(0, Seats).Select(i => SoundLevels.Sum(room.Where(s => !s.Once && s.Facts != null && !double.IsNaN(s.Facts.Lufs)).Select(s => RoomAt(s, s.Facts.Lufs, s.Left[i]))));
+
+        /// <summary>One line with every level, for whoever sets the volumes.</summary>
+        static string Levels(Start start, Music music, Func<string, Facts> find, List<RoomSound> room)
+        {
+            var said = new List<string>();
+            if (start != null && find(start.Clip) is Facts s) said.Add($"start music {start.Clip} {StartAt(start, s.Lufs):0.0} (aim {SoundLevels.StartAim:0}, never above {SoundLevels.StartMost:0})");
+            foreach (string n in music?.Clips ?? new List<string>())
+                if (find(n) is Facts f) said.Add($"match music {n} {MusicAt(music, f.Lufs):0.0}, loudest 3 s {MusicAt(music, f.Top3):0.0} (aim {SoundLevels.MatchAim:0}, never above {SoundLevels.MatchMost:0})");
+            if (room.Any(x => !x.Once)) said.Add($"the room's steady sounds together {RoomSeats(room).Max():0.0} (aim {SoundLevels.RoomAim:0}, never above {SoundLevels.RoomMost:0})");
+            foreach (var x in room.Where(x => x.Once && x.Facts != null)) said.Add($"{x.Name} {RoomAt(x, x.Facts.Top04, x.Left.Max()):0.0} (aim {SoundLevels.ShotAim:0}, never above {SoundLevels.ShotMost:0})");
+            return string.Join("; ", said);
+        }
+
+        /// <summary>The room's own sounds together, and each single one, against the rule for voice chat.</summary>
+        static void CheckRoom(string id, List<RoomSound> room, MapValidate.Result r)
+        {
+            foreach (var s in room.Where(s => s.Facts == null || double.IsNaN(s.Facts.Lufs)).GroupBy(s => s.Name))
+                r.Add(MapValidate.Sev.Error, "AMBIENCE_LEVEL", s.Key, "its loudness could not be measured, so nobody knows whether it drowns out voices");
+            if (room.Any(s => !s.Once))
+            {
+                double at = RoomSeats(room).Max();
+                if (at > SoundLevels.RoomMost + SoundLevels.Play)
+                    r.Add(MapValidate.Sev.Error, "AMBIENCE_LEVEL", id, $"the room's steady sounds together reach {at:0.0} dB at the loudest seat, never above {SoundLevels.RoomMost:0} (a voice is about {SoundLevels.Voice:0}): " +
+                          $"every source's volume times {Math.Pow(10, (SoundLevels.RoomAim - at) / 20):0.000} brings them to {SoundLevels.RoomAim:0}");
+            }
+            foreach (var s in room.Where(s => s.Once && s.Facts != null && !double.IsNaN(s.Facts.Top04)))
+            {
+                double at = RoomAt(s, s.Facts.Top04, s.Left.Max());
+                if (at > SoundLevels.ShotMost + SoundLevels.Play)
+                    r.Add(MapValidate.Sev.Error, "AMBIENCE_LEVEL", s.Name, $"this one-shot reaches {at:0.0} dB at the nearest seat, never above {SoundLevels.ShotMost:0} (a voice is about {SoundLevels.Voice:0}): " +
+                          $"volume {s.Volume * Math.Pow(10, (SoundLevels.ShotAim - at) / 20):0.000} brings it to {SoundLevels.ShotAim:0}");
+            }
         }
 
         /// <summary>The rules by themselves: the self-test gives them clips that are not on disk.</summary>
@@ -218,10 +347,27 @@ namespace LB8P
                 return true;
             }
 
+            // At a seat, with the volume the definition asks for: one that leans on the mod to turn it down is a mistake.
+            void Loud(string n, string what, Facts f, float asked, float top, double group, double most, double least, double aim, bool surges)
+            {
+                if (asked > top) Warn("MUSIC_DEF", n, $"the {what}'s volume {asked:0.###} is more than a map may have: the mod plays it at {top:0.###}");
+                if (double.IsNaN(f.Lufs)) { Error("MUSIC_LEVEL", n, $"the {what}'s loudness could not be measured, so nobody knows whether it drowns out voices"); return; }
+                double gain = SoundLevels.Db(asked) + group, average = f.Lufs + gain, loudest = Math.Max(average, f.Top3 + gain);
+                double heard = surges ? loudest : average, over = heard - most;
+                // The volume that brings it to the aim, and keeps its loudest part under the limit.
+                double right = Math.Floor(1000 * asked * Math.Pow(10, Math.Min(aim - average, most - heard) / 20)) / 1000;
+                string fit = right > top ? $"bring the file from {f.Lufs:0.0} to -20 LUFS" : $"volume {right:0.000} fits this file";
+                if (over > SoundLevels.Play)
+                    Error("MUSIC_LEVEL", n, $"the {what} reaches {heard:0.0} dB at a seat{(surges ? " in its loudest 3 seconds" : "")}, never above {most:0} (a voice is about {SoundLevels.Voice:0}): {fit}");
+                else if (average - Math.Max(0, SoundLevels.Db(asked) - SoundLevels.Db(top)) < least)
+                    Warn("MUSIC_LEVEL", n, $"the {what} is only {average:0.0} dB at a seat, and nobody hears it under {least:0}: {fit}");
+            }
+
             if (start != null && Common(start.Clip, "start music", StartLeast, StartMost, out var s))
             {
                 if (s.Length > FirstRound && s.Length <= StartMost) Warn("MUSIC_LENGTH", start.Clip, $"the start music is {s.Length:0.0} s: in Liar's Deck and Liar's Chaos the game's music for the first round begins {FirstRound:0} to 19 s after the start, and the rest of this is not heard");
                 if (Level(s.Tail, s.Channels, s.Rate, true) > -30f) Warn("MUSIC_END", start.Clip, "it stops at full level: let it ring out or fade");
+                Loud(start.Clip, "start music", s, start.Asked, StartTop, SoundLevels.StingersGroup, SoundLevels.StartMost, SoundLevels.StartLeast, SoundLevels.StartAim, false);
             }
 
             if (music != null)
@@ -231,6 +377,7 @@ namespace LB8P
                 {
                     if (!Common(n, "match music", PieceLeast, PieceMost, out var f)) continue;
                     if (f.LoadType == AudioClipLoadType.DecompressOnLoad) Error("MUSIC_LOAD", n, $"load type Decompress On Load takes {f.Length * f.Rate * f.Channels * 2 / 1048576f:0} MB of memory: use Compressed In Memory");
+                    Loud(n, "match music", f, music.Asked, MusicTop, SoundLevels.MusicGroup, SoundLevels.MatchMost, SoundLevels.MatchLeast, SoundLevels.MatchAim, true);
                     pieces.Add((n, f));
                 }
                 foreach (var twice in music.Clips.GroupBy(n => n).Where(g => g.Count() > 1)) Warn("MUSIC_CLIP", twice.Key, "named more than once");
@@ -299,9 +446,16 @@ namespace LB8P
                     for (int c = 0; c < channels; c++) x[i * channels + c] = (float)(level(i, n) * Math.Sin(2 * Math.PI * (110.0 * i / n + phase)));
                 return x;
             }
-            Facts Clip(float seconds, float mb) => new Facts { Length = seconds, Bytes = (long)(mb * 1048576), Head = Tone(2, (i, n) => 0.3), Tail = Tone(2, (i, n) => 0.3) };
+            Facts Clip(float seconds, float mb) => new Facts { Length = seconds, Bytes = (long)(mb * 1048576), Head = Tone(2, (i, n) => 0.3), Tail = Tone(2, (i, n) => 0.3), Lufs = -20, Top3 = -18, Top04 = -17 };
+            // The samples by hand: a tone of one second in both channels, 0.1 high, is -20 LUFS on the K scale's flat part.
+            var meter = new Loudness(2, 48000);
+            var second = new float[96000];
+            for (int i = 0; i < 48000; i++) second[2 * i] = second[2 * i + 1] = (float)(0.1 * Math.Sin(2 * Math.PI * 997 * i / 48000.0));
+            for (int i = 0; i < 5; i++) meter.Add(second, second.Length);
+            bool measures = Math.Abs(meter.Average() + 20) < 0.1 && Math.Abs(meter.Loudest(3) + 20) < 0.1;
+            Debug.Log($"[selftest] music, the loudness meter: {(measures ? "right (good)" : "WRONG")}, {meter.Average():0.00} LUFS for a tone of -20");
 
-            const string Good = "{\"start\":{\"clip\":\"s\",\"volume\":0.6},\"music\":{\"clips\":[\"a\",\"b\"],\"volume\":0.3,\"gap\":[0,0]}}";
+            const string Good = "{\"start\":{\"clip\":\"s\",\"volume\":0.25},\"music\":{\"clips\":[\"a\",\"b\"],\"volume\":0.115,\"gap\":[0,0]}}";
             string Json1(string from, string to) => Good.Replace(from, to);
             // The code of the error it must get. With a "?": a warning, and no error.
             var cases = new List<(string What, string Code, string Def, Action<Dictionary<string, Facts>> Seed)>
@@ -311,7 +465,7 @@ namespace LB8P
                 ("one piece that loops", null, "{\"music\":{\"clips\":[\"a\"]}}", d => { }),
                 ("mono", null, Good, d => { foreach (var f in d.Values) { f.Channels = 1; f.Head = Tone(1, (i, n) => 0.3); f.Tail = Tone(1, (i, n) => 0.3); } }),
                 ("an end that fades, with a pause", null, Json1("[0,0]", "[20,60]"), d => d["a"].Tail = Tone(2, (i, n) => 0.3 * (n - i) / n)),
-                ("a volume over 1", "MUSIC_DEF", Json1("0.6", "1.6"), d => { }),
+                ("a volume over 1", "MUSIC_DEF", Json1("0.25", "1.6"), d => { }),
                 ("a gap back to front", "MUSIC_DEF", Json1("[0,0]", "[60,20]"), d => { }),
                 ("a path for a name", "MUSIC_DEF", Json1("\"s\"", "\"Assets/s.ogg\""), d => { }),
                 ("no such clip", "MUSIC_CLIP", Good, d => d.Remove("b")),
@@ -326,9 +480,18 @@ namespace LB8P
                 ("a piece decompressed", "MUSIC_LOAD", Good, d => d["a"].LoadType = AudioClipLoadType.DecompressOnLoad),
                 ("a click at the join", "MUSIC_JOIN", Good, d => d["b"].Tail = Tone(2, (i, n) => 0.3, 0.25)),
                 ("an end that fades, with no pause", "MUSIC_JOIN", Good, d => d["a"].Tail = Tone(2, (i, n) => 0.03 * (n - i) / n)),
+                ("the most the mod plays", null, Json1("0.25", "0.35").Replace("0.115", "0.16"), d => { d["a"].Top3 = d["b"].Top3 = -20; }),
+                ("a start too loud", "MUSIC_LEVEL", Json1("0.25", "0.6"), d => { }),
+                ("a loud file at the usual volume", "MUSIC_LEVEL", Good, d => d["s"].Lufs = -15),
+                ("a piece too loud", "MUSIC_LEVEL", Json1("0.115", "0.3"), d => { }),
+                ("a piece that surges", "MUSIC_LEVEL", Good, d => d["b"].Top3 = -15),
+                ("a file nobody could measure", "MUSIC_LEVEL", Good, d => d["a"].Lufs = double.NaN),
+                ("a start nobody hears", "MUSIC_LEVEL?", Json1("0.25", "0.1"), d => { }),
+                ("a piece nobody hears", "MUSIC_LEVEL?", Json1("0.115", "0.05"), d => { }),
+                ("a quiet file with a volume over the most", "MUSIC_DEF?", Json1("0.25", "0.5"), d => d["s"].Lufs = -26),
                 ("too much sound", "SOUND_SIZE", Good, d => d["a"].Bytes = 7L << 20),
             };
-            bool ok = true;
+            bool ok = measures;
             foreach (var (what, code, json, seed) in cases)
             {
                 var clips = new Dictionary<string, Facts> { ["s"] = Clip(12, 0.3f), ["a"] = Clip(120, 1.8f), ["b"] = Clip(150, 2.2f) };
@@ -345,6 +508,28 @@ namespace LB8P
                 bool good = code == null ? errors.Count == 0 : warned ? errors.Count == 0 && r.Issues.Any(i => i.Code + "?" == code) : errors.Count > 0 && errors.All(i => i.Code == code);
                 Debug.Log($"[selftest] music, {what}: {(good ? code == null ? "PASSES (good)" : warned ? $"WARNED (good), {code.TrimEnd('?')}" : $"REJECTED (good), {code}" : code == null ? "FAILED" : "NOT CAUGHT")}" +
                           (r.Issues.Count > 0 ? "; " + string.Join("; ", r.Issues.Select(i => $"{i.Code} {i.What}")) : ""));
+                ok &= good;
+            }
+
+            // The room's own sounds: a wind heard flat, a fire 5 m from the seats, a thunder now and then.
+            foreach (var (what, bad, seed) in new List<(string What, bool Bad, Action<List<RoomSound>> Seed)>
+            {
+                ("a quiet room", false, x => { }),
+                ("a wind too loud", true, x => x[0].Volume = 0.2f),
+                ("two sounds too loud together", true, x => { x[0].Volume = 0.021f; x[1].Volume = 0.084f; }),
+                ("a fire that is loud at one seat", true, x => x[1].Left[3] = 1),
+                ("a thunder too loud", true, x => x[2].Volume = 0.5f),
+                ("a sound nobody could measure", true, x => x[1].Facts = null),
+            })
+            {
+                RoomSound One(string name, bool once, float volume) => new RoomSound { Name = name, Once = once, Volume = volume, Facts = Clip(20, 0.1f), Left = Enumerable.Repeat(1.0, Seats).ToArray() };
+                var room = new List<RoomSound> { One("wind", false, 0.01f), One("fire", false, 0.04f), One("thunder", true, 0.03f) };
+                room[1].Left = Enumerable.Repeat(0.25, Seats).ToArray();
+                seed(room);
+                var r = new MapValidate.Result();
+                CheckRoom("selftest", room, r);
+                bool good = bad ? r.Issues.Count == 1 && r.Issues.All(i => i.Sev == MapValidate.Sev.Error && i.Code == "AMBIENCE_LEVEL") : r.Issues.Count == 0;
+                Debug.Log($"[selftest] room, {what}: {(good ? bad ? "REJECTED (good), AMBIENCE_LEVEL" : "PASSES (good)" : bad ? "NOT CAUGHT" : "FAILED")}{(r.Issues.Count > 0 ? "; " + string.Join("; ", r.Issues.Select(i => i.What)) : "")}");
                 ok &= good;
             }
             return ok;
