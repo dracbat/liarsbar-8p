@@ -136,6 +136,8 @@ internal static partial class MapLoader
 
     static partial void FramePart()
     {
+        MapOpening.Frame(Coming);
+        MapTest.OpeningFrame();
         try
         {
             CheckScenes();
@@ -249,6 +251,30 @@ internal static partial class MapLoader
 
     /// <summary>True while anything is loading, unloading or closing (the testkit's cycles wait for it).</summary>
     internal static bool Busy => _job != null || _preJob != null || _closing.Count > 0 || (_step != Step.Live && _step != Step.Idle && _step != Step.Stock);
+
+    /// <summary>
+    /// This copy will show a map, or does: nothing so far says the game's bar instead. A test's own load is
+    /// not that. A guest can be at the table before the host's lock reaches it (messages wait while the
+    /// scene loads), so until then the table's pick in the lobby counts.
+    /// </summary>
+    private static bool Coming
+    {
+        get
+        {
+            try
+            {
+                if (!MapApi.Enabled || !FeatureHealth.On(Feature.Maps)) return false;
+                if (_load != null) return !_load.Test;
+                string live = MapSync.Upcoming;
+                return !string.IsNullOrEmpty(live) && live != _preFailed && _step != Step.Stock && MapRegistry.TryGet(live, out _, out _);
+            }
+            catch { return false; }
+        }
+    }
+
+    /// <summary>Test only (<c>map slow</c>, <c>map fail</c>): the room held back this long at the table, or refused there.</summary>
+    internal static float TestSlow;
+    internal static bool TestFail;
 
     /// <summary>True while a map is shown.</summary>
     internal static bool Showing => _step == Step.Live && _load != null;
@@ -460,6 +486,18 @@ internal static partial class MapLoader
         L.Root = root;
         string misaligned = Alignment(L);
         if (misaligned != null) { Stock(L.Id, misaligned, MapWords.CouldNotLoad, restore: true); yield break; }
+        for (float until = Time.unscaledTime + TestSlow; Time.unscaledTime < until;)
+        {
+            if (BarGone(L)) { Gone(); yield break; }
+            yield return null;
+        }
+        if (TestFail) { Stock(L.Id, "a test asked for it", MapWords.CouldNotLoad, restore: true); yield break; }
+        // Never in plain sight: under the loading picture, or behind a short dip to black when that has gone.
+        while (!L.Test && MapOpening.Wait())
+        {
+            if (BarGone(L)) { Gone(); yield break; }
+            yield return null;
+        }
         float late = Time.unscaledTime - L.BarSince;
         if (!L.Test && late > PopIn) { Stock(L.Id, $"it was ready {late:F0} s after the bar loaded (limit {PopIn:F0} s)", MapWords.CouldNotLoad, restore: true); yield break; }
         if (!MapApi.Enabled || !FeatureHealth.On(Feature.Maps)) { Stock(L.Id, "custom maps were turned off while it loaded", MapWords.MapsOff, restore: true); yield break; }
@@ -472,6 +510,7 @@ internal static partial class MapLoader
         root.SetActive(true);
         string light = MapLighting.Apply(L.Probes, root, L.Bar, plan.VolumePriority);
         string cams = MapCameras.Apply(root, L.Bar, L.Base, plan);
+        string opening = L.Test ? "opening: a test load" : MapOpening.Swapped(L.Bar, L.Base);
         string fx = MapFx.Start(root, plan);
         string chairs = MapChairs.Start(L.Bar);
         MapMaterials.Watch(root);
@@ -481,7 +520,7 @@ internal static partial class MapLoader
         MapApi.Log($"{L.Id} is up over {L.Base.Name} in {all.ElapsedMilliseconds} ms (scene {sw.ElapsedMilliseconds} ms, " +
                    $"{late:F1} s after the bar loaded); active scene still {SceneManager.GetActiveScene().name}");
         MapApi.Log($"swap: {hidden}");
-        MapApi.Log($"swap: {tier}; {audio}; {light}; {cams}; {fx}");
+        MapApi.Log($"swap: {tier}; {audio}; {light}; {cams}; {opening}; {fx}");
         MapApi.Log($"swap: {chairs}");
         MapApi.Log($"swap: key and event lights: {BarHider.KeyLights(L.Bar, L.Base)}");
     }
@@ -571,6 +610,7 @@ internal static partial class MapLoader
     private static void Release(Load L, bool restore, string why)
     {
         if (_load == L) _load = null;
+        MapOpening.MapGone();
         try
         {
             if (restore)

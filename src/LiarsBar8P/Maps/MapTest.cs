@@ -32,7 +32,7 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
-                                "chairs [off|on], life";
+                                "chairs [off|on], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -74,6 +74,19 @@ internal static partial class MapTest
                 case "tier": Tier(rest); break;
                 case "seats": Begin("seats", Seats(rest.Length > 0 ? rest : "seats")); break;
                 case "pano": Begin("pano", Pano(rest)); break;
+                case "opening": ArmOpening(rest); break;
+                case "cover":
+                    MapOpening.ForTest(rest != "off");
+                    MapApi.Log($"map cover: {(rest == "off" ? "off, a match opens as the game has it" : "on")}");
+                    break;
+                case "slow":
+                    float.TryParse(rest, NumberStyles.Float, CultureInfo.InvariantCulture, out MapLoader.TestSlow);
+                    MapApi.Log($"map slow: every room from now on comes {MapLoader.TestSlow:0.0} s late");
+                    break;
+                case "fail":
+                    MapLoader.TestFail = rest != "off";
+                    MapApi.Log($"map fail: a room is {(MapLoader.TestFail ? "refused at the table" : "let in")} from now on");
+                    break;
                 case "life":
                     foreach (string row in MapLoader.TestLife().Split('\n')) MapApi.Log("map life: " + row);
                     break;
