@@ -21,7 +21,7 @@
   "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
   "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
   "fx": [],
-  "budgets": { "zipMB": 20, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
+  "budgets": { "zipMB": 25, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [ "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "oga_wind-whoosh-loop", "oga_fireplace-sound-loop" ]
