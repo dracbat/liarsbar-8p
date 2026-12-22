@@ -26,8 +26,9 @@ namespace LB8P
     {
         public const string SignName = "Sign_FullyLoaded";
         public const float Fov = 60f, Aspect = 16f / 9f, Seconds = 2f;
-        /// <summary>Where the game's seat cameras are, seen from the table's centre: every 45 degrees from +Z.</summary>
-        public const float SeatRadius = 1.1f, SeatEye = 1.31f;
+        /// <summary>Where the game's seat cameras are, seen from the table's centre: every 45 degrees from +Z. Measured in the
+        /// game: a player's own view is 1.44 to 1.52 m out and 1.56 to 1.57 m high (it rides the character's head).</summary>
+        public const float SeatRadius = 1.48f, SeatEye = 1.56f;
         public const float SignNear = 7f, SignFar = 13f, CamNear = 3f, CamFar = 6f, CamLow = 1.6f, CamHigh = 2.4f, CamReach = 9.5f;
         public const float WidthMin = 0.55f, WidthMax = 0.75f, Margin = 0.12f, Clear = 0.35f;
         const float HeadRadius = 1.5f, HeadHeight = 1.46f, HeadClear = 0.21f;
@@ -341,6 +342,10 @@ namespace LB8P
                 ("camera looks at the table", "behind the camera", (root, sign, cam, d) => cam.localRotation = Quaternion.Euler(0, 180, 0) * cam.localRotation),
                 ("post before the sign", "stands between", (root, sign, cam, d) => Box(root, "Seeded_Post", cam.localPosition + Out * 1.8f, new Vector3(1.2f, 4f, 1.2f), mat)),
                 ("lamp in the glide", "of the camera's glide", (root, sign, cam, d) => Box(root, "Seeded_Lamp", new Vector3(0, 2.3f, 0) + Out * 3f, Vector3.one * 0.3f, mat)),
+                // Where the glide ends, in plain numbers, so a wrong seat camera fails here: something at head
+                // height right behind the seat opposite spoils the shot, a low lantern on the table's edge does not.
+                ("post behind the seat opposite", "glide to seat 5;", (root, sign, cam, d) => Box(root, "Seeded_Rail", new Vector3(0, 1.56f, -1.75f), Vector3.one * 0.1f, mat)),
+                ("lantern on the table's edge", null, (root, sign, cam, d) => Box(root, "Lantern", new Vector3(0, 0.95f, -1.05f), Vector3.one * 0.14f, mat)),
             };
             bool ok = true;
             foreach (var (name, says, seed) in faults)

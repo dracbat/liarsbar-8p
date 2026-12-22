@@ -106,7 +106,8 @@ project that holds the scenes and third-party assets is local only and never pub
    LOADED sign (an object named `Sign_FullyLoaded`), and then glides to the player's seat in 2 seconds. The sign hangs
    7 to 13 m from the table and faces it; the camera stands 3 to 6 m in front of it, 1.6 to 2.4 m high and at most 9.5 m
    from the table's centre; the sign fills 55 to 75 percent of the picture's width with its lettering out of the outer
-   12 percent; and 0.35 m stays free along the straight lines to the eight seats. The validator's INTRO rule refuses the
+   12 percent; and 0.35 m stays free along the straight lines to the eight seats' cameras, 1.48 m from the table's
+   centre and 1.56 m high as measured in the game. The validator's INTRO rule refuses the
    rest (developer maps get warnings). `-executeMethod LB8P.MapIntro.Batch -maps <id> [-out <dir>]` renders the shot, the
    same with the margins drawn in, eight moments of the glide to two opposite seats, and `intro.txt` with the numbers.
 6. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), and retake the
