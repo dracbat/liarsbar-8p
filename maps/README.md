@@ -172,7 +172,7 @@ reaches a player at about -20 dB (an assumption: the game levels voices itself).
 
 | What | Aim | Under a voice | Never above |
 |---|---|---|---|
-| start music | -32 dB | 12 dB | -29 dB |
+| start music | -32 dB | 12 dB | -29 dB, in any 3 seconds |
 | match music | -43 dB | 23 dB | -40 dB, in any 3 seconds |
 | all steady sounds of the room together | -47 dB | 27 dB | -44 dB |
 | a single sound now and then (thunder, an owl), its loudest 0.4 s | -38 dB | 18 dB | -33 dB |
@@ -182,15 +182,16 @@ about -48.
 
 - **Bring every music file to -20 LUFS** (ITU-R BS.1770, the average most sound editors show). Then one volume means the same on
   every map: **0.25 for the start music, 0.115 for the match music**, which is also what a definition gets that names none.
-- **No surges.** The loudest 3 seconds of a match piece stand at most 3 dB over its average at that volume, or the volume goes down.
+- **No surges.** The loudest 3 seconds of a piece, start or match, stand at most 3 dB over its average at that volume, or the
+  volume goes down.
 - **The mod holds the top.** It plays start music at 0.35 and match music at 0.16 at most (9 and 20 dB under a voice for a file at
   -20 LUFS). A higher number in a definition is brought down to that, and the log says so in one line.
 - **The validator measures every clip** as the build stores it, works out the level at a seat, and refuses what is over "never above"
   (`MUSIC_LEVEL`, `AMBIENCE_LEVEL`) with the volume that would fit. It warns about music that nobody would hear: start music under
   -37 dB, match music under -48. It prints every level, also when all is well.
-- It counts the scene's sources that play by themselves, at the loudest of the 8 seats, and the one-shots at their anchors. It does
-  not count reverb zones, a source's pitch, or how the engine spreads a mono sound over two speakers (up to 3 dB each): aim for
-  the aim, not for the limit.
+- It counts the scene's sources that play by themselves, at the loudest of the 8 seats, and the one-shots at their anchors, those in
+  `fx` (`oneShot`, and the thunder of `lightning`) included. It does not count reverb zones, a source's pitch, or how the engine
+  spreads a mono sound over two speakers (up to 3 dB each): aim for the aim, not for the limit.
 - **In the game,** `map music level` in the test kit listens for 3 seconds and says how loud the music really is and what its
   sliders add up to. It works on a stock bar too, so both can be compared in one session.
 
