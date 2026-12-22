@@ -701,25 +701,27 @@ internal static partial class MapPicker
         catch (Exception e) { MapApi.Log($"could not change the map: {e.Message}"); }
     }
 
-    // ------------------------------------------------------------------ the two rows on the FULLY LOADED tab
+    // ------------------------------------------------------------------ the three rows on the FULLY LOADED tab
 
     /// <summary>
-    /// CUSTOM MAPS and MAP EFFECTS write their settings themselves (SettingsTabRows). What a change
+    /// CUSTOM MAPS, MAP EFFECTS and MAP MUSIC write their settings themselves (SettingsTabRows). What a change
     /// does here: it is logged, the strip says so at once, and a host who turns CUSTOM MAPS off
     /// takes the table back to STOCK (with the stock bar the host had), since they would no longer
-    /// see the map they picked. MAP EFFECTS is the loader's, read at its next look.
+    /// see the map they picked. MAP EFFECTS is the loader's and MAP MUSIC is MapMusic's, each read
+    /// at its next look.
     /// </summary>
     private static void Watch()
     {
         if (Plugin.CustomMaps != null) Plugin.CustomMaps.SettingChanged += (_, _) => Changed("Custom Maps");
         if (Plugin.MapEffectsLevel != null) Plugin.MapEffectsLevel.SettingChanged += (_, _) => Changed("Map Effects");
+        if (Plugin.MapMusic != null) Plugin.MapMusic.SettingChanged += (_, _) => Changed("Map Music");
     }
 
     private static void Changed(string row)
     {
         try
         {
-            MapApi.Log($"{row} is now {(row == "Custom Maps" ? (MapApi.Enabled ? "On" : "Off") : MapApi.Effects.ToString())}");
+            MapApi.Log($"{row} is now {(row == "Map Effects" ? MapApi.Effects.ToString() : (row == "Custom Maps" ? MapApi.Enabled : Plugin.MapMusic.Value) ? "On" : "Off")}");
             if (!MapApi.Enabled && NetworkServer.active && (MapSync.Picked ?? MapApi.StockId) != MapApi.StockId &&
                 !HouseRules.Locked(LobbyController.Instance))
             {

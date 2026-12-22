@@ -113,6 +113,12 @@ internal static class MapOpening
     /// <summary>For the driver: how much of the screen the cover hides, 0 to 1.</summary>
     internal static float Shade => _cover != null && _cover.activeSelf ? _shown : 0f;
 
+    /// <summary>
+    /// The loading picture still hides the table, or is about to: false from the moment it starts to give way. The
+    /// map's start music waits for that (MapMusic).
+    /// </summary>
+    internal static bool Covering => _cover != null && _target > 0f;
+
     /// <summary>Test only (<c>map cover off|on</c>): as after a fault, and back.</summary>
     internal static void ForTest(bool on) { Clear(); _off = !on; }
 

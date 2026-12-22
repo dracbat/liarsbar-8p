@@ -11,7 +11,7 @@ namespace LiarsBar8P.Maps;
 /// The map's sound (design §1.12; spike P9). Bundle AudioSources come with no mixer group of the game's,
 /// so they would ignore the game's volume sliders: at the swap every one of them is put on the group of
 /// the bar's own ambience source (the Underground's SFX/EnvSFX (1), group "Ambience"). The bar's ambience
-/// is muted by the hider; the Manager's music is never touched.
+/// is muted by the hider. The Manager's music is not this class's: a map with its own plays it there (MapMusic).
 ///
 /// One-shots (thunder, creaks) are played by MapFx from clips in the map's bundles, through one pooled
 /// AudioSource per anchor, created under the map's root so it goes with the map's scene.
@@ -25,7 +25,7 @@ internal static class MapAudio
     private static readonly Dictionary<string, AudioSource> _pool = new(StringComparer.Ordinal);
     private static GameObject _root;
 
-    /// <summary>The clips in the map's non-scene bundles, by name, for the one-shots.</summary>
+    /// <summary>The clips in the map's non-scene bundles, by name, for the one-shots and the music.</summary>
     internal static void LoadClips(IEnumerable<AssetBundle> bundles)
     {
         _clips.Clear();

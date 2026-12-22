@@ -348,11 +348,13 @@ An update is waiting for the game to close: close it and start it again.	Bir gü
 Checked when the game starts. Ask shows a window first, Automatic installs by itself, Off never checks.	Oyun açılırken denetlenir. Sor önce bir pencere gösterir, Otomatik kendiliğinden kurar, Kapalı hiç denetlemez.	Проверяется при запуске игры. Спрашивать: сначала окно. Автоматически: ставит само. Выкл: не проверяет.	游戏启动时检查. 询问: 先弹窗, 自动: 自行安装, 关: 从不检查.
 Custom Maps	Özel Haritalar	Свои карты	自定义地图
 Map Effects	Harita Efektleri	Эффекты карт	地图特效
+Map Music	Harita Müziği	Музыка карт	地图音乐
 Auto	Otomatik	Авто	自动
 Low	Düşük	Низкие	低
 Full	Tam	Полные	全部
 The maps a host can pick for a FULLY LOADED table. Off: you always see the game's own bars.	Ev sahibinin FULLY LOADED masası için seçebileceği haritalar. Kapalı: her zaman oyunun kendi barlarını görürsün.	Карты, которые хост может выбрать для стола FULLY LOADED. Выкл: ты всегда видишь бары самой игры.	房主可以为 FULLY LOADED 牌桌选择的地图. 关: 你总是看到游戏自带的酒吧.
 Auto follows the game's graphics quality. Low turns off particles, moving scenery and extra lights. Full shows them all.	Otomatik, oyunun grafik kalitesini izler. Düşük; parçacıkları, hareketli dekoru ve ek ışıkları kapatır. Tam hepsini gösterir.	Авто: как качество графики игры. Низкие: без частиц, движущихся декораций и дополнительного света. Полные: всё.	自动: 跟随游戏的画质设置. 低: 关闭粒子, 动态布景和额外灯光. 全部: 全部显示.
+A custom map's own music, when the match starts and while you play. Off: you hear the game's music there.	Özel haritanın kendi müziği, maç başlarken ve oynarken. Kapalı: orada oyunun müziğini duyarsın.	Собственная музыка карты: в начале матча и во время игры. Выкл: там звучит музыка игры.	自定义地图自带的音乐, 在比赛开始时和游玩期间播放. 关: 在那里听到游戏自带的音乐.
 # The Nexus Mods download's Mod Updates row (its label is Mod Updates above): its value, help, confirm and done words. The address stays.
 Not in This Download	Bu İndirmede Yok	Нет в этой копии	此版本不提供
 This Nexus Mods download doesn't update itself. For automatic updates, get the GitHub version: github.com/dracbat/liarsbar-8p/releases. Press to open it.	Bu Nexus Mods indirmesi kendini güncellemez. Otomatik güncellemeler için GitHub sürümünü al: github.com/dracbat/liarsbar-8p/releases. Açmak için bas.	Эта копия с Nexus Mods не обновляется сама. Для автоматических обновлений возьми версию с GitHub: github.com/dracbat/liarsbar-8p/releases. Нажми, чтобы открыть.	这个 Nexus Mods 版本不会自行更新. 如需自动更新, 请获取 GitHub 版本: github.com/dracbat/liarsbar-8p/releases. 按下即可打开.

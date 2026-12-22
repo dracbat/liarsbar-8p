@@ -23,9 +23,11 @@ namespace LiarsBar8P.Maps;
 /// Prepare    the root found and held off; its pose checked against the bar's table (never moved:
 ///            static batching and baked light are fixed in world space)
 /// Swap       in one frame: bar hidden, tier set, root on, sound on the game's mixer, probes and
-///            volume, camera markers, effects, the map's chairs at the seats (MapChairs)
+///            volume, camera markers, effects, the map's chairs at the seats (MapChairs), its music
+///            in place of the game's (MapMusic)
 /// Live       effects every frame; the tier when the quality or the row changes; the hider again
-///            after the game's settings apply; the chairs of players who sit down later
+///            after the game's settings apply; the chairs of players who sit down later; the
+///            music where the game has its own
 /// </code>
 ///
 /// Why it is shaped like this:
@@ -69,6 +71,8 @@ internal static partial class MapLoader
         internal bool CamerasAgain;
         /// <summary>The registry's checked chair entry, or null: the game's chairs stay.</summary>
         internal MapChairDef Chair;
+        /// <summary>The registry's entry, for its start and match music (MapMusic).</summary>
+        internal MapDefinition Def;
     }
 
     /// <summary>Bundles opened in the lobby for the picked map, so the bar's load only has to load.</summary>
@@ -128,6 +132,7 @@ internal static partial class MapLoader
     static partial void InstallPart(Func<Type, string, bool, bool> apply)
     {
         _settingsPatched = apply(typeof(SettingsPatch), "custom maps: the bar stays hidden when the game's settings apply", false);
+        MapMusic.Install(apply);
         // A map may say it cannot be shown without its own chairs ("needs": ["chairs"]): this build shows them (MapChairs).
         MapRegistry.Supports.Add(MapChairDef.Need);
         string hook = Hook();
@@ -136,7 +141,8 @@ internal static partial class MapLoader
 
     static partial void FramePart()
     {
-        MapOpening.Frame(Coming, Untold);
+        bool coming = Coming;
+        MapOpening.Frame(coming, Untold);
         MapTest.OpeningFrame();
         try
         {
@@ -186,6 +192,7 @@ internal static partial class MapLoader
             }
         }
         catch (Exception e) { Broke(e, "frame"); }
+        MapMusic.Frame(coming);   // after the swap and the opening shot, so it begins in the same frame; a fault costs only the music
     }
 
     static partial void TickPart()
@@ -270,6 +277,17 @@ internal static partial class MapLoader
             }
             catch { return false; }
         }
+    }
+
+    /// <summary>
+    /// The map this copy shows, or is about to, for its music; null when it is the game's bar.
+    /// <paramref name="coming"/> as <see cref="Coming"/>: not for a test's own load.
+    /// </summary>
+    internal static MapDefinition Sounding(out bool coming)
+    {
+        coming = Coming;
+        if (_load != null) return _load.Def;
+        return coming && MapRegistry.TryGet(MapSync.Upcoming, out var def, out _) ? def : null;
     }
 
     /// <summary>RANDOM, and the host's lock with the map's name has not reached this copy yet.</summary>
@@ -384,7 +402,7 @@ internal static partial class MapLoader
         if (plan == null) return why;
 
         _barSeen.TryGetValue(bar.handle, out float since);
-        _load = new Load { Id = id, Plan = plan, Base = b, Bar = bar, BarSince = since > 0f ? since : Time.unscaledTime, Test = test, Chair = def?.Chair };
+        _load = new Load { Id = id, Plan = plan, Base = b, Bar = bar, BarSince = since > 0f ? since : Time.unscaledTime, Test = test, Chair = def?.Chair, Def = def };
         _lastId = null; _lastWhy = null; _lastWord = null;
         Orphan(ref _jobReq);
         _job = LoadJob(_load);
@@ -461,6 +479,8 @@ internal static partial class MapLoader
         MapApi.Log($"materials: {repointed} on the game's shaders, {own} on their own; probes {(L.Probes != null ? L.Probes.name : "none in the bundles")}");
         // The chair prefab's materials are among those just re-pointed; it is checked now and placed at the swap.
         MapApi.Log(MapChairs.Prepare(L.Bundles, L.Id, L.Chair));
+        string music = MapMusic.Prepare(L.Def);
+        if (music != null) MapApi.Log(music);
         yield return null;
 
         // The scene, additively. Never SetActiveScene: the game reads the active scene's name.
@@ -517,6 +537,7 @@ internal static partial class MapLoader
         string fx = MapFx.Start(root, plan);
         string chairs = MapChairs.Start(L.Bar);
         MapMaterials.Watch(root);
+        MapMusic.MapUp(L.Def);
         L.SwappedAt = Time.unscaledTime;
         _step = Step.Live;
 
@@ -613,6 +634,8 @@ internal static partial class MapLoader
     private static void Release(Load L, bool restore, string why)
     {
         if (_load == L) _load = null;
+        // First, while its clips are still there: the bundles close below, and the game's own sources must be the game's by then.
+        MapMusic.MapGone();
         MapOpening.MapGone();
         try
         {

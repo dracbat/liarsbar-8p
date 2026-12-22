@@ -32,7 +32,7 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
-                                "chairs [off|on], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
+                                "chairs [off|on], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -103,6 +103,7 @@ internal static partial class MapTest
                     foreach (string row in MapLoader.TestLife().Split('\n')) MapApi.Log("map life: " + row);
                     break;
                 case "chairs": Chairs(rest); break;
+                case "music": Music(rest); break;
                 default: MapApi.Log($"map: '{line}' is not a map command. {Help}"); break;
             }
         }
@@ -133,6 +134,7 @@ internal static partial class MapTest
         // Added at the merge: the sync's and the strip's own lines, so one "map state" shows the whole table.
         MapApi.Log($"map state: sync {MapSync.Describe()}");
         MapApi.Log($"map state: strip {MapPicker.Describe()}");
+        MapApi.Log($"map state: {MapMusic.Describe()}");
     }
 
     private static void Check(string what)
@@ -205,6 +207,31 @@ internal static partial class MapTest
         if (rest == "off" || rest == "on") MapApi.Log($"map chairs {rest}: {MapChairs.Pause(rest == "off")}");
         else if (rest.Length > 0) { MapApi.Log("map chairs: say nothing, off or on"); return; }
         foreach (string l in MapChairs.Lines()) MapApi.Log($"map chairs: {l}");
+    }
+
+    /// <summary>
+    /// <c>map music</c>: what is on the game's start and bar music sources. <c>tones</c> plays made tones in place of
+    /// every map's music (start 8 s, pieces 20 s, 5 s of quiet, unless told), <c>off</c> ends that; <c>start</c> begins
+    /// the start music as the host's message does; <c>pause</c> and <c>unpause</c> do to the bar's music what a shot
+    /// does; <c>fault</c> fails it, and the game's music stays for the session.
+    /// </summary>
+    private static void Music(string rest)
+    {
+        var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        float Seconds(int at, float otherwise, float least, float most) =>
+            words.Length > at && float.TryParse(words[at], NumberStyles.Float, CultureInfo.InvariantCulture, out float s) ? Math.Clamp(s, least, most) : otherwise;
+        string said;
+        switch (words.Length > 0 ? words[0] : "")
+        {
+            case "": said = MapMusic.Describe(); break;
+            case "tones": said = MapMusic.TestTones(Seconds(1, 8f, 1f, 60f), Seconds(2, 20f, 3f, 120f), Seconds(3, 5f, 0f, 120f)); break;
+            case "off": said = MapMusic.TestOff(); break;
+            case "start": said = MapMusic.TestStart(); break;
+            case "pause": case "unpause": said = MapMusic.TestPause(words[0] == "pause"); break;
+            case "fault": MapMusic.TestFault(); said = MapMusic.Describe(); break;
+            default: said = "say nothing, tones [start s] [piece s] [gap s], off, start, pause, unpause or fault"; break;
+        }
+        MapApi.Log($"map music{(rest.Length > 0 ? " " + rest : "")}: {said}");
     }
 
     private static void Tier(string t)

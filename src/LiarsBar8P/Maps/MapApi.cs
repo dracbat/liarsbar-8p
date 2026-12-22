@@ -127,11 +127,13 @@ internal static class MapWords
     /// <summary>The host's Start is held a moment after a pick (Matchmaking's start hold).</summary>
     internal const string JustChanged = "The map just changed";
 
-    // The FULLY LOADED tab's two rows (SettingsTabRows), in the tab's Title Case.
+    // The FULLY LOADED tab's three rows (SettingsTabRows), in the tab's Title Case.
     internal const string CustomMapsLabel = "Custom Maps";
     internal const string CustomMapsHelp = "The maps a host can pick for a FULLY LOADED table. Off: you always see the game's own bars.";
     internal const string EffectsLabel = "Map Effects";
     internal const string EffectsHelp = "Auto follows the game's graphics quality. Low turns off particles, moving scenery and extra lights. Full shows them all.";
+    internal const string MusicLabel = "Map Music";
+    internal const string MusicHelp = "A custom map's own music, when the match starts and while you play. Off: you hear the game's music there.";
     internal const string Auto = "Auto";
     internal const string Low = "Low";
     internal const string Full = "Full";
@@ -156,7 +158,7 @@ internal static class MapWords
         Map, Random, RandomHelp, EveryoneSees, OthersSeeBarMany, YouSeeBar,
         NotInstalled, OtherVersion, MapsOff, CouldNotLoad, Damaged, NeedsNewer, NotChecked,
         JustChanged,
-        CustomMapsLabel, CustomMapsHelp, EffectsLabel, EffectsHelp, Auto, Low, Full,
+        CustomMapsLabel, CustomMapsHelp, EffectsLabel, EffectsHelp, MusicLabel, MusicHelp, Auto, Low, Full,
         FeatureName,
         MissingTitle, MissingAsk, MissingYes, MissingProgress, MissingDone, MissingFailed, MissingNexus,
     };

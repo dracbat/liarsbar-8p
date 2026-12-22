@@ -50,6 +50,7 @@ public class Plugin : BasePlugin
     public static ConfigEntry<bool> CustomMaps;
     internal static ConfigEntry<Maps.MapEffects> MapEffectsLevel;
     internal static ConfigEntry<bool> MapOpeningShot;
+    internal static ConfigEntry<bool> MapMusic;
     public static ConfigEntry<bool> FullyLoaded;
     public static ConfigEntry<string> ChangelogShownFor;
     public static ConfigEntry<bool> Verbose;
@@ -163,8 +164,8 @@ public class Plugin : BasePlugin
             "Off: no entry on the main menu, and nothing of the previews runs. The installer writes this file " +
             "afresh, so this is on again after reinstalling. Also in the game: SETTINGS, then the FULLY LOADED " +
             "tab, at the main menu.");
-        // The custom maps (Maps/): the player's own two, also the CUSTOM MAPS and MAP EFFECTS rows on the
-        // FULLY LOADED tab, which show once a map is installed (Maps.MapApi.RowsShown).
+        // The custom maps (Maps/): the player's own three, also the CUSTOM MAPS, MAP EFFECTS and MAP MUSIC rows
+        // on the FULLY LOADED tab, which show once a map is installed (Maps.MapApi.RowsShown).
         CustomMaps = Config.Bind("Maps", "Enabled", true,
             "The custom maps a host can pick for a FULLY LOADED table. Off: you always see the game's own " +
             "bars, whatever the host picks; the game plays the same either way. The installer writes this file " +
@@ -173,6 +174,10 @@ public class Plugin : BasePlugin
             "How much a custom map moves and lights. Auto follows the game's graphics quality; Low turns off " +
             "particles, moving scenery and extra lights; Full shows them all. Also in the game: SETTINGS, then " +
             "the FULLY LOADED tab.");
+        MapMusic = Config.Bind("Maps", "Music", true,
+            "A custom map's own start music and match music, where it has them, at your own music volume. Off: you " +
+            "hear the game's music there. Only on this PC: every player chooses for themselves. Also in the game: " +
+            "SETTINGS, then the FULLY LOADED tab.");
         MapOpeningShot = Config.Bind("Maps", "OpeningShot", true,
             "A match on a custom map opens on the map's own waiting view: the loading picture stays up until the " +
             "room is in, then the camera glides to your seat. Off: the game's bar shows for a moment first.");

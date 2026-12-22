@@ -222,7 +222,7 @@ internal static class SettingsTabRows
         new Row
         {
             // The custom maps, this player's own: hidden until a map is installed (Maps.MapApi.RowsShown),
-            // so with none the tab is as it was. The file's keys are [Maps] Enabled and Effects.
+            // so with none the tab is as it was. The file's keys are [Maps] Enabled, Effects and Music.
             Key = "CustomMaps", Label = Maps.MapWords.CustomMapsLabel, Help = Maps.MapWords.CustomMapsHelp,
             Kind = Kind.Toggle, Group = Group.JustForYou, Entry = () => Plugin.CustomMaps,
             Visible = () => Maps.MapApi.RowsShown,
@@ -233,6 +233,12 @@ internal static class SettingsTabRows
             Kind = Kind.List, Group = Group.JustForYou, Entry = () => Plugin.MapEffectsLevel,
             Choices = new object[] { Maps.MapEffects.Auto, Maps.MapEffects.Low, Maps.MapEffects.Full },
             ChoiceWords = new[] { Maps.MapWords.Auto, Maps.MapWords.Low, Maps.MapWords.Full },
+            Visible = () => Maps.MapApi.RowsShown,
+        },
+        new Row
+        {
+            Key = "MapMusic", Label = Maps.MapWords.MusicLabel, Help = Maps.MapWords.MusicHelp,
+            Kind = Kind.Toggle, Group = Group.JustForYou, Entry = () => Plugin.MapMusic,
             Visible = () => Maps.MapApi.RowsShown,
         },
 #if NEXUS
