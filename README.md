@@ -79,8 +79,8 @@ Select a preview to see the full-size image.
 
 The release ZIP includes all eight maps. If an older in-game updater installed only the
 plugin, accept the map download when prompted and restart the game. You can also rerun
-the installer. **Custom Maps** and **Map Effects** are on the **Fully Loaded** settings
-tab when maps are installed. Lower Map Effects to reduce the cost of scenery.
+the installer. **Custom Maps**, **Map Effects** and **Map Music** are on the **Fully Loaded**
+settings tab when maps are installed. Lower Map Effects to reduce the cost of scenery.
 
 > **Unofficial.** A fan-made mod, not affiliated with or endorsed by Curve Animation, the makers
 > of Liar's Bar. You need your own copy of the game.
@@ -591,6 +591,7 @@ and pressed twice it opens the GitHub releases page.
 | Emote Cooldown | Seconds between your emotes, at tables where everyone has the mod. | 10 s | At once |
 | Custom Maps | The custom maps a host can pick. Off: you always see the game's own bars, whatever the host picks. Shown when maps are installed. | On | At once (turned on during a match: from the next one) |
 | Map Effects | How much a custom map moves and lights: Auto follows the game's graphics quality, Low turns off particles, moving scenery and extra lights, Full shows them all. Shown when maps are installed. | Auto | At once |
+| Map Music | A custom map's own music, when the match starts and while you play, on maps that have it. Off: you hear the game's music there. Only for you. Shown when maps are installed. | On | At once |
 | Allow Bots | When you host: ADD BOT, the BOTS row and bots in Quick Join. Bots already seated stay. | On | At once |
 | Auto-Ready | When you host: each player is marked ready as they join. | On | At once |
 | Kick Cheaters | When you host: removes a player whose game sends an impossible move. | On | At once |
@@ -626,6 +627,7 @@ section.
 | `[Previews] Show` | Coming Soon (Previews) | `true` | COMING SOON (PREVIEWS) on the main menu: previews of the developers' unannounced and coming-soon content, run from the game's own files, main menu only, offline, on this PC only. Off: no entry, and nothing of the previews runs. |
 | `[Maps] Enabled` | Custom Maps | `true` | The custom maps a host can pick for a FULLY LOADED table. Off: you always see the game's own bars, whatever the host picks; the game plays the same either way. |
 | `[Maps] Effects` | Map Effects | `Auto` | How much a custom map moves and lights: `Auto` follows the game's graphics quality, `Low` turns off particles, moving scenery and extra lights, `Full` shows them all. |
+| `[Maps] Music` | Map Music | `true` | A custom map's own start music and match music, on maps that have them, at your own music volume. Off: you hear the game's music there. Every player chooses for themselves. |
 | `[Maps] OpeningShot` | (file only) | `true` | A match on a custom map opens on the map's own waiting view, then the camera glides to your seat. Off: the game's bar shows for a moment first. |
 | `[Debug] VerboseDiagnostics` | (file only) | `true` | Log seat, podium and deck counts. Leave on: it is what makes a bad round diagnosable. |
 | `[Debug] ChangelogShownFor` | (file only) | empty | The version whose changes the main menu last showed after an update. The mod keeps this itself. |

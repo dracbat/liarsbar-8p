@@ -228,9 +228,9 @@ CUSTOM MAPS
   All eight maps are in BepInEx\plugins\LiarsBar8P.Maps. Keep that folder beside
   LiarsBar8P.dll. In a Fully Loaded lobby the host can use the map arrows to pick a
   map, Random or Stock. Switch Bar also returns to the game's own bars.
-  Custom Maps and Map Effects are in the Fully Loaded settings. A guest without
-  the selected map can still play in the original bar. Run the installer again
-  to repair missing or mismatched maps.
+  Custom Maps, Map Effects and Map Music are in the Fully Loaded settings. A
+  guest without the selected map can still play in the original bar. Run the
+  installer again to repair missing or mismatched maps.
 
 CHECK IT WORKED
   FULLY LOADED glowing under the game's neon logo, and the version beside the

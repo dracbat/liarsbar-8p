@@ -33,7 +33,7 @@ project that holds the scenes and third-party assets is local only and never pub
    `Assets/ThirdParty/<site>/<asset>/`. Import rules apply on the first import under `Assets/Maps/` and
    `Assets/ThirdParty/`: textures 1024 max (2048 with a `_hero` name or `hero` label) with mipmaps and
    compression, `*_Normal` as normal maps, `*_Mask`/`*_ORM` linear; models without cameras or lights and with
-   generated lightmap UVs; audio Vorbis q50.
+   generated lightmap UVs; audio Vorbis q50, and q35 for a map's own music (`mus_*`).
 3. **Make the scene.** `-executeMethod LB8P.MapTemplate.NewMap -id <id>` copies the template to
    `Assets/Maps/<Id>/<Id>.unity` with the root `MAP_<id>`. Write `Assets/Maps/<Id>/Editor/<Id>Recipe.cs`, which
    places everything by code (see `unity-tools/Editor/Recipes/ExampleRecipe.cs`). Hand edits go under `Manual`.
@@ -83,7 +83,7 @@ project that holds the scenes and third-party assets is local only and never pub
        `cameras.waiting`; the validator refuses a map that ships without it. The game's WaitingCamera has no
        look-at target and faces the bar's sign wall, away from the table, unless a marker moves it.
 4. **Build.** `tools\build-maps.ps1 -Maps <id>` validates, bakes, builds and writes `Build/maps/`:
-   `lb8p_map_<id>` (the scene), `lb8p_map_<id>_assets` (materials, light probes, one-shot clips),
+   `lb8p_map_<id>` (the scene), `lb8p_map_<id>_assets` (materials, light probes, one-shot clips, music),
    `lb8p_shared`, `fragments/<id>.json` (the definition plus files, hashes, materials and stats) and
    `build-report.txt`. Fix until the report says `RESULT: OK`. The report gives each map's size **in the release
    zip**: the budget is about **20 MB per map**, because the whole release zip stays at or under 200 MiB.
@@ -163,6 +163,46 @@ prefab in its place, as a child of the game's chair, for every player and bot, j
   chair casts).
 - The previews draw the chair at all 8 seats; in game, `map chairs` lists what was swapped, seat by seat, and which model
   each seat shows.
+
+## The map's own music (optional)
+A map may bring its own start music and its own music for the match. Without the fields the game's plays, as in its own
+bars. The winner music is always the game's.
+
+```json
+"audio": {
+  "start": { "clip": "mus_<xx>_start", "volume": 0.6 },
+  "music": { "clips": ["mus_<xx>_1", "mus_<xx>_2"], "volume": 0.3, "gap": [20, 60] }
+}
+```
+
+- **`start`** plays once, at the moment the game plays its own start music, or as the room comes into view if the loading
+  picture is still up then. If the room is not in by the time the picture goes, the game's own start music plays: music
+  that begins in the middle of the first turn belongs to nothing on the screen. Liar's Dice has no start music in the
+  game; a map's plays there too. **6 to 40 s.** A shot or the end of the match fades it out.
+- **`music`** replaces the bar's music and does what that does: it pauses for each shot, goes on after it, and stops for
+  the winner music. It fades in once the start music is over. The clips play in the order given, and a match begins with
+  any one of them. **`gap`** is the quiet between two plays in seconds, least and most. Without it one clip follows the
+  other at once, and a single clip loops. **45 s to 7 min** each, at most 8 clips.
+- **`volume`** is the source's own, 0 to 1 (0.6 and 0.3 when left out); the player's music slider comes after it. To
+  compare: the game's start music is at 0.68, and the Underground's bar music at 0.41. Nothing scales it: the 0.7 gain of
+  the room's ambience does not apply here.
+- **How it sounds in the room.** Both play from the game's own sources. The start music is heard flat, in full stereo. The
+  Underground's match music comes from one point about 4.6 m from the table's centre, so there a stereo recording is heard
+  almost as mono: choose pieces that survive that, and judge the volume in the game, from a seat.
+- **The files** lie anywhere under `Assets/Maps/<Id>/`, named as the definition names them, letter for letter and without
+  the extension. The build puts them in `lb8p_map_<id>_assets`. Names that begin with `mus_` get the right import settings
+  by themselves: Vorbis quality 35, Compressed In Memory, channels kept (`sfx_*` and `*_3d` are made mono). Streaming is
+  refused: it reads from the bundle's file, which the mod closes when the map goes.
+- **At most 6 MB** for all sound of a map together, the room's own included.
+- **What the validator refuses** (`unity-tools/Editor/MapSound.cs`): a field the mod could not read (`MUSIC_DEF`), a clip that
+  is not there (`MUSIC_CLIP`), a length outside the limits (`MUSIC_LENGTH`), anything but mono or stereo Vorbis
+  (`MUSIC_FORMAT`), the wrong load type (`MUSIC_LOAD`), too much sound (`SOUND_SIZE`), and, when `gap` begins under 1 s, a
+  click or a leap in loudness between the end of a clip and the beginning of the next (`MUSIC_JOIN`). It warns about
+  music that stops at full level (`MUSIC_END`).
+- **If something is wrong in the game,** the game's own music plays and the log says why, on a line with `music:`. A player can
+  turn it off for themselves with Map Music. Record the tracks in `assets-manifest.json` like every other asset.
+- **To try it without tracks,** `map music tones` in the test kit plays made tones in place of every map's music, and
+  `map music` says what is on the game's two sources.
 
 ## What the build checks for you
 - **Our shaders' variants.** A shader's optional variants are compiled into a bundle only when a material in the
