@@ -90,7 +90,7 @@ namespace LB8P
                 it.Assets.AddRange(chairs.Select(AssetDatabase.GetAssetPath));
                 string lp = ProbesPath(def);
                 if (File.Exists(lp)) it.Assets.Add(lp);
-                foreach (var clip in OneShotClips(def)) it.Assets.Add(clip);
+                foreach (var clip in MapSound.ClipPaths(def)) it.Assets.Add(clip);   // one-shots, start music, match music
                 it.Assets = it.Assets.Distinct().ToList();
                 items.Add(it);
             }
@@ -209,16 +209,6 @@ namespace LB8P
 
         // ------------------------------------------------------------------ bake
         public static string ProbesPath(MapDef def) => $"{MapPaths.MapDir(def.Id)}/LP_{def.Id}.asset";
-
-        static IEnumerable<string> OneShotClips(MapDef def)
-        {
-            var names = new HashSet<string>();
-            foreach (var o in def.Raw.Obj("audio")?.Arr("oneShots") ?? new List<object>())
-                foreach (var c in (o as JObj)?.Arr("clips") ?? new List<object>()) names.Add(c as string);
-            if (names.Count == 0) yield break;
-            foreach (var p in AssetDatabase.FindAssets("t:AudioClip", new[] { MapPaths.MapDir(def.Id) }).Select(AssetDatabase.GUIDToAssetPath))
-                if (names.Contains(Path.GetFileNameWithoutExtension(p))) yield return p;
-        }
 
         public static bool Bake(Scene scene, MapDef def)
         {

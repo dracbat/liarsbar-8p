@@ -67,7 +67,25 @@
             "clips": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
             "every": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
             "volume": { "type": "number", "minimum": 0, "maximum": 1 },
-            "at": { "type": "string" } } } }
+            "at": { "type": "string" } } } },
+        "start": {
+          "type": ["object", "null"],
+          "required": ["clip"],
+          "description": "The map's own start music: plays once, at the moment and through the source of the game's own, or as the room comes into view if that is later. Without it the game's plays. The clip is a file under Assets/Maps/<Id>/ (6 to 40 s, mono or stereo Vorbis, not Streaming); the build puts it in lb8p_map_<id>_assets.",
+          "properties": {
+            "clip": { "type": "string", "pattern": "^[A-Za-z0-9_.()-]([A-Za-z0-9_.() -]{0,62}[A-Za-z0-9_.()-])?$", "description": "The clip's asset name: no path, no extension." },
+            "volume": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.6, "description": "The source's own volume. The game's start music is at 0.68." } }
+        },
+        "music": {
+          "type": ["object", "null"],
+          "required": ["clips"],
+          "description": "The map's own music during the match, in place of the bar's: played, paused and stopped when the game does that with its own. Without it the bar's plays. Each clip 45 s to 7 min, mono or stereo Vorbis, load type Compressed In Memory. All sound of a map together: at most 6 MB.",
+          "properties": {
+            "clips": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_.()-]([A-Za-z0-9_.() -]{0,62}[A-Za-z0-9_.()-])?$" }, "minItems": 1, "maxItems": 8, "description": "Asset names in the order they play. A match begins with any one of them." },
+            "volume": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.3, "description": "The source's own volume. The Underground's bar music is at 0.41." },
+            "gap": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 600 }, "minItems": 2, "maxItems": 2, "default": [0, 0],
+                     "description": "Seconds of quiet between two plays, least and most. Under 1 s the end of each clip must run into the beginning of the next without a jump." } }
+        }
       }
     },
     "fx": { "type": "array", "items": { "type": "object", "required": ["kind"],

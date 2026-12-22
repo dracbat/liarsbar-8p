@@ -334,6 +334,9 @@ namespace LB8P
             // ---- the chair (maps:chairs): the prefab the mod shows at the seats in place of the game's chair, and its variants
             MapChair.Validate(def, bar, r);
 
+            // ---- the map's own start and match music
+            MapSound.Validate(def, root, r);
+
             // ---- budgets
             if (r.Tris > def.Budget.TrisLod0) r.Add(Sev.Error, "TRIS", root.name, $"{r.Tris} LOD0 triangles (max {def.Budget.TrisLod0})");
             if (r.Renderers > def.Budget.Renderers) r.Add(Sev.Error, "RENDERERS", root.name, $"{r.Renderers} renderers (max {def.Budget.Renderers})");
@@ -567,6 +570,7 @@ namespace LB8P
             AssetDatabase.Refresh();
             EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single);   // discard the seeded copy
             ok &= ChairSelfTest(id);
+            ok &= MapSound.SelfTest();
             ok &= MapIntro.SelfTest(id, FirstMat(EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single).GetRootGameObjects().First(g => g.name == def.Root)));
             return ok;
         });

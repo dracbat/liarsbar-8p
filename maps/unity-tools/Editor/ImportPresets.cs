@@ -10,6 +10,7 @@
 //   Models    no cameras or lights, read/write off, generate lightmap UVs, normals imported,
 //             blend shapes and animation off, materials not extracted (maps use their own HDRP/Lit materials).
 //   Audio     Vorbis quality 50, load in background; force mono for 3D emitters (*_3d) and one-shots (sfx_*).
+//             A map's own music (mus_*) at quality 35, its channels kept: a few minutes have to fit 6 MB (MapSound).
 using System;
 using System.Linq;
 using UnityEditor;
@@ -77,7 +78,7 @@ namespace LB8P
             a.loadInBackground = true;
             var s = a.defaultSampleSettings;
             s.compressionFormat = AudioCompressionFormat.Vorbis;
-            s.quality = 0.5f;
+            s.quality = n.StartsWith("mus_") ? 0.35f : 0.5f;
             s.loadType = AudioClipLoadType.CompressedInMemory;
             a.defaultSampleSettings = s;
         }
