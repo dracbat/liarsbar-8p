@@ -11,7 +11,9 @@
 //   Play(owner, clip)            the Animation component that loops it from the start, on every tier it is active in
 //   Clips(root)                  every clip under a map's root, with the object it moves
 //   Pins(owner, clip)            the constant channels that hold an object away from its own value
+//   Lost(owner, clip)            the paths a clip moves that are not there (any more)
 //   Follow(owner, clip, ...)     plays a clip on a hidden copy and measures where it goes
+//   MovesSkinned(owner, clip)    whether it moves a skinned mesh, which Follow cannot measure
 //   Samples(clip)                how many moments of a clip show all of its way
 //
 //   -executeMethod LB8P.MapAnim.Check  -maps <id,id|all>   lists every clip and its pins; fails when there is one
@@ -168,6 +170,18 @@ namespace LB8P
         public static List<(string path, string property, AnimationCurve curve)> Curves(AnimationClip clip) =>
             AnimationUtility.GetCurveBindings(clip).Where(b => b.type == typeof(Transform) && GroupOf(b.propertyName) != null)
                 .Select(b => (b.path, b.propertyName, AnimationUtility.GetEditorCurve(clip, b))).Where(c => c.Item3 != null && c.Item3.length > 0).ToList();
+
+        /// <summary>The paths a clip moves that are not under its object, renamed or gone: nothing moves there in the game.</summary>
+        public static List<string> Lost(GameObject owner, AnimationClip clip) =>
+            Curves(clip).Select(c => c.path).Distinct().Where(p => !Target(owner, p)).ToList();
+
+        /// <summary>Whether a clip moves a skinned mesh that shows, itself or by its bones.</summary>
+        public static bool MovesSkinned(GameObject owner, AnimationClip clip)
+        {
+            var moved = Curves(clip).Select(c => Target(owner, c.path)).Where(t => t).Distinct().ToList();
+            return owner.GetComponentsInChildren<SkinnedMeshRenderer>().Any(s => s.enabled && !MapLook.IsEditorOnly(s.transform) &&
+                moved.Any(t => s.transform.IsChildOf(t) || s.bones.Any(b => b && b.IsChildOf(t))));
+        }
 
         static bool IsConstant(AnimationCurve c)
         {

@@ -59,7 +59,9 @@ project that holds the scenes and third-party assets is local only and never pub
      position, rotation or scale channel that a clip leaves out plays as 0, which takes a prop to the table.) Nothing
      that moves may come within 2.25 m of the table's axis (the players and their chairs) below 2.6 m at any point of
      its loop. The validator plays
-     every clip through and refuses both faults;
+     every clip through and refuses both faults, and a clip that moves a child which is no longer there. It measures
+     ordinary meshes only: give a skinned mesh that a clip carries about a still copy (MeshFilter and MeshRenderer)
+     under the object that moves, tagged `EditorOnly` so it never ships;
    - **the look every map shares** (`unity-tools/Editor/MapLook.cs`; the validator refuses a map without it):
      - **Exposure is owned** by the map's Volume: `MapLook.OwnVolume(profile, ev)` writes Fixed exposure with every
        parameter overridden (the bar's Automatic 2.08-4.50 EV limits blew a hall out when only the mode was set), sets

@@ -5,8 +5,8 @@
 //               -executeMethod LB8P.MapValidate.SelfTest   (the example map must pass; seeded faults must fail)
 //
 // Everything that moves is played through its whole loop (MapAnim): no clip may hold a channel at a value the object
-// itself does not have (CLIP_PIN), and nothing may enter the players' ring round the table (MOTION_CLEAR). The static
-// rules below only ever see the pose the scene was saved in.
+// itself does not have (CLIP_PIN) or move something that is not there (CLIP_TARGET), and nothing may enter the players'
+// ring round the table (MOTION_CLEAR). The static rules below only ever see the pose the scene was saved in.
 //
 // The opening shot (INTRO) is checked by MapIntro: the map's own LIAR'S BAR FULLY LOADED sign, the camera that waits in
 // front of it, how the sign fills the picture, and that nothing is in the way of the camera's glide to the seats.
@@ -295,9 +295,13 @@ namespace LB8P
                 string where = PathOf(owner.transform, rt);
                 foreach (var pin in MapAnim.Pins(owner, clip))
                     r.Add(Sev.Error, "CLIP_PIN", where, $"{clip.name}: {pin}, so the object jumps there when the clip plays; build clips with MapAnim.Make, which fills the channels a clip leaves unset");
+                foreach (var lost in MapAnim.Lost(owner, clip))
+                    r.Add(Sev.Error, "CLIP_TARGET", where, $"{clip.name}: moves '{lost}', which is not under this object, so nothing moves in the game; give the child its old name back, or build the clip again");
                 var path = MapAnim.Follow(owner, clip, rt, MapAnim.Samples(clip), bar.BodyTop);
                 if (path.NearLow < bar.BodyRing)
                     r.Add(zoneSev, "MOTION_CLEAR", where, $"{clip.name}: at {path.NearLowTime:0.0} s it is {path.NearLow:0.00} m from the table's axis at {path.NearLowAt:F2}; nothing that moves may come within {bar.BodyRing} m below {bar.BodyTop} m");
+                else if (!path.Meshes && MapAnim.MovesSkinned(owner, clip))
+                    r.Add(zoneSev, "MOTION_CLEAR", where, $"{clip.name}: moves a skinned mesh, whose way cannot be measured: put a still copy of it (MeshFilter and MeshRenderer) under what moves, tagged EditorOnly");
             }
 
             // ---- the opening shot: the map's own sign, the waiting camera and its glide to the seats
@@ -513,6 +517,21 @@ namespace LB8P
                 // a well-built clip whose path crosses the players' ring half way through the loop
                 ("MOTION_CLEAR", root => Drifter(root, "Seeded_Crossing", new Vector3(1.2f, 1.4f, -9),
                     (g, y, z) => MapAnim.Make(g, "Seeded_Crossing", new[] { ("m_LocalPosition.z", z) }))),
+                // the same crossing by a skinned mesh, which the measuring does not see
+                ("MOTION_CLEAR", root => Drifter(root, "Seeded_Swimmer", new Vector3(1.2f, 1.4f, -9), (g, y, z) =>
+                {
+                    var mesh = g.GetComponent<MeshFilter>().sharedMesh; var mat = g.GetComponent<MeshRenderer>().sharedMaterial;
+                    UnityEngine.Object.DestroyImmediate(g.GetComponent<MeshRenderer>()); UnityEngine.Object.DestroyImmediate(g.GetComponent<MeshFilter>());
+                    var skin = g.AddComponent<SkinnedMeshRenderer>(); skin.sharedMesh = mesh; skin.sharedMaterial = mat;
+                    return MapAnim.Make(g, "Seeded_Swimmer", new[] { ("m_LocalPosition.z", z) });
+                })),
+                // a clip that also moves a child which is not there (any more)
+                ("CLIP_TARGET", root => Drifter(root, "Seeded_Renamed", new Vector3(-30, 5, -40), (g, y, z) =>
+                {
+                    var clip = MapAnim.Make(g, "Seeded_Renamed", new[] { ("m_LocalPosition.z", z) });
+                    clip.SetCurve("Wing", typeof(Transform), "m_LocalPosition.y", y);
+                    return clip;
+                })),
             };
 
             var clean = Run(EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single), def);
