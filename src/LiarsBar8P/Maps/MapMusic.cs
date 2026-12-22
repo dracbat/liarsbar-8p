@@ -13,13 +13,16 @@ namespace LiarsBar8P.Maps;
 /// and go when the game's music does:
 ///
 /// <code>
-/// start   the game's start music begins on every copy when the match does (Manager.EnterSfx). Right after that,
-///         in the same frame, the map's clip is put on that source and played instead, once. While the loading
-///         picture still hides the table it waits, and begins as the picture gives way (MapScore.Start).
+/// start   the game's start music begins on every copy when the match does (Manager.EnterSfx; in Liar's Dice a
+///         source of its own table, which is muted instead). Right after that, in the same frame, the map's clip
+///         is put on EnterSfx and played instead, once. While the loading picture still hides the table it waits,
+///         and begins as the picture gives way (MapScore.Start).
 /// match   the game plays its bar music from 7.5 s after the start on (Manager.Music), pauses it for each shot and
 ///         switches it off for the winner music. That stays the clock of everything here: between the map's
 ///         pieces the source keeps the game's own clip, looped and silent, so whether it plays always says what
 ///         the game wants. A piece is put on only while it does, once the start music is over.
+/// round   the short music the game has for a new round in Deck and Chaos stays, over a piece as over the bar's
+///         own. The first comes 16 s or more after the start: a start music that still plays makes way for it.
 /// </code>
 ///
 /// The game's clips, volumes and loop settings go back whenever the map does (<see cref="MapGone"/>), which is
@@ -54,6 +57,10 @@ internal static class MapMusic
     // The game's sources, while its bar is up. Unity's null once the scene has gone.
     private static AudioSource _music, _enter;
     private static Own _ownMusic, _ownEnter;
+    /// <summary>Liar's Dice's start music: it begins by itself when that table's screen is switched on.</summary>
+    private static AudioSource _intro;
+    /// <summary>The game's music for a new round, one for each mode that has any; switched on by the card animation.</summary>
+    private static readonly List<AudioSource> _rounds = new();
     private static readonly HashSet<string> _told = new(StringComparer.Ordinal);
 
     // The map's.
@@ -69,7 +76,7 @@ internal static class MapMusic
     // The start music.
     private static bool _held;          // the game has begun it, and it waits for the room
     private static float _heldAt;
-    private static bool _gameHad;       // the game plays one in this mode (not in Liar's Dice)
+    private static AudioSource _theirs; // what the game plays its own on in this mode, or null
     private static bool _startOn;       // the map's clip is on the source
     private static bool _hush;          // it is on its way out
     private static bool _duck;          // the bar's music waits for the start music's end
@@ -138,9 +145,14 @@ internal static class MapMusic
         {
             Leave("the map is gone");
             _up = false;
-            // It was waiting for a room that will not come.
-            if (_held) Decide(Time.unscaledTime, false);
-            if (!_duck) Forget();
+            // The table's scene went first (the host left, the connection dropped): there is nothing to play on.
+            if (_music == null || _enter == null) Forget();
+            else
+            {
+                // It was waiting for a room that will not come.
+                if (_held) Decide(Time.unscaledTime, false);
+                if (!_duck) Forget();
+            }
         }
         catch (Exception e) { Fault(e); }
         _up = false;
@@ -180,30 +192,41 @@ internal static class MapMusic
         if (_music == null || _enter == null) { Forget(); return; }
 
         if (_held) Decide(now, coming);
-        bool start = _enter.isPlaying;
-        if (_startOn && !start) { StartOver(); start = false; }
+        if (_startOn && !_enter.isPlaying) StartOver();
 
         // Switched off by the game for the winner music: from here on that is all there is.
         bool there = _music.isActiveAndEnabled;
         bool playing = there && _music.isPlaying;
         if (_startOn)
         {
-            // The game stops its music for a shot or for the winner: the map's start music makes way as well.
-            if (!there || (_wanted && !playing)) _hush = true;
+            // The game stops its music for a shot or for the winner, or plays the first round's: the map's start music
+            // makes way for that as well.
+            string by = _hush ? null : !there ? "the winner music" : _wanted && !playing ? "a shot" : Round() ? "the round's music" : null;
+            if (by != null) { _hush = true; MapApi.Log($"music: the start music makes way for {by}"); }
             if (_hush)
             {
                 float left = Mathf.MoveTowards(_enter.volume, 0f, Step(_startDef?.Volume ?? 1f, FadeOut));
                 _enter.volume = left;
                 _next = 0f;
-                if (left <= 0f) { _enter.Stop(); StartOver(); start = false; }
+                if (left <= 0f) { _enter.Stop(); StartOver(); }
             }
         }
         _wanted = playing;
         if (!there) { if (!_startOn && !_held) _duck = false; return; }
 
-        bool wait = start || _held;
-        if (_score != null) Match(now, wait, playing);
+        // Start music, the game's or the map's.
+        bool wait = _held || _enter.isPlaying || (_intro != null && !_intro.mute && _intro.isPlaying);
+        // A piece does not begin under the round's music. One that is on goes on, as the bar's does.
+        if (_score != null) Match(now, wait || (!_score.On && Round()), playing);
         else Bar(wait, playing);
+    }
+
+    /// <summary>The game's music for a new round is to be heard.</summary>
+    private static bool Round()
+    {
+        foreach (var s in _rounds)
+            if (s != null && s.isPlaying) return true;
+        return false;
     }
 
     /// <summary>The map's pieces, and between them the game's own clip, silent.</summary>
@@ -219,7 +242,7 @@ internal static class MapMusic
                 next = _pieces[_score.Index];
                 _music.clip = next;
                 _music.loop = true;
-                _music.volume = _score.First ? 0f : _musicDef.Volume;
+                _music.volume = _score.Soft ? 0f : _musicDef.Volume;
                 _music.Play();
                 _score.Begun();
                 Said("match music", next, _musicDef.Volume, _music, _ownMusic, "");
@@ -345,7 +368,9 @@ internal static class MapMusic
     {
         Free(_ownMusic.Clip);
         Free(_ownEnter.Clip);
-        _music = _enter = null;
+        if (_intro != null) _intro.mute = false;
+        _music = _enter = _intro = _theirs = null;
+        _rounds.Clear();
         _ownMusic = _ownEnter = default;
         _score = null;
         _held = _startOn = _hush = _duck = _wanted = _in = false;
@@ -368,8 +393,18 @@ internal static class MapMusic
         _ownEnter = Own.Of(_enter);
         Keep(_ownMusic.Clip);
         Keep(_ownEnter.Clip);
+        var dice = m.GetComponent<DiceGamePlayManager>();
+        if (dice != null && dice.DiceGameUI != null)
+            foreach (var s in dice.DiceGameUI.GetComponentsInChildren<AudioSource>(true))
+                if (_intro == null && s.playOnAwake && s.outputAudioMixerGroup == _enter.outputAudioMixerGroup) _intro = s;
+        var table = m.transform.parent;
+        if (table != null)
+            foreach (var s in table.GetComponentsInChildren<AudioSource>(true))
+                if (s.name == "NewRoundStartsMusic") _rounds.Add(s);
         Tell("bar music", _music);
         Tell("start music", _enter);
+        Tell("start music in Liar's Dice", _intro);
+        if (_rounds.Count > 0) Tell("music for a new round", _rounds[0]);
         Tell("winner music", m.WinnerMusic);
     }
 
@@ -398,9 +433,11 @@ internal static class MapMusic
         }
         // The game sets this clip by the mode, just before it plays it.
         if (_enter.clip != _ownEnter.Clip) { Free(_ownEnter.Clip); _ownEnter = Own.Of(_enter); Keep(_ownEnter.Clip); }
-        // Liar's Dice has no start music in the game. A map's own plays there too, at the same moment.
-        _gameHad = _enter.isPlaying || m.mode != CustomNetworkManager.GameMode.LiarsDice;
+        bool dice = m.mode == CustomNetworkManager.GameMode.LiarsDice;
+        _theirs = dice ? _intro : _enter;
         _enter.Stop();
+        // Muted, not stopped: its screen may be switched on a frame before this or a frame after.
+        if (dice && _intro != null) _intro.mute = true;
         _held = true;
         _heldAt = Time.unscaledTime;
         _next = 0f;
@@ -425,18 +462,31 @@ internal static class MapMusic
                 _enter.Play();
                 _startOn = _duck = true;
                 _hush = false;
-                Said("start music", _start, _startDef.Volume, _enter, _gameHad ? _ownEnter : default, Waited(held));
+                Said("start music", _start, _startDef.Volume, _enter, _theirs == null ? default : _theirs == _enter ? _ownEnter : Own.Of(_theirs), Waited(held));
                 break;
             default:
                 _held = false;
-                if (_gameHad) _enter.Play();
+                Theirs();
                 // It began late, so the bar's music, which the game starts by its own clock, waits for it.
-                _duck = _gameHad && held > 0f;
-                if (_gameHad) MapApi.Log($"music: the game's own start music plays{Waited(held)}: {(!On ? "Map Music is off" : _up ? "the map's is not loaded" : "the map is not in view")}");
+                _duck = _theirs != null && held > 0f;
+                if (_theirs != null) MapApi.Log($"music: the game's own start music plays{Waited(held)}: {(!On ? "Map Music is off" : _up ? "the map's is not loaded" : "the map is not in view")}");
                 break;
         }
         // Before the game's music can be heard.
         if (_duck && _score == null) _music.volume = 0f;
+    }
+
+    /// <summary>The game's own start music after all, from its beginning.</summary>
+    private static void Theirs()
+    {
+        if (_theirs == null) return;
+        if (_theirs == _intro)
+        {
+            _intro.mute = false;
+            // Its screen is not on yet: it will begin by itself.
+            if (!_intro.isPlaying) return;
+        }
+        _theirs.Play();
     }
 
     private static string Waited(float held) => held > 0f ? $", {held:F1} s after the start, as the loading picture goes" : "";
@@ -448,6 +498,8 @@ internal static class MapMusic
         _enter.clip = _ownEnter.Clip;
         _enter.volume = _ownEnter.Volume;
         _enter.loop = _ownEnter.Loop;
+        // The game's may be longer than the map's: no last seconds of it.
+        if (_intro != null && _intro.mute) { _intro.Stop(); _intro.mute = false; }
         MapApi.Log("music: the start music is over");
     }
 
@@ -460,7 +512,7 @@ internal static class MapMusic
         try
         {
             Leave("after a fault");
-            if (_held && _gameHad && _enter != null) _enter.Play();
+            if (_held) Theirs();
         }
         catch (Exception inner) { Plugin.Log.LogWarning($"{MapApi.Tag} music: could not put it all back: {inner.Message}"); }
         _held = _startOn = _duck = false;
@@ -554,7 +606,8 @@ internal static class MapMusic
         {
             string s = $"map music {(On ? "on" : _off ? "off after a fault" : "off")}, start patch {(_patched ? "on" : "off")}{(_testStart != null ? ", tones" : "")}";
             if (_music == null || _enter == null) return s + ", no table's sources held";
-            return s + $"; start: {Source(_enter)}{(_held ? ", held" : "")}{(_startOn ? ", the map's" : "")}" +
+            return s + $"; start: {Source(_enter)}{(_held ? ", held" : "")}{(_startOn ? ", the map's" : "")}{(_hush ? ", going" : "")}" +
+                   (_intro != null && (_intro.isPlaying || _intro.mute) ? $"; Liar's Dice's start: {Source(_intro)}{(_intro.mute ? ", muted" : "")}" : "") + (Round() ? "; the round's music plays" : "") +
                    $"; match: {Source(_music)}, {(_score == null ? _duck ? "waiting for the start music" : "the bar's" : _score.On ? "the map's" : "quiet between the map's")}";
         }
         catch (Exception e) { return $"map music: {e.GetType().Name}: {e.Message}"; }

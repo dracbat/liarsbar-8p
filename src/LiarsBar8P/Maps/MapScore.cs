@@ -34,14 +34,19 @@ internal sealed class MapScore
     internal const float HoldLimit = 6f;
     /// <summary>A looped piece that jumps back this close to its end came round by itself (a frame of a second or more).</summary>
     private const float CameRound = 3f;
-    /// <summary>A stopped source reads 0, or the clip's length.</summary>
-    private const float Edge = 0.1f;
+    /// <summary>A source that has ended reads 0, or the clip's length, give or take a sound buffer.</summary>
+    private const float Edge = 0.02f;
+    /// <summary>
+    /// One that stands still this close to the end has most likely ended, but the game may have paused it there. Only
+    /// after longer than a shot's pause (10 s) is it taken for an end, so nothing begins during a shot.
+    /// </summary>
+    private const float Near = 0.1f, Unsure = 12f;
 
     private readonly int _count;
     private readonly float _gapMin, _gapMax;
     private readonly Func<double> _random;
     private bool _piece, _lastLap;
-    private float _until, _seen;
+    private float _until, _seen, _still = -1f;
 
     /// <param name="random">0 to 1, 1 not included: which piece begins the match, and how long each quiet lasts.</param>
     internal MapScore(int count, float gapMin, float gapMax, Func<double> random)
@@ -58,8 +63,8 @@ internal sealed class MapScore
     internal int Index { get; private set; }
     /// <summary>One of our pieces is on the source, playing or paused by the game.</summary>
     internal bool On => _piece;
-    /// <summary>No piece has begun yet.</summary>
-    internal bool First { get; private set; } = true;
+    /// <summary>The next piece fades in: the match's first, and one that follows a cut.</summary>
+    internal bool Soft { get; private set; } = true;
     /// <summary>How long the quiet that just began lasts, in seconds.</summary>
     internal float Gap { get; private set; }
     /// <summary>One piece and no pause: it loops, and never ends.</summary>
@@ -77,21 +82,37 @@ internal sealed class MapScore
         if (startOn && playing) return End(now, 0f);
         if (playing)
         {
-            bool round = !Endless && at < _seen && length - _seen < CameRound;
+            // More than a tick back: a source let on again may report a moment earlier.
+            bool jumped = at < _seen - 1f, end = length - _seen < CameRound;
             _seen = at;
-            if (round) return Next(now);
+            _still = -1f;
+            if (jumped && !end)
+            {
+                // The game began its music again (a new hand in Liar's Texas). The next piece, rather than the same
+                // first minute with every hand.
+                Index = (Index + 1) % _count;
+                Soft = true;
+                return Begin();
+            }
+            if (jumped && !Endless) return Next(now);
             if (_lastLap || Endless || length - at > LastLapAt) return Act.None;
             _lastLap = true;
             return Act.LastLap;
         }
-        return Over(at, length) ? Next(now) : Act.None;
+        if (!Over(at, length)) return Act.None;
+        if (at > 0f && at < length - Edge)
+        {
+            if (_still < 0f) _still = now;
+            if (now - _still < Unsure) return Act.None;
+        }
+        return Next(now);
     }
 
     /// <summary>
     /// A piece that does not play: over, or paused by the game? Before its last lap it loops, so only the game can
     /// have stopped it, and in the last lap a pause leaves it standing somewhere inside.
     /// </summary>
-    internal bool Over(float at, float length) => _piece && _lastLap && (at <= 0f || at >= length - Edge);
+    internal bool Over(float at, float length) => _piece && _lastLap && (at <= 0f || at >= length - Near);
 
     private Act Next(float now)
     {
@@ -105,6 +126,7 @@ internal sealed class MapScore
         _piece = true;
         _lastLap = false;
         _seen = 0f;
+        _still = -1f;
         return Act.Piece;
     }
 
@@ -116,8 +138,8 @@ internal sealed class MapScore
         return Act.Quiet;
     }
 
-    /// <summary>To be called once a piece is on the source, after its fade was picked by <see cref="First"/>.</summary>
-    internal void Begun() => First = false;
+    /// <summary>To be called once a piece is on the source, after its fade was picked by <see cref="Soft"/>.</summary>
+    internal void Begun() => Soft = false;
 
     /// <summary>
     /// The game has just begun its start music, or did <paramref name="held"/> seconds ago and it is held back.
