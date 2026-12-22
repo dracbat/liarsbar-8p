@@ -136,7 +136,7 @@ internal static partial class MapLoader
 
     static partial void FramePart()
     {
-        MapOpening.Frame(Coming);
+        MapOpening.Frame(Coming, Untold);
         MapTest.OpeningFrame();
         try
         {
@@ -271,6 +271,9 @@ internal static partial class MapLoader
             catch { return false; }
         }
     }
+
+    /// <summary>RANDOM, and the host's lock with the map's name has not reached this copy yet.</summary>
+    private static bool Untold => MapSync.Untold && MapApi.Enabled && FeatureHealth.On(Feature.Maps) && _load == null;
 
     /// <summary>Test only (<c>map slow</c>, <c>map fail</c>): the room held back this long at the table, or refused there.</summary>
     internal static float TestSlow;
@@ -493,7 +496,7 @@ internal static partial class MapLoader
         }
         if (TestFail) { Stock(L.Id, "a test asked for it", MapWords.CouldNotLoad, restore: true); yield break; }
         // Never in plain sight: under the loading picture, or behind a short dip to black when that has gone.
-        while (!L.Test && MapOpening.Wait())
+        while (!L.Test && MapApi.Enabled && FeatureHealth.On(Feature.Maps) && MapOpening.Wait())
         {
             if (BarGone(L)) { Gone(); yield break; }
             yield return null;

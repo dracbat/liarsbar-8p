@@ -1004,6 +1004,9 @@ internal static partial class MapSync
         }
     }
 
+    /// <summary>The table's pick is RANDOM and nothing has said yet which map it is.</summary>
+    internal static bool Untold => !_locked && TableMap == MapApi.RandomId;
+
     /// <summary>For the driver's <c>map state</c> and the log.</summary>
     internal static string Describe() =>
         $"picked {Picked}, shown {Shown}, table {TableMap}{(TableRandom ? " (random)" : "")}, live {Live ?? "none"}, " +

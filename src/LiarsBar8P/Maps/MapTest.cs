@@ -32,7 +32,7 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
-                                "chairs [off|on], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off";
+                                "chairs [off|on], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -75,6 +75,18 @@ internal static partial class MapTest
                 case "seats": Begin("seats", Seats(rest.Length > 0 ? rest : "seats")); break;
                 case "pano": Begin("pano", Pano(rest)); break;
                 case "opening": ArmOpening(rest); break;
+                case "cover" when rest.StartsWith("throw "):
+                    MapOpening.TestThrow = rest.Substring(6).Trim();
+                    MapApi.Log($"map cover: the next opening fails at its {MapOpening.TestThrow}");
+                    break;
+                case "turn":
+                    float.TryParse(rest, NumberStyles.Float, CultureInfo.InvariantCulture, out _turn);
+                    MapApi.Log($"map turn: the look turns by {_turn:0} degrees a second in every opening filmed from now on, whenever the game takes the mouse");
+                    break;
+                case "drop":
+                    MapApi.Log("map drop: this copy's connection is cut");
+                    Mirror.NetworkClient.Disconnect();
+                    break;
                 case "cover":
                     MapOpening.ForTest(rest != "off");
                     MapApi.Log($"map cover: {(rest == "off" ? "off, a match opens as the game has it" : "on")}");
