@@ -589,6 +589,8 @@ and pressed twice it opens the GitHub releases page.
 | Coming Soon (Previews) | COMING SOON (PREVIEWS) on the main menu. Off hides it, and no preview runs. Main menu only. | On | At once (turned on after a start with it off: at the next start) |
 | Lobby Search | What the lobby list and Quick Join look for: Fully Loaded Lobbies, or Lobbies Without the Mod. Lobbies you host stay Fully Loaded either way. | Fully Loaded Lobbies | At once |
 | Emote Cooldown | Seconds between your emotes, at tables where everyone has the mod. | 10 s | At once |
+| Custom Maps | The custom maps a host can pick. Off: you always see the game's own bars, whatever the host picks. Shown when maps are installed. | On | At once (turned on during a match: from the next one) |
+| Map Effects | How much a custom map moves and lights: Auto follows the game's graphics quality, Low turns off particles, moving scenery and extra lights, Full shows them all. Shown when maps are installed. | Auto | At once |
 | Allow Bots | When you host: ADD BOT, the BOTS row and bots in Quick Join. Bots already seated stay. | On | At once |
 | Auto-Ready | When you host: each player is marked ready as they join. | On | At once |
 | Kick Cheaters | When you host: removes a player whose game sends an impossible move. | On | At once |
@@ -622,6 +624,9 @@ section.
 | `AllowBots` | Allow Bots | `true` | When you host: bots, with ADD BOT and REMOVE BOT in the lobby, the BOTS row on HOST GAME and Quick Join's offer of bots while you wait. Turn off to host without them. Only the host's setting matters. |
 | `[Fair play] KickCheaters` | Kick Cheaters | `true` | When you host: remove a player whose game sends a move no unchanged game could send, and refuse them at the door until you stop hosting. Off, your game still settles every pull itself and refuses the move, but lets the player stay. Only the host's setting matters. |
 | `[Previews] Show` | Coming Soon (Previews) | `true` | COMING SOON (PREVIEWS) on the main menu: previews of the developers' unannounced and coming-soon content, run from the game's own files, main menu only, offline, on this PC only. Off: no entry, and nothing of the previews runs. |
+| `[Maps] Enabled` | Custom Maps | `true` | The custom maps a host can pick for a FULLY LOADED table. Off: you always see the game's own bars, whatever the host picks; the game plays the same either way. |
+| `[Maps] Effects` | Map Effects | `Auto` | How much a custom map moves and lights: `Auto` follows the game's graphics quality, `Low` turns off particles, moving scenery and extra lights, `Full` shows them all. |
+| `[Maps] OpeningShot` | (file only) | `true` | A match on a custom map opens on the map's own waiting view, then the camera glides to your seat. Off: the game's bar shows for a moment first. |
 | `[Debug] VerboseDiagnostics` | (file only) | `true` | Log seat, podium and deck counts. Leave on: it is what makes a bad round diagnosable. |
 | `[Debug] ChangelogShownFor` | (file only) | empty | The version whose changes the main menu last showed after an update. The mod keeps this itself. |
 | `[Developer] DeveloperMode` | (file only) | `false` | Test tools for the mod's own testing. Leave off for normal play. At a real table they never change the game for anyone else or show anything hidden: those tools work only in the mod's own loopback test harness. |

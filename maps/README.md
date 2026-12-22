@@ -26,7 +26,8 @@ project that holds the scenes and third-party assets is local only and never pub
 ## Adding a map
 1. **Pick an id** (`[a-z0-9_]{1,32}`; not `stock` or `random`; a leading `_` means a dev map that never ships). Copy
    `defs/_example.json` to `defs/<id>.json`. Fill in the name (English, upper case, in every language), the
-   descriptions (en, tr, ru, zh-Hans; no `<` or `>`), `base: "Game"`, the budgets and the audio.
+   descriptions (en, tr, ru, zh-Hans; no `<` or `>`), `base: "Game"`, the budgets and the audio. Set `cameras.waiting` to
+   `"Anchors/Cam_Waiting"`: the example has null, which only a developer map may keep.
 2. **Source the assets.** CC0 first. Record every asset in `maps/assets-manifest.json` before it is used. Put raw
    downloads in the project's `_downloads/` (never in a repo) and the imported copies in
    `Assets/ThirdParty/<site>/<asset>/`. Import rules apply on the first import under `Assets/Maps/` and
@@ -60,10 +61,9 @@ project that holds the scenes and third-party assets is local only and never pub
      and scale the object first, then give the channels that move: Make holds the others at the object's own value. (A
      position, rotation or scale channel that a clip leaves out plays as 0, which takes a prop to the table.) Nothing
      that moves may come within 2.25 m of the table's axis (the players and their chairs) below 2.6 m at any point of
-     its loop. The validator plays
-     every clip through and refuses both faults, and a clip that moves a child which is no longer there. It measures
-     ordinary meshes only: give a skinned mesh that a clip carries about a still copy (MeshFilter and MeshRenderer)
-     under the object that moves, tagged `EditorOnly` so it never ships;
+     its loop. The validator plays every clip through and refuses both faults, and a clip that moves a child which is
+     no longer there. It measures ordinary meshes only: when a clip carries a skinned mesh about, put a still copy of it
+     (MeshFilter and MeshRenderer) under the object that moves, tagged `EditorOnly` so it never ships;
    - **the look every map shares** (`unity-tools/Editor/MapLook.cs`; the validator refuses a map without it):
      - **Exposure is owned** by the map's Volume: `MapLook.OwnVolume(profile, ev)` writes Fixed exposure with every
        parameter overridden (the bar's Automatic 2.08-4.50 EV limits blew a hall out when only the mode was set), sets
@@ -80,8 +80,8 @@ project that holds the scenes and third-party assets is local only and never pub
      - **Directional lightmaps** (CombinedDirectional): the game renders every lightmap with `DIRLIGHTMAP_COMBINED`. A
        non-directional bake shows black floors and glowing edges on every surface facing -X, -Y or -Z.
      - **The waiting view:** `Anchors/Cam_Waiting` (`MapLook.WaitingMarker`), named in the definition's
-       `cameras.waiting`. The game's WaitingCamera has no look-at target and faces the bar's sign wall, away from the
-       table, unless a marker moves it.
+       `cameras.waiting`; the validator refuses a map that ships without it. The game's WaitingCamera has no
+       look-at target and faces the bar's sign wall, away from the table, unless a marker moves it.
 4. **Build.** `tools\build-maps.ps1 -Maps <id>` validates, bakes, builds and writes `Build/maps/`:
    `lb8p_map_<id>` (the scene), `lb8p_map_<id>_assets` (materials, light probes, one-shot clips),
    `lb8p_shared`, `fragments/<id>.json` (the definition plus files, hashes, materials and stats) and
