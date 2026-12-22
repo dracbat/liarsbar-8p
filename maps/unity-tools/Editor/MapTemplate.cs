@@ -15,7 +15,7 @@
 //   layers    every map renderer on light layer 7, the rig on the players' layer (MapLook.ApplyLayers)
 //   lighting  directional lightmaps (the game has no non-directional variant)
 //   EditorOnly (stripped from builds) under _Guides: the game's table disc, 8 ghost seats on r 1.33 with
-//             the 1.7 m body ring, the clear cylinder (r 2.5, h 3.2), and a marker per base camera (from
+//             the body ring (r 2.25: the players and their chairs), the clear cylinder (r 2.5, h 3.2), and a marker per base camera (from
 //             BaseBars/<bar>.json, pointed at the table) so corridors can be seen in the scene view.
 using System;
 using System.IO;
@@ -151,7 +151,7 @@ namespace LB8P
             var disc = Child(g, $"GameTableDisc_r1.06_y{bar.TopY:0.00}");
             disc.localPosition = new Vector3(0, bar.TopY, 0);
             Child(g, $"ClearCylinder_r{bar.ClearRadius}_h{bar.ClearHeight}");
-            Child(g, "BodyRing_r1.7");
+            Child(g, $"BodyRing_r{bar.BodyRing}");
             var seats = Child(g, "Seats");
             for (int i = 0; i < 8; i++)
             {

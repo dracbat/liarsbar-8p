@@ -72,7 +72,7 @@ namespace LB8P
             var c = d.Obj("clear");
             b.ClearRadius = (float)c.Num("radius", 2.5); b.ClearHeight = (float)c.Num("height", 3.2);
             b.HangMinY = (float)c.Num("hangMinY", 3.4);
-            b.BodyRing = (float)c.Num("bodyRing", 1.7); b.BodyTop = (float)c.Num("bodyTop", 2.6);
+            b.BodyRing = (float)c.Num("bodyRing", 2.25); b.BodyTop = (float)c.Num("bodyTop", 2.6);
             b.CorridorHalfWidth = (float)(c.Obj("corridor")?.Num("halfWidth", 0.35) ?? 0.35);
             var dr = c.Obj("dressing");
             b.DressRMin = (float)(dr?.Num("rMin", 0.45) ?? 0.45); b.DressRMax = (float)(dr?.Num("rMax", 0.75) ?? 0.75);

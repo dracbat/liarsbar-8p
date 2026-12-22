@@ -57,7 +57,8 @@ project that holds the scenes and third-party assets is local only and never pub
    - **what moves** gets its clip from `MapAnim.Make`, `Store` and `Play` (`unity-tools/Editor/MapAnim.cs`). Place, turn
      and scale the object first, then give the channels that move: Make holds the others at the object's own value. (A
      position, rotation or scale channel that a clip leaves out plays as 0, which takes a prop to the table.) Nothing
-     that moves may come within 1.7 m of the table's axis below 2.6 m at any point of its loop. The validator plays
+     that moves may come within 2.25 m of the table's axis (the players and their chairs) below 2.6 m at any point of
+     its loop. The validator plays
      every clip through and refuses both faults;
    - **the look every map shares** (`unity-tools/Editor/MapLook.cs`; the validator refuses a map without it):
      - **Exposure is owned** by the map's Volume: `MapLook.OwnVolume(profile, ev)` writes Fixed exposure with every
