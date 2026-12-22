@@ -14,7 +14,7 @@
   "scene": "Assets/Maps/NeonVice/NeonVice.unity",
   "root": "MAP_neon_vice",
   "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
-  "chair": { "prefab": "CH_neon_vice" },
+  "chair": { "prefab": "CH_neon_vice", "variants": ["CH_neon_vice_B", "CH_neon_vice_C"] },
   "clear": { "radius": 2.5, "height": 3.2 },
   "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
   "lighting": { "probes": "LP_neon_vice", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
