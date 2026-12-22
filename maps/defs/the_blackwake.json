@@ -19,10 +19,23 @@
   "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
   "lighting": { "probes": "LP_the_blackwake", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
   "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
-  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "audio": {
+    "mixerFrom": "SFX/EnvSFX (1)",
+    "oneShots": [
+      { "clips": ["sfx_the_blackwake_creak_1", "sfx_the_blackwake_creak_2", "sfx_the_blackwake_creak_3", "sfx_the_blackwake_creak_4"], "every": [40, 90], "volume": 0.099, "at": "Anchors/Audio_Hull" },
+      { "clips": ["sfx_the_blackwake_rope_1", "sfx_the_blackwake_rope_2", "sfx_the_blackwake_rope_3", "sfx_the_blackwake_rope_4"], "every": [60, 130], "volume": 0.072, "at": "Anchors/Audio_Mast" },
+      { "clips": ["sfx_the_blackwake_bell_1"], "every": [300, 480], "volume": 0.144, "at": "Anchors/Audio_Bell" },
+      { "clips": ["sfx_the_blackwake_gulls_1", "sfx_the_blackwake_gulls_2"], "every": [180, 360], "volume": 0.307, "at": "Anchors/Audio_Gulls" }
+    ],
+    "start": { "clip": "mus_the_blackwake_start", "volume": 0.2 },
+    "music": { "clips": ["mus_the_blackwake_match_1"], "volume": 0.091, "gap": [30, 60] }
+  },
   "fx": [],
   "budgets": { "zipMB": 25, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
-  "credits": [ "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "oga_wind-whoosh-loop", "oga_fireplace-sound-loop" ]
+  "credits": [
+    "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "oga_pirates-orchestra-208", "oga_eyes-of-the-ocean",
+    "fs_851577", "fs_31574", "fs_231438", "fs_582523", "fs_208074"
+  ]
 }

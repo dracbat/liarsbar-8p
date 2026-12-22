@@ -19,10 +19,23 @@
   "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
   "lighting": { "probes": "LP_dead_mans_saloon", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
   "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
-  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "audio": {
+    "mixerFrom": "SFX/EnvSFX (1)",
+    "oneShots": [
+      { "clips": ["sfx_dead_mans_saloon_coyote_1", "sfx_dead_mans_saloon_coyote_2", "sfx_dead_mans_saloon_coyote_3"], "every": [150, 320], "volume": 0.65, "at": "Anchors/Audio_Desert" },
+      { "clips": ["sfx_dead_mans_saloon_creak_1", "sfx_dead_mans_saloon_creak_2", "sfx_dead_mans_saloon_creak_3", "sfx_dead_mans_saloon_creak_4", "sfx_dead_mans_saloon_creak_5"], "every": [70, 150], "volume": 0.07, "at": "Anchors/Audio_Beams" },
+      { "clips": ["sfx_dead_mans_saloon_horse_1", "sfx_dead_mans_saloon_horse_2", "sfx_dead_mans_saloon_horse_3"], "every": [150, 300], "volume": 0.155, "at": "Anchors/Audio_Rail" },
+      { "clips": ["sfx_dead_mans_saloon_sign_1", "sfx_dead_mans_saloon_sign_2", "sfx_dead_mans_saloon_sign_3", "sfx_dead_mans_saloon_sign_4"], "every": [60, 140], "volume": 0.536, "at": "Anchors/Audio_Sign" }
+    ],
+    "start": { "clip": "mus_dead_mans_saloon_start", "volume": 0.2 },
+    "music": { "clips": ["mus_dead_mans_saloon_match_1"], "volume": 0.091, "gap": [25, 60] }
+  },
   "fx": [],
   "budgets": { "zipMB": 25, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
-  "credits": [ "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "oga_wind-whoosh-loop", "oga_fireplace-sound-loop" ]
+  "credits": [
+    "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "fpd_sun-up-gunned-down", "oga_un-desert", "fs_637083",
+    "fs_376832", "fs_397620", "fs_538697", "fs_820118"
+  ]
 }

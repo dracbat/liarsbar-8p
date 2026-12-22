@@ -22,11 +22,12 @@
   "audio": {
     "mixerFrom": "SFX/EnvSFX (1)",
     "oneShots": [
-      { "clips": ["sfx_hk_creak_1", "sfx_hk_creak_2", "sfx_hk_creak_3", "sfx_hk_beam"], "every": [20, 60], "volume": 0.45, "at": "Anchors/Audio_Vault" },
-      { "clips": ["sfx_hk_thunder_1"], "every": [45, 120], "volume": 0.5, "at": "Anchors/Audio_Opening" },
-      { "clips": ["sfx_hk_gust"], "every": [25, 70], "volume": 0.35, "at": "Anchors/Audio_Opening" },
-      { "clips": ["sfx_hk_crackle"], "every": [8, 22], "volume": 0.3, "at": "Anchors/TableCentre" }
-    ]
+      { "clips": ["sfx_hollow_keep_owl_1", "sfx_hollow_keep_owl_2", "sfx_hollow_keep_owl_3", "sfx_hollow_keep_owl_4"], "every": [60, 130], "volume": 0.195, "at": "Anchors/Audio_Opening" },
+      { "clips": ["sfx_hollow_keep_bell_1", "sfx_hollow_keep_bell_2", "sfx_hollow_keep_bell_3"], "every": [150, 300], "volume": 0.195, "at": "Anchors/Audio_Opening" },
+      { "clips": ["sfx_hollow_keep_crow_1", "sfx_hollow_keep_crow_2", "sfx_hollow_keep_crow_3"], "every": [150, 300], "volume": 0.174, "at": "Anchors/Audio_Opening" }
+    ],
+    "start": { "clip": "mus_hollow_keep_start", "volume": 0.2 },
+    "music": { "clips": ["mus_hollow_keep_match_1"], "volume": 0.091, "gap": [25, 60] }
   },
   "fx": [ { "kind": "flicker", "lights": "Lights/RT_Brazier_*", "amount": 0.25, "speed": 9.0 } ],
   "budgets": { "zipMB": 25, "trisLod0": 300000, "renderers": 400, "materials": 45, "realtimeLights": 3, "shadowLights": 1,
@@ -34,8 +35,8 @@
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
     "ph_castle_wall_varriation", "ph_monastery_stone_floor", "ph_broken_wall", "ph_rogland_moonlit_night", "ph_wooden_crate_01",
-    "acg_Wood060", "acg_Metal046B", "acg_Fabric061", "acg_Rock035",
-    "kenney_particle-pack", "kenney_rpg-audio",
-    "oga_fireplace-sound-loop", "oga_fire-crackling", "oga_wind-whoosh-loop", "oga_short-wind-sound", "oga_tree-creaking", "oga_100-cc0-sfx-2"
+    "acg_Wood060", "acg_Metal046B", "acg_Fabric061", "acg_Rock035", "kenney_particle-pack",
+    "oga_fantasy-lament-for-a-warriors-soul", "oga_dark-forest-theme", "fs_841923", "oga_fireplace-sound-loop", "fs_824588",
+    "fs_404687", "fs_787733"
   ]
 }

@@ -22,15 +22,19 @@
   "audio": {
     "mixerFrom": "SFX/EnvSFX (1)",
     "oneShots": [
-      { "clips": ["sfx_cl_crackle"], "every": [7, 20], "volume": 0.3, "at": "Anchors/Audio_Fire" },
-      { "clips": ["sfx_cl_creak_1", "sfx_cl_creak_2", "sfx_cl_creak_3"], "every": [25, 70], "volume": 0.3, "at": "Anchors/Audio_Roof" },
-      { "clips": ["sfx_cl_gust"], "every": [30, 80], "volume": 0.25, "at": "Anchors/Audio_Bay" }
-    ]
+      { "clips": ["sfx_cl_blackbird_1", "sfx_cl_blackbird_2", "sfx_cl_blackbird_3", "sfx_cl_blackbird_4", "sfx_cl_blackbird_5"], "every": [50, 110], "volume": 0.151, "at": "Anchors/Audio_Bay" },
+      { "clips": ["sfx_cl_chimes_1", "sfx_cl_chimes_2"], "every": [100, 200], "volume": 0.174, "at": "Anchors/Audio_Chimes" },
+      { "clips": ["sfx_cl_woodchimes_1", "sfx_cl_woodchimes_2"], "every": [240, 420], "volume": 0.219, "at": "Anchors/Audio_Chimes" },
+      { "clips": ["sfx_cl_creak_1", "sfx_cl_creak_2", "sfx_cl_creak_3"], "every": [100, 220], "volume": 0.087, "at": "Anchors/Audio_Roof" }
+    ],
+    "start": { "clip": "mus_cl_start", "volume": 0.2 },
+    "music": { "clips": ["mus_cl_match_1"], "volume": 0.091, "gap": [25, 60] }
   },
   "fx": [ { "kind": "flicker", "lights": "Lights/RT_Fire*", "amount": 0.3, "speed": 8.0 } ],
   "budgets": { "zipMB": 10, "trisLod0": 250000, "renderers": 400, "materials": 24, "realtimeLights": 3, "shadowLights": 1,
                "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128 },
   "credits": [
-    "oga_fireplace-sound-loop", "oga_fire-crackling", "oga_wind-whoosh-loop", "oga_short-wind-sound", "oga_100-cc0-sfx-2", "kenney_rpg-audio"
+    "oga_fireplace-sound-loop", "fs_832628", "oga_another-august", "fs_434776", "oga_100-cc0-sfx-2", "fs_517816", "fs_222893",
+    "fs_739142", "kenney_rpg-audio"
   ]
 }

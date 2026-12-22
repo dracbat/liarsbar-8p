@@ -401,10 +401,9 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none (optional credit \"Kenney\" or \"www.kenney.nl\")",
       "maps": [
-        "hollow_keep",
         "crafting_lodge"
       ],
-      "modifications": "hollow_keep: renamed sfx_hk_creak_1..3; one-shots, imported mono Vorbis q50; crafting_lodge: renamed sfx_cl_creak_1..3; one-shots from the roof, mono Vorbis q50",
+      "modifications": "only creak1 to creak3. crafting_lodge: single sounds: cut to sfx_cl_creak_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -446,11 +445,9 @@
       "attribution": "none",
       "maps": [
         "hollow_keep",
-        "crafting_lodge",
-        "dead_mans_saloon",
-        "the_blackwake"
+        "crafting_lodge"
       ],
-      "modifications": "hollow_keep: renamed amb_hk_fire_3d; imported mono Vorbis q50; looped at two braziers (3D); crafting_lodge: renamed amb_cl_fire_3d; mono Vorbis q50; looped in the hearth (3D). Mixed a quiet, slowed mono Vorbis q35 loop beneath the oil lamps (dead_mans_saloon). Used a quiet mono Vorbis q35 loop for the candles in the cabin (the_blackwake).",
+      "modifications": "hollow_keep: steady sound of the room: cut to amb_hollow_keep_fire; crafting_lodge: steady sound of the room: cut to amb_cl_fire_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
@@ -458,106 +455,6 @@
           "path": "opengameart/fireplace-sound-loop/fire.wav",
           "bytes": 10324410,
           "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330"
-        }
-      ]
-    },
-    {
-      "id": "oga_fire-crackling",
-      "name": "Fire Crackling (WAV, 2.9 s)",
-      "creator": "antumdeluge (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/fire-crackling",
-      "licence": "CC0 1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenceVerifiedOnAssetPage": "2026-12-21",
-      "attribution": "none",
-      "maps": [
-        "hollow_keep",
-        "crafting_lodge"
-      ],
-      "modifications": "hollow_keep: renamed sfx_hk_crackle; one-shot, mono Vorbis q50; crafting_lodge: renamed sfx_cl_crackle; one-shot at the hearth, mono Vorbis q50",
-      "downloaded": "2026-12-21",
-      "archives": [],
-      "files": [
-        {
-          "path": "opengameart/fire-crackling/fire-1.wav",
-          "bytes": 253232,
-          "sha256": "26702de8a195bcbafeae72034861d875a1b7917168a25106f4e1957ecdddf7e5"
-        }
-      ]
-    },
-    {
-      "id": "oga_wind-whoosh-loop",
-      "name": "wind whoosh loop (OGG)",
-      "creator": "sketchman3 (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/wind-whoosh-loop",
-      "licence": "CC0 1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenceVerifiedOnAssetPage": "2026-12-21",
-      "attribution": "none",
-      "maps": [
-        "hollow_keep",
-        "crafting_lodge",
-        "twin_sun_cantina",
-        "drowned_observatory",
-        "dead_mans_saloon",
-        "neon_vice",
-        "the_blackwake"
-      ],
-      "modifications": "hollow_keep: renamed amb_hk_wind; Vorbis q50; the 2D wind bed; crafting_lodge: renamed amb_cl_wind; Vorbis q50; a quiet 2D wind bed through the open bay; twin_sun_cantina: map-owned copy amb_tc_wind; mono Vorbis q35; quiet ambience at the panoramic opening. Slowed the mono Vorbis q35 loop to suggest water moving past the observation dome (drowned_observatory). Used a pitched mono Vorbis q35 loop for the wind across the frontier street (dead_mans_saloon). Used a slowed mono Vorbis q35 loop for air movement above the streets (neon_vice). Mixed the same mono Vorbis q35 loop at two pitches for the storm and rigging (the_blackwake).",
-      "downloaded": "2026-12-21",
-      "archives": [],
-      "files": [
-        {
-          "path": "opengameart/wind-whoosh-loop/wind_woosh_loop.ogg",
-          "bytes": 251584,
-          "sha256": "0cfdbd3f21ed449689a9024264edf267d0037a6495813a7010827672ec191dac"
-        }
-      ]
-    },
-    {
-      "id": "oga_short-wind-sound",
-      "name": "Short wind sound (WAV, 4.2 s)",
-      "creator": "remaxim (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/short-wind-sound",
-      "licence": "CC0 1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenceVerifiedOnAssetPage": "2026-12-21",
-      "attribution": "none",
-      "maps": [
-        "hollow_keep",
-        "crafting_lodge"
-      ],
-      "modifications": "hollow_keep: renamed sfx_hk_gust; one-shot, mono Vorbis q50; crafting_lodge: renamed sfx_cl_gust; one-shot at the open bay, mono Vorbis q50",
-      "downloaded": "2026-12-21",
-      "archives": [],
-      "files": [
-        {
-          "path": "opengameart/short-wind-sound/short_wind_sound.wav",
-          "bytes": 747196,
-          "sha256": "4435f5ad1baf171f21f876f778d0a8a7447becea0c4955bb2566e0c63ab20f41"
-        }
-      ]
-    },
-    {
-      "id": "oga_tree-creaking",
-      "name": "Tree Creaking (OGG; recorded by Department64, cleaned by antumdeluge)",
-      "creator": "antumdeluge (OpenGameArt), source by Department64",
-      "sourceUrl": "https://opengameart.org/content/tree-creaking",
-      "licence": "CC0 1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenceVerifiedOnAssetPage": "2026-12-21",
-      "attribution": "none",
-      "maps": [
-        "hollow_keep"
-      ],
-      "modifications": "renamed sfx_hk_beam; one-shot, mono Vorbis q50",
-      "downloaded": "2026-12-21",
-      "archives": [],
-      "files": [
-        {
-          "path": "opengameart/tree-creaking/tree_creak_0.ogg",
-          "bytes": 71424,
-          "sha256": "465356e0e32e71a5c29fda529a0ac23af7791c62e3bd862e8cb2961eb104e1b1"
         }
       ]
     },
@@ -571,10 +468,9 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep",
         "crafting_lodge"
       ],
-      "modifications": "hollow_keep: only sfx100v2_thunder_01, renamed sfx_hk_thunder_1; one-shot, mono Vorbis q50; crafting_lodge: only sfx100v2_loop_water_01 (the steadiest of the pack's three water loops, measured on the samples), renamed amb_cl_water_3d; mono Vorbis q50; looped below the open bay (3D)",
+      "modifications": "only sfx100v2_loop_water_01. crafting_lodge: steady sound of the room: cut to amb_cl_water_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -584,14 +480,1182 @@
       ],
       "files": [
         {
-          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_thunder_01.ogg",
-          "bytes": 51493,
-          "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9"
-        },
-        {
           "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_loop_water_01.ogg",
           "bytes": 72644,
           "sha256": "955a367cf87f150f7868e2ecf5745ef13cec2c78a29304eda27e74f1fea06c57"
+        }
+      ]
+    },
+    {
+      "id": "oga_fantasy-lament-for-a-warriors-soul",
+      "name": "Fantasy: Lament for a Warrior's Soul (REUPLOAD version)",
+      "creator": "RandomMind (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/fantasy-lament-for-a-warriors-soul",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "hollow_keep: start music: cut to mus_hollow_keep_start. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/hollow_keep-start3-fantasy-lament-for-a-warrior-s-soul-reup.mp3",
+          "bytes": 6541073,
+          "sha256": "a754242196b16c9fc21f9c2d108d7022b56867e5503fe1c99cf85cc752d4176e"
+        }
+      ]
+    },
+    {
+      "id": "oga_dark-forest-theme",
+      "name": "Dark Forest Theme",
+      "creator": "cynicmusic (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/dark-forest-theme",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "hollow_keep: match music: cut to mus_hollow_keep_match_1. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/hollow_keep-loop1-dark-forest-theme.mp3",
+          "bytes": 1942315,
+          "sha256": "c9e83d01741e97a462c44963aff81645a9c2aa3a7a33e5849114a1399d1b0914"
+        }
+      ]
+    },
+    {
+      "id": "fs_841923",
+      "name": "Lichfield Cathedral, Interior, Recording 02",
+      "creator": "JW_Audio (Freesound)",
+      "sourceUrl": "https://freesound.org/people/JW_Audio/sounds/841923/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "hollow_keep: steady sound of the room: cut to amb_hollow_keep_hall. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/hollow_keep-ambience5-lichfield-cathedral-interior-recording-0.ogg",
+          "bytes": 6166211,
+          "sha256": "ea4b3ae9eedad5cd24fcf0badbb42194755b97573346d2dfe6a5828e702e84ab"
+        }
+      ]
+    },
+    {
+      "id": "fs_824588",
+      "name": "St Peters Church, Kinver - Distant Tolling Bell",
+      "creator": "TicAshfield (Freesound)",
+      "sourceUrl": "https://freesound.org/people/TicAshfield/sounds/824588/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "hollow_keep: single sounds: cut to sfx_hollow_keep_bell_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/hollow_keep-ambience1-st-peters-church-kinver-distant-tolling-.ogg",
+          "bytes": 516814,
+          "sha256": "6b7df510d69a0c901201c7a0ef8dfbb37fdf647872a9b9a6c553139246902d44"
+        }
+      ]
+    },
+    {
+      "id": "fs_404687",
+      "name": "Hooded crow",
+      "creator": "straget (Freesound)",
+      "sourceUrl": "https://freesound.org/people/straget/sounds/404687/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "hollow_keep: single sounds: cut to sfx_hollow_keep_crow_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/hollow_keep-ambience2-hooded-crow.ogg",
+          "bytes": 1292978,
+          "sha256": "fd3b4df7332653982ddc253e8945f99a0962aa6606be501f58415cd1f7fa740b"
+        }
+      ]
+    },
+    {
+      "id": "fs_787733",
+      "name": "Perfect Spooky Owls",
+      "creator": "DreamSavvyr (Freesound)",
+      "sourceUrl": "https://freesound.org/people/DreamSavvyr/sounds/787733/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "hollow_keep: single sounds: cut to sfx_hollow_keep_owl_1 to _4. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/hollow_keep-ambience3-perfect-spooky-owls.ogg",
+          "bytes": 1380414,
+          "sha256": "7b7ca05a908d2011eee6f88c0a84cbacf711e8be354613c4fae6166a2e232a1a"
+        }
+      ]
+    },
+    {
+      "id": "fs_690455",
+      "name": "duduk, kanun. loop",
+      "creator": "muri_kuri (Freesound)",
+      "sourceUrl": "https://freesound.org/people/muri_kuri/sounds/690455/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "twin_sun_cantina: start music: cut to mus_twin_sun_cantina_start. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/twin_sun_cantina-start1-duduk-kanun-loop.ogg",
+          "bytes": 1234384,
+          "sha256": "53bbc5523e3d2c1f0a723cbce2ee7c76c33eb32f074ae9feb3ceaff33f2d880f"
+        }
+      ]
+    },
+    {
+      "id": "fs_178443",
+      "name": "Moroccan Guimbri Lute",
+      "creator": "iluppai (Freesound)",
+      "sourceUrl": "https://freesound.org/people/iluppai/sounds/178443/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "twin_sun_cantina: match music: cut to mus_twin_sun_cantina_match_1 to _2. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/twin_sun_cantina-loop2-moroccan-guimbri-lute.ogg",
+          "bytes": 6935324,
+          "sha256": "207d22e5d71199d41b2e88c3cfcab6b79d58a77c69d8ca030229eab74fbae72f"
+        }
+      ]
+    },
+    {
+      "id": "fs_452768",
+      "name": "Scifi_Generator_Lp",
+      "creator": "Euphrosyyn (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Euphrosyyn/sounds/452768/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "twin_sun_cantina: steady sound of the room: cut to amb_twin_sun_cantina_generator. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/twin_sun_cantina-ambience1-scifi-generator-lp.ogg",
+          "bytes": 439901,
+          "sha256": "54d65fa08519bafb67c24de6c6a2bafb7e4f93616ecfe7e0b5312ad63807d1f1"
+        }
+      ]
+    },
+    {
+      "id": "fs_432331",
+      "name": "Medium Crowd Murmering",
+      "creator": "jentlemen (Freesound)",
+      "sourceUrl": "https://freesound.org/people/jentlemen/sounds/432331/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "twin_sun_cantina: steady sound of the room: cut to amb_twin_sun_cantina_murmur. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/twin_sun_cantina-ambience2-medium-crowd-murmering.ogg",
+          "bytes": 898511,
+          "sha256": "c47bca181ebec6aeb8aa6a9b3b9b8b4b9e5e6dfa0261f662a72963cabd3c3e46"
+        }
+      ]
+    },
+    {
+      "id": "fs_825860",
+      "name": "Desert sand - Dune atmosphere",
+      "creator": "Vrymaa (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Vrymaa/sounds/825860/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "twin_sun_cantina: steady sound of the room: cut to amb_twin_sun_cantina_wind. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/twin_sun_cantina-ambience3-desert-sand-dune-atmosphere.ogg",
+          "bytes": 1379324,
+          "sha256": "f2410af1e6aa5fe6f108279eb6f470d95d7ba7777e39436d5f0ca579047aeeee"
+        }
+      ]
+    },
+    {
+      "id": "fs_883850",
+      "name": "Fighter Cockpit Flight Loop",
+      "creator": "Qvantor (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Qvantor/sounds/883850/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "twin_sun_cantina: steady sound of the room: cut to amb_twin_sun_cantina_fighter. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/twin_sun_cantina-ambience5-fighter-cockpit-flight-loop.ogg",
+          "bytes": 256431,
+          "sha256": "bd83689f1a8c76b7a1248794f64f467b2d56dcc9e6c96b1c7b9d17c0288b556a"
+        }
+      ]
+    },
+    {
+      "id": "fs_534692",
+      "name": "SpaceShip Land",
+      "creator": "thepodcastdoctor (Freesound)",
+      "sourceUrl": "https://freesound.org/people/thepodcastdoctor/sounds/534692/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "twin_sun_cantina: single sound: cut to sfx_twin_sun_cantina_landing. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/twin_sun_cantina-ambience4-spaceship-land.ogg",
+          "bytes": 136249,
+          "sha256": "a6c7182d825ccff426c3ab700dfc6d2738f1ee0ca53cecdd8e82c7d3b7ce3d30"
+        }
+      ]
+    },
+    {
+      "id": "fs_832628",
+      "name": "Calm Ambient Piano Loop",
+      "creator": "Jadis0x (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Jadis0x/sounds/832628/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "crafting_lodge"
+      ],
+      "modifications": "crafting_lodge: start music: cut to mus_cl_start. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/crafting_lodge-start1-calm-ambient-piano-loop.mp3",
+          "bytes": 1995789,
+          "sha256": "761628d8777c1587f9a1fa4a8705045bbb3e3221d6845ed81ba223ba1176fec8"
+        }
+      ]
+    },
+    {
+      "id": "oga_another-august",
+      "name": "Another August",
+      "creator": "cynicmusic (The Cynic Project) (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/another-august",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "crafting_lodge"
+      ],
+      "modifications": "crafting_lodge: match music: cut to mus_cl_match_1. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/crafting_lodge-loop1-another-august.mp3",
+          "bytes": 8269313,
+          "sha256": "6de6e4f770cda4d34db433e4df982deccb6877a8fcc5e32b48eeb57f770dec3b"
+        }
+      ]
+    },
+    {
+      "id": "fs_434776",
+      "name": "FarmLandEvening",
+      "creator": "Dr. Macak (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Dr.%20Macak/sounds/434776/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "crafting_lodge"
+      ],
+      "modifications": "crafting_lodge: steady sound of the room: cut to amb_cl_crickets_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/crafting_lodge-ambience1-farmlandevening.ogg",
+          "bytes": 2599521,
+          "sha256": "417fc808a99a89c3c6b383077de4d634fd7202123214537f95039bb23aa2612e"
+        }
+      ]
+    },
+    {
+      "id": "fs_517816",
+      "name": "Blackbird Forest Evening April Vienna",
+      "creator": "stujun (Freesound)",
+      "sourceUrl": "https://freesound.org/people/stujun/sounds/517816/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "crafting_lodge"
+      ],
+      "modifications": "crafting_lodge: single sounds: cut to sfx_cl_blackbird_1 to _5. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/crafting_lodge-ambience2-blackbird-forest-evening-april-vienna.ogg",
+          "bytes": 671495,
+          "sha256": "2e8f7f1f9d9c78e6282db1530240d3d879474277a39aca98f4c61549a877fdf1"
+        }
+      ]
+    },
+    {
+      "id": "fs_222893",
+      "name": "Wind Chimes 02",
+      "creator": "Adelantemos (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Adelantemos/sounds/222893/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "crafting_lodge"
+      ],
+      "modifications": "crafting_lodge: single sounds: cut to sfx_cl_chimes_1 to _2. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/crafting_lodge-ambience3-wind-chimes-02.ogg",
+          "bytes": 1545852,
+          "sha256": "2e4425ed96c6b277f3400eae1208d91d48bbaeda15cfa948fc1b388d15cc9f93"
+        }
+      ]
+    },
+    {
+      "id": "fs_739142",
+      "name": "Wooden Wind Chimes outside",
+      "creator": "GoatsheadCastle (Freesound)",
+      "sourceUrl": "https://freesound.org/people/GoatsheadCastle/sounds/739142/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "crafting_lodge"
+      ],
+      "modifications": "crafting_lodge: single sounds: cut to sfx_cl_woodchimes_1 to _2. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/crafting_lodge-ambience4-wooden-wind-chimes-outside.ogg",
+          "bytes": 825413,
+          "sha256": "5537e368cb3a0fbebf28f1ad7b92840a442c2b431a3858f3a2db9deb2b7e6315"
+        }
+      ]
+    },
+    {
+      "id": "fpd_aquarium",
+      "name": "Aquarium (from The Carnival of the Animals)",
+      "creator": "Camille Saint-Saëns; recording by Kevin MacLeod (FreePD)",
+      "sourceUrl": "https://web.archive.org/web/20231213063125/https://freepd.com/misc.php",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drowned_observatory: start music: cut to mus_drowned_observatory_start. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/drowned_observatory-start3-aquarium-from-the-carnival-of-the-animal.mp3",
+          "bytes": 5895241,
+          "sha256": "1f52f8d577c4ff6cc56c9acef25793c1d15c614dd2625f48772a9f4f63e8583d"
+        }
+      ]
+    },
+    {
+      "id": "oga_nautilus",
+      "name": "Nautilus",
+      "creator": "poinl (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/nautilus",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drowned_observatory: match music: cut to mus_drowned_observatory_match_1. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/drowned_observatory-loop2-nautilus.mp3",
+          "bytes": 8645554,
+          "sha256": "4c08892bf92c2cd57b9b8d37295b12d6de4c3f7e74c1c421dff26415e7e4c14f"
+        }
+      ]
+    },
+    {
+      "id": "fs_504641",
+      "name": "Underwater Ambience (Fission9)",
+      "creator": "Fission9 (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Fission9/sounds/504641/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drowned_observatory: steady sound of the room: cut to amb_drowned_observatory_water. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/drowned_observatory-ambience1-underwater-ambience-fission9.ogg",
+          "bytes": 771401,
+          "sha256": "f69e291229b7b522359be747d248facaa8e93768c50f6ff514935f5d8c7b469d"
+        }
+      ]
+    },
+    {
+      "id": "fs_82325",
+      "name": "Diving with whales",
+      "creator": "KEVOY (Freesound)",
+      "sourceUrl": "https://freesound.org/people/KEVOY/sounds/82325/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drowned_observatory: single sounds: cut to sfx_drowned_observatory_whale_1 to _4. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/drowned_observatory-ambience2-diving-with-whales.ogg",
+          "bytes": 1194626,
+          "sha256": "0914a44deb85b0f497f5ad08701c867855fe7681897813acb223569617ab092b"
+        }
+      ]
+    },
+    {
+      "id": "fs_500008",
+      "name": "Liner gangplank groaning",
+      "creator": "phonoflora (Freesound)",
+      "sourceUrl": "https://freesound.org/people/phonoflora/sounds/500008/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drowned_observatory: single sounds: cut to sfx_drowned_observatory_groan_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/drowned_observatory-ambience3-liner-gangplank-groaning.ogg",
+          "bytes": 2359051,
+          "sha256": "403b3b408eb019fa45b7bc76685fdf316320fb3132113c9f189d3ed0b8636d4a"
+        }
+      ]
+    },
+    {
+      "id": "fs_529383",
+      "name": "Bubbles In Water",
+      "creator": "calebrankin (Freesound)",
+      "sourceUrl": "https://freesound.org/people/calebrankin/sounds/529383/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drowned_observatory: single sounds: cut to sfx_drowned_observatory_bubbles_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/drowned_observatory-ambience4-bubbles-in-water.ogg",
+          "bytes": 978851,
+          "sha256": "e70e4c1c9b06b045f628cd7ae29243839ea72d5462de5b349f4cfaa25783a060"
+        }
+      ]
+    },
+    {
+      "id": "fs_177958",
+      "name": "Water Dripping in Cave",
+      "creator": "Sclolex (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Sclolex/sounds/177958/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drowned_observatory: single sounds: cut to sfx_drowned_observatory_drip_1 to _4. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/drowned_observatory-ambience5-water-dripping-in-cave.ogg",
+          "bytes": 1907412,
+          "sha256": "e6e115bc779e9727f6e32d4bc744803f6f0809f7c8184168be59beacdaa458bf"
+        }
+      ]
+    },
+    {
+      "id": "fpd_sun-up-gunned-down",
+      "name": "Sun Up Gunned Down",
+      "creator": "Bryan Teoh (FreePD)",
+      "sourceUrl": "https://web.archive.org/web/20231213063125/https://freepd.com/misc.php",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "dead_mans_saloon: start music: cut to mus_dead_mans_saloon_start. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/dead_mans_saloon-start3-sun-up-gunned-down.mp3",
+          "bytes": 1737329,
+          "sha256": "a6004c040c378182e14f4eefbf2f8d3e4f553cb6e91ccd6e94fab725582e6c23"
+        }
+      ]
+    },
+    {
+      "id": "oga_un-desert",
+      "name": "Un désert",
+      "creator": "Komiku / Loyalty Freak Music (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/un-d%C3%A9sert",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "dead_mans_saloon: match music: cut to mus_dead_mans_saloon_match_1. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/dead_mans_saloon-loop1-un-d-sert.mp3",
+          "bytes": 9982859,
+          "sha256": "8ecc35896193990e1a2376bf94b106967994c068c6a0c61f2ab2c335920b1e20"
+        }
+      ]
+    },
+    {
+      "id": "fs_637083",
+      "name": "Night ambiance, cricket, calm (loop, stereo)",
+      "creator": "Nox_Sound (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/637083/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "dead_mans_saloon: steady sound of the room: cut to amb_dead_mans_saloon_crickets. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/dead_mans_saloon-ambience1-night-ambiance-cricket-calm-loop-stereo.ogg",
+          "bytes": 1422031,
+          "sha256": "9c24e61f0d42d04b4a5354e81d73d8e182d8fb1448429df6117a8656329d9c42"
+        }
+      ]
+    },
+    {
+      "id": "fs_376832",
+      "name": "A coyote is howling at night in the Gran Sabana",
+      "creator": "felix.blume (Freesound)",
+      "sourceUrl": "https://freesound.org/people/felix.blume/sounds/376832/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "dead_mans_saloon: single sounds: cut to sfx_dead_mans_saloon_coyote_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/dead_mans_saloon-ambience2-a-coyote-is-howling-at-night-in-the-gran.ogg",
+          "bytes": 2873746,
+          "sha256": "4cfa2941a412fa3f9f9beb6104c81bb2643e6f7a8fbc18eee15c4a99b36c8b77"
+        }
+      ]
+    },
+    {
+      "id": "fs_397620",
+      "name": "Wood Creaking",
+      "creator": "laft2k (Freesound)",
+      "sourceUrl": "https://freesound.org/people/laft2k/sounds/397620/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "dead_mans_saloon: single sounds: cut to sfx_dead_mans_saloon_creak_1 to _5. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/dead_mans_saloon-ambience3-wood-creaking.ogg",
+          "bytes": 1194428,
+          "sha256": "2df721c02727572e984a18287a32e166b388afef33000d491385e69582ffb58a"
+        }
+      ]
+    },
+    {
+      "id": "fs_538697",
+      "name": "Horse snort (walking)",
+      "creator": "bruno.auzet (Freesound)",
+      "sourceUrl": "https://freesound.org/people/bruno.auzet/sounds/538697/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "dead_mans_saloon: single sounds: cut to sfx_dead_mans_saloon_horse_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/dead_mans_saloon-ambience4-horse-snort-walking.ogg",
+          "bytes": 242554,
+          "sha256": "09ff8a6edf396f061a70b049286bd5bbffb6e4640e8168cb0f8baf2afd8f8d24"
+        }
+      ]
+    },
+    {
+      "id": "fs_820118",
+      "name": "Old-Timey Saloon Sign",
+      "creator": "SoundsCoolio (Freesound)",
+      "sourceUrl": "https://freesound.org/people/SoundsCoolio/sounds/820118/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "dead_mans_saloon: single sounds: cut to sfx_dead_mans_saloon_sign_1 to _4. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/dead_mans_saloon-ambience5-old-timey-saloon-sign.ogg",
+          "bytes": 589839,
+          "sha256": "2467f2b579e3cd449e81118eedbd8d84c5842d81a72f9840450d5812235c22a3"
+        }
+      ]
+    },
+    {
+      "id": "oga_space-city",
+      "name": "Space City",
+      "creator": "MintoDog (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/space-city",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "neon_vice: start music: cut to mus_neon_vice_start. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/neon_vice-start1-space-city.mp3",
+          "bytes": 4677080,
+          "sha256": "1bdf0aebe84817f9fc34da8c4beb6448e29cf70b6e0a788f6aaea7c9e70878b3"
+        }
+      ]
+    },
+    {
+      "id": "oga_electric-city",
+      "name": "Electric City, part 1 (loop)",
+      "creator": "Tsorthan Grove (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/electric-city",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "neon_vice: match music: cut to mus_neon_vice_match_1. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/neon_vice-loop1-electric-city-part-1-loop.flac",
+          "bytes": 11833276,
+          "sha256": "95b5b741c3b30d39e7f80a030f691fde6dcf272b24e2939772ac97aeb1875d2d"
+        }
+      ]
+    },
+    {
+      "id": "fs_616530",
+      "name": "Rain on skylight window, interior",
+      "creator": "TRP (Freesound)",
+      "sourceUrl": "https://freesound.org/people/TRP/sounds/616530/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "neon_vice: steady sound of the room: cut to amb_neon_vice_rain. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/neon_vice-ambience1-rain-on-skylight-window-interior.ogg",
+          "bytes": 2578589,
+          "sha256": "2a8c409b3d0a5696b33efd714ea6de0543026ae9998e971cde41b550f70166e7"
+        }
+      ]
+    },
+    {
+      "id": "fs_385104",
+      "name": "City hum, night, river ambience",
+      "creator": "softwalls (Freesound)",
+      "sourceUrl": "https://freesound.org/people/softwalls/sounds/385104/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "neon_vice: steady sound of the room: cut to amb_neon_vice_city_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/neon_vice-ambience2-city-hum-night-river-ambience.ogg",
+          "bytes": 4723005,
+          "sha256": "f4bc479290d53ecc875f3d811da3486a04fec4244f4ddcfd457f93efc8bd2874"
+        }
+      ]
+    },
+    {
+      "id": "fs_637729",
+      "name": "Neon sign buzz hum frizzy",
+      "creator": "kyles (Freesound)",
+      "sourceUrl": "https://freesound.org/people/kyles/sounds/637729/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "neon_vice: steady sound of the room: cut to amb_neon_vice_sign_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/neon_vice-ambience3-neon-sign-buzz-hum-frizzy.ogg",
+          "bytes": 1179258,
+          "sha256": "dc5799d2cca0694d8e531d05e96c706d43e63d7db7b4310157d55557e0dd180b"
+        }
+      ]
+    },
+    {
+      "id": "fs_796529",
+      "name": "Dry storm thunders",
+      "creator": "fran_marenco (Freesound)",
+      "sourceUrl": "https://freesound.org/people/fran_marenco/sounds/796529/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "neon_vice: single sounds: cut to sfx_neon_vice_thunder_1 to _4. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/neon_vice-ambience4-dry-storm-thunders.ogg",
+          "bytes": 4646248,
+          "sha256": "25866f5009872194f2157991500d3133cad2bb3e6a9c1ef905e20bb918b75619"
+        }
+      ]
+    },
+    {
+      "id": "oga_pirates-orchestra-208",
+      "name": "Pirate's Orchestra",
+      "creator": "Dizzy Crow (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/pirates-orchestra-208",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "the_blackwake: start music: cut to mus_the_blackwake_start. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_blackwake-start2-pirate-s-orchestra.mp3",
+          "bytes": 2053894,
+          "sha256": "e6bd0af9ad578465e5af715d94763fcb49d05d541feb2b53971049daa97d3948"
+        }
+      ]
+    },
+    {
+      "id": "oga_eyes-of-the-ocean",
+      "name": "Dark Eyes of the Ocean",
+      "creator": "Tsorthan Grove (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/eyes-of-the-ocean",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "the_blackwake: match music: cut to mus_the_blackwake_match_1. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_blackwake-loop1-dark-eyes-of-the-ocean.flac",
+          "bytes": 7492393,
+          "sha256": "cb098578ffb42116507b778073e9a800ba33b90ca29dc3ffaed1b763491004db"
+        }
+      ]
+    },
+    {
+      "id": "fs_851577",
+      "name": "Ammersee Sailboat Cabin, gentle lake waves from inside",
+      "creator": "myLoop (Freesound)",
+      "sourceUrl": "https://freesound.org/people/myLoop/sounds/851577/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "the_blackwake: steady sound of the room: cut to amb_the_blackwake_sea. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_blackwake-ambience2-ammersee-sailboat-cabin-gentle-lake-wave.ogg",
+          "bytes": 2078507,
+          "sha256": "e1595ed0b31c8ef7d709a391e9e415f34708b1e92adcb6e21e39f2141a39d8ad"
+        }
+      ]
+    },
+    {
+      "id": "fs_31574",
+      "name": "ship_creak",
+      "creator": "Walter_Odington (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Walter_Odington/sounds/31574/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "the_blackwake: single sounds: cut to sfx_the_blackwake_creak_1 to _4. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_blackwake-ambience1-ship-creak.ogg",
+          "bytes": 5069044,
+          "sha256": "11a99827c1ac46828c57bec0b48f0c9314b436cbe559ad15a7d255916aa79746"
+        }
+      ]
+    },
+    {
+      "id": "fs_231438",
+      "name": "Hemp rope creaks",
+      "creator": "6polnic (Freesound)",
+      "sourceUrl": "https://freesound.org/people/6polnic/sounds/231438/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "the_blackwake: single sounds: cut to sfx_the_blackwake_rope_1 to _4. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_blackwake-ambience3-hemp-rope-creaks.ogg",
+          "bytes": 6100278,
+          "sha256": "7c05b31887af10542e2cbdc3fe84a29bf3f60d610448bf3f1fbf52a7d670eeed"
+        }
+      ]
+    },
+    {
+      "id": "fs_582523",
+      "name": "6 Bell Ring",
+      "creator": "gsparrysound (Freesound)",
+      "sourceUrl": "https://freesound.org/people/gsparrysound/sounds/582523/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "the_blackwake: single sound: cut to sfx_the_blackwake_bell_1. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_blackwake-ambience4-6-bell-ring.ogg",
+          "bytes": 275192,
+          "sha256": "46f793ee83eae69721abeb333d8d0f2fc00ba3b6fa76353d571f89ac9c1a1221"
+        }
+      ]
+    },
+    {
+      "id": "fs_208074",
+      "name": "Harbour, seagulls",
+      "creator": "Further_Roman (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Further_Roman/sounds/208074/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "the_blackwake: single sounds: cut to sfx_the_blackwake_gulls_1 to _2. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_blackwake-ambience5-harbour-seagulls.ogg",
+          "bytes": 3292351,
+          "sha256": "9f90ba2308287614188719bec8d2a76e4bb3a40badc022dd6062b105a5152fcb"
+        }
+      ]
+    },
+    {
+      "id": "fpd_infinite-wonder",
+      "name": "Infinite Wonder",
+      "creator": "Kevin MacLeod (FreePD)",
+      "sourceUrl": "https://web.archive.org/web/20230604072458/https://freepd.com/misc.php",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "the_last_horizon: start music: cut to mus_the_last_horizon_start. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_last_horizon-start1-infinite-wonder.mp3",
+          "bytes": 7606774,
+          "sha256": "490f745de87525dd6da563da266c8823804a3f787573ff317b4788d6d5566e54"
+        }
+      ]
+    },
+    {
+      "id": "fs_871662",
+      "name": "An Exercise in Ambience",
+      "creator": "SoundslikeSwimmer (Freesound)",
+      "sourceUrl": "https://freesound.org/people/SoundslikeSwimmer/sounds/871662/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "the_last_horizon: match music: cut to mus_the_last_horizon_match_1. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_last_horizon-loop1-an-exercise-in-ambience.ogg",
+          "bytes": 5181067,
+          "sha256": "9188a478c3dfe8dd542c32f56802fe1623cc4b8b6027f862336c32d7dcb0f64c"
+        }
+      ]
+    },
+    {
+      "id": "fs_614461",
+      "name": "17. flying spaceship interior (roomtone)",
+      "creator": "secondbody (Freesound)",
+      "sourceUrl": "https://freesound.org/people/secondbody/sounds/614461/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "the_last_horizon: steady sound of the room: cut to amb_the_last_horizon_air. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_last_horizon-ambience1-17-flying-spaceship-interior-roomtone.ogg",
+          "bytes": 1482228,
+          "sha256": "8472be71148c11e496c4320a956514f66c2dbfcaf3a9f498a0d09ec4600966fc"
+        }
+      ]
+    },
+    {
+      "id": "fs_883847",
+      "name": "Spaceship Bridge Ambience",
+      "creator": "Qvantor (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Qvantor/sounds/883847/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "the_last_horizon: steady sound of the room: cut to amb_the_last_horizon_bridge_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_last_horizon-ambience3-spaceship-bridge-ambience.ogg",
+          "bytes": 370145,
+          "sha256": "b0afad7cd5747d25460ed5cb2acfb3d0899c7e8b04bf345f17ed78bc56c3a9ec"
+        }
+      ]
+    },
+    {
+      "id": "fs_397311",
+      "name": "sfx-radio-static",
+      "creator": "Starscade (Freesound)",
+      "sourceUrl": "https://freesound.org/people/Starscade/sounds/397311/",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "the_last_horizon: single sounds: cut to sfx_the_last_horizon_radio_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "sound-v410/the_last_horizon-ambience4-sfx-radio-static.ogg",
+          "bytes": 456141,
+          "sha256": "a469e3d8e6f3bc77f497a23c5c1f91b8653c8a9fa89c3201ea1fa753f967caa6"
         }
       ]
     }

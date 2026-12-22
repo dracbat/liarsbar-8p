@@ -19,10 +19,20 @@
   "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
   "lighting": { "probes": "LP_twin_sun_cantina", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
   "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
-  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "audio": {
+    "mixerFrom": "SFX/EnvSFX (1)",
+    "oneShots": [
+      { "clips": ["sfx_twin_sun_cantina_landing"], "every": [180, 360], "volume": 0.535, "at": "Anchors/Audio_Port" }
+    ],
+    "start": { "clip": "mus_twin_sun_cantina_start", "volume": 0.2 },
+    "music": { "clips": ["mus_twin_sun_cantina_match_1", "mus_twin_sun_cantina_match_2"], "volume": 0.091, "gap": [25, 60] }
+  },
   "fx": [],
   "budgets": { "zipMB": 25, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
-  "credits": [ "acg_Metal046B", "acg_Fabric061", "acg_Rock035", "oga_wind-whoosh-loop" ]
+  "credits": [
+    "acg_Metal046B", "acg_Fabric061", "acg_Rock035", "fs_690455", "fs_178443", "fs_452768", "fs_432331", "fs_825860", "fs_883850",
+    "fs_534692"
+  ]
 }

@@ -19,10 +19,23 @@
   "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
   "lighting": { "probes": "LP_drowned_observatory", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
   "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
-  "audio": { "mixerFrom": "SFX/EnvSFX (1)", "oneShots": [] },
+  "audio": {
+    "mixerFrom": "SFX/EnvSFX (1)",
+    "oneShots": [
+      { "clips": ["sfx_drowned_observatory_whale_1", "sfx_drowned_observatory_whale_2", "sfx_drowned_observatory_whale_3", "sfx_drowned_observatory_whale_4"], "every": [70, 160], "volume": 0.342, "at": "Anchors/Audio_Sea" },
+      { "clips": ["sfx_drowned_observatory_groan_1", "sfx_drowned_observatory_groan_2", "sfx_drowned_observatory_groan_3"], "every": [100, 220], "volume": 0.088, "at": "Anchors/Audio_Hull" },
+      { "clips": ["sfx_drowned_observatory_bubbles_1", "sfx_drowned_observatory_bubbles_2", "sfx_drowned_observatory_bubbles_3"], "every": [90, 200], "volume": 0.056, "at": "Anchors/Audio_Filter" },
+      { "clips": ["sfx_drowned_observatory_drip_1", "sfx_drowned_observatory_drip_2", "sfx_drowned_observatory_drip_3", "sfx_drowned_observatory_drip_4"], "every": [60, 140], "volume": 0.219, "at": "Anchors/Audio_Drip" }
+    ],
+    "start": { "clip": "mus_drowned_observatory_start", "volume": 0.2 },
+    "music": { "clips": ["mus_drowned_observatory_match_1"], "volume": 0.091, "gap": [25, 60] }
+  },
   "fx": [],
   "budgets": { "zipMB": 25, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
-  "credits": [ "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "oga_wind-whoosh-loop" ]
+  "credits": [
+    "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "fpd_aquarium", "oga_nautilus", "fs_504641", "fs_82325", "fs_500008",
+    "fs_529383", "fs_177958"
+  ]
 }
