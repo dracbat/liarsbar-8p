@@ -20,6 +20,8 @@ namespace LB8P
         public const int MaxClips = 8;
         public const float MaxGap = 600f;
         public const float StartLeast = 6f, StartMost = 40f, PieceLeast = 45f, PieceMost = 420f;
+        /// <summary>The game's music for the first round begins from 16 s after the start on (Liar's Chaos; Liar's Deck: 18 s), and the start music makes way for it.</summary>
+        const float FirstRound = 16f;
         /// <summary>Everything a map lets be heard, the room's own sounds included.</summary>
         public const float SoundMB = 6f;
         /// <summary>A gap from here on is a pause: the ear no longer sets the end of one play against the beginning of the next.</summary>
@@ -217,7 +219,10 @@ namespace LB8P
             }
 
             if (start != null && Common(start.Clip, "start music", StartLeast, StartMost, out var s))
+            {
+                if (s.Length > FirstRound && s.Length <= StartMost) Warn("MUSIC_LENGTH", start.Clip, $"the start music is {s.Length:0.0} s: in Liar's Deck and Liar's Chaos the game's music for the first round begins {FirstRound:0} to 19 s after the start, and the rest of this is not heard");
                 if (Level(s.Tail, s.Channels, s.Rate, true) > -30f) Warn("MUSIC_END", start.Clip, "it stops at full level: let it ring out or fade");
+            }
 
             if (music != null)
             {
@@ -298,6 +303,7 @@ namespace LB8P
 
             const string Good = "{\"start\":{\"clip\":\"s\",\"volume\":0.6},\"music\":{\"clips\":[\"a\",\"b\"],\"volume\":0.3,\"gap\":[0,0]}}";
             string Json1(string from, string to) => Good.Replace(from, to);
+            // The code of the error it must get. With a "?": a warning, and no error.
             var cases = new List<(string What, string Code, string Def, Action<Dictionary<string, Facts>> Seed)>
             {
                 ("stand-ins", null, Good, d => { }),
@@ -311,6 +317,7 @@ namespace LB8P
                 ("no such clip", "MUSIC_CLIP", Good, d => d.Remove("b")),
                 ("a start too short", "MUSIC_LENGTH", Good, d => d["s"].Length = 4f),
                 ("a start too long", "MUSIC_LENGTH", Good, d => d["s"].Length = 90f),
+                ("a start longer than the first round allows", "MUSIC_LENGTH?", Good, d => d["s"].Length = 30f),
                 ("a piece too short", "MUSIC_LENGTH", Good, d => d["a"].Length = 30f),
                 ("a piece too long", "MUSIC_LENGTH", Good, d => d["b"].Length = 500f),
                 ("PCM", "MUSIC_FORMAT", Good, d => d["a"].Format = AudioCompressionFormat.PCM),
@@ -334,8 +341,9 @@ namespace LB8P
                 if (audio.ContainsKey("music") && (music = ReadMusic(audio["music"], out why)) == null) r.Add(MapValidate.Sev.Error, "MUSIC_DEF", "selftest", why);
                 Check("selftest", start, music, n => clips.TryGetValue(n, out var f) ? f : null, clips.Values.Sum(f => f.Bytes), r);
                 var errors = r.Issues.Where(i => i.Sev == MapValidate.Sev.Error).ToList();
-                bool good = code == null ? errors.Count == 0 : errors.Count > 0 && errors.All(i => i.Code == code);
-                Debug.Log($"[selftest] music, {what}: {(good ? code == null ? "PASSES (good)" : $"REJECTED (good), {code}" : code == null ? "FAILED" : "NOT CAUGHT")}" +
+                bool warned = code != null && code.EndsWith("?");
+                bool good = code == null ? errors.Count == 0 : warned ? errors.Count == 0 && r.Issues.Any(i => i.Code + "?" == code) : errors.Count > 0 && errors.All(i => i.Code == code);
+                Debug.Log($"[selftest] music, {what}: {(good ? code == null ? "PASSES (good)" : warned ? $"WARNED (good), {code.TrimEnd('?')}" : $"REJECTED (good), {code}" : code == null ? "FAILED" : "NOT CAUGHT")}" +
                           (r.Issues.Count > 0 ? "; " + string.Join("; ", r.Issues.Select(i => $"{i.Code} {i.What}")) : ""));
                 ok &= good;
             }

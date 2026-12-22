@@ -177,15 +177,19 @@ bars. The winner music is always the game's.
 
 - **`start`** plays once, at the moment the game plays its own start music, or as the room comes into view if the loading
   picture is still up then. If the room is not in by the time the picture goes, the game's own start music plays: music
-  that begins in the middle of the first turn belongs to nothing on the screen. Liar's Dice has no start music in the
-  game; a map's plays there too. **6 to 40 s.** A shot or the end of the match fades it out.
+  that begins in the middle of the first turn belongs to nothing on the screen. **6 to 40 s, best 10 to 15 s:** a shot,
+  the end of the match or the game's music for the first round fades it out, and in Liar's Deck and Liar's Chaos that
+  round music begins 16 to 19 s after the start.
 - **`music`** replaces the bar's music and does what that does: it pauses for each shot, goes on after it, and stops for
   the winner music. It fades in once the start music is over. The clips play in the order given, and a match begins with
-  any one of them. **`gap`** is the quiet between two plays in seconds, least and most. Without it one clip follows the
-  other at once, and a single clip loops. **45 s to 7 min** each, at most 8 clips.
+  any one of them. In Liar's Texas the game begins its music again with a new hand: there the next clip fades in, so
+  how each one begins matters most. **`gap`** is the quiet between two plays in seconds, least and most. Without it one
+  clip follows the other at once, and a single clip loops. **45 s to 7 min** each, at most 8 clips.
 - **`volume`** is the source's own, 0 to 1 (0.6 and 0.3 when left out); the player's music slider comes after it. To
   compare: the game's start music is at 0.68, and the Underground's bar music at 0.41. Nothing scales it: the 0.7 gain of
   the room's ambience does not apply here.
+- **What stays the game's.** In Liar's Deck and Liar's Chaos every new round has a short music of its own (5.6 s). It is
+  heard over a map's music as it is over the bar's: choose pieces that bear it.
 - **How it sounds in the room.** Both play from the game's own sources. The start music is heard flat, in full stereo. The
   Underground's match music comes from one point about 4.6 m from the table's centre, so there a stereo recording is heard
   almost as mono: choose pieces that survive that, and judge the volume in the game, from a seat.
@@ -198,7 +202,7 @@ bars. The winner music is always the game's.
   is not there (`MUSIC_CLIP`), a length outside the limits (`MUSIC_LENGTH`), anything but mono or stereo Vorbis
   (`MUSIC_FORMAT`), the wrong load type (`MUSIC_LOAD`), too much sound (`SOUND_SIZE`), and, when `gap` begins under 1 s, a
   click or a leap in loudness between the end of a clip and the beginning of the next (`MUSIC_JOIN`). It warns about
-  music that stops at full level (`MUSIC_END`).
+  music that stops at full level (`MUSIC_END`) and start music over 16 s (`MUSIC_LENGTH`).
 - **If something is wrong in the game,** the game's own music plays and the log says why, on a line with `music:`. A player can
   turn it off for themselves with Map Music. Record the tracks in `assets-manifest.json` like every other asset.
 - **To try it without tracks,** `map music tones` in the test kit plays made tones in place of every map's music, and
