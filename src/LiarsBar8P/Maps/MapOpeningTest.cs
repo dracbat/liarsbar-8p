@@ -32,7 +32,7 @@ internal static partial class MapTest
         internal int Bare;           // frames that showed the game's bar, uncovered
         internal float BareLast;
         internal float SeatSince = -1f;
-        internal float StartedAt = -1f, SwapAt = -1f, SeatAt = -1f;
+        internal float StartedAt = -1f, SwapAt = -1f;
     }
 
     private static Opening _opening;
@@ -101,7 +101,7 @@ internal static partial class MapTest
         bool blending = brain != null && brain.IsBlending;
         bool seat = started && on != null && !blending && who != BaseBars.Underground.WaitingCamera && !MapOpening.Holding && MapOpening.Shade <= 0f;
         if (!seat) o.SeatSince = -1f;
-        else if (o.SeatSince < 0f) { o.SeatSince = t; if (o.SeatAt < 0f) o.SeatAt = t; }
+        else if (o.SeatSince < 0f) o.SeatSince = t;
         bool last = t > o.Longest || (o.SeatSince >= 0f && t - o.SeatSince > 1f && !MapLoader.Busy);
 
         if (now >= o.Next || last)
@@ -121,7 +121,7 @@ internal static partial class MapTest
         _opening = null;
         MapApi.Log(string.Format(CultureInfo.InvariantCulture,
             "map opening {0} result: pictures={1} frames={2} started={3:F2} swap={4:F2} seat={5:F2} bareFrames={6} bareLast={7:F2}",
-            o.Label, o.Shots, Time.frameCount - o.Frame0, o.StartedAt, o.SwapAt, o.SeatAt, o.Bare, o.BareLast));
+            o.Label, o.Shots, Time.frameCount - o.Frame0, o.StartedAt, o.SwapAt, o.SeatSince, o.Bare, o.BareLast));
         SayEyes(o.Label, cam);
     }
 

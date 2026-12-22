@@ -21,7 +21,7 @@ namespace LiarsBar8P.Maps;
 /// sign     a virtual camera of ours stands exactly where the game's waiting camera stands and outranks it;
 ///          <see cref="HoldSign"/> after the picture has gone, with the match started, it is switched off,
 ///          and the camera brain blends to the seat as it does from the game's own waiting camera
-/// late     a room that comes after <see cref="GiveWay"/> finds the picture gone and the game's bar up: it
+/// late     a room that comes after <see cref="Overdue"/> finds the picture gone and the game's bar up: it
 ///          is swapped behind a short dip to black instead
 /// </code>
 ///
@@ -33,10 +33,13 @@ namespace LiarsBar8P.Maps;
 /// </summary>
 internal static class MapOpening
 {
-    /// <summary>The picture gives way to the game's bar this long after the table's scene came up without its room.</summary>
+    /// <summary>A room not in this long after the table's scene came up is late: the picture gives way to the game's bar...</summary>
     private const float GiveWay = 5f;
+    /// <summary>...but not in the match's first moments, nor while it waits for players: there is only the bar's sign to see.</summary>
+    private const float GiveWayStarted = 3f;
+    private const float GiveWayAnyway = 12f;
     /// <summary>The engine takes the picture away after this long, whatever happens here.</summary>
-    private const float CoverLimit = 10f;
+    private const float CoverLimit = 16f;
     /// <summary>The engine takes our camera away after this long: the game's waiting camera stands in the same place.</summary>
     private const float CameraLimit = 30f;
 
@@ -73,7 +76,7 @@ internal static class MapOpening
     private static float _swapAt = -1f;
     private static int _swapFrame;
     private static float _clearAt;
-    private static float _startedAt;
+    private static float _startedAt = -1f;
 
     /// <summary>The player's switch, and nothing has gone wrong this session.</summary>
     private static bool On => !_off && Plugin.MapOpeningShot != null && Plugin.MapOpeningShot.Value;
@@ -82,9 +85,12 @@ internal static class MapOpening
     internal static float Shade => _cover != null && _cover.activeSelf ? _shown : 0f;
     internal static bool Holding => _sign != null;
 
+    /// <summary>Test only (<c>map cover off|on</c>): as after a fault, and back.</summary>
+    internal static void ForTest(bool on) { Clear(); _off = !on; }
+
     // ---------------------------------------------------------------- from the loader
 
-    /// <summary>Every frame. <paramref name="coming"/>: this copy's map is live and has not fallen back.</summary>
+    /// <summary>Every frame. <paramref name="coming"/>: this copy will show, or shows, a map, and it has not fallen back.</summary>
     internal static void Frame(bool coming)
     {
         if (_off) return;
@@ -158,20 +164,24 @@ internal static class MapOpening
         }
 
         float now = Time.unscaledTime;
+        if (_startedAt < 0f && Started()) _startedAt = now;
         if (_cover != null)
         {
             if (!coming || !On) _target = 0f;
             else if (_swapAt >= 0f) { if (_target > 0f && Settled(now)) _target = 0f; }
-            else if (!_late && now - _tableAt > GiveWay)
+            else if (!_late && Overdue(now))
             {
                 _late = true;
-                MapApi.Log($"opening: the room is not in after {GiveWay:F0} s; the game's bar shows until it is");
+                MapApi.Log($"opening: the room is not in after {now - _tableAt:F0} s; the game's bar shows until it is");
                 _target = 0f;
             }
             Fade(now);
         }
         else if (_sign != null) Glide(now);
     }
+
+    private static bool Overdue(float now) =>
+        now - _tableAt > GiveWayAnyway || (now - _tableAt > GiveWay && _startedAt >= 0f && now - _startedAt > GiveWayStarted);
 
     /// <summary>The start is locked on a map and the loading picture is fully up: take a copy of it, unseen.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -271,7 +281,6 @@ internal static class MapOpening
         _cover = null;
         _fade = null;
         _clearAt = now;
-        _startedAt = -1f;
         if (_swapAt >= 0f) MapApi.Log($"opening: clear {now - _swapAt:F1} s after the swap{(_sign != null ? ", on the map's waiting view" : "")}");
     }
 
@@ -309,11 +318,9 @@ internal static class MapOpening
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Glide(float now)
     {
-        if (!Started()) return;
-        if (_startedAt < 0f) _startedAt = now;
-        if (now - _clearAt < HoldSign) return;
+        if (_startedAt < 0f || now - _clearAt < HoldSign) return;
         // With no camera to go to the brain would stay, then cut. The game's waiting camera is off by now.
-        if (CinemachineCore.Instance.VirtualCameraCount < 2 && now - _startedAt < SeatWait) return;
+        if (CinemachineCore.Instance.VirtualCameraCount < 2 && now - Mathf.Max(_startedAt, _clearAt) < SeatWait) return;
         MapApi.Log($"opening: to the seat, {now - _clearAt:F1} s on the waiting view");
         Leave();
     }
@@ -342,7 +349,7 @@ internal static class MapOpening
         _cover = null;
         _fade = null;
         _lobby = _table = 0;
-        _swapAt = -1f;
+        _swapAt = _startedAt = -1f;
         _dip = _late = false;
         if (cover != null) UnityEngine.Object.Destroy(cover);
         Leave();

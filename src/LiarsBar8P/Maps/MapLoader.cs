@@ -252,7 +252,11 @@ internal static partial class MapLoader
     /// <summary>True while anything is loading, unloading or closing (the testkit's cycles wait for it).</summary>
     internal static bool Busy => _job != null || _preJob != null || _closing.Count > 0 || (_step != Step.Live && _step != Step.Idle && _step != Step.Stock);
 
-    /// <summary>This copy's map is live and will be shown, or is: nothing so far says the game's bar instead. A test's own load is not that.</summary>
+    /// <summary>
+    /// This copy will show a map, or does: nothing so far says the game's bar instead. A test's own load is
+    /// not that. A guest can be at the table before the host's lock reaches it (messages wait while the
+    /// scene loads), so until then the table's pick in the lobby counts.
+    /// </summary>
     private static bool Coming
     {
         get
@@ -261,7 +265,7 @@ internal static partial class MapLoader
             {
                 if (!MapApi.Enabled || !FeatureHealth.On(Feature.Maps)) return false;
                 if (_load != null) return !_load.Test;
-                string live = MapSync.Live;
+                string live = MapSync.Upcoming;
                 return !string.IsNullOrEmpty(live) && live != _preFailed && _step != Step.Stock && MapRegistry.TryGet(live, out _, out _);
             }
             catch { return false; }
