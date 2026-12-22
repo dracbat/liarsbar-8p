@@ -48,6 +48,35 @@ internal sealed class MapOneShot
     internal string At;
 }
 
+/// <summary>
+/// "audio.start": the map's own start music. It plays once, where the game would play its own (<c>MapMusic</c>).
+/// Volumes here and in <see cref="MapMatchMusic"/> are the AudioSource's own, 0 to 1, on the game's source: its
+/// start music sits at 0.68 and its bar music at 0.41, so those are the levels to compare with.
+/// </summary>
+internal sealed class MapStartMusic
+{
+    /// <summary>The clip's asset name in the map's bundles (no path).</summary>
+    internal string Clip;
+    internal float Volume = 0.6f;
+
+    internal string Describe() => string.Format(CultureInfo.InvariantCulture, "{0} at {1:0.##}", Clip, Volume);
+}
+
+/// <summary>"audio.music": what the map plays through the match instead of the bar's music, piece after piece.</summary>
+internal sealed class MapMatchMusic
+{
+    internal const int MaxClips = 8;
+    internal const float MaxGap = 600f;
+
+    /// <summary>Clip names in the order they play. A match begins with any one of them.</summary>
+    internal string[] Clips = Array.Empty<string>();
+    internal float Volume = 0.3f;
+    /// <summary>Seconds of quiet between two plays, picked anew each time. Both 0: one after the other, no pause.</summary>
+    internal float GapMin, GapMax;
+
+    internal string Describe() => string.Format(CultureInfo.InvariantCulture, "{0} at {1:0.##}, gap {2:0.#}-{3:0.#} s", string.Join(", ", Clips), Volume, GapMin, GapMax);
+}
+
 /// <summary>One of the framework's fixed effects (design §1.3 "fx"). Unknown kinds are kept and skipped by the effects.</summary>
 internal sealed class MapFxDef
 {
@@ -167,6 +196,14 @@ internal sealed partial class MapDefinition
     // audio and effects.
     internal string MixerFrom;
     internal readonly List<MapOneShot> OneShots = new();
+    /// <summary>The map's own start music, or null: the game's plays (no entry, or one that failed its checks).</summary>
+    internal MapStartMusic Start;
+    /// <summary>Why the start entry was dropped, for the log; null when it was taken or there was none.</summary>
+    internal string StartWhy;
+    /// <summary>The map's own music during the match, or null: the bar's plays.</summary>
+    internal MapMatchMusic Music;
+    /// <summary>Why the music entry was dropped, for the log.</summary>
+    internal string MusicWhy;
     internal readonly List<MapFxDef> Fx = new();
     internal readonly List<MapMaterial> Materials = new();
 
@@ -542,6 +579,11 @@ internal static class MapIndex
                     if (Floats(s, "every", 2, out var every)) { one.EveryMin = every[0]; one.EveryMax = every[1]; }
                     if (one.Clips.Length > 0) def.OneShots.Add(one);
                 }
+            // Optional like the chair: an entry that fails its checks leaves the game's own music there, never the map out.
+            if (a.TryGetProperty("start", out var start) && start.ValueKind != JsonValueKind.Null)
+                def.Start = ReadStart(start, out def.StartWhy);
+            if (a.TryGetProperty("music", out var music) && music.ValueKind != JsonValueKind.Null)
+                def.Music = ReadMusic(music, out def.MusicWhy);
         }
         if (m.TryGetProperty("fx", out var fx) && fx.ValueKind == JsonValueKind.Array)
             foreach (var e in fx.EnumerateArray())
@@ -706,6 +748,72 @@ internal static class MapIndex
         if (bad.Count > 0) c.VariantsWhy = $"not a plain asset name in the chair's variants: {string.Join(", ", bad)}";
     }
 
+    /// <summary>
+    /// The map's "audio.start" entry, checked. Null and why when it cannot be used: the game's own start music plays.
+    /// <code>"start": { "clip": "mus_hk_start", "volume": 0.6 }</code>
+    /// </summary>
+    internal static MapStartMusic ReadStart(JsonElement e, out string why)
+    {
+        why = null;
+        if (e.ValueKind != JsonValueKind.Object) { why = "audio.start is not a JSON object"; return null; }
+        var s = new MapStartMusic { Clip = Str(e, "clip") };
+        if (string.IsNullOrWhiteSpace(s.Clip)) { why = "audio.start names no clip"; return null; }
+        if (!AssetName(s.Clip)) { why = $"audio.start's clip '{Clip(s.Clip)}' is not a plain asset name"; return null; }
+        why = Volume(e, "audio.start", ref s.Volume);
+        return why == null ? s : null;
+    }
+
+    /// <summary>
+    /// The map's "audio.music" entry, checked. Null and why when it cannot be used: the bar's music plays.
+    /// <code>"music": { "clips": ["mus_hk_1", "mus_hk_2"], "volume": 0.3, "gap": [20, 60] }</code>
+    /// </summary>
+    internal static MapMatchMusic ReadMusic(JsonElement e, out string why)
+    {
+        why = null;
+        if (e.ValueKind != JsonValueKind.Object) { why = "audio.music is not a JSON object"; return null; }
+        if (!e.TryGetProperty("clips", out var clips) || clips.ValueKind != JsonValueKind.Array || clips.GetArrayLength() == 0)
+        {
+            why = "audio.music names no clips";
+            return null;
+        }
+        int n = clips.GetArrayLength();
+        if (n > MapMatchMusic.MaxClips) { why = $"audio.music has {n} clips, at most {MapMatchMusic.MaxClips}"; return null; }
+        var names = new List<string>();
+        foreach (var c in clips.EnumerateArray())
+        {
+            string name = c.ValueKind == JsonValueKind.String ? c.GetString() : null;
+            if (string.IsNullOrWhiteSpace(name) || !AssetName(name))
+            {
+                why = $"audio.music's clip {names.Count + 1} ({(name != null ? $"'{Clip(name)}'" : c.ValueKind.ToString())}) is not a plain asset name";
+                return null;
+            }
+            names.Add(name);
+        }
+        var m = new MapMatchMusic { Clips = names.ToArray() };
+        why = Volume(e, "audio.music", ref m.Volume);
+        if (why != null) return null;
+        if (e.TryGetProperty("gap", out _))
+        {
+            if (!Floats(e, "gap", 2, out var gap) || gap[0] < 0f || gap[1] < gap[0] || gap[1] > MapMatchMusic.MaxGap)
+            {
+                why = $"audio.music's gap is not two numbers of seconds, the smaller first, 0 to {MapMatchMusic.MaxGap}";
+                return null;
+            }
+            m.GapMin = gap[0];
+            m.GapMax = gap[1];
+        }
+        return m;
+    }
+
+    /// <summary>A "volume" from 0 to 1, left alone when there is none. Null, or what is wrong with it.</summary>
+    private static string Volume(JsonElement e, string where, ref float volume)
+    {
+        if (!e.TryGetProperty("volume", out var v)) return null;
+        if (v.ValueKind != JsonValueKind.Number || !v.TryGetDouble(out double d) || !(d >= 0.0 && d <= 1.0)) return $"{where}'s volume is not a number from 0 to 1";
+        volume = (float)d;
+        return null;
+    }
+
     /// <summary>An asset's name as a bundle lists it: no path, no wildcard, nothing a log or a lookup could misread.</summary>
     private static bool AssetName(string name)
     {
@@ -767,9 +875,14 @@ internal static class MapIndex
     {
         long bytes = 0;
         foreach (var f in d.Files) bytes += f.Bytes;
-        return string.Format(CultureInfo.InvariantCulture, "{0} file(s), {1:F1} MB{2}{3}", d.Files.Count, bytes / 1048576.0,
-            d.ThumbPath != null ? ", thumbnail" : ", no thumbnail", ChairNote(d));
+        return string.Format(CultureInfo.InvariantCulture, "{0} file(s), {1:F1} MB{2}{3}{4}", d.Files.Count, bytes / 1048576.0,
+            d.ThumbPath != null ? ", thumbnail" : ", no thumbnail", ChairNote(d), MusicNote(d));
     }
+
+    /// <summary>The map list's word on the music: the map's own, or why the game's plays instead.</summary>
+    internal static string MusicNote(MapDefinition d) =>
+        (d.Start != null ? $", start music {d.Start.Describe()}" : d.StartWhy != null ? $", the game's start music (entry dropped: {d.StartWhy})" : "") +
+        (d.Music != null ? $", match music {d.Music.Describe()}" : d.MusicWhy != null ? $", the bar's music (entry dropped: {d.MusicWhy})" : "");
 
     /// <summary>The map list's word on the chair: its prefab, or why the game's chairs show instead.</summary>
     internal static string ChairNote(MapDefinition d) =>
