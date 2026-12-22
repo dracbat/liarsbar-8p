@@ -93,6 +93,7 @@ internal static class MapMusic
     private static bool _hush;          // it is on its way out
     private static bool _duck;          // the bar's music waits for the start music's end
 
+    private static bool _turn;          // one clip is being changed for another on it, in the middle of music the game wants
     private static bool _wanted;        // the game had music playing at the last look
     private static float _next;
 
@@ -263,11 +264,13 @@ internal static class MapMusic
         {
             case MapScore.Act.Piece:
                 next = _pieces[_score.Index];
+                _turn = true;
                 _music.clip = next;
                 _music.loop = true;
                 _music.volume = _score.Soft ? 0f : _musicDef.Volume;
                 _music.spatialBlend = 0f;
                 _music.Play();
+                _turn = false;
                 _score.Begun();
                 Said("match music", next, _musicDef.Volume, _music, _ownMusic, "");
                 break;
@@ -275,8 +278,10 @@ internal static class MapMusic
                 _music.loop = false;
                 break;
             case MapScore.Act.Quiet:
+                _turn = true;
                 Silent();
                 _music.Play();
+                _turn = false;
                 MapApi.Log($"music: quiet{(_score.Gap > 0f ? $" for {_score.Gap:F0} s, then" : ", next")} {_pieces[_score.Index].name}");
                 break;
         }
@@ -370,8 +375,9 @@ internal static class MapMusic
         if (_enter != null && _startOn) { _enter.Stop(); StartOver(); }
         if (_music != null && (_score != null || _duck))
         {
-            bool piece = _score != null && _score.On;
-            bool playing = _music.isPlaying || (piece && _score.Over(_music.time, _music.clip != null ? _music.clip.length : 0f));
+            // A fault between two clips: the change has stopped the source, and the game still wants music.
+            bool piece = _turn || (_score != null && _score.On);
+            bool playing = _music.isPlaying || _turn || (piece && _score != null && _score.Over(_music.time, _music.clip != null ? _music.clip.length : 0f));
             _ownMusic.Back(_music);
             if (piece && _music.isActiveAndEnabled)
             {
@@ -380,7 +386,7 @@ internal static class MapMusic
             }
         }
         _score = null;
-        _duck = false;
+        _duck = _turn = false;
         _in = false;
         if (!had || _music == null) return;
         MapApi.Log($"music: {why}; the game's own is back ({Name(_music.clip)} at {_music.volume:F2}, {Name(_enter != null ? _enter.clip : null)} at {(_enter != null ? _enter.volume : 0f):F2})");
@@ -396,7 +402,7 @@ internal static class MapMusic
         _rounds.Clear();
         _ownMusic = _ownEnter = default;
         _score = null;
-        _held = _startOn = _hush = _duck = _wanted = _in = false;
+        _held = _startOn = _hush = _duck = _turn = _wanted = _in = false;
         // Not asked again until the next room.
         _up = false;
     }
@@ -510,8 +516,9 @@ internal static class MapMusic
         if (_theirs == _intro)
         {
             _intro.mute = false;
-            // Its screen is not on yet: it will begin by itself.
-            if (!_intro.isPlaying) return;
+            // Its screen is not on yet: it will begin by itself. On a screen that is on it does that only once, so it is
+            // played from here, also when it was stopped for the map's (a fault as that began).
+            if (!_intro.isActiveAndEnabled) return;
         }
         _theirs.Play();
     }
@@ -540,7 +547,7 @@ internal static class MapMusic
             if (_held) Theirs();
         }
         catch (Exception inner) { Plugin.Log.LogWarning($"{MapApi.Tag} music: could not put it all back: {inner.Message}"); }
-        _held = _startOn = _duck = false;
+        _held = _startOn = _duck = _turn = false;
         _score = null;
     }
 
