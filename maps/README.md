@@ -96,6 +96,12 @@ project that holds the scenes and third-party assets is local only and never pub
    is for calibration runs. `PreviewRender.Thumb` renders any pose into a JPG kept under 150 KB: the picker's picture
    goes in the build folder's `thumbs/<id>.jpg` (`Build/maps/thumbs/`), never in the repo (release.ps1 refuses any
    picture outside docs/images).
+   Then look all round. `-executeMethod LB8P.MapAudit.Batch -maps <id,id|all> [-out <dir>] [-quality <0-3>]`
+   takes six 90 degree faces, so all there is to see, from over the table, from a seat and from the floor beside it
+   (`<view>-sheet.jpg`), and again with everything that no surface covers in hot pink (`<view>-holes.jpg`). `rays.txt`
+   lists what a picture hides: surfaces seen from behind, surfaces that share a plane, missing materials, coarse and
+   stretched textures. `motion.txt` plays every clip through and says how near it comes to the table and the room.
+   Look at quality 2 (what it takes by itself) and 3. It opens the scene and never saves it.
 6. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), and retake the
    thumbnail from an in-game shot if the in-game look differs.
 

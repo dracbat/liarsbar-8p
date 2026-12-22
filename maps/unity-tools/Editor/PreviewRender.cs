@@ -318,14 +318,16 @@ namespace LB8P
             }
         }
 
-        public static Texture2D Shoot(Vector3 pos, Quaternion rot, int w, int h, float fov)
+        /// <summary>One picture of the open scene, as the game's camera takes it. clear, when given, stands in for the sky.</summary>
+        public static Texture2D Shoot(Vector3 pos, Quaternion rot, int w, int h, float fov, Color? clear = null)
         {
             var go = new GameObject("_preview_camera") { hideFlags = HideFlags.HideAndDontSave };
             var cam = go.AddComponent<Camera>();
             var hd = go.AddComponent<HDAdditionalCameraData>();
             hd.volumeLayerMask = 1;
             hd.antialiasing = HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            hd.clearColorMode = HDAdditionalCameraData.ClearColorMode.Sky;
+            hd.clearColorMode = clear.HasValue ? HDAdditionalCameraData.ClearColorMode.Color : HDAdditionalCameraData.ClearColorMode.Sky;
+            if (clear.HasValue) hd.backgroundColorHDR = clear.Value;
             cam.cullingMask = 117;   // the game camera's culling mask (BaseBars/Underground.json)
             cam.fieldOfView = fov; cam.nearClipPlane = 0.03f; cam.farClipPlane = 1000f;
             go.transform.SetPositionAndRotation(pos, rot);

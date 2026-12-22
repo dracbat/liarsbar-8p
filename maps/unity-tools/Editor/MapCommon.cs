@@ -1,12 +1,14 @@
 // MapCommon: paths, the base-bar data (BaseBars/<name>.json), the map definition (maps/defs/<id>.json) and
-// batchmode argument helpers shared by the template, validator and build.
+// batchmode argument helpers shared by the template, validator, build and audit.
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Unity.Collections;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace LB8P
 {
@@ -250,6 +252,36 @@ namespace LB8P
                 ? Directory.GetFiles(MapPaths.DefsDir, "*.json").Select(System.IO.Path.GetFileNameWithoutExtension)
                     .Where(n => !n.StartsWith("_schema")).OrderBy(n => n)
                 : Enumerable.Empty<string>();
+    }
+
+    /// <summary>A mesh's corners, first UV set and triangles by submesh, read also when its Read/Write is off.</summary>
+    public sealed class MeshCopy
+    {
+        public Vector3[] V;
+        /// <summary>Null when the mesh has no UVs.</summary>
+        public Vector2[] Uv;
+        /// <summary>Three corners a triangle; empty for a submesh of lines or points.</summary>
+        public int[][] Tris;
+
+        public static MeshCopy Of(Mesh mesh)
+        {
+            var copy = new MeshCopy();
+            using (var data = MeshUtility.AcquireReadOnlyMeshData(mesh))
+            {
+                var d = data[0];
+                using (var v = new NativeArray<Vector3>(d.vertexCount, Allocator.Temp)) { d.GetVertices(v); copy.V = v.ToArray(); }
+                if (d.HasVertexAttribute(VertexAttribute.TexCoord0))
+                    using (var uv = new NativeArray<Vector2>(d.vertexCount, Allocator.Temp)) { d.GetUVs(0, uv); copy.Uv = uv.ToArray(); }
+                copy.Tris = new int[d.subMeshCount][];
+                for (int s = 0; s < d.subMeshCount; s++)
+                {
+                    var sub = d.GetSubMesh(s);
+                    if (sub.topology != MeshTopology.Triangles) { copy.Tris[s] = new int[0]; continue; }
+                    using (var ix = new NativeArray<int>(sub.indexCount, Allocator.Temp)) { d.GetIndices(ix, s); copy.Tris[s] = ix.ToArray(); }
+                }
+            }
+            return copy;
+        }
     }
 
     public static class Cli

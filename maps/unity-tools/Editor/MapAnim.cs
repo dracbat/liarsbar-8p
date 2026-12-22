@@ -283,30 +283,8 @@ namespace LB8P
 
         static Body ReadBody(MeshFilter mf)
         {
-            var b = new Body { Name = mf.name, At = mf.transform };
-            using (var data = MeshUtility.AcquireReadOnlyMeshData(mf.sharedMesh))
-            {
-                var d = data[0];
-                using (var v = new Unity.Collections.NativeArray<Vector3>(d.vertexCount, Unity.Collections.Allocator.Temp))
-                {
-                    d.GetVertices(v);
-                    b.Local = v.ToArray();
-                }
-                var tris = new List<int>();
-                for (int s = 0; s < d.subMeshCount; s++)
-                {
-                    var sub = d.GetSubMesh(s);
-                    if (sub.topology != MeshTopology.Triangles) continue;
-                    using (var ix = new Unity.Collections.NativeArray<int>(sub.indexCount, Unity.Collections.Allocator.Temp))
-                    {
-                        d.GetIndices(ix, s);
-                        tris.AddRange(ix);
-                    }
-                }
-                b.Tris = tris.ToArray();
-            }
-            b.Now = new Vector3[b.Local.Length];
-            return b;
+            var mesh = MeshCopy.Of(mf.sharedMesh);
+            return new Body { Name = mf.name, At = mf.transform, Local = mesh.V, Now = new Vector3[mesh.V.Length], Tris = mesh.Tris.SelectMany(t => t).ToArray() };
         }
 
         /// <summary>The least horizontal distance from the table's axis to a box.</summary>
