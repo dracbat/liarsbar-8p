@@ -172,8 +172,8 @@ reaches a player at about -20 dB (an assumption: the game levels voices itself).
 
 | What | Aim | Under a voice | Never above |
 |---|---|---|---|
-| start music | -32 dB | 12 dB | -29 dB, in any 3 seconds |
-| match music | -43 dB | 23 dB | -40 dB, in any 3 seconds |
+| start music | -34 dB | 14 dB | -31 dB, in any 3 seconds |
+| match music | -45 dB | 25 dB | -42 dB, in any 3 seconds |
 | all steady sounds of the room together | -47 dB | 27 dB | -44 dB |
 | a single sound now and then (thunder, an owl), its loudest 0.4 s | -38 dB | 18 dB | -33 dB |
 
@@ -181,14 +181,14 @@ reaches a player at about -20 dB (an assumption: the game levels voices itself).
 about -48.
 
 - **Bring every music file to -20 LUFS** (ITU-R BS.1770, the average most sound editors show). Then one volume means the same on
-  every map: **0.25 for the start music, 0.115 for the match music**, which is also what a definition gets that names none.
+  every map: **0.2 for the start music, 0.091 for the match music**, which is also what a definition gets that names none.
 - **No surges.** The loudest 3 seconds of a piece, start or match, stand at most 3 dB over its average at that volume, or the
   volume goes down.
-- **The mod holds the top.** It plays start music at 0.35 and match music at 0.16 at most (9 and 20 dB under a voice for a file at
+- **The mod holds the top.** It plays start music at 0.28 and match music at 0.127 at most (11 and 22 dB under a voice for a file at
   -20 LUFS). A higher number in a definition is brought down to that, and the log says so in one line.
 - **The validator measures every clip** as the build stores it, works out the level at a seat, and refuses what is over "never above"
   (`MUSIC_LEVEL`, `AMBIENCE_LEVEL`) with the volume that would fit. It warns about music that nobody would hear: start music under
-  -37 dB, match music under -48. It prints every level, also when all is well.
+  -39 dB, match music under -50. It prints every level, also when all is well.
 - It counts the scene's sources that play by themselves, at the loudest of the 8 seats, and the one-shots at their anchors, those in
   `fx` (`oneShot`, and the thunder of `lightning`) included. It does not count reverb zones, a source's pitch, or how the engine
   spreads a mono sound over two speakers (up to 3 dB each): aim for the aim, not for the limit.
@@ -201,8 +201,8 @@ bars. The winner music is always the game's.
 
 ```json
 "audio": {
-  "start": { "clip": "mus_<xx>_start", "volume": 0.25 },
-  "music": { "clips": ["mus_<xx>_1", "mus_<xx>_2"], "volume": 0.115, "gap": [20, 60] }
+  "start": { "clip": "mus_<xx>_start", "volume": 0.2 },
+  "music": { "clips": ["mus_<xx>_1", "mus_<xx>_2"], "volume": 0.091, "gap": [20, 60] }
 }
 ```
 
@@ -216,7 +216,7 @@ bars. The winner music is always the game's.
   any one of them. In Liar's Texas the game begins its music again with a new hand: there the next clip fades in, so
   how each one begins matters most. **`gap`** is the quiet between two plays in seconds, least and most. Without it one
   clip follows the other at once, and a single clip loops. **45 s to 7 min** each, at most 8 clips.
-- **`volume`** is the source's own (0.25 and 0.115 when left out, at most 0.35 and 0.16); the player's music slider comes after
+- **`volume`** is the source's own (0.2 and 0.091 when left out, at most 0.28 and 0.127); the player's music slider comes after
   it. The numbers are for files at -20 LUFS and keep the music well under voice chat: see "How loud a map may be". The 0.7
   gain of the room's ambience does not apply here.
 - **What stays the game's.** In Liar's Deck and Liar's Chaos every new round has a short music of its own (5.6 s). It is

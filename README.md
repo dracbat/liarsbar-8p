@@ -591,7 +591,7 @@ and pressed twice it opens the GitHub releases page.
 | Emote Cooldown | Seconds between your emotes, at tables where everyone has the mod. | 10 s | At once |
 | Custom Maps | The custom maps a host can pick. Off: you always see the game's own bars, whatever the host picks. Shown when maps are installed. | On | At once (turned on during a match: from the next one) |
 | Map Effects | How much a custom map moves and lights: Auto follows the game's graphics quality, Low turns off particles, moving scenery and extra lights, Full shows them all. Shown when maps are installed. | Auto | At once |
-| Map Music | A custom map's own music, when the match starts and while you play, on maps that have it. It stays well under voice chat: about 12 dB under a voice at the start, about 23 dB while you play. Off: you hear the game's music there. Only for you. Shown when maps are installed. | On | At once |
+| Map Music | A custom map's own music, when the match starts and while you play, on maps that have it. It stays well under voice chat: about 14 dB under a voice at the start, about 25 dB while you play. Off: you hear the game's music there. Only for you. Shown when maps are installed. | On | At once |
 | Allow Bots | When you host: ADD BOT, the BOTS row and bots in Quick Join. Bots already seated stay. | On | At once |
 | Auto-Ready | When you host: each player is marked ready as they join. | On | At once |
 | Kick Cheaters | When you host: removes a player whose game sends an impossible move. | On | At once |

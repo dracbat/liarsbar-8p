@@ -30,7 +30,7 @@ namespace LB8P
         /// <summary>Long enough to hold a beat or two, so a loop that begins on a drum is not taken for a leap.</summary>
         const float Window = 0.5f;
         /// <summary>The volumes for a file at -20 LUFS: what a definition gets that names none, and the most the mod plays (MapDefinition.cs has the same).</summary>
-        public const float StartUsual = 0.25f, StartTop = 0.35f, MusicUsual = 0.115f, MusicTop = 0.16f;
+        public const float StartUsual = 0.2f, StartTop = 0.28f, MusicUsual = 0.091f, MusicTop = 0.127f;
 
         /// <summary><c>Volume</c> is what the mod plays, <c>Asked</c> what the definition says.</summary>
         public sealed class Start { public string Clip; public float Volume = StartUsual, Asked = StartUsual; }
@@ -457,7 +457,7 @@ namespace LB8P
             bool measures = Math.Abs(meter.Average() + 20) < 0.1 && Math.Abs(meter.Loudest(3) + 20) < 0.1;
             Debug.Log($"[selftest] music, the loudness meter: {(measures ? "right (good)" : "WRONG")}, {meter.Average():0.00} LUFS for a tone of -20");
 
-            const string Good = "{\"start\":{\"clip\":\"s\",\"volume\":0.25},\"music\":{\"clips\":[\"a\",\"b\"],\"volume\":0.115,\"gap\":[0,0]}}";
+            const string Good = "{\"start\":{\"clip\":\"s\",\"volume\":0.2},\"music\":{\"clips\":[\"a\",\"b\"],\"volume\":0.091,\"gap\":[0,0]}}";
             string Json1(string from, string to) => Good.Replace(from, to);
             // The code of the error it must get. With a "?": a warning, and no error.
             var cases = new List<(string What, string Code, string Def, Action<Dictionary<string, Facts>> Seed)>
@@ -467,7 +467,7 @@ namespace LB8P
                 ("one piece that loops", null, "{\"music\":{\"clips\":[\"a\"]}}", d => { }),
                 ("mono", null, Good, d => { foreach (var f in d.Values) { f.Channels = 1; f.Head = Tone(1, (i, n) => 0.3); f.Tail = Tone(1, (i, n) => 0.3); } }),
                 ("an end that fades, with a pause", null, Json1("[0,0]", "[20,60]"), d => d["a"].Tail = Tone(2, (i, n) => 0.3 * (n - i) / n)),
-                ("a volume over 1", "MUSIC_DEF", Json1("0.25", "1.6"), d => { }),
+                ("a volume over 1", "MUSIC_DEF", Json1("0.2}", "1.6}"), d => { }),
                 ("a gap back to front", "MUSIC_DEF", Json1("[0,0]", "[60,20]"), d => { }),
                 ("a path for a name", "MUSIC_DEF", Json1("\"s\"", "\"Assets/s.ogg\""), d => { }),
                 ("no such clip", "MUSIC_CLIP", Good, d => d.Remove("b")),
@@ -482,16 +482,16 @@ namespace LB8P
                 ("a piece decompressed", "MUSIC_LOAD", Good, d => d["a"].LoadType = AudioClipLoadType.DecompressOnLoad),
                 ("a click at the join", "MUSIC_JOIN", Good, d => d["b"].Tail = Tone(2, (i, n) => 0.3, 0.25)),
                 ("an end that fades, with no pause", "MUSIC_JOIN", Good, d => d["a"].Tail = Tone(2, (i, n) => 0.03 * (n - i) / n)),
-                ("the most the mod plays", null, Json1("0.25", "0.35").Replace("0.115", "0.16"), d => { d["s"].Top3 = d["a"].Top3 = d["b"].Top3 = -20; }),
-                ("a start too loud", "MUSIC_LEVEL", Json1("0.25", "0.6"), d => { }),
+                ("the most the mod plays", null, Json1("0.2}", "0.28}").Replace("0.091", "0.127"), d => { d["s"].Top3 = d["a"].Top3 = d["b"].Top3 = -20; }),
+                ("a start too loud", "MUSIC_LEVEL", Json1("0.2}", "0.6}"), d => { }),
                 ("a loud file at the usual volume", "MUSIC_LEVEL", Good, d => d["s"].Lufs = -15),
                 ("a start that surges", "MUSIC_LEVEL", Good, d => d["s"].Top3 = -16),
-                ("a piece too loud", "MUSIC_LEVEL", Json1("0.115", "0.3"), d => { }),
+                ("a piece too loud", "MUSIC_LEVEL", Json1("0.091", "0.3"), d => { }),
                 ("a piece that surges", "MUSIC_LEVEL", Good, d => d["b"].Top3 = -15),
                 ("a file nobody could measure", "MUSIC_LEVEL", Good, d => d["a"].Lufs = double.NaN),
-                ("a start nobody hears", "MUSIC_LEVEL?", Json1("0.25", "0.1"), d => { }),
-                ("a piece nobody hears", "MUSIC_LEVEL?", Json1("0.115", "0.05"), d => { }),
-                ("a quiet file with a volume over the most", "MUSIC_DEF?", Json1("0.25", "0.5"), d => { d["s"].Lufs = -26; d["s"].Top3 = -24; }),
+                ("a start nobody hears", "MUSIC_LEVEL?", Json1("0.2}", "0.1}"), d => { }),
+                ("a piece nobody hears", "MUSIC_LEVEL?", Json1("0.091", "0.04"), d => { }),
+                ("a quiet file with a volume over the most", "MUSIC_DEF?", Json1("0.2}", "0.4}"), d => { d["s"].Lufs = -26; d["s"].Top3 = -24; }),
                 ("too much sound", "SOUND_SIZE", Good, d => d["a"].Bytes = 7L << 20),
             };
             bool ok = measures;

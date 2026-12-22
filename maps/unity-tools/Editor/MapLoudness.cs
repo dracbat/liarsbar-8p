@@ -14,12 +14,12 @@ namespace LB8P
     internal static class SoundLevels
     {
         internal const double Voice = -20;
-        /// <summary>What to aim for: 12 dB under a voice for the start music, 23 for the match music, 27 for the room.</summary>
-        internal const double StartAim = -32, MatchAim = -43, RoomAim = -47, ShotAim = -38;
+        /// <summary>What to aim for: 14 dB under a voice for the start music, 25 for the match music, 27 for the room.</summary>
+        internal const double StartAim = -34, MatchAim = -45, RoomAim = -47, ShotAim = -38;
         /// <summary>Never above: the start music and the match music in any 3 seconds, the room's steady sounds together, a single sound's loudest 0.4 s.</summary>
-        internal const double StartMost = -29, MatchMost = -40, RoomMost = -44, ShotMost = -33;
+        internal const double StartMost = -31, MatchMost = -42, RoomMost = -44, ShotMost = -33;
         /// <summary>Under this nobody hears it.</summary>
-        internal const double StartLeast = -37, MatchLeast = -48;
+        internal const double StartLeast = -39, MatchLeast = -50;
 
         /// <summary>The game's mixer groups with its sliders at full, dB (build 27567326). Stingers hangs under Music.</summary>
         internal const double MusicGroup = -4.0, StingersGroup = 0.2, AmbienceGroup = 12.0;

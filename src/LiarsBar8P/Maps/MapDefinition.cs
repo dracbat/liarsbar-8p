@@ -53,15 +53,15 @@ internal sealed class MapOneShot
 /// Volumes here and in <see cref="MapMatchMusic"/> are the AudioSource's own, 0 to 1, on the game's source, heard flat.
 ///
 /// People play with voice chat, so music stays well under a voice. The numbers are for a file at -20 LUFS, which every
-/// map's music is brought to: <c>Usual</c> puts the start music 12 dB under a voice and the match music 23 dB, and
-/// <c>Top</c> is the most the mod plays (9 and 20 dB under), whatever a definition asks for. The map tools hold the
+/// map's music is brought to: <c>Usual</c> puts the start music 14 dB under a voice and the match music 25 dB, and
+/// <c>Top</c> is the most the mod plays (11 and 22 dB under), whatever a definition asks for. The map tools hold the
 /// same numbers (MapSound.cs) and measure the files.
 /// </summary>
 internal sealed class MapStartMusic
 {
     /// <summary>The clip's asset name in the map's bundles (no path).</summary>
     internal string Clip;
-    internal const float Usual = 0.25f, Top = 0.35f;
+    internal const float Usual = 0.2f, Top = 0.28f;
     /// <summary>What is played, and what the definition asked for: more than <see cref="Top"/> is brought down to it.</summary>
     internal float Volume = Usual, Asked = Usual;
 
@@ -78,7 +78,7 @@ internal sealed class MapMatchMusic
 
     /// <summary>Clip names in the order they play. A match begins with any one of them.</summary>
     internal string[] Clips = Array.Empty<string>();
-    internal const float Usual = 0.115f, Top = 0.16f;
+    internal const float Usual = 0.091f, Top = 0.127f;
     /// <summary>What is played, and what the definition asked for, as in <see cref="MapStartMusic"/>.</summary>
     internal float Volume = Usual, Asked = Usual;
     /// <summary>Seconds of quiet between two plays, picked anew each time. Both 0: one after the other, no pause.</summary>
@@ -760,7 +760,7 @@ internal static class MapIndex
 
     /// <summary>
     /// The map's "audio.start" entry, checked. Null and why when it cannot be used: the game's own start music plays.
-    /// <code>"start": { "clip": "mus_hk_start", "volume": 0.25 }</code>
+    /// <code>"start": { "clip": "mus_hk_start", "volume": 0.2 }</code>
     /// </summary>
     internal static MapStartMusic ReadStart(JsonElement e, out string why)
     {
@@ -776,7 +776,7 @@ internal static class MapIndex
 
     /// <summary>
     /// The map's "audio.music" entry, checked. Null and why when it cannot be used: the bar's music plays.
-    /// <code>"music": { "clips": ["mus_hk_1", "mus_hk_2"], "volume": 0.115, "gap": [20, 60] }</code>
+    /// <code>"music": { "clips": ["mus_hk_1", "mus_hk_2"], "volume": 0.091, "gap": [20, 60] }</code>
     /// </summary>
     internal static MapMatchMusic ReadMusic(JsonElement e, out string why)
     {

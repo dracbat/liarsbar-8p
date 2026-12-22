@@ -74,7 +74,7 @@
           "description": "The map's own start music: plays once, at the moment and through the source of the game's own, or as the room comes into view if that is later. Without it the game's plays. The clip is a file under Assets/Maps/<Id>/ (6 to 40 s, best 10 to 15: from 16 s after the start the game's music for the first round fades it out; mono or stereo Vorbis, not Streaming); the build puts it in lb8p_map_<id>_assets.",
           "properties": {
             "clip": { "type": "string", "pattern": "^[A-Za-z0-9_.()-]([A-Za-z0-9_.() -]{0,62}[A-Za-z0-9_.()-])?$", "description": "The clip's asset name: no path, no extension." },
-            "volume": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.25, "description": "The source's own volume, for a file at -20 LUFS: 0.25 puts it 12 dB under voice chat. The mod plays 0.35 at most (9 dB under) and brings higher numbers down to that." } }
+            "volume": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.2, "description": "The source's own volume, for a file at -20 LUFS: 0.2 puts it 14 dB under voice chat. The mod plays 0.28 at most (11 dB under) and brings higher numbers down to that." } }
         },
         "music": {
           "type": ["object", "null"],
@@ -82,7 +82,7 @@
           "description": "The map's own music during the match, in place of the bar's: played, paused and stopped when the game does that with its own. Without it the bar's plays. Each clip 45 s to 7 min, mono or stereo Vorbis, load type Compressed In Memory. All sound of a map together: at most 6 MB.",
           "properties": {
             "clips": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_.()-]([A-Za-z0-9_.() -]{0,62}[A-Za-z0-9_.()-])?$" }, "minItems": 1, "maxItems": 8, "description": "Asset names in the order they play. A match begins with any one of them." },
-            "volume": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.115, "description": "The source's own volume, for a file at -20 LUFS, heard flat at every seat: 0.115 puts it 23 dB under voice chat. The mod plays 0.16 at most (20 dB under) and brings higher numbers down to that." },
+            "volume": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.091, "description": "The source's own volume, for a file at -20 LUFS, heard flat at every seat: 0.091 puts it 25 dB under voice chat. The mod plays 0.127 at most (22 dB under) and brings higher numbers down to that." },
             "gap": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 600 }, "minItems": 2, "maxItems": 2, "default": [0, 0],
                      "description": "Seconds of quiet between two plays, least and most. Under 1 s the end of each clip must run into the beginning of the next without a jump." } }
         }
