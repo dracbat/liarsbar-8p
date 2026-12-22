@@ -24,16 +24,58 @@ Each map has a custom table, chairs, lighting and animated scenery. The rules an
 positions stay the same. A guest who has custom maps switched off or lacks the matching
 map plays at the same table in the original bar.
 
-| Map | Inside and beyond the windows |
-|---|---|
-| **Hollow Keep** | A candlelit hall overlooks a moonlit Gothic city, with towers rising through the mist. |
-| **Twin-Sun Cantina** | Curved booths and a stocked bar face a canyon settlement under twin suns. |
-| **Crafting Lodge** | A fire lights the block-built workshop as a windmill turns above the valley. |
-| **The Drowned Observatory** | Brass gauges, specimens and charts surround a glass dome looking onto a reef and sunken ruins. |
-| **Dead Man's Saloon** | A piano, a gallery of guest rooms and a green felt table sit beside a frontier street at sunset. |
-| **Neon Vice** | Paper lanterns and a neon mountain relief frame an elevated railway and a bustling night market. |
-| **The Blackwake** | Chart desks and rigging line a captain's cabin overlooking a fortress on a stormy coast. |
-| **The Last Horizon** | Pilot stations flank the observation deck beneath a ringed planet and a passing satellite. |
+Select a preview to see the full-size image.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/maps/hollow-keep.jpg"><img src="docs/images/maps/hollow-keep.jpg" alt="Braziers light a stone hall facing a Gothic castle under a full moon" width="100%"></a><br>
+      <strong>The Hollow Keep</strong><br>
+      Braziers light the ruined hall as a moonlit fortress rises through the mist.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/maps/neon-vice.jpg"><img src="docs/images/maps/neon-vice.jpg" alt="A purple table and paper lanterns overlook a skyline of neon signs" width="100%"></a><br>
+      <strong>Neon Vice</strong><br>
+      Paper lanterns glow above a night market and an elevated railway.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/maps/the-blackwake.jpg"><img src="docs/images/maps/the-blackwake.jpg" alt="A captain’s chart desk and brass-framed stern windows looking out to sea" width="100%"></a><br>
+      <strong>The Blackwake</strong><br>
+      Lanterns sway in the captain’s cabin as waves break below an island fortress.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/maps/dead-mans-saloon.jpg"><img src="docs/images/maps/dead-mans-saloon.jpg" alt="A green felt table beneath a wagon-wheel chandelier in a two-storey saloon" width="100%"></a><br>
+      <strong>Dead Man's Saloon</strong><br>
+      Oil lamps light the green felt beneath a gallery of guest rooms at sunset.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/maps/twin-sun-cantina.jpg"><img src="docs/images/maps/twin-sun-cantina.jpg" alt="Curved booths frame a desert settlement and two suns above the canyon" width="100%"></a><br>
+      <strong>The Twin-Sun Cantina</strong><br>
+      Cargo ships pass the desert spaceport under twin suns.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/maps/crafting-lodge.jpg"><img src="docs/images/maps/crafting-lodge.jpg" alt="A block-built fireplace and crafting table facing a windmill in a valley" width="100%"></a><br>
+      <strong>The Crafting Lodge</strong><br>
+      A windmill turns beyond the hearth of this block-built workshop.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/maps/drowned-observatory.jpg"><img src="docs/images/maps/drowned-observatory.jpg" alt="Fish swim past submerged ruins beyond a brass-framed glass dome" width="100%"></a><br>
+      <strong>The Drowned Observatory</strong><br>
+      Fish drift past the ruins of a sunken temple just outside the glass dome.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/maps/the-last-horizon.jpg"><img src="docs/images/maps/the-last-horizon.jpg" alt="A starship observation deck facing a ringed planet through panoramic windows" width="100%"></a><br>
+      <strong>The Last Horizon</strong><br>
+      A ringed planet fills the windows above the ship’s navigation consoles.
+    </td>
+  </tr>
+</table>
 
 The release ZIP includes all eight maps. If an older in-game updater installed only the
 plugin, accept the map download when prompted and restart the game. You can also rerun
