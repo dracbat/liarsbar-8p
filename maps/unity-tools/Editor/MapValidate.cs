@@ -11,6 +11,9 @@
 // The opening shot (INTRO) is checked by MapIntro: the map's own LIAR'S BAR FULLY LOADED sign, the camera that waits in
 // front of it, how the sign fills the picture, and that nothing is in the way of the camera's glide to the seats.
 //
+// Static meshes must store plain floats (VERTEX_FORMAT): the build merges them, and that merge reads nothing smaller, so
+// packed normals look right in the editor and come out as zeros in the bundle.
+//
 // The map's own chair (the definition's "chair" entry, maps:chairs) is checked by MapChair: the entry as the mod reads
 // it, the prefab, and the model against the seat (footprint, seat height, what stands in front, cost, parts, materials).
 // The textures of every chair are checked and counted here with the room's own, each once.
@@ -272,6 +275,17 @@ namespace LB8P
             foreach (var rd in renderers.Where(x => Under(x.transform, rt, "Static")))
                 if (!GameObjectUtility.AreStaticEditorFlagsSet(rd.gameObject, StaticEditorFlags.BatchingStatic))
                     r.Add(Sev.Warn, "NOT_STATIC", PathOf(rd.transform, rt), "under Static but not Batching Static");
+            // The build merges the static meshes, and that merge only reads plain floats: normals, tangents and lightmap places
+            // stored any smaller come out as zeros or noise in the bundle, while the editor still looks right. Packing by hand wins
+            // nothing either: the build halves these itself after the merge.
+            var packed = root.GetComponentsInChildren<MeshFilter>(true)
+                .Where(f => f.sharedMesh && !IsEditorOnly(f.transform) && GameObjectUtility.AreStaticEditorFlagsSet(f.gameObject, StaticEditorFlags.BatchingStatic))
+                .Select(f => (f, small: Array.FindIndex(FloatOnly, a => f.sharedMesh.HasVertexAttribute(a) && f.sharedMesh.GetVertexAttributeFormat(a) != VertexAttributeFormat.Float32)))
+                .Where(x => x.small >= 0).ToList();
+            if (packed.Count > 0)
+                r.Add(Sev.Error, "VERTEX_FORMAT", PathOf(packed[0].f.transform, rt),
+                    $"{packed.Count} static mesh(es) store packed vertices (this one: {FloatOnly[packed[0].small]} as {packed[0].f.sharedMesh.GetVertexAttributeFormat(FloatOnly[packed[0].small])}); " +
+                    "the build's merge turns those into zeros, so the room is lit wrongly in the game: store Float32 in every static mesh");
             if (root.GetComponentsInChildren<Volume>(true).All(v => !v.isGlobal || v.priority <= 0))
                 r.Add(Sev.Warn, "VOLUME", root.name, "no global Volume above priority 0: the bar's look stays");
 
@@ -315,8 +329,9 @@ namespace LB8P
             if (r.Renderers > def.Budget.Renderers) r.Add(Sev.Error, "RENDERERS", root.name, $"{r.Renderers} renderers (max {def.Budget.Renderers})");
             if (r.Materials > def.Budget.Materials) r.Add(Sev.Error, "MATERIALS", root.name, $"{r.Materials} materials (max {def.Budget.Materials})");
             if (r.TextureBytes / 1048576f > def.Budget.TextureGpuMB) r.Add(Sev.Error, "TEXTURE_MB", root.name, $"{r.TextureBytes / 1048576f:0.0} MB of textures (max {def.Budget.TextureGpuMB})");
-            // The zip estimate: BCn data and LZ4 bundles shrink a little more in the release zip's deflate (~0.8).
-            r.EstimateZipMB = (r.TextureBytes + r.LightmapBytes + r.MeshBytes + r.AudioBytes) * 0.8f / 1048576f;
+            // The zip estimate, an early warning only (the build measures the real zip): pictures keep their stored size, vertices are
+            // halved by the build and then pack well. The shares come from ten built rooms and always land a little above the real zip.
+            r.EstimateZipMB = (r.TextureBytes + r.MeshBytes * 0.35f + (r.LightmapBytes + r.AudioBytes) * 0.8f) / 1048576f;
             if (r.EstimateZipMB > def.Budget.ZipMB)
                 r.Add(Sev.Error, "SIZE", root.name, $"estimated {r.EstimateZipMB:0.0} MB in the zip, over the {def.Budget.ZipMB} MB per-map budget");
             return r;
@@ -361,6 +376,9 @@ namespace LB8P
             }
             return false;
         }
+
+        /// <summary>What the build's merge of static meshes reads only as plain floats.</summary>
+        static readonly VertexAttribute[] FloatOnly = { VertexAttribute.Normal, VertexAttribute.Tangent, VertexAttribute.TexCoord0, VertexAttribute.TexCoord1 };
 
         static bool Under(Transform t, Transform root, string group)
         {
@@ -472,6 +490,17 @@ namespace LB8P
                 {
                     var l = MapLook.PlayerLight(root.transform, "Seeded_Shadowed", LightType.Point, new Vector3(0, 3, 0), Vector3.zero, Color.white, 100f);
                     l.shadows = LightShadows.Soft;
+                }),
+                // a static mesh with its normals in bytes: right in the editor, zeros in the bundle
+                ("VERTEX_FORMAT", root =>
+                {
+                    Cube(root, "Static/Seeded_Packed", new Vector3(0, 1, 8), Vector3.one, FirstMat(root));
+                    var g = root.transform.Find("Static/Seeded_Packed").gameObject;
+                    var m = new Mesh { name = "Seeded_Packed" };
+                    m.SetVertexBufferParams(3, new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4));
+                    m.SetTriangles(new[] { 0, 1, 2 }, 0);
+                    g.GetComponent<MeshFilter>().sharedMesh = m;
+                    GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic);
                 }),
                 // the pin without MapAnim: a prop well outside the room whose clip names y and z only, so x plays as 0
                 ("CLIP_PIN", root => Drifter(root, "Seeded_Pinned", new Vector3(-30, 5, -40), (g, y, z) =>
