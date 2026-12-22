@@ -13,7 +13,9 @@
       SHA-256 and size, and the mod version it belongs to. The mod, the updater and every
       installer check the folder against it, so a half copied or out of date folder is found.
     - Test-MapsZip reads a finished zip back and checks the folder inside it the same way, and
-      measures what each map adds to the zip (the ~20 MB a map budget).
+      measures what each map adds to the zip (25 MB a map at most).
+    - Get-MapsZipSize says how near the finished zip is to the size the in-game updater refuses,
+      and which files are the biggest when it gets close.
 
   release.txt is plain text, not JSON, on purpose: install.sh has to read it with nothing but
   bash and sha256sum, on a Steam Deck that may have no jq or Python.
@@ -23,8 +25,9 @@ $script:MapsFolderName  = 'LiarsBar8P.Maps'
 $script:MapsZipPrefix   = 'BepInEx/plugins/LiarsBar8P.Maps/'
 $script:MapsReleaseName = 'release.txt'
 $script:MapsUnity       = '2022.3.27f1'        # the maps are built with this Unity only (decided 21 Dec 2026)
-$script:MapsBudgetBytes = 20MB                 # per map, compressed, in the zip (the DECISION's budget)
-$script:MapsZipCap      = 200MB                # v3.3.x's in-game updater refuses a bigger zip
+$script:MapsBudgetBytes = 25MB                 # per map, compressed, in the zip, its sound included (the definitions' zipMB)
+$script:MapsZipCap      = 200MB                # every in-game updater out there (v3.3.x on) refuses a bigger zip
+$script:MapsZipNear     = 190MB                # from here on packaging says so, and what is biggest: seven full maps do not fit
 
 # A path in the folder: forward slashes, no spaces (release.txt is split on them), no '..'.
 $script:MapsPathPattern = '^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*\z'
@@ -172,6 +175,33 @@ function Write-MapsRelease([string]$Folder, [string]$Version) {
     # LF and no byte order mark: install.sh reads it with bash's read.
     [IO.File]::WriteAllText((Join-Path $root $script:MapsReleaseName), (($lines -join "`n") + "`n"),
                             (New-Object Text.UTF8Encoding $false))
+}
+
+<#
+  How big a finished zip is, against the size the in-game updater refuses. Returns an object with:
+    Level - 'ok', 'near' (from $MapsZipNear on) or 'over' (more than $MapsZipCap: it must not ship)
+    Text  - one line saying so
+    Lines - for 'near' and 'over': the biggest files in the zip, the ones to look at first
+#>
+function Get-MapsZipSize([string]$Zip) {
+    $len = (Get-Item -LiteralPath $Zip).Length
+    $mib = { param($b) ([double]$b / 1MB).ToString('N1', [Globalization.CultureInfo]::InvariantCulture) }
+    $r = [pscustomobject]@{ Bytes = $len; Level = 'ok'; Text = "the zip is $(& $mib $len) MiB of the $($script:MapsZipCap / 1MB) MiB the in-game updater takes"; Lines = @() }
+    if ($len -le $script:MapsZipNear) { return $r }
+    if ($len -gt $script:MapsZipCap) {
+        $r.Level = 'over'
+        $r.Text = "the zip is $(& $mib $len) MiB: every in-game updater refuses more than $($script:MapsZipCap / 1MB) MiB, so $(& $mib ($len - $script:MapsZipCap)) MiB have to go"
+    } else {
+        $r.Level = 'near'
+        $r.Text = "the zip is $(& $mib $len) MiB, only $(& $mib ($script:MapsZipCap - $len)) MiB under the $($script:MapsZipCap / 1MB) MiB the in-game updater refuses"
+    }
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $z = [IO.Compression.ZipFile]::OpenRead($Zip)
+    try {
+        $r.Lines = @($z.Entries | Sort-Object CompressedLength -Descending | Select-Object -First 8 |
+            ForEach-Object { '{0,7} MiB  {1}' -f (& $mib $_.CompressedLength), $_.FullName })
+    } finally { $z.Dispose() }
+    return $r
 }
 
 <#

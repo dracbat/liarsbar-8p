@@ -207,6 +207,9 @@ foreach ($dir in $From) {
         $head = [regex]::Match($lines[0], 'Unity (\S+), maps: (.*)$')
         if (-not $head.Success) { Fail "${dir}: build-report.txt's first line names no Unity version and maps"; continue }
         if (-not ($lines -contains 'RESULT: OK')) { Fail "${dir}: the build did not pass (build-report.txt has no 'RESULT: OK')"; continue }
+        if (-not ($lines -contains 'packing: LZMA')) {
+            Write-Warning "${dir}: not packed with LZMA (built with -Lz4, or by older tools). Fine for a trial; a release needs a build without it, or the zip gets too big."
+        }
         $unity = $head.Groups[1].Value
         $built = @($head.Groups[2].Value -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
         $sf = Join-Path $frag '_shared.json'

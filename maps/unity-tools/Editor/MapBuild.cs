@@ -1,6 +1,6 @@
 // MapBuild: builds named maps into the files the mod loads (design 4.3).
 //
-//   -executeMethod LB8P.MapBuild.Build -maps <id,id|all> [-out <dir>] [-nobake] [-noverify]
+//   -executeMethod LB8P.MapBuild.Build -maps <id,id|all> [-out <dir>] [-nobake] [-noverify] [-lz4]
 //
 // Per map, in order: validate the scene -> bake (lightmaps, probes, reflection probes) -> save LP_<id> ->
 // validate again with the lightmaps -> build the bundles -> hash -> write the definition fragment.
@@ -17,7 +17,7 @@
 //   fragments/_shared.json     lb8p_shared's file entry
 //   build-report.txt, shader-variants.txt
 //   ../<out name>-excluded/    lb8p_hdrp_excluded (HDRP's shaders: built so nothing ships them, never shipped)
-// All bundles: LZ4 (ChunkBasedCompression), StrictMode, type trees on, StandaloneWindows64, force rebuild.
+// All bundles: LZMA (see Packing), StrictMode, type trees on, StandaloneWindows64, force rebuild.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -44,8 +44,19 @@ namespace LB8P
         public static void Build() => Cli.Run("mapbuild", () =>
         {
             var ids = MapValidate.Ids(Cli.Arg("maps"));
-            return BuildMaps(ids, Cli.Arg("out") ?? "Build/maps", !Cli.Flag("nobake"), !Cli.Flag("noverify"));
+            return BuildMaps(ids, Cli.Arg("out") ?? "Build/maps", !Cli.Flag("nobake"), !Cli.Flag("noverify"), Cli.Flag("lz4"));
         });
+
+        /// <summary>
+        /// How every shipped bundle is packed; the one place that says so. LZMA, the engine's default, because the maps have
+        /// to fit a release zip of 200 MiB: over seven builds its bundles took 13 to 23 percent less of the zip than
+        /// LZ4 ones, which the zip can hardly shrink further. The price: a bundle is unpacked whole into memory when it is
+        /// opened, which the mod does ahead of time (src/LiarsBar8P/Maps/MapAhead.cs). -lz4 is for quick trials: it builds
+        /// faster, the mod loads it just as well, and it must not ship (assemble-maps.ps1 says so).
+        /// </summary>
+        public static BuildAssetBundleOptions Packing(bool lz4) =>
+            BuildAssetBundleOptions.StrictMode | BuildAssetBundleOptions.ForceRebuildAssetBundle |
+            (lz4 ? BuildAssetBundleOptions.ChunkBasedCompression : BuildAssetBundleOptions.None);
 
         sealed class Item
         {
@@ -54,10 +65,11 @@ namespace LB8P
             public List<Material> Mats = new List<Material>();
         }
 
-        public static bool BuildMaps(List<string> ids, string outDir, bool bake, bool verify)
+        public static bool BuildMaps(List<string> ids, string outDir, bool bake, bool verify, bool lz4 = false)
         {
             var report = new StringBuilder();
             report.AppendLine($"map build {DateTime.UtcNow:u}, Unity {Application.unityVersion}, maps: {string.Join(",", ids)}");
+            report.AppendLine(lz4 ? "packing: LZ4 (a trial: do not ship it)" : "packing: LZMA");
             var items = new List<Item>();
             bool ok = true;
 
@@ -114,9 +126,7 @@ namespace LB8P
 
             Directory.CreateDirectory(outDir);
             VariantLog.Start();
-            var manifest = BuildPipeline.BuildAssetBundles(outDir, builds.ToArray(),
-                BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.StrictMode | BuildAssetBundleOptions.ForceRebuildAssetBundle,
-                BuildTarget.StandaloneWindows64);
+            var manifest = BuildPipeline.BuildAssetBundles(outDir, builds.ToArray(), Packing(lz4), BuildTarget.StandaloneWindows64);
             VariantLog.Stop();
             if (manifest == null) throw new Exception("BuildAssetBundles returned null");
             MoveExcluded(outDir);

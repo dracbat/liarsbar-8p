@@ -285,7 +285,7 @@ try {
         exit 1
     }
     # The in-game updater checks the assembly's own name and version, not the file version,
-    # and only takes a plugin and a zip of a sensible size.
+    # and only takes a plugin and a zip of a sensible size (the zip's own size is checked below, after its maps).
     $an = [Reflection.AssemblyName]::GetAssemblyName($out)
     $av = "$($an.Version.Major).$($an.Version.Minor).$($an.Version.Build)"
     if ($an.Name -cne 'LiarsBar8P' -or $av -ne $want) {
@@ -293,7 +293,6 @@ try {
     }
     $dllLen = (Get-Item $out).Length
     if ($dllLen -lt 20000 -or $dllLen -gt 50000000) { Bad "the plugin is $dllLen bytes; the in-game updater only takes 20,000 to 50,000,000"; exit 1 }
-    if ((Get-Item $Zip).Length -gt 200MB) { Bad "the zip is over 200 MB; the in-game updater refuses that"; exit 1 }
     Good "zip ships plugin $fv (assembly $av), matching $Tag and the in-game updater's checks"
 } finally {
     Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
@@ -320,12 +319,13 @@ if (-not $mapsCheck.Present) {
     $mapsCheck.Report | ForEach-Object { Info $_ }
     Good "every map file matches release.txt and maps.json"
 }
-$zipLen = (Get-Item $Zip).Length
-if ($zipLen -gt $MapsZipCap) {
-    Bad "the zip is $([math]::Round($zipLen/1MB,1)) MiB; the in-game updater of v3.3.x refuses anything over 200 MiB"
-    exit 1
-}
-Good "the zip is $([math]::Round($zipLen/1MB,1)) MiB of the 200 MiB the in-game updater takes"
+$size = Get-MapsZipSize $Zip
+if ($size.Level -ne 'ok') {
+    if ($size.Level -eq 'over') { Bad $size.Text } else { Warn $size.Text }
+    Info "The biggest files in it:"
+    $size.Lines | ForEach-Object { Info $_ }
+    if ($size.Level -eq 'over') { exit 1 }
+} else { Good $size.Text }
 
 Good "assets ready"
 Info "$([IO.Path]::GetFileName($Zip))  $([math]::Round((Get-Item $Zip).Length/1MB,1)) MB"

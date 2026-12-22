@@ -389,7 +389,11 @@ internal static partial class MapLoader
         if (refused != null) Stock(id, refused, MapWords.CouldNotLoad, restore: false);
     }
 
-    private static void Decide(Scene active) => _decided = active.handle;
+    private static void Decide(Scene active)
+    {
+        _decided = active.handle;
+        MapAhead.Decided(MapSync.Live);
+    }
 
     /// <summary>Starts the load job. Null, or why it could not start.</summary>
     private static string Begin(string id, MapDefinition def, Scene bar, bool test)
@@ -776,25 +780,29 @@ internal static partial class MapLoader
     // ---------------------------------------------------------------- the lobby's pre-open
 
     /// <summary>
-    /// In the lobby, the picked map's bundles are opened ahead (an LZ4 file opened this way reads only its
-    /// header: +0.2-0.6 MB in the spike), so the bar's load is shorter and a damaged file shows up early.
-    /// Closed when the pick changes, maps go off or the player leaves.
+    /// In the lobby, and from the lock until the table has decided, the map's bundles are opened ahead
+    /// (<see cref="MapAhead"/> says which): they are LZMA, so opening unpacks them whole into memory. That way
+    /// the bar's load is shorter and a damaged file shows up early. Closed when the pick changes, maps go off,
+    /// the player leaves or the table shows the game's bar.
+    ///
+    /// What the load took over stays open for the whole match: sounds are read from their bundle when they
+    /// first play, and the textures' finer mips when they are first needed, so a bundle closed early would
+    /// leave a silent or a blurred room.
     /// </summary>
     private static void PreOpenTick()
     {
         if (_load != null) return;
         string want = null;
-        string live = MapSync.Live;
-        if (!string.IsNullOrEmpty(live)) want = _pre?.Id == live ? live : null; // locked: keep only the live map's
-        else if (FeatureHealth.On(Feature.Maps) && MapApi.Enabled && !OwnedByPreview())
+        string shown = MapAhead.Want(MapSync.Live, MapSync.Shown);
+        if (shown != null && FeatureHealth.On(Feature.Maps) && MapApi.Enabled && !OwnedByPreview())
         {
-            string shown = MapSync.Shown;
             if (MapApi.IsMapId(shown, Fair.TestsAllowed) && shown != _preFailed && MapSync.Allowed(out _) && MapRegistry.TryGet(shown, out _, out _))
                 want = shown;
         }
         if (want == _pre?.Id) return;
         ClosePre();
-        if (want == null || _job != null || _preJob != null || _orphans.Count > 0) return;
+        // The same file cannot be open twice: one still closing, or given up in flight, goes first.
+        if (want == null || _job != null || _preJob != null || _orphans.Count > 0 || _closing.Count > 0) return;
         // Pre-open only a map whose files already passed the SHA-256 check; one still being checked is
         // tried again next tick, and a damaged one is not tried again this session.
         if (!MapRegistry.Ready(want, false, out var def, out string notReady))

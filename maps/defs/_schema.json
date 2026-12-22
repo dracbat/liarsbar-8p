@@ -115,7 +115,7 @@
     },
     "budgets": {
       "type": "object",
-      "description": "Build-time limits (defaults shown). zipMB is the map's share of the release zip (the whole zip stays at or under 200 MiB).",
+      "description": "Build-time limits (defaults shown). zipMB is the map's share of the release zip, its sound included (the whole zip stays at or under 200 MiB).",
       "properties": {
         "zipMB": { "type": "number", "default": 20 },
         "trisLod0": { "type": "integer", "default": 250000 },

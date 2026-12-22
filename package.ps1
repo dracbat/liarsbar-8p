@@ -408,5 +408,10 @@ try {
 }
 Write-Host "Packaged -> $Zip" -ForegroundColor Green
 Get-Item $Zip | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}}
+$size = Get-MapsZipSize $Zip
+if ($size.Level -ne 'ok') {
+    Write-Host "$(if ($size.Level -eq 'over') { 'TOO BIG TO RELEASE' } else { 'CLOSE TO THE LIMIT' }): $($size.Text)" -ForegroundColor $(if ($size.Level -eq 'over') { 'Red' } else { 'Yellow' })
+    $size.Lines | ForEach-Object { Write-Host "  $_" }
+}
 
 

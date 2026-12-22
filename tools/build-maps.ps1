@@ -23,6 +23,7 @@
 .PARAMETER SelfTest   Run the validator self-test (the example must pass; seeded faults must fail).
 .PARAMETER NoBake     Build with the lightmaps already in the scene.
 .PARAMETER NoVerify   Skip the uncompressed static-batching check build.
+.PARAMETER Lz4        Pack the bundles with LZ4 for a quick trial (bigger in the zip: never ship it).
 .PARAMETER Dist       Where to assemble the maps folder (default: assemble-maps.ps1's, see above).
 .PARAMETER NoAssemble Build only; leave the maps folder as it is.
 
@@ -41,6 +42,7 @@ param(
     [switch]$SelfTest,
     [switch]$NoBake,
     [switch]$NoVerify,
+    [switch]$Lz4,
     [string]$Dist = '',
     [switch]$NoAssemble
 )
@@ -95,6 +97,7 @@ if (-not $SelfTest -or $PSBoundParameters.ContainsKey("Maps")) {
     $extra = @("-executeMethod", "LB8P.MapBuild.Build", "-maps", $Maps, "-out", $Out)
     if ($NoBake) { $extra += "-nobake" }
     if ($NoVerify) { $extra += "-noverify" }
+    if ($Lz4) { $extra += "-lz4" }
     # The bake and the bundle build need the GPU: no -nographics here.
     Invoke-Unity "build" $extra
     $outDir = if ([IO.Path]::IsPathRooted($Out)) { $Out } else { Join-Path $Project $Out }

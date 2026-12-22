@@ -342,13 +342,31 @@ namespace LB8P
             if (r.Renderers > def.Budget.Renderers) r.Add(Sev.Error, "RENDERERS", root.name, $"{r.Renderers} renderers (max {def.Budget.Renderers})");
             if (r.Materials > def.Budget.Materials) r.Add(Sev.Error, "MATERIALS", root.name, $"{r.Materials} materials (max {def.Budget.Materials})");
             if (r.TextureBytes / 1048576f > def.Budget.TextureGpuMB) r.Add(Sev.Error, "TEXTURE_MB", root.name, $"{r.TextureBytes / 1048576f:0.0} MB of textures (max {def.Budget.TextureGpuMB})");
-            // The zip estimate, an early warning only (the build measures the real zip): pictures keep their stored size, vertices are
-            // halved by the build and then pack well. The shares come from ten built rooms and landed a little above their real zips.
-            // Not counted: the chairs' meshes, and the copies the build makes of a static mesh that is used more than once.
-            r.EstimateZipMB = (r.TextureBytes + r.MeshBytes * 0.35f + (r.LightmapBytes + r.AudioBytes) * 0.8f) / 1048576f;
-            if (r.EstimateZipMB > def.Budget.ZipMB)
-                r.Add(Sev.Error, "SIZE", root.name, $"estimated {r.EstimateZipMB:0.0} MB in the zip, over the {def.Budget.ZipMB} MB per-map budget");
+            r.EstimateZipMB = EstimateZip(r.TextureBytes, r.MeshBytes, r.LightmapBytes, r.AudioBytes) / 1048576f;
+            CheckSize(r, root.name, def.Budget.ZipMB);
             return r;
+        }
+
+        /// <summary>
+        /// What a room adds to the release zip, guessed before it is built (LZMA bundles, MapBuild.Packing): pictures shrink a
+        /// little, vertices are halved by the build and then pack well, sound does not shrink. Over 23 builds of the eight
+        /// rooms the guess was never under the real size and up to 1.9 times over it (the Crafting Lodge 2.9 times). Not
+        /// counted: the chairs' meshes, and the copies the build makes of a static mesh that is used more than once.
+        /// </summary>
+        public static float EstimateZip(long textures, long meshes, long lightmaps, long audio) =>
+            textures * 0.8f + meshes * 0.28f + lightmaps * 0.65f + audio;
+
+        /// <summary>How far over the real size the guess for a full room may be (1.5 at most over the rebuilt ones).</summary>
+        const float GuessOver = 1.6f;
+
+        /// <summary>A guess over the budget is a warning, because the build measures the real size and fails on that; an
+        /// error only when the room cannot fit even if the guess is as far over as it has ever been.</summary>
+        static void CheckSize(Result r, string where, float budget)
+        {
+            if (r.EstimateZipMB <= budget) return;
+            bool hopeless = r.EstimateZipMB > budget * GuessOver;
+            r.Add(hopeless ? Sev.Error : Sev.Warn, "SIZE", where, $"estimated {r.EstimateZipMB:0.0} MB in the zip, over the {budget} MB per-map budget" +
+                (hopeless ? "" : "; the guess runs high, and the build measures the real size"));
         }
 
         // ------------------------------------------------------------------ geometry helpers
