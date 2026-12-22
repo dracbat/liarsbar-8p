@@ -44,7 +44,7 @@ namespace LB8P
         {
             public bool HasSign, HasCamera;
             public Vector3 Sign, Camera; public Quaternion Look;
-            public float SignToTable, CameraToSign, CameraToTable, Width, Hidden, TurnToTable, TurnToCamera;
+            public float SignToTable, CameraToSign, CameraToTable, Width, Hidden, Covered, TurnToTable, TurnToCamera;
             /// <summary>The sign and its lettering in the picture: 0,0 is bottom left, 1,1 top right.</summary>
             public Rect Frame, Letters;
             public readonly float[] GlideClear = Enumerable.Repeat(float.PositiveInfinity, 8).ToArray();
@@ -52,7 +52,7 @@ namespace LB8P
             public override string ToString() => !HasSign ? $"no {SignName}" :
                 $"sign {Sign:F2}, {SignToTable:0.0} m from the table, turned {TurnToTable:0} deg from it" + (!HasCamera ? "; no waiting camera" :
                 $"; camera {Camera:F2}, {CameraToSign:0.0} m from the sign, {CameraToTable:0.0} m from the table; the sign fills {Width * 100:0} % of the width " +
-                $"(x {Frame.xMin:0.00}-{Frame.xMax:0.00}, y {Frame.yMin:0.00}-{Frame.yMax:0.00}), {Hidden * 100:0} % of it hidden; " +
+                $"(x {Frame.xMin:0.00}-{Frame.xMax:0.00}, y {Frame.yMin:0.00}-{Frame.yMax:0.00}), {Hidden * 100:0} % of it hidden, {Covered * 100:0} % of its lettering behind its own parts; " +
                 "glide clearance by seat " + string.Join(" ", GlideClear.Select(c => float.IsInfinity(c) ? "1+" : c.ToString("0.00"))));
         }
 
@@ -91,11 +91,11 @@ namespace LB8P
             }
 
             // ---- the sign
-            var sign = signs.FirstOrDefault(); List<Solid> body = null;
+            var sign = signs.FirstOrDefault(); List<Solid> own = null, body = null;
             if (sign)
             {
                 string where = MapValidate.PathOf(sign, root);
-                var own = solids.Where(s => s.R.transform.IsChildOf(sign)).ToList();
+                own = solids.Where(s => s.R.transform.IsChildOf(sign)).ToList();
                 body = own.Where(s => !Holder.IsMatch(Below(s.R.transform, sign))).ToList();
                 if (body.Count == 0) { Say(where, own.Count == 0 ? "the sign has nothing to see: no enabled, active mesh under it" : "every mesh under the sign is named as a lamp or a mounting, so there is no sign to measure"); return shot; }
                 if (where.StartsWith("Tier_", StringComparison.Ordinal)) Say(where, "the sign sits in a quality tier, so some players would open on a bare wall: move it out");
@@ -137,6 +137,10 @@ namespace LB8P
                     }
                     shot.Hidden = Hidden(body, solids.Where(s => !s.Clear && !s.R.transform.IsChildOf(sign)).ToList(), c, out var by);
                     if (shot.Hidden > 0.1f) Say(by ?? where, $"stands between the camera and the sign: {shot.Hidden * 100:0} % of the sign is hidden");
+                    // Either way round looks the same so far. Back to front, the sign's own board stands before its letters; half of
+                    // them may be covered, because letters can be let into the board.
+                    if (letters.Count > 0) shot.Covered = Hidden(letters, own.Where(s => !s.Clear && !letters.Contains(s)).ToList(), c, out _);
+                    if (shot.Covered > 0.5f) Say(where, $"{shot.Covered * 100:0} % of the lettering is behind the sign's own parts, seen from the camera: the sign is back to front, or its letters are inside its board");
                 }
 
                 // ---- the glide to each seat, whoever sits there: the smallest clearance over the seat views
@@ -338,6 +342,7 @@ namespace LB8P
                 ("no anchor", "anchor is missing", (root, sign, cam, d) => cam.name = "Cam_Other"),
                 ("sign too near the table", "from the table's centre; it must hang", (root, sign, cam, d) => { sign.localPosition -= Out * 4.5f; cam.localPosition -= Out * 4.5f; }),
                 ("sign turned away", "away from the table", (root, sign, cam, d) => sign.localRotation *= Quaternion.Euler(0, 80, 0)),
+                ("sign back to front", "back to front", (root, sign, cam, d) => sign.localRotation *= Quaternion.Euler(0, 180, 0)),
                 ("camera too high", "m high", (root, sign, cam, d) => cam.localPosition += Vector3.up),
                 ("camera too far out", "glide gets too fast", (root, sign, cam, d) => { sign.localPosition += Out * 3; cam.localPosition += Out * 3.6f; }),
                 ("camera too close to the sign", "m from the sign", (root, sign, cam, d) => cam.localPosition += Out * 2.6f),
