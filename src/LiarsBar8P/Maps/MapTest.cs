@@ -30,7 +30,7 @@ namespace LiarsBar8P.Maps;
 
 internal static partial class MapTest
 {
-    private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
+    private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, sharp [off | on | list [n] | look <label> <x> <y> <z> [lens]], thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
                                 "chairs [off|on], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
 
@@ -91,6 +91,7 @@ internal static partial class MapTest
                     MapOpening.ForTest(rest != "off");
                     MapApi.Log($"map cover: {(rest == "off" ? "off, a match opens as the game has it" : "on")}");
                     break;
+                case "sharp": Sharp(rest); break;
                 case "slow":
                     float.TryParse(rest, NumberStyles.Float, CultureInfo.InvariantCulture, out MapLoader.TestSlow);
                     MapApi.Log($"map slow: every room from now on comes {MapLoader.TestSlow:0.0} s late");
@@ -238,6 +239,60 @@ internal static partial class MapTest
             default: said = "say nothing, tones [start s] [piece s] [gap s], off, start, pause, unpause, fault or level [label]"; break;
         }
         MapApi.Log($"map music{(rest.Length > 0 ? " " + rest : "")}: {said}");
+    }
+
+    /// <summary>
+    /// <c>map sharp</c>: how many of the map's textures are at their best step. <c>off</c> leaves them to the engine, as before
+    /// v4.1.0, for the map that is up and every later one; <c>on</c> asks for them again. <c>list</c>: the engine's texture memory and
+    /// the map's 40 largest textures (or n). <c>look</c>: a picture from the nearest seat, turned to a place in the map root's own space.
+    /// </summary>
+    private static void Sharp(string rest)
+    {
+        var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        switch (words.Length > 0 ? words[0] : "")
+        {
+            case "": MapApi.Log($"map sharp: {MapSharp.Describe()}"); break;
+            case "off": case "on": MapApi.Log($"map sharp {words[0]}: {MapSharp.Test(words[0] == "off")}"); break;
+            case "list":
+                int most = words.Length > 1 && int.TryParse(words[1], out int n) ? n : 40, said = 0;
+                foreach (string l in MapSharp.Lines(most)) { MapApi.Log($"map sharp list: {l}"); said++; }
+                MapApi.Log($"map sharp list: {said - 1} textures listed");
+                break;
+            case "look":
+                var at = new float[4];
+                bool ok = words.Length >= 5;
+                for (int i = 0; ok && i < words.Length - 2 && i < 4; i++) ok = float.TryParse(words[i + 2], NumberStyles.Float, CultureInfo.InvariantCulture, out at[i]);
+                if (ok) Begin("sharp look", Look(words[1], new Vector3(at[0], at[1], at[2]), at[3]));
+                else MapApi.Log("map sharp look: say a label and a place: <label> <x> <y> <z> [lens in degrees]");
+                break;
+            default: MapApi.Log("map sharp: say nothing, off, on, list [n] or look <label> <x> <y> <z> [lens]"); break;
+        }
+    }
+
+    /// <summary>The eye of the seat nearest to that place, turned to it. The lens stays the seat's own unless told: a narrow one makes the engine load finer steps.</summary>
+    private static IEnumerator Look(string label, Vector3 place, float lens)
+    {
+        var cam = Camera.main;
+        var root = MapLoader.TestRoot;
+        if (cam == null || root == null) { MapApi.Log($"map sharp look {label}: {(cam == null ? "no Main Camera" : "no map is live")}"); yield break; }
+        Vector3 to = root.TransformPoint(place);
+        var eyes = SeatPoses().FindAll(p => p.Name.EndsWith("-eye", StringComparison.Ordinal));
+        if (eyes.Count == 0) { MapApi.Log($"map sharp look {label}: no seat"); yield break; }
+        eyes.Sort((a, b) => (a.Pos - to).sqrMagnitude.CompareTo((b.Pos - to).sqrMagnitude));
+        var (name, pos, _, fov, near) = eyes[0];
+        float fovWas = cam.fieldOfView, nearWas = cam.nearClipPlane;
+        _undo = TakeCamera(cam);
+        cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(to - pos));
+        cam.fieldOfView = lens > 1f ? lens : fov > 1f ? fov : fovWas;
+        cam.nearClipPlane = near > 0f ? near : nearWas;
+        // Six ticks (1.5 s): the exposure, the temporal effects, and any step the engine still loads.
+        for (int i = 0; i < 6; i++) yield return null;
+        string file = Shot(label);
+        ScreenCapture.CaptureScreenshot(file);
+        yield return null; yield return null;
+        MapApi.Log($"map sharp look {label}: from {name}, {(to - pos).magnitude.ToString("F1", CultureInfo.InvariantCulture)} m away, lens {cam.fieldOfView.ToString("F0", CultureInfo.InvariantCulture)} -> {file}");
+        _undo();
+        _undo = null;
     }
 
     private static void Tier(string t)

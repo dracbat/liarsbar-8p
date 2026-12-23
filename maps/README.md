@@ -30,6 +30,8 @@ project that holds the scenes and third-party assets is local only and never pub
   opening. Step 4 has the rest.
 - **Two new checks before the game:** `LB8P.MapAudit.Batch` looks all round from the table, a seat and the floor, marks every hole
   in hot pink and plays every clip through; the validator refuses anything that moves through the players or the table.
+- **Textures are loaded at their best step.** The mod asks the game for the finest mip of every streamed texture on your map's
+  materials that the player's quality level allows, so nothing looks blurred because a mesh was built by a script or merged.
 - **Meshes that stand still keep plain float vertices** (`VERTEX_FORMAT`): static batching reads nothing smaller, and packed ones
   turn to zeros in the bundle while the editor still looks right. The build makes them smaller by itself after the merge.
 

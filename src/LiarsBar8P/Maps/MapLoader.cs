@@ -18,7 +18,8 @@ namespace LiarsBar8P.Maps;
 /// <code>
 /// Idle       the base bar's scene is up, MapSync.Live names a map, the gates pass, Custom Maps is on
 /// Open       the shared and the map's bundles (pre-opened in the lobby when possible), 15 s each
-/// Materials  route B: every material on the game's own Lit/Unlit before the scene loads (MapMaterials)
+/// Materials  route B: every material on the game's own Lit/Unlit before the scene loads (MapMaterials);
+///            their textures' best steps asked for (MapSharp)
 /// Scene      LoadSceneAsync additively, 45 s; NEVER made the active scene (the game reads its name)
 /// Prepare    the root found and held off; its pose checked against the bar's table (never moved:
 ///            static batching and baked light are fixed in world space)
@@ -481,6 +482,8 @@ internal static partial class MapLoader
         L.Probes = MapLighting.FindProbes(L.Bundles, plan.Probes);
         MapAudio.LoadClips(L.Bundles);
         MapApi.Log($"materials: {repointed} on the game's shaders, {own} on their own; probes {(L.Probes != null ? L.Probes.name : "none in the bundles")}");
+        // Now, so that the textures' finest steps come in while the scene loads.
+        MapApi.Log(MapSharp.Ask(materials));
         // The chair prefab's materials are among those just re-pointed; it is checked now and placed at the swap.
         MapApi.Log(MapChairs.Prepare(L.Bundles, L.Id, L.Chair));
         string music = MapMusic.Prepare(L.Def);
@@ -547,6 +550,7 @@ internal static partial class MapLoader
 
         MapApi.Log($"{L.Id} is up over {L.Base.Name} in {all.ElapsedMilliseconds} ms (scene {sw.ElapsedMilliseconds} ms, " +
                    $"{late:F1} s after the bar loaded); active scene still {SceneManager.GetActiveScene().name}");
+        MapApi.Log($"swap: {MapSharp.Describe()}");
         MapApi.Log($"swap: {hidden}");
         MapApi.Log($"swap: {tier}; {audio}; {light}; {cams}; {opening}; {fx}");
         MapApi.Log($"swap: {chairs}");
@@ -671,6 +675,7 @@ internal static partial class MapLoader
         try { MapMaterials.Stop(); } catch { }
         try { MapAudio.Forget(); } catch { }
         try { MapTiers.Forget(); } catch { }
+        try { MapSharp.Stop(); } catch { }
         try { if (L.Root != null) L.Root.SetActive(false); } catch { }
         _rehideAt = -1f;
 
