@@ -32,8 +32,6 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   glass.
 - **The Hollow Keep is whole again.** The stray dark room behind a doorway and the hole in the
   vault are gone.
-- **A boss fight outside The Hollow Keep.** Look through the broken wall: a knight and a giant
-  fight on the bridge, with quiet sounds of their own.
 - **Every custom map has its own Liar's Bar - Fully Loaded sign,** and a match opens on it: the
   camera waits at the sign, then flies to your seat at the table.
 - **Every custom map has its own sound:** the sounds of the room, a short piece of music at the
