@@ -88,6 +88,8 @@ internal static class MapOpening
     /// <summary>With the match on, the picture is not kept longer than this for a slow PC's sake.</summary>
     private const float SettleStarted = 0.8f;
     private const int DipFrames = 3;
+    /// <summary>The picture stays this many frames more after the mod's memory was cleared: the engine's side of that goes on beside them.</summary>
+    private const int TidyFrames = 3;
 
     private const float HoldSign = 1.5f;
     /// <summary>With the match on, the sign is left this long after its start...</summary>
@@ -131,11 +133,14 @@ internal static class MapOpening
     private static CinemachineVirtualCamera _sign;
     private static float _swapAt = -1f;
     private static int _swapFrame;
+    private static int _tidyFrame;      // when the mod's memory was cleared behind the picture; 0: not yet
+    private static double _tidyTook;    // the milliseconds of that
     private static float _clearAt;
     private static float _startedAt = -1f;
     private static float _leftAt = -1f; // when the glide began, until it has landed
     private static int _frames;         // of the glide...
     private static float _slowest, _slowestAt; // ...its longest frame, and when that was over
+    private static int _cleared;        // how often the mod's memory had been cleared by its beginning
     private static bool _outside;       // the camera is on its way, and not in the player's own character yet
     private static float _insideAt = -1f;
     private static int _parts;          // of the character, out of the picture until then
@@ -273,7 +278,7 @@ internal static class MapOpening
             if (!coming || !On) _target = 0f;
             // The pause menu and the chat open under the picture: it gives way, and a room still to come dips.
             else if (!_dip && _target > 0f && Reading()) { _late = true; _target = 0f; }
-            else if (_swapAt >= 0f) { if (_target > 0f && Settled(now)) _target = 0f; }
+            else if (_swapAt >= 0f) { if (_target > 0f && Settled(now) && Tidied()) _target = 0f; }
             else if (!_late) StayOrGo(now);
             Fade(now);
         }
@@ -427,7 +432,8 @@ internal static class MapOpening
         _cover = null;
         _fade = null;
         _clearAt = now;
-        if (_swapAt >= 0f) MapApi.Log($"opening: clear {now - _swapAt:F1} s after the swap{(_sign != null ? ", on the map's waiting view" : "")}");
+        string tidy = _tidyFrame == 0 ? "" : $", the mod's memory cleared behind the picture in {_tidyTook:F0} ms";
+        if (_swapAt >= 0f) MapApi.Log($"opening: clear {now - _swapAt:F1} s after the swap{(_sign != null ? ", on the map's waiting view" : "")}{tidy}");
     }
 
     /// <summary>The room has drawn a few frames, the last of them at a steady pace, and the view is ours without a blend.</summary>
@@ -443,6 +449,24 @@ internal static class MapOpening
         if (_dip && _startedAt >= 0f) return Time.frameCount - _swapFrame >= DipFrames;
         if (now - _swapAt > (_startedAt >= 0f ? SettleStarted : SettleLimit)) return true;
         return !blending && now - _swapAt >= SettleFor && Time.frameCount - _swapFrame >= SettleFrames && Time.unscaledDeltaTime < SettleSmooth;
+    }
+
+    /// <summary>
+    /// The last thing behind the picture, when a glide follows. Loading a room and seating a table leave a heap of small
+    /// garbage in the mod's own memory, and clearing it holds the game up for as much as a tenth of a second, whenever
+    /// it is due: often enough that was in the glide. Done here nobody sees it, and it is not due again so soon.
+    /// </summary>
+    private static bool Tidied()
+    {
+        if (_sign == null) return true;
+        if (_tidyFrame == 0)
+        {
+            _tidyFrame = Time.frameCount;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            GC.Collect(1);
+            _tidyTook = watch.Elapsed.TotalMilliseconds;
+        }
+        return Time.frameCount - _tidyFrame >= TidyFrames;
     }
 
     /// <summary>Our camera, a copy of the game's waiting camera where it now stands, above every other for the moment.</summary>
@@ -478,6 +502,7 @@ internal static class MapOpening
         _leftAt = now;
         _frames = _parts = 0;
         _slowest = 0f;
+        _cleared = GC.CollectionCount(0);
         _insideAt = -1f;
         _outside = !_bodyOff;
     }
@@ -501,7 +526,9 @@ internal static class MapOpening
     private static void Landed(float now)
     {
         string body = _parts == 0 ? "" : $"; the player's own character ({_parts} parts) came into the picture after {_insideAt - _leftAt:F1} s";
-        MapApi.Log($"opening: at the seat after {now - _leftAt:F1} s and {_frames} frames, the longest {_slowest * 1000f:F0} ms, at {_slowestAt:F1} s{body}");
+        int cleared = GC.CollectionCount(0) - _cleared;
+        string tidy = cleared == 0 ? "" : $"; the mod's memory was cleared {cleared} time(s) on the way";
+        MapApi.Log($"opening: at the seat after {now - _leftAt:F1} s and {_frames} frames, the longest {_slowest * 1000f:F0} ms, at {_slowestAt:F1} s{body}{tidy}");
         _leftAt = -1f;
     }
 
@@ -627,6 +654,7 @@ internal static class MapOpening
         _lobby = _table = 0;
         _swapAt = _startedAt = _leftAt = _waitAt = _turnAt = -1f;
         _still = 0f;
+        _tidyFrame = 0;
         _dip = _late = _film = _said = false;
         if (cover != null) UnityEngine.Object.Destroy(cover);
         Inside();
