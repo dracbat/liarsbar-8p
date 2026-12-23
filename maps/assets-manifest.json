@@ -2676,9 +2676,10 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "the_blackwake"
       ],
-      "modifications": "rendered into our own picture of the view; the file itself is not in the download",
+      "modifications": "hollow_keep, the_blackwake: rendered into our own picture of the view; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -2837,9 +2838,10 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "the_blackwake"
       ],
-      "modifications": "made smaller, tinted and repacked for the game",
+      "modifications": "hollow_keep: made smaller, tinted and repacked for the game; the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3131,9 +3133,10 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "the_blackwake"
       ],
-      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "hollow_keep, the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3708,9 +3711,10 @@
       "maps": [
         "hollow_keep",
         "drowned_observatory",
-        "dead_mans_saloon"
+        "dead_mans_saloon",
+        "the_blackwake"
       ],
-      "modifications": "hollow_keep, drowned_observatory, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "hollow_keep, drowned_observatory, dead_mans_saloon, the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
