@@ -482,7 +482,7 @@ internal static class MapChairs
     }
 
     /// <summary>Every character with a PlayerStats in the bar's scene, players and bots, host and client alike.</summary>
-    private static List<PlayerStats> Characters(Scene scene)
+    internal static List<PlayerStats> Characters(Scene scene)
     {
         var list = new List<PlayerStats>();
         if (!scene.IsValid() || !scene.isLoaded) return list;

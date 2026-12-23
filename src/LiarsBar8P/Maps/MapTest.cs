@@ -32,7 +32,7 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
-                                "chairs [off|on], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
+                                "chairs [off|on], tags [off|on], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -103,6 +103,7 @@ internal static partial class MapTest
                     foreach (string row in MapLoader.TestLife().Split('\n')) MapApi.Log("map life: " + row);
                     break;
                 case "chairs": Chairs(rest); break;
+                case "tags": Tags(rest); break;
                 case "music": Music(rest); break;
                 default: MapApi.Log($"map: '{line}' is not a map command. {Help}"); break;
             }
@@ -207,6 +208,18 @@ internal static partial class MapTest
         if (rest == "off" || rest == "on") MapApi.Log($"map chairs {rest}: {MapChairs.Pause(rest == "off")}");
         else if (rest.Length > 0) { MapApi.Log("map chairs: say nothing, off or on"); return; }
         foreach (string l in MapChairs.Lines()) MapApi.Log($"map chairs: {l}");
+    }
+
+    /// <summary>
+    /// <c>map tags</c>: every character's name tag as it is now, and what of ours is on it (none on a bar without a map).
+    /// <c>map tags off</c> shows the game's bare tags on this map (A/B shots, the restore check); <c>map tags on</c>
+    /// brings the shade back.
+    /// </summary>
+    private static void Tags(string rest)
+    {
+        if (rest == "off" || rest == "on") MapApi.Log($"map tags {rest}: {MapTags.Pause(rest == "off")}");
+        else if (rest.Length > 0) { MapApi.Log("map tags: say nothing, off or on"); return; }
+        foreach (string l in MapTags.Lines()) MapApi.Log($"map tags: {l}");
     }
 
     /// <summary>
