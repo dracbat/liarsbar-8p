@@ -16,7 +16,7 @@
   "table": { "hideGameTable": true, "top": 0.830, "radius": 1.12 },
   "chair": { "prefab": "CH_neon_vice", "variants": ["CH_neon_vice_B", "CH_neon_vice_C"] },
   "clear": { "radius": 2.5, "height": 3.2 },
-  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [] },
+  "cameras": { "waiting": "Anchors/Cam_Waiting", "spectators": [{ "camera": "SpecCams/Virtual Camera (5)", "anchor": "Anchors/Spec5" }] },
   "lighting": { "probes": "LP_neon_vice", "barApv": "keep", "keepKeyLight": true, "volumePriority": 100, "players": "Lights/Players" },
   "tiers": { "medium": "Tier_MediumUp", "high": "Tier_HighOnly", "lowForceLod": 1 },
   "audio": {
