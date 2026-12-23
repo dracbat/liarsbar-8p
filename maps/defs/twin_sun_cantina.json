@@ -32,7 +32,8 @@
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "acg_Metal046B", "acg_Fabric061", "acg_Rock035", "fs_690455", "fs_178443", "fs_452768", "fs_432331", "fs_825860", "fs_883850",
-    "fs_534692"
+    "acg_Metal046B", "ph_wooden_crate_01", "acg_Concrete034", "acg_Metal007", "gf_Michroma-Regular", "gf_SairaStencilOne-Regular",
+    "ph_clay_plaster", "ph_leather_red_02", "ph_metal_plate_02", "ph_metal_toolbox", "ph_rosewood_veneer1", "ph_rusty_metal_04",
+    "ph_wine_barrel_01", "fs_690455", "fs_178443", "fs_452768", "fs_432331", "fs_825860", "fs_883850", "fs_534692"
   ]
 }

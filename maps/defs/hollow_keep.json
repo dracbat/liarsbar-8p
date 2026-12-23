@@ -34,8 +34,10 @@
                "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "ph_castle_wall_varriation", "ph_monastery_stone_floor", "ph_broken_wall", "ph_rogland_moonlit_night", "ph_wooden_crate_01",
-    "acg_Wood060", "acg_Metal046B", "acg_Fabric061", "acg_Rock035", "kenney_particle-pack",
+    "ph_castle_wall_varriation", "ph_rogland_moonlit_night", "ph_wooden_crate_01", "acg_Wood060", "acg_Metal046B", "acg_Fabric061",
+    "acg_Rock035", "kenney_particle-pack", "gf_Metamorphous-Regular", "ph_GothicCabinet_01", "ph_cliff_side",
+    "ph_dark_wooden_planks", "ph_gothic_statue", "ph_kloppenheim_07_puresky", "ph_leather_red_02", "ph_medieval_blocks_03",
+    "ph_roof_slates_02", "ph_wild_rooibos_bush", "ph_wood_table_worn", "ph_worn_rock_natural_01",
     "oga_fantasy-lament-for-a-warriors-soul", "oga_dark-forest-theme", "fs_841923", "oga_fireplace-sound-loop", "fs_824588",
     "fs_404687", "fs_787733"
   ]

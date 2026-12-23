@@ -32,7 +32,9 @@
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "acg_Metal046B", "acg_Wood060", "acg_Rock035", "oga_space-city", "oga_electric-city", "fs_616530", "fs_385104", "fs_637729",
+    "acg_Metal046B", "acg_Wood060", "acg_Concrete034", "acg_Leather026", "ph_anthurium_botany_01", "ph_antique_katana_01",
+    "ph_boombox", "ph_brick_wall_10", "ph_calathea_orbifolia_01", "ph_concrete_floor_worn_001", "ph_katana_stand_01",
+    "ph_security_camera_01", "ph_utility_box_01", "oga_space-city", "oga_electric-city", "fs_616530", "fs_385104", "fs_637729",
     "fs_796529"
   ]
 }

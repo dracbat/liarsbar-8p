@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "note": "Third-party assets the custom maps ship, with the files used (paths relative to the downloads folder of the local Unity project, which is never published) and their SHA-256. Every asset is CC0 1.0; no attribution is required and the creators are credited in CREDITS.md anyway.",
+  "note": "Third-party assets the custom maps ship or were made with, with the files used (paths relative to the downloads folder of the local Unity project, which is never published) and their SHA-256. Licences: CC0 1.0 and public domain (no attribution required; the creators are credited in CREDITS.md anyway), SIL Open Font License 1.1 (the letters are drawn from the fonts; no font file ships), and CC BY 4.0 for the photographs whose attribution is \"required\": their credit lines in CREDITS.md must stay.",
   "assets": [
     {
       "id": "ph_castle_wall_varriation",
@@ -14,7 +14,7 @@
       "maps": [
         "hollow_keep"
       ],
-      "modifications": "albedo at 1K (BC7) and normal at 512 (BC5); arm repacked into an HDRP mask map (R metal, G AO, A smoothness) at 512; tinted cooler in the material; mapped with our own box and arc-length UVs on the hall architecture (walls, pillars, arcades, vaults, ribs, stairs, tracery)",
+      "modifications": "made smaller, tinted and repacked for the game",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
@@ -36,72 +36,6 @@
       ]
     },
     {
-      "id": "ph_monastery_stone_floor",
-      "name": "Monastery Stone Floor (texture, 2K hero)",
-      "creator": "Amal Kumar (Poly Haven)",
-      "sourceUrl": "https://polyhaven.com/a/monastery_stone_floor",
-      "licence": "CC0 1.0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "licenceVerifiedOnAssetPage": "2026-12-21",
-      "attribution": "none",
-      "maps": [
-        "hollow_keep"
-      ],
-      "modifications": "albedo and normal imported at 1K (the 2K download is not shipped); arm repacked into a 512 HDRP mask; tinted cooler; smoothness range raised for a damp sheen",
-      "downloaded": "2026-12-21",
-      "archives": [],
-      "files": [
-        {
-          "path": "polyhaven/monastery_stone_floor/monastery_stone_floor_arm_2k.jpg",
-          "bytes": 2331525,
-          "sha256": "05b540e571d2c7250bce9763f7ea0b03120d726fdc6e48f1a16fd7f922a5f891"
-        },
-        {
-          "path": "polyhaven/monastery_stone_floor/monastery_stone_floor_diff_2k.jpg",
-          "bytes": 3021140,
-          "sha256": "aa12137fff1728bbbfe98b30480e33a34cba3b5c096575702c1d66939214e14a"
-        },
-        {
-          "path": "polyhaven/monastery_stone_floor/monastery_stone_floor_nor_gl_2k.jpg",
-          "bytes": 4248820,
-          "sha256": "8f3e131a9d6d9c3a95c872173393830f7c1de389cd60d4878b2211058d706d2c"
-        }
-      ]
-    },
-    {
-      "id": "ph_broken_wall",
-      "name": "Broken Wall (texture, 1K)",
-      "creator": "Rob Tuytel (Poly Haven)",
-      "sourceUrl": "https://polyhaven.com/a/broken_wall",
-      "licence": "CC0 1.0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "licenceVerifiedOnAssetPage": "2026-12-21",
-      "attribution": "none",
-      "maps": [
-        "hollow_keep"
-      ],
-      "modifications": "all at 512; arm repacked into a mask; on rubble piles, the terrace edge and the stones along the great opening",
-      "downloaded": "2026-12-21",
-      "archives": [],
-      "files": [
-        {
-          "path": "polyhaven/broken_wall/broken_wall_arm_1k.jpg",
-          "bytes": 196416,
-          "sha256": "7874681137efce5459d71803bdf962db54f2ea321c91a3dbb939d424ee2650cd"
-        },
-        {
-          "path": "polyhaven/broken_wall/broken_wall_diff_1k.jpg",
-          "bytes": 650170,
-          "sha256": "f51cd1d6be47770b8b5d4a11b0eac3711b04bb3c2794a882d60180f21b356896"
-        },
-        {
-          "path": "polyhaven/broken_wall/broken_wall_nor_gl_1k.jpg",
-          "bytes": 1045384,
-          "sha256": "dffb74fcc70f5717b165d60eb93358df4b9fc44fef241816652c3972b2e90d1e"
-        }
-      ]
-    },
-    {
       "id": "ph_rogland_moonlit_night",
       "name": "Rogland Moonlit Night (HDRI, 2K .hdr)",
       "creator": "Greg Zaal (Poly Haven)",
@@ -113,7 +47,7 @@
       "maps": [
         "hollow_keep"
       ],
-      "modifications": "our copy rogland_moonlit_night_hk.hdr: everything below 20 deg elevation (the photographed land) replaced by a misty glow that continues the sky colour and darkens below the horizon; imported as a 512 cubemap (BC6H); rotated 138.9 deg in the HDRI Sky so its moon (30 deg up) stands over the ruined end. Not used for the bake (a gradient night sky is).",
+      "modifications": "made smaller, tinted and repacked for the game",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
@@ -134,16 +68,27 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "twin_sun_cantina"
       ],
-      "modifications": "model used as is (5.5k triangles), scaled to 1 m; textures at 512, arm repacked into a mask; five crates in the aisles (Tier_MediumUp)",
+      "modifications": "hollow_keep: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download; twin_sun_cantina: thinned out, its textures made smaller and repacked for the game",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
         {
+          "path": "polyhaven/wooden_crate_01/wooden_crate_01.bin",
+          "bytes": 189408,
+          "sha256": "85f381f8035f7a6f2f3b848640894c6d3333b261946dd8a338c0fe19e0bea21e"
+        },
+        {
           "path": "polyhaven/wooden_crate_01/wooden_crate_01_1k.fbx",
           "bytes": 199452,
           "sha256": "ec345cfafc1cbea85a4a181b259c8f62975b527e3b604d53dcaa9f6373744216"
+        },
+        {
+          "path": "polyhaven/wooden_crate_01/wooden_crate_01_1k.gltf",
+          "bytes": 5612,
+          "sha256": "fd9c6073acfc671e12b64666053f2805ae33aff5d3dbbcfe5c97c08c06644927"
         },
         {
           "path": "polyhaven/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg",
@@ -176,14 +121,16 @@
         "drowned_observatory",
         "dead_mans_saloon",
         "neon_vice",
-        "the_blackwake"
+        "the_last_horizon"
       ],
-      "modifications": "albedo at 1K, normal at 512; AO and roughness packed into a 512 HDRP mask; tinted dark; on our own octagonal table and gothic chairs. Used the albedo and normal maps on the walnut panelling, cabinetry and table pedestal (drowned_observatory). Used the albedo and normal maps in several wood finishes on the saloon, furniture and town buildings (dead_mans_saloon). Used tinted albedo maps and normal maps for the bar joinery (neon_vice). Used the albedo and normal maps on the deck, hull ribs, table, chairs and distant vessel (the_blackwake).",
+      "modifications": "hollow_keep: made smaller, tinted and repacked for the game; drowned_observatory, dead_mans_saloon, neon_vice, the_last_horizon: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-21",
       "archives": [
         {
           "archive": "Wood060_2K-JPG.zip",
-          "sha256": "54527fac1222a0d59c2a039f5ab83c84eec284936557fb2f87ee30c566594900"
+          "bytes": 37500228,
+          "sha256": "54527fac1222a0d59c2a039f5ab83c84eec284936557fb2f87ee30c566594900",
+          "url": "https://ambientcg.com/get?file=Wood060_2K-JPG.zip"
         }
       ],
       "files": [
@@ -221,18 +168,19 @@
       "maps": [
         "hollow_keep",
         "twin_sun_cantina",
-        "drowned_observatory",
         "dead_mans_saloon",
         "neon_vice",
         "the_blackwake",
         "the_last_horizon"
       ],
-      "modifications": "all at 512; metalness and roughness packed into a mask; hollow_keep: on the table bands, chandeliers, braziers, candelabra and banner rods (our own meshes); twin_sun_cantina: existing albedo, normal and packed mask on original metal furniture, room and spaceport meshes, with normal detail beneath original painted panels. Used tinted metal surfaces and normal maps for brass trim, lantern cages, pressure ribs and table fittings (drowned_observatory). Used tinted albedo maps and normal maps for ironwork, wagon fittings and brass lamps (dead_mans_saloon). Used the albedo and normal maps on room fittings, chairs and the table, and the unlit albedo on the train and traffic (neon_vice). Used tinted metal surfaces and normal maps for brass fittings, chest hardware and the riveted table band (the_blackwake). Used tinted albedo maps and normal maps for alloy and graphite fittings, the card table and chair frames (the_last_horizon).",
+      "modifications": "hollow_keep, twin_sun_cantina, neon_vice, the_blackwake, the_last_horizon: made smaller, tinted and repacked for the game; dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-21",
       "archives": [
         {
           "archive": "Metal046B_1K-JPG.zip",
-          "sha256": "b4fc855a414f7a1e415af6edaef24c0dc114f7802b3879a3db88e6ba1c97cda0"
+          "bytes": 6827203,
+          "sha256": "b4fc855a414f7a1e415af6edaef24c0dc114f7802b3879a3db88e6ba1c97cda0",
+          "url": "https://ambientcg.com/get?file=Metal046B_1K-JPG.zip"
         }
       ],
       "files": [
@@ -268,19 +216,16 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep",
-        "twin_sun_cantina",
-        "drowned_observatory",
-        "dead_mans_saloon",
-        "the_blackwake",
-        "the_last_horizon"
+        "hollow_keep"
       ],
-      "modifications": "hollow_keep: the colour map is only the weave under our own banner print (deep red and black, original gold devices: a four-pointed star in a ring and a keep tower; torn hem, frayed sides and holes in alpha), 512; normal at 512; AO and roughness packed into a 256 mask; twin_sun_cantina: existing normal map beneath original upholstery art. Used the normal map on the teal chair and bench upholstery (drowned_observatory). Used the normal map on the green felt, curtains and piano stool (dead_mans_saloon). Used the normal map on the stern curtains and wine-coloured seat cushions (the_blackwake). Used the normal map on the padded crew chairs (the_last_horizon).",
+      "modifications": "made smaller, tinted and repacked for the game",
       "downloaded": "2026-12-21",
       "archives": [
         {
           "archive": "Fabric061_1K-JPG.zip",
-          "sha256": "537a84d3a91d50bc907d2e86f4f024041643eb6a04c10b115cdf308f29508eb2"
+          "bytes": 8984802,
+          "sha256": "537a84d3a91d50bc907d2e86f4f024041643eb6a04c10b115cdf308f29508eb2",
+          "url": "https://ambientcg.com/get?file=Fabric061_1K-JPG.zip"
         }
       ],
       "files": [
@@ -316,21 +261,24 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
-        "hollow_keep",
-        "twin_sun_cantina",
-        "dead_mans_saloon",
-        "neon_vice",
-        "the_blackwake"
+        "hollow_keep"
       ],
-      "modifications": "albedo and normal at 512; hollow_keep: on our crags, mountain ranges, river, pines and slate roofs; twin_sun_cantina: tinted slate floor beneath the game table. Used tinted albedo maps and normal maps for the sandstone, distant formations and scrub (dead_mans_saloon). Used tinted albedo maps and normal maps for the concrete shell (neon_vice). Used tinted albedo maps and normal maps for wet rocks and island masonry (the_blackwake).",
+      "modifications": "made smaller, tinted and repacked for the game",
       "downloaded": "2026-12-21",
       "archives": [
         {
           "archive": "Rock035_1K-JPG.zip",
-          "sha256": "c5e4dbd7d5555734498834c1e09b799ef3d1f00c61fe08c0d953b93a8fb1bb95"
+          "bytes": 9547643,
+          "sha256": "c5e4dbd7d5555734498834c1e09b799ef3d1f00c61fe08c0d953b93a8fb1bb95",
+          "url": "https://ambientcg.com/get?file=Rock035_1K-JPG.zip"
         }
       ],
       "files": [
+        {
+          "path": "ambientcg/Rock035/x/Rock035_1K-JPG_AmbientOcclusion.jpg",
+          "bytes": 565898,
+          "sha256": "f38f0c6fa6ce82e190ed94aed05923b8a053e21d5b3ff5e61d8fdf884611a32b"
+        },
         {
           "path": "ambientcg/Rock035/x/Rock035_1K-JPG_Color.jpg",
           "bytes": 1453569,
@@ -340,6 +288,11 @@
           "path": "ambientcg/Rock035/x/Rock035_1K-JPG_NormalGL.jpg",
           "bytes": 2522360,
           "sha256": "003dcaa856ce97d2673379a26a444cc0637f0cdd46d7f5de5c3dd263dfbf3f76"
+        },
+        {
+          "path": "ambientcg/Rock035/x/Rock035_1K-JPG_Roughness.jpg",
+          "bytes": 668189,
+          "sha256": "1b3834e6d15be99c06653688ed6c43b492163f6eaacfa56bd7397cf59165e8d6"
         }
       ]
     },
@@ -355,12 +308,14 @@
       "maps": [
         "hollow_keep"
       ],
-      "modifications": "four flames downsized into one 512 2x2 flipbook (edges faded) for additive flame cards and flame particles",
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-21",
       "archives": [
         {
           "archive": "kenney_particle-pack.zip",
-          "sha256": "b631d4b07f7002549fdcf155f01141ad482f79f3440e4e301eed49ce5f1d8958"
+          "bytes": 15001764,
+          "sha256": "b631d4b07f7002549fdcf155f01141ad482f79f3440e4e301eed49ce5f1d8958",
+          "url": "kenney.nl signed download (expiring link) from the asset page"
         }
       ],
       "files": [
@@ -368,6 +323,61 @@
           "path": "kenney/particle-pack/x/License.txt",
           "bytes": 651,
           "sha256": "f9e70b81d8cc07c4e07c9f2eff1d94fd371a06070b18cb67c651c41158ec2975"
+        },
+        {
+          "path": "kenney/particle-pack/x/Preview.png",
+          "bytes": 91674,
+          "sha256": "37b1b04371116a4ed3b2316056880034b0db7f59605a50c9058591de01b716e0"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/circle_01.png",
+          "bytes": 35915,
+          "sha256": "06f7db17cccbe850f22c937669fd4dc262e066f8cdbd2ae44fc54891c83062a4"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/circle_02.png",
+          "bytes": 30403,
+          "sha256": "697e6fa5948cc35cc779ae0b22995f5b17f0e02746406d05ec8548921e82ad1b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/circle_03.png",
+          "bytes": 47065,
+          "sha256": "ecd5e1328a591878c9ad6055e551ff76a390ed5ca1a5bebee28dd850f875c00e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/circle_04.png",
+          "bytes": 30231,
+          "sha256": "bc666371666459a513bedf2824c9fe9b420f2ca05fd1936d318ad2672373e274"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/circle_05.png",
+          "bytes": 27583,
+          "sha256": "05e87b80ad4e65ddc0904f91f8520bb22059ca05c053ec7f5c780118e1294012"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/dirt_01.png",
+          "bytes": 46644,
+          "sha256": "2bfbb14d4f99982db4712d224bcef3157e7035d09d3b76cb09b64e19946be6d7"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/dirt_02.png",
+          "bytes": 53980,
+          "sha256": "64c4d7d7f529e9ce78929ebf5b312b664ac177cfb63b943f5f2fa2b9bffe9452"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/dirt_03.png",
+          "bytes": 113946,
+          "sha256": "48d4d27e804be46f6031652820987d92567eaa66da924260cd0cc9aa179f4e2f"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/fire_01.png",
+          "bytes": 96339,
+          "sha256": "35fc73c16895d11e6782aba8d4a9b374cd09fad914429cef12d1f6612a38851b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/fire_02.png",
+          "bytes": 86394,
+          "sha256": "79e656b11d3a0ac9caee1c5961295f1590b9281c53b7ed624d8fff3b888d5681"
         },
         {
           "path": "kenney/particle-pack/x/PNG _Black background_/flame_01.png",
@@ -388,6 +398,3336 @@
           "path": "kenney/particle-pack/x/PNG _Black background_/flame_04.png",
           "bytes": 43388,
           "sha256": "abc25d707440796489d42e53315b89aa3da54b1b72338e0a0b708ccde78fc0a7"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/flame_05.png",
+          "bytes": 11404,
+          "sha256": "3c3dcda87c882027e268cc7dbae9aa121eb6af6ef24a51b140a794a7212d183a"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/flame_06.png",
+          "bytes": 13722,
+          "sha256": "174a44ab516a969b1b4bf4dfa75d9bb370de5b567bf8fb64966bf89862d6a45f"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/flare_01.png",
+          "bytes": 17953,
+          "sha256": "439a58c4e3486031996af880a841067961218cb7f7cc513ded25dc480f50f840"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/light_01.png",
+          "bytes": 60764,
+          "sha256": "c9e0e947892b87cb71e110e60d85798810142b11aed154542c50b17dc93033b0"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/light_02.png",
+          "bytes": 60327,
+          "sha256": "9ec3befd7a9fa4ef78d503fbb90a633a52a504eee1d57c5859a93226e09e9ddc"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/light_03.png",
+          "bytes": 62268,
+          "sha256": "adbef8446fe55f8a5ad1fe8423e2683f8102bca792164c95f276ab77abefeb5f"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/magic_01.png",
+          "bytes": 60113,
+          "sha256": "ba25d57c52ba4bfe83953acac9ef697135ecdf75aa27b75811380f9771070c36"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/magic_02.png",
+          "bytes": 68717,
+          "sha256": "5aa9465da6c2ca15620e4f1f8f94cf141feb02b8274689d6ae36796484339ae5"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/magic_03.png",
+          "bytes": 43622,
+          "sha256": "d6d41342a586c223c057d0f4000725e639787d31d8ec9ec72c58948b58177c75"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/magic_04.png",
+          "bytes": 31286,
+          "sha256": "db52cb9014be1bb580eaca82ae17e7e01fa28ee29c7325d68274d98152f02baa"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/magic_05.png",
+          "bytes": 48663,
+          "sha256": "1342389b347925ebbc395e0e7c1ef7fef030d2303ff020c6b9ffa07d2a206b63"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/muzzle_01.png",
+          "bytes": 80802,
+          "sha256": "93bc6bad029daf7a67f4933f3ece8c306a0ab62cafc454cad25bcf512bd0a7a4"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/muzzle_02.png",
+          "bytes": 59278,
+          "sha256": "1ecabf57a7f1a2ddfe51c778b3cbdea1da6806b4f8e630816b06ee82a73e8993"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/muzzle_03.png",
+          "bytes": 58467,
+          "sha256": "8ba49dd9cf63449496fcaecf8d552f15e7704c243714bf80309c9a6512fcd9f6"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/muzzle_04.png",
+          "bytes": 56666,
+          "sha256": "19bd7d025ff03bf5ab026bc8bbbabdddf564392abb9fc37ce37c918bb3642c4b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/muzzle_05.png",
+          "bytes": 56402,
+          "sha256": "4573dfd3e030dfd3257455b26fd4be8483cdf374df0c4aecff0e8176f607dfe9"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/scorch_01.png",
+          "bytes": 59486,
+          "sha256": "bae15192478d1db2cf6da8bccc3e7fad43a87d4354725d66e7d8d33987b8802c"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/scorch_02.png",
+          "bytes": 71227,
+          "sha256": "7c2422ab6a6e2ea940b8feec702058ee6500d8fb881461323d20677700c42ab0"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/scorch_03.png",
+          "bytes": 88181,
+          "sha256": "38898576e04201b6cd211fa87616e4a0f73596a37958b5ef24b541ad208b1fdc"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/scratch_01.png",
+          "bytes": 48136,
+          "sha256": "967678017abda8e0e55e320a268e166e293efa231f71ff774b523b282556caa0"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/slash_01.png",
+          "bytes": 16775,
+          "sha256": "09d9e92bafef8d20d08f58b181bc3daebbe0396afd90cee3e5c7b1a4dff23e49"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/slash_02.png",
+          "bytes": 28122,
+          "sha256": "4c226fe5bcc428ad8859f49832c1a933e31450dc0bafca8ab33610d15d3ea876"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/slash_03.png",
+          "bytes": 14700,
+          "sha256": "4769866a5afc40b61835c4b9f8ee910b2560893a506802a57d35286a03b66a9f"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/slash_04.png",
+          "bytes": 13373,
+          "sha256": "74a2c6f8c91a237287ceca611d6710c88f226ed1a6784bae7aaa34eddcee721b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_01.png",
+          "bytes": 86344,
+          "sha256": "288b7a29b659030fe7da333159c641e2325e41e704c05b8c6db1531b59c09897"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_02.png",
+          "bytes": 86644,
+          "sha256": "34e8306ddf2ab493e58ea36b0e83db2b621a6296fe6ee72aa7ebb4f4554e099e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_03.png",
+          "bytes": 33642,
+          "sha256": "588255cfa015d2fd44488cf9a03d15edd73b2f5777dbf0301f431835b49eacc4"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_04.png",
+          "bytes": 77863,
+          "sha256": "5a529ca033f2ea99f49cead4cb6618acf534d19d4472ca34e879776bd18c9cd3"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_05.png",
+          "bytes": 67943,
+          "sha256": "d45c9fb99de978e0558492e0a3517ca5f3d8fb4530724c22b1ede6c2f85b16b2"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_06.png",
+          "bytes": 50927,
+          "sha256": "ec06cf39f6fa8b22d9e1cb5e5612c14405e49b0cf38fa9c1aa72f26bd8d287e5"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_07.png",
+          "bytes": 64564,
+          "sha256": "86016557bd1de779f1b31871fbcdb82630b913956ad8ac10fbe053a9a5ca5872"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_08.png",
+          "bytes": 81734,
+          "sha256": "92626d94181ca1cc46cf14530367d1795c75a2b147cdd2ef640c6724c4eb6319"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_09.png",
+          "bytes": 79871,
+          "sha256": "fa5ab12d6bbc90eea4a2d003ff340bfadbe7225708a855874586146ef3687108"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/smoke_10.png",
+          "bytes": 84879,
+          "sha256": "4fb5b971673011934150c5aa8342918ef0f764ad178daaf996d5eed408384d40"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/spark_01.png",
+          "bytes": 82487,
+          "sha256": "d74634d80aed77812c69e071c92f6ea7e81e54b86e8d4310407a15fcc8a0afb7"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/spark_02.png",
+          "bytes": 100419,
+          "sha256": "13950760bbc53b24d70226c55b9dd658278806f0cc0a03370af1af6b54466998"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/spark_03.png",
+          "bytes": 72740,
+          "sha256": "89c6159f0a532c3d2409e20e36f9885435ceaa42817da40f5f37112527ffd869"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/spark_04.png",
+          "bytes": 77451,
+          "sha256": "542198dcb07aab51469cdb6211c87583ebc2516e6b03238fafbf92c6c8966707"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/spark_05.png",
+          "bytes": 44785,
+          "sha256": "173bcf3e75969a08d8db3e64ec4f5e78ffe11fee156186e30076baea649f673d"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/spark_06.png",
+          "bytes": 42423,
+          "sha256": "b615e988e12bbff49ad061c59d8d08f976fab9f72ceac0224b67b4558e336857"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/spark_07.png",
+          "bytes": 27522,
+          "sha256": "1f1f798a6f969349da9cdbc87738ab8bc26542149f3a421cf9b64726491e01e1"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/star_01.png",
+          "bytes": 29258,
+          "sha256": "fa4440aefefcf5eea5cb816194a216d865e241fc1c8794ed526dc006ac9bd397"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/star_02.png",
+          "bytes": 37858,
+          "sha256": "48b61d81a78523361d51a0c190ead189851501ef752e441c2c63c8a0335ec33c"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/star_03.png",
+          "bytes": 32321,
+          "sha256": "28b6321aa328c31d7aed18d866e9adaa35965cd168e32b66b3b10d6bbe94d620"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/star_04.png",
+          "bytes": 21740,
+          "sha256": "4c8429d19fb97165a3702ac7ff7e7b41d292c8fb9956d674db7028243d86c8f3"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/star_05.png",
+          "bytes": 39630,
+          "sha256": "3c017dd5e0d6f81b6a18ca5541de30216398aaaec1929cbfbf235497a5eb91aa"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/star_06.png",
+          "bytes": 25156,
+          "sha256": "4b55a5f4e03ab541b3d6b81a1b0f41c1e30f700144e1fcf204e4bec31fa1ae73"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/star_07.png",
+          "bytes": 25846,
+          "sha256": "ae3e59099231a3daf031a56b5e0c841aad60ec2fb7549df79412da4c75bb3bcf"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/star_08.png",
+          "bytes": 22840,
+          "sha256": "83e451b6a931f968216196f39e00949c26bfeccea5257f859a944d735266d48d"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/star_09.png",
+          "bytes": 32629,
+          "sha256": "e7536e5457e7b45f6c8e45201c0de4c9109fbc747a9666e99db11e975383c580"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/symbol_01.png",
+          "bytes": 3849,
+          "sha256": "97c8874aba170cd014c8a58067c4f49bbb941151180e20c1dbcd2c889b3e2e13"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/symbol_02.png",
+          "bytes": 3546,
+          "sha256": "1775280fa2bb713e08f528d6460a9708c39e821fd5ec8c89f22c694f4ce93fbe"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/trace_01.png",
+          "bytes": 17369,
+          "sha256": "fb5857094cacdfaed6886ab48f545a13a64d6fe646030b124b2e334705d7f408"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/trace_02.png",
+          "bytes": 20280,
+          "sha256": "590bf09870a76e840068cd84333d14cde0666d1816e5636efac6201440dc66c7"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/trace_03.png",
+          "bytes": 24429,
+          "sha256": "1226d3973ec9c785a40e89bedc5abc282edc2bb403f756c1a60ef3c694687cf5"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/trace_04.png",
+          "bytes": 24865,
+          "sha256": "a7c0e60352eebe0cdbb7a02e98b14c4558097bda5c86a7a2ae58eede56798143"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/trace_05.png",
+          "bytes": 22660,
+          "sha256": "89ec5d9a02676f5fe83f398a1b869c15e91dc65bef01d2c5f7c67b59bd2a9d8b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/trace_06.png",
+          "bytes": 21552,
+          "sha256": "b65687a581ee9f8f653378da7c98b97647fc5186661f6be69e6b1eee130e1705"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/trace_07.png",
+          "bytes": 18802,
+          "sha256": "f7c49230d65b38613493a9eea60950a76e7378e7a42ca34f60288ae18a837cc7"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/twirl_01.png",
+          "bytes": 31267,
+          "sha256": "18137131f93a9f97dbe9ba6f405a6c89236759875635c97be8c4859617a6a5f7"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/twirl_02.png",
+          "bytes": 45770,
+          "sha256": "e74be64a75891e88188f4f8e3726835d796837972ab0571d7de88086d7df8ac0"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/twirl_03.png",
+          "bytes": 53410,
+          "sha256": "15ebed5f15d88caf66a199b05a378f8d2b89a1852d26cb09be5941a545562965"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/window_01.png",
+          "bytes": 13573,
+          "sha256": "e6da81a1fc24e12574ca44c5f55d9e2543cd3aae5732825ed031dd10c01f387f"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/window_02.png",
+          "bytes": 14062,
+          "sha256": "79e979150edad3cbbe5bd40086b1cad04992a04584ad5d06900143e2bf4466e0"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/window_03.png",
+          "bytes": 6760,
+          "sha256": "a450384ec385498922162a794f02035bc1c6c998d90d30f3aaf7690778ef8291"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/window_04.png",
+          "bytes": 30772,
+          "sha256": "6f7d53b5cfa732b1e73ccf5e0c7de8c11f6574564b5826a4fd78e5bec1310ffd"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/flame_05_rotated.png",
+          "bytes": 10589,
+          "sha256": "78041de912b217f6e469dbb1bec7b821bfee782603d0398f36e8a97f759a2100"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/flame_06_rotated.png",
+          "bytes": 13447,
+          "sha256": "04e14241aad849fe084df36e74fe85bc2c5f96138fbbff0245f616f6bf33be79"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/muzzle_01_rotated.png",
+          "bytes": 85709,
+          "sha256": "0191539cec7b244fcd90698c884a3ba4bde6c19613adbe9dd743f8a47efb0549"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/muzzle_02_rotated.png",
+          "bytes": 65767,
+          "sha256": "c814178e21f530013586e8b3c20f7f82b430ac2c51d5a85a8605671e0006012e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/muzzle_03_rotated.png",
+          "bytes": 64602,
+          "sha256": "fd0099a2b8f48d8e5ea92c4995cfa17da7e0dfb3295ec6b1376b11ad95af5cda"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/muzzle_04_rotated.png",
+          "bytes": 42701,
+          "sha256": "70b66e9638ee2d4694f3feb87c3612d74fc282d007c0d01ab0b878af760cd2b0"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/muzzle_05_rotated.png",
+          "bytes": 62527,
+          "sha256": "8b7f4b75842578319a02becef5b63c3139730a85c15ea4833f51ef5d3c533923"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/spark_05_rotated.png",
+          "bytes": 40995,
+          "sha256": "798550b7ae007f4a6554c316611d4d33a02512a46404f7fffe71377ee49ed8eb"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/spark_06_rotated.png",
+          "bytes": 38886,
+          "sha256": "6a0386a1e0a539619d445cf5a9145dcf297a5196f5fe2e971f2b487f7c253695"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/trace_01_rotated.png",
+          "bytes": 24462,
+          "sha256": "69ce491f37b39f30c37624b6b26d3e1f3d1aca8f151e19f8af45b391dd95083f"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/trace_02_rotated.png",
+          "bytes": 29626,
+          "sha256": "cc567959227740493c7684eb86157bf71ecdbfe3079662ef4ee35a4d43242ffe"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/trace_03_rotated.png",
+          "bytes": 33115,
+          "sha256": "004bfe05aee43567dfc09c282d6ba4674daad36946a80a86a00b72e88620eaf1"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/trace_04_rotated.png",
+          "bytes": 34091,
+          "sha256": "55802b7eddd3ee42d36d558ec3f24ef001414de5d51e16af82cc50d11b2b90ee"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/trace_05_rotated.png",
+          "bytes": 32863,
+          "sha256": "a287604657664c3143d991727cffd909eb6f58884bf1c57cba6a33971a82bc40"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/trace_06_rotated.png",
+          "bytes": 17003,
+          "sha256": "78897a32080c608f4f37fea77500e3866d0ac3f7958eb744a3853ed2502983a7"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Black background_/Rotated/trace_07_rotated.png",
+          "bytes": 12758,
+          "sha256": "5d369cb6dd89b2f93913e308437213e78350de23b77f46e77b6eec08734360ce"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/circle_01.png",
+          "bytes": 69755,
+          "sha256": "4b2d03683bf0fe4a946567adc3bd86b8ba045da84cee58dc2cf8aef63bbfaa06"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/circle_02.png",
+          "bytes": 43380,
+          "sha256": "8a2112a6a5610c7cdcbfe8af0a5162b42dfb3431c63f494743945337b7981e51"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/circle_03.png",
+          "bytes": 72952,
+          "sha256": "ed6c6f082e666c16bcaca89f15aefb55df9bf69450090518bcae1d3d61f82936"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/circle_04.png",
+          "bytes": 59557,
+          "sha256": "742da1a1b96b93ae446700f6085385d1f62844352da870c89427307b7b7cf03b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/circle_05.png",
+          "bytes": 65336,
+          "sha256": "925b8ac284436f74f9cadf0ecd058da1c08fba65c098e4e34fd220603022f02e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/dirt_01.png",
+          "bytes": 47313,
+          "sha256": "6827a0a32a293ec9570fb98d63963b8dd6e6aaba9e1096afad932e93a378bea9"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/dirt_02.png",
+          "bytes": 54060,
+          "sha256": "fcecc70b561f80568b3391c3dc1180126d86ce4fbd4d1b01518e6045203e10a3"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/dirt_03.png",
+          "bytes": 114937,
+          "sha256": "427d6dcad5a8d16b8143d412a5a48ce859716150a074ea5bb36eca577c0ae541"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/fire_01.png",
+          "bytes": 99891,
+          "sha256": "9727a9743ac6ab8dd4dd79f5fc5b0266290efae45f4d4452279eb5e4bcf3a978"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/fire_02.png",
+          "bytes": 88453,
+          "sha256": "e2677330b0668033b0744276da74de605164aa5d58203bf251a8ec84e62c2108"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/flame_01.png",
+          "bytes": 54099,
+          "sha256": "92a70bcb90b1e21c57b2dae42843135703b2e988abee97433f84c3119723d144"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/flame_02.png",
+          "bytes": 68498,
+          "sha256": "7afff66979a5a30319d4fa491b13a9027223ebbdadfa38fae4ae76e31d05d9c5"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/flame_03.png",
+          "bytes": 49857,
+          "sha256": "366678a08a7d22ebb87baa7b42005aaaeb0fd51ab751f2d4e7c9edfa61a33e38"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/flame_04.png",
+          "bytes": 70731,
+          "sha256": "71deb274feea6ae5e6bb82c802a6e4d22f168397aa36b7a9e89de863948f3cf5"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/flame_05.png",
+          "bytes": 13395,
+          "sha256": "4c5cc587260010e4bb58b03cc2561ca0e96409e7db25ea4183cd3fb1d0237dc8"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/flame_06.png",
+          "bytes": 15971,
+          "sha256": "fc95ac4d0e61b22d079aeb5feabf2914d380858ad95852e5b1638ad820526948"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/flare_01.png",
+          "bytes": 42886,
+          "sha256": "254f5bd4f0548612bf29305d27899efdee8cb8d8306292761ebbddebd3e57935"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/light_01.png",
+          "bytes": 93470,
+          "sha256": "caedcc5df5bcac4470244d2520d6a64b45b20c1ccf4d918da516c55e3fa365a6"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/light_02.png",
+          "bytes": 93415,
+          "sha256": "f1bdb57478703fec539f7b8eeceb494c4a23664652b296389f310104be80cfe0"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/light_03.png",
+          "bytes": 100114,
+          "sha256": "b68627734d08aab3eaf3f94718521553628c75aace1de6c74de28501c1a4c147"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/magic_01.png",
+          "bytes": 81687,
+          "sha256": "398479ea280c8161d0b6d509ca97eefb27e989c7832b404abcb65faae3e922ff"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/magic_02.png",
+          "bytes": 86500,
+          "sha256": "6443e90834abcae4c3848d7ebca99ff0d9fcad19a07f49f77ad64710a3e39b36"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/magic_03.png",
+          "bytes": 58093,
+          "sha256": "c2ef5fe86cd2fd08e5b9768389ab6580b346c391db3c7c09fc9b0a63e00ec4ce"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/magic_04.png",
+          "bytes": 50082,
+          "sha256": "8255a4a3bd9209a0d3a45f0636524ff0d2953adc7d6819041703107379ab63ba"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/magic_05.png",
+          "bytes": 74794,
+          "sha256": "92fb8c7a1d9bc14e052526c0505502c3e5b37d27502fa3d36d2c80b4565b62ef"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/muzzle_01.png",
+          "bytes": 81811,
+          "sha256": "08f650f6a615b65024b48d8da32178158d74307d7c235f214f0c075b7aa688b9"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/muzzle_02.png",
+          "bytes": 58365,
+          "sha256": "96164063353cc0386b3d3ad0d64b9be6c369e1d5d8510f84fcf33604b4729084"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/muzzle_03.png",
+          "bytes": 57240,
+          "sha256": "579983452d263ebeca78080714b6dd55a0f95fca7452f309e91a9d466de6c058"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/muzzle_04.png",
+          "bytes": 62593,
+          "sha256": "2acbc729b7bf38330b7e829cb0b13dcf922fec4b163f7eb2965b7b2932f89aeb"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/muzzle_05.png",
+          "bytes": 54088,
+          "sha256": "bc2d012c3bee75e668cc7800f965692b47af6edd6d3584081089a70abbe30a47"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/scorch_01.png",
+          "bytes": 60598,
+          "sha256": "ea72697696638786ccd4795a346d177b1b6a904331b5536a7e85a7ed927b93a5"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/scorch_02.png",
+          "bytes": 74485,
+          "sha256": "b36daaabbe0480b74e1e8d6b0b2e9a2d01974109b42b8a39c430af7739a953a1"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/scorch_03.png",
+          "bytes": 91921,
+          "sha256": "531956355c8adcf6fbe0111788e68630c4b16209f9d7a6136978361a308202ec"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/scratch_01.png",
+          "bytes": 65462,
+          "sha256": "7dc0b16a5240738273684bfdf423eefd8a135356af1fee759217cdd560a4a935"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/slash_01.png",
+          "bytes": 25465,
+          "sha256": "cb4787978122bb863866a1681af22a7dec39a4566f08c400f233740eb1d3730c"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/slash_02.png",
+          "bytes": 38224,
+          "sha256": "a79a9e297790e6126b78d41015a3045cda3f1863b421c88321d2442ed6f9032e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/slash_03.png",
+          "bytes": 16634,
+          "sha256": "c77e40ef75084e880f2ea69acf70af4419518f489acda00d29b668a64805608e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/slash_04.png",
+          "bytes": 17889,
+          "sha256": "1beed6d30b8b3fc0874cca12f57de073360f0b11fc6f4cd99a24b7e033784c47"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_01.png",
+          "bytes": 97452,
+          "sha256": "e8724c219e8d35859167fc0a7e207e13c72ccf0c29704909b9bb3d3dc71c6cf7"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_02.png",
+          "bytes": 96825,
+          "sha256": "c405cc0ceb31a239dfd873fffdfdfe3ff2056eebd5fcc77dfba1d9fdfed585c7"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_03.png",
+          "bytes": 39737,
+          "sha256": "a71f8abcac64f8d73a94625cc9a10033dbeafa7eaea750560cba0daa73fe8752"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_04.png",
+          "bytes": 97568,
+          "sha256": "2db2f69874cdb1e5203f2f86803d5debde30402590cf50a810afaba882184616"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_05.png",
+          "bytes": 83445,
+          "sha256": "e88c8416bd8da1b3f9f19e615dcebdf42f71045799cb4c41f545cb16dd835e35"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_06.png",
+          "bytes": 62156,
+          "sha256": "d988b03bb46797be913333f06b26ff2aad55ec082cfb7d3d18ce86ccb71559b5"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_07.png",
+          "bytes": 77838,
+          "sha256": "f7419fa4f11e346d0fb36a17ecbf616083c6962633c7847d92119c994ed9b4e4"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_08.png",
+          "bytes": 90424,
+          "sha256": "eae1d92c205a2654254281d470ee70cce86cf4e8e849db29e4d5edff0f67c695"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_09.png",
+          "bytes": 87963,
+          "sha256": "7c66cf05c52aefb1f3e37c54917289a11d9268a995dbc4effc8ca80242a4122b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/smoke_10.png",
+          "bytes": 90497,
+          "sha256": "35d1082a87de7558aeeab210fecb43997c958e162ede896587d1930f66e6ae67"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/spark_01.png",
+          "bytes": 95070,
+          "sha256": "5902da3a324cad0a4b5a88ce1e3c9cc18fee50922c358ce93d8c9f1ad7708f0a"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/spark_02.png",
+          "bytes": 101613,
+          "sha256": "f7c5f1f849657eed79fd7b663be5a57829450a1e4fdc4a062049a05b9a406e89"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/spark_03.png",
+          "bytes": 79574,
+          "sha256": "90f322bebe5facea2f60afe88d98dd80a21479ed3212e605d61e88a896f3e1db"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/spark_04.png",
+          "bytes": 83811,
+          "sha256": "3cba35b80a97c12283a8ecd41780a0412194de14562cbffc7f04e9157183f772"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/spark_05.png",
+          "bytes": 64808,
+          "sha256": "9624ea2017b8b2767a9d3b82e978b7fdf5154d83e6756cd919da51447bb97138"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/spark_06.png",
+          "bytes": 46347,
+          "sha256": "fe6d473393d3b9350c7a654b7cb5fbd343766b5b5b11d3e4aba476832d4a6d3f"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/spark_07.png",
+          "bytes": 40968,
+          "sha256": "216101e7b54c627b4aa780649a21f0ef9146d2566f52699284d091ef00825a26"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/star_01.png",
+          "bytes": 42118,
+          "sha256": "3ba3999c944a0767677449412d306c1f230daa1743b31f929533cf77a22ecf5d"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/star_02.png",
+          "bytes": 49897,
+          "sha256": "a0b7624a2e6f6825a3e93ddec685728c4d3de03b77bbf2a2e425b7a6d3d0215b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/star_03.png",
+          "bytes": 56622,
+          "sha256": "dac75aa35e5191de1917ec076d47f3b43a47b80d9aae6eefffb920c5ceba3601"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/star_04.png",
+          "bytes": 30613,
+          "sha256": "6485ac16c773663bd39346f3bedae04465ac14c661eb47cc5cfa935cdbf6c2ec"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/star_05.png",
+          "bytes": 62216,
+          "sha256": "1e8ab968178e507824ab28353c0ffffa918ae3adbcf89513d3db50a17b7bc8a2"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/star_06.png",
+          "bytes": 35453,
+          "sha256": "65d3ff5aa87ec0770c11fe1293fdc70cdc5ccf0eabc2e2fd6a1ead922051035e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/star_07.png",
+          "bytes": 32369,
+          "sha256": "d3bc9b8f1960baab452e8a5e816b9edeee4420dbed5ddd7ebe174519860a451a"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/star_08.png",
+          "bytes": 26479,
+          "sha256": "05f24d1ee76c1464074cbca58155e4be517fefd34a7001bb012561647cc3dec3"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/star_09.png",
+          "bytes": 50142,
+          "sha256": "4255985e312a0058dc0c4f8b5befc902da17e6be5e5252007f3c7b02bb150157"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/symbol_01.png",
+          "bytes": 9088,
+          "sha256": "3eb3988f3e80acf3fda9df07733f49c3585eafa7d6a7ce5b31765fe180dd6d9c"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/symbol_02.png",
+          "bytes": 7608,
+          "sha256": "1582e947d6793ec74fafabe587750af1b2655d1cd4ffe65bce1967c85b362ba8"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/trace_01.png",
+          "bytes": 38406,
+          "sha256": "34de69bc3f665b23fe9bed15f388efd8e8e4dc1a99f2fc5db9ba8715c525711f"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/trace_02.png",
+          "bytes": 39395,
+          "sha256": "8c224d6d4544d8437bce5ee51452957b31f5479e337c5f432dc1b55b1e2f9685"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/trace_03.png",
+          "bytes": 42254,
+          "sha256": "a8c05800698cd502c3416a1f2335292544d52b3c8624c3c829a534c52b364860"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/trace_04.png",
+          "bytes": 47104,
+          "sha256": "ca69d82709295663ef1d9fcd90d346319fef5389a15dd63e3b71b4527e620cd8"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/trace_05.png",
+          "bytes": 42174,
+          "sha256": "3f3d687bd2c70b10add33bdbd4616deda28f0138f757d358f9f0b78fb38bde6e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/trace_06.png",
+          "bytes": 36247,
+          "sha256": "22c61c0e280db28b6cb6033c015dde4360a124b3488302ea708566b7f36fd900"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/trace_07.png",
+          "bytes": 33145,
+          "sha256": "4e5f177b7717d291464f01538756eb2f471961b09b39ea82ea72447210af7110"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/twirl_01.png",
+          "bytes": 51060,
+          "sha256": "ba3f4996a5a91ea3cba6817a9b4770a385a82ef0b9350cbda5c0f140d182af7e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/twirl_02.png",
+          "bytes": 76886,
+          "sha256": "3963633f6b2395a3fa95b9f4f65f22a4d38a2c561d9312dfff4646b71c7aa6e2"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/twirl_03.png",
+          "bytes": 81463,
+          "sha256": "69baaab4bc68473e9f926dc249a1d1b58f759c88906e10ac859bf43ac3cfbc8b"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/window_01.png",
+          "bytes": 33759,
+          "sha256": "373747a996fcfc320c76d093bde08252db2adde8d29672aca98430e521e702fa"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/window_02.png",
+          "bytes": 39286,
+          "sha256": "2b430446f1527409d00b418370975f7b08572282aea732503f9a22837055d54d"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/window_03.png",
+          "bytes": 16860,
+          "sha256": "452680cff9e62da90a4b3bff96dd7634d05624ee2d58fd5db7d89f48a60cdf8c"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/window_04.png",
+          "bytes": 52143,
+          "sha256": "096be5e6f21547f16f302747a607020b2f1214842618de7a078587f6b8f1956e"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/flame_05_rotated.png",
+          "bytes": 12155,
+          "sha256": "08afb8deef9edbfb47571805a2f5b1316c5c99d5056f23b13d060eece3a752de"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/flame_06_rotated.png",
+          "bytes": 14979,
+          "sha256": "c72289cfe6e25d2763eef9db9b55a38f04d027ba0ca7fe6d4830b2ebd9b63dce"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/muzzle_01_rotated.png",
+          "bytes": 75703,
+          "sha256": "6b0bae33c25ef54702f40272d121412131e8f089ae03c958533f4887288d8f59"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/muzzle_02_rotated.png",
+          "bytes": 49401,
+          "sha256": "6bca0de7b38b9bc7ea7ad38940720ebfe138363155848cfb7bf15e56681defe9"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/muzzle_03_rotated.png",
+          "bytes": 48054,
+          "sha256": "3a625935b4b2a89beb0f2aefb3db3a50c062f2bd3a99cf2a8aaf3f53cef437bb"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/muzzle_04_rotated.png",
+          "bytes": 51171,
+          "sha256": "76a51de75e489e5007d4e0140824120c7eda19877127d78e6531cfb0166df279"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/muzzle_05_rotated.png",
+          "bytes": 44504,
+          "sha256": "c86c85323f6a2ad0e0d1349f17bc88b3951b8ac653c4b0bc133fb0baa28eaae9"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/spark_05_rotated.png",
+          "bytes": 56533,
+          "sha256": "9bceb2b1a8a46d9eaffb4c77d5c4114ff7af8fcd36e586feb1f91bfe2af0e671"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/spark_06_rotated.png",
+          "bytes": 41431,
+          "sha256": "1c47a5d892ac1816c8eb18ebddb1ecf7769a35bbdd5a6671677b565006623936"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/trace_01_rotated.png",
+          "bytes": 28417,
+          "sha256": "6832399b81f21dfb9379159e25ea2efab85258f24a03a2eb7a3f9285829f98d4"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/trace_02_rotated.png",
+          "bytes": 31249,
+          "sha256": "81c30ba255eacd9ff29b5c0b8028b2714a375d6dc7cd11133f515bc37123f0e3"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/trace_03_rotated.png",
+          "bytes": 34894,
+          "sha256": "0037f0c659d2a546b0de452b9ea2d910626c3994154395fb84bf28b9c249c2e1"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/trace_04_rotated.png",
+          "bytes": 36918,
+          "sha256": "857d9fe44e1af7123c1d1006caac5a3707588412997bc8f16591f01a2f73f6e9"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/trace_05_rotated.png",
+          "bytes": 36725,
+          "sha256": "513aca6608ab2c3a677aacc99ad1055a200cd9a703b247c69fabce9695cce2e0"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/trace_06_rotated.png",
+          "bytes": 30533,
+          "sha256": "098bd782fbbac098e30357acdef764184e601ccdf05d109f3dcfb698e5a7ea60"
+        },
+        {
+          "path": "kenney/particle-pack/x/PNG _Transparent_/Rotated/trace_07_rotated.png",
+          "bytes": 27368,
+          "sha256": "fdfcc20aa9a194f8eee4081bf0f8de21fef48abcba4f073c183a406cdeb45f86"
+        }
+      ]
+    },
+    {
+      "id": "acg_Concrete034",
+      "name": "Concrete 034 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=Concrete034",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina",
+        "neon_vice"
+      ],
+      "modifications": "twin_sun_cantina, neon_vice: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Concrete034/Concrete034_1K-JPG.zip",
+          "bytes": 3657575,
+          "sha256": "5839d284d94ffb8d2a56df742ec522b13dd311c52dbd42b8fd33f0409ceedb81"
+        }
+      ]
+    },
+    {
+      "id": "acg_Leather026",
+      "name": "Leather 026 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=Leather026",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon",
+        "neon_vice",
+        "the_last_horizon"
+      ],
+      "modifications": "dead_mans_saloon, neon_vice: drawn into textures and pictures of ours; the file itself is not in the download; the_last_horizon: made smaller, tinted and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Leather026/Leather026_1K-JPG.zip",
+          "bytes": 6841165,
+          "sha256": "6af2f446f9855c641da2a072f128d30965431ffae3306d22d75dbfff99c04646"
+        }
+      ]
+    },
+    {
+      "id": "acg_Metal007",
+      "name": "Metal 007 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal007",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina",
+        "drowned_observatory",
+        "dead_mans_saloon",
+        "the_blackwake",
+        "the_last_horizon"
+      ],
+      "modifications": "twin_sun_cantina, the_blackwake, the_last_horizon: made smaller, tinted and repacked for the game; drowned_observatory, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Metal007/Metal007_1K-JPG.zip",
+          "bytes": 4951992,
+          "sha256": "337b5d67eb11592327e28166dabe0ee29967bcd936ee5267a5d430a6f46bd9e9"
+        }
+      ]
+    },
+    {
+      "id": "acg_Metal048B",
+      "name": "Metal 048 B (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal048B",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory",
+        "the_last_horizon"
+      ],
+      "modifications": "drowned_observatory, the_last_horizon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Metal048B/Metal048B_1K-JPG.zip",
+          "bytes": 3218603,
+          "sha256": "2e9221c60048e97cf16e8070b76ed53a36ed53db3db69c62da31017e274da34b"
+        }
+      ]
+    },
+    {
+      "id": "acg_PaintedMetal012",
+      "name": "PaintedMetal 012 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=PaintedMetal012",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/PaintedMetal012/PaintedMetal012_1K-JPG.zip",
+          "bytes": 8132132,
+          "sha256": "39ceb8cb9a6a57f396e808af2040194945ea82c4b18c264f7f024e3052051626"
+        }
+      ]
+    },
+    {
+      "id": "acg_Rope001",
+      "name": "Rope 001 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/view?id=Rope001",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory",
+        "the_blackwake"
+      ],
+      "modifications": "drowned_observatory: drawn into textures and pictures of ours; the file itself is not in the download; the_blackwake: made smaller, tinted and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Rope001/Rope001_1K-JPG.zip",
+          "bytes": 4226862,
+          "sha256": "0f4daf2c2720b9bd910369cab753090b0ad6560435526ec5aaab293bae5fdbfc"
+        }
+      ]
+    },
+    {
+      "id": "eso_eso1208a",
+      "name": "Carina Nebula in infrared (photograph)",
+      "creator": "ESO/T. Preibisch",
+      "sourceUrl": "https://www.eso.org/public/images/eso1208a/",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-23",
+      "attribution": "required",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "cropped, recoloured, stars taken out, and combined with another photograph and our own sky; seen through the windows",
+      "downloaded": "2026-12-23",
+      "archives": [],
+      "files": [
+        {
+          "path": "eso/eso1208a.jpg",
+          "bytes": 31444440,
+          "sha256": "a3c82233db64c19fda9ba2818b51aafad1f3ed7a047caa31f60cf6012a499b18"
+        }
+      ]
+    },
+    {
+      "id": "eso_potw2623a",
+      "name": "Gum 10 and Gum 11 (photograph)",
+      "creator": "ESO/VPHAS+ team",
+      "sourceUrl": "https://www.eso.org/public/images/potw2623a/",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-23",
+      "attribution": "required",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "cropped, recoloured, stars taken out, and combined with another photograph and our own sky; seen through the windows",
+      "downloaded": "2026-12-23",
+      "archives": [],
+      "files": [
+        {
+          "path": "eso/potw2623a.jpg",
+          "bytes": 5359380,
+          "sha256": "8a61c4dff9064f4a20cb91c3d6ba1a32df9d9991f0b6681ad65aa9533f065580"
+        }
+      ]
+    },
+    {
+      "id": "gf_Limelight-Regular",
+      "name": "Limelight (font)",
+      "creator": "Nicole Fally (Sorkin Type) (Google Fonts)",
+      "sourceUrl": "https://fonts.google.com/specimen/Limelight",
+      "licence": "SIL Open Font License 1.1",
+      "licenceUrl": "https://openfontlicense.org",
+      "attribution": "licence",
+      "maps": [
+        "drowned_observatory",
+        "the_last_horizon"
+      ],
+      "modifications": "drowned_observatory, the_last_horizon: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "googlefonts/Limelight-Regular/Limelight-Regular.ttf",
+          "bytes": 132292,
+          "sha256": "f5bf8a9159adfc5b9c756c85d812a4fd1299b8916fefdf39ad4b24ade6d8d0cf"
+        }
+      ]
+    },
+    {
+      "id": "gf_Metamorphous-Regular",
+      "name": "Metamorphous (font)",
+      "creator": "James Grieshaber (Sorkin Type) (Google Fonts)",
+      "sourceUrl": "https://fonts.google.com/specimen/Metamorphous",
+      "licence": "SIL Open Font License 1.1",
+      "licenceUrl": "https://openfontlicense.org",
+      "attribution": "licence",
+      "maps": [
+        "hollow_keep",
+        "drowned_observatory",
+        "the_blackwake"
+      ],
+      "modifications": "hollow_keep, drowned_observatory, the_blackwake: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "googlefonts/Metamorphous-Regular/Metamorphous-Regular.ttf",
+          "bytes": 135740,
+          "sha256": "55939a5664e06807e87fa4af64f52039ead12f002dda8317393fdce2f7ff57fe"
+        }
+      ]
+    },
+    {
+      "id": "gf_Michroma-Regular",
+      "name": "Michroma (font)",
+      "creator": "Vernon Adams (Google Fonts)",
+      "sourceUrl": "https://fonts.google.com/specimen/Michroma",
+      "licence": "SIL Open Font License 1.1",
+      "licenceUrl": "https://openfontlicense.org",
+      "attribution": "licence",
+      "maps": [
+        "twin_sun_cantina",
+        "the_last_horizon"
+      ],
+      "modifications": "twin_sun_cantina, the_last_horizon: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "googlefonts/Michroma-Regular/Michroma-Regular.ttf",
+          "bytes": 64344,
+          "sha256": "b62301163788bc5b7f8fcac0b74b184e34e1827e577b499ecb724da065098f87"
+        }
+      ]
+    },
+    {
+      "id": "gf_Rye-Regular",
+      "name": "Rye (font)",
+      "creator": "Nicole Fally (Sorkin Type) (Google Fonts)",
+      "sourceUrl": "https://fonts.google.com/specimen/Rye",
+      "licence": "SIL Open Font License 1.1",
+      "licenceUrl": "https://openfontlicense.org",
+      "attribution": "licence",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "googlefonts/Rye-Regular/Rye-Regular.ttf",
+          "bytes": 183244,
+          "sha256": "b7edee5e615ae1b6b07e9d030c1309152bf3672a0e8a2a46293e273730f5adba"
+        }
+      ]
+    },
+    {
+      "id": "gf_SairaStencilOne-Regular",
+      "name": "Saira Stencil One (font)",
+      "creator": "Hector Gatti, Omnibus-Type (Google Fonts)",
+      "sourceUrl": "https://fonts.google.com/specimen/Saira+Stencil+One",
+      "licence": "SIL Open Font License 1.1",
+      "licenceUrl": "https://openfontlicense.org",
+      "attribution": "licence",
+      "maps": [
+        "twin_sun_cantina",
+        "the_last_horizon"
+      ],
+      "modifications": "twin_sun_cantina, the_last_horizon: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "googlefonts/SairaStencilOne-Regular/SairaStencilOne-Regular.ttf",
+          "bytes": 109944,
+          "sha256": "781496fdaf8e04cf6741b31025f6b4ba84f66021b097a8e0d85cbea2180cf223"
+        }
+      ]
+    },
+    {
+      "id": "nasa_3d-resources",
+      "name": "Spacecraft models",
+      "creator": "NASA 3D Resources",
+      "sourceUrl": "https://github.com/nasa/NASA-3D-Resources",
+      "licence": "public domain",
+      "licenceUrl": "https://github.com/nasa/NASA-3D-Resources#readme",
+      "licenceVerifiedOnAssetPage": "2026-12-23",
+      "attribution": "none",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "parts of real spacecraft, thinned out, all emblems and lettering painted out; used in the view outside. Parts: iss_cupola, iss_port_alpha_rot, iss_ssrms_base, iss_truss_s3, tdrs",
+      "downloaded": "2026-12-23",
+      "archives": [],
+      "files": [
+        {
+          "path": "nasa/tdrs/Tracking and Data Relay Satellites (TDRS) (C).glb",
+          "bytes": 2127504,
+          "sha256": "a4781a4c91b259da40893b50496abf17938063972ad9cb90dc25c76daa77c370"
+        },
+        {
+          "path": "nasa/tdrs/Tracking and Data Relay Satellites (TDRS) (C) (left antenna).glb",
+          "bytes": 2917112,
+          "sha256": "bf2a8cc618dce8c549ec726d8a530f67e17f116b6311dcea6ae06b7b47c12985"
+        },
+        {
+          "path": "nasa/tdrs/Tracking and Data Relay Satellites (TDRS) (C) (right antenna).glb",
+          "bytes": 2916768,
+          "sha256": "85e0f953ca63a18f3b0a93f61b8261b0930daa8579f5101a1e9e5e7d1e8a30b9"
+        },
+        {
+          "path": "nasa/iss/International Space Station (ISS).glb",
+          "bytes": 95875648,
+          "sha256": "57cecfaf332efb2127d07796c4b65ca570d95a11516c8e046feb5a12efee491d"
+        }
+      ]
+    },
+    {
+      "id": "oga_realtime-ranchers-3d-model-pack",
+      "name": "Realtime Rancher's 3D Model Pack (model)",
+      "creator": "lyndon (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/realtime-ranchers-3d-model-pack",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-22",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "opengameart/realtime-ranchers-3d-model-pack/horse.zip",
+          "bytes": 18130019,
+          "sha256": "469704f523c97b18627c14d47dcda69271357f2bb2787309f461b310a0043d27"
+        }
+      ]
+    },
+    {
+      "id": "ph_GothicCabinet_01",
+      "name": "Gothic Cabinet 01 (model)",
+      "creator": "Kirill Sannikov (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/GothicCabinet_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "drowned_observatory"
+      ],
+      "modifications": "hollow_keep, drowned_observatory: thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/GothicCabinet_01/GothicCabinet_01_1k.fbx",
+          "bytes": 600604,
+          "sha256": "2fde4308163191d5d1c09e792a9adbce54e6033a4d3b36971fe19d00a31d2567"
+        },
+        {
+          "path": "polyhaven/GothicCabinet_01/GothicCabinet_01_nor_gl_1k.jpg",
+          "bytes": 169970,
+          "sha256": "8c413ff4acbc3b4c7b58cb08e9a921f1781817a24533e0e9af6880ef40bfd68c"
+        },
+        {
+          "path": "polyhaven/GothicCabinet_01/GothicCabinet_01_diff_1k.jpg",
+          "bytes": 136344,
+          "sha256": "9b9586d9a840045d3f27ea4237ec56d713212fb877aceb2d0fc1cb75c7d59b98"
+        },
+        {
+          "path": "polyhaven/GothicCabinet_01/GothicCabinet_01_arm_1k.jpg",
+          "bytes": 213632,
+          "sha256": "46b4a66b23836d37d5771ec024abfdc935c7b2bb17d73e2d802abca37edb6994"
+        }
+      ]
+    },
+    {
+      "id": "ph_Rockingchair_01",
+      "name": "Rockingchair 01 (model)",
+      "creator": "Jorge Camacho (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/Rockingchair_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/Rockingchair_01/Rockingchair_01_1k.fbx",
+          "bytes": 411884,
+          "sha256": "e9efe21a2bcd7f7c9b56919baf5cdb507c03ff962da22f6653e139357a0c578f"
+        },
+        {
+          "path": "polyhaven/Rockingchair_01/Rockingchair_01_diff_1k.jpg",
+          "bytes": 138197,
+          "sha256": "d42426fe153296909d45abcbc4e91a3410b90d5a9cd58f01b1fa9af93a712ef0"
+        },
+        {
+          "path": "polyhaven/Rockingchair_01/Rockingchair_01_nor_gl_1k.jpg",
+          "bytes": 146964,
+          "sha256": "225008fcb16b3ee3b16372b4085d60e20dd660ab30b6a489b77b7e25a874b391"
+        },
+        {
+          "path": "polyhaven/Rockingchair_01/Rockingchair_01_arm_1k.jpg",
+          "bytes": 125152,
+          "sha256": "21c6a462d6865a6e839b7dfe966f845df885a6dfe3ad64b3a87438db1598cf5d"
+        }
+      ]
+    },
+    {
+      "id": "ph_anthurium_botany_01",
+      "name": "Anthurium Botany 01 (model)",
+      "creator": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/anthurium_botany_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "neon_vice",
+        "the_last_horizon"
+      ],
+      "modifications": "neon_vice, the_last_horizon: thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/anthurium_botany_01/anthurium_botany_01_1k.fbx",
+          "bytes": 1808332,
+          "sha256": "49ab3204fdb1bb8616b2cb7927a8b7845c4a610f1fb177f2d3c6897afb651086"
+        },
+        {
+          "path": "polyhaven/anthurium_botany_01/anthurium_botany_01_nor_gl_1k.jpg",
+          "bytes": 494107,
+          "sha256": "f0cf940590733a2a5a9b0db362bd093c39b28405c66b1d084aa203efe6f0d3fc"
+        },
+        {
+          "path": "polyhaven/anthurium_botany_01/anthurium_botany_01_arm_1k.jpg",
+          "bytes": 542795,
+          "sha256": "88d9ce05e4b301ae9cd5b479459262c4690a3ee2de80a8f5e18a288ff5e96bee"
+        },
+        {
+          "path": "polyhaven/anthurium_botany_01/anthurium_botany_01_diff_1k.jpg",
+          "bytes": 448508,
+          "sha256": "f759421f00e848d7d2915b409d98c6311cc601e4be17d4155e0852429fa4993e"
+        }
+      ]
+    },
+    {
+      "id": "ph_antique_katana_01",
+      "name": "Antique Katana 01 (model)",
+      "creator": "Tal Swicegood (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/antique_katana_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/antique_katana_01/antique_katana_01_1k.fbx",
+          "bytes": 228780,
+          "sha256": "a1604df72ce4268d9671bbfba0f59c4d1ea7bf726f690f9c7014aca9874c3eae"
+        },
+        {
+          "path": "polyhaven/antique_katana_01/antique_katana_01_diff_1k.jpg",
+          "bytes": 173883,
+          "sha256": "f6d7662ee955b27376f6f34954d289da477618d20ba8d1d6316656272463717a"
+        },
+        {
+          "path": "polyhaven/antique_katana_01/antique_katana_01_arm_1k.jpg",
+          "bytes": 152738,
+          "sha256": "41cae90b51960c1f576a78cc84477192ef13e743ca0a2df6e72f8c29d958cb48"
+        },
+        {
+          "path": "polyhaven/antique_katana_01/antique_katana_01_nor_gl_1k.jpg",
+          "bytes": 95776,
+          "sha256": "154aa175d29b93030b3a0c5e810195d5ef0c00f055b1c28a3769b72c5b1ad521"
+        }
+      ]
+    },
+    {
+      "id": "ph_blue_metal_plate",
+      "name": "Blue Metal Plate (texture)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/blue_metal_plate",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory",
+        "the_last_horizon"
+      ],
+      "modifications": "drowned_observatory, the_last_horizon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/blue_metal_plate/blue_metal_plate_diff_2k.jpg",
+          "bytes": 1518621,
+          "sha256": "82855f6297ad07ea7ea4d1c501e6b56ed4c9c758653ca126bda9fd0ebba63c59"
+        },
+        {
+          "path": "polyhaven/blue_metal_plate/blue_metal_plate_nor_dx_2k.jpg",
+          "bytes": 933761,
+          "sha256": "f3ad50635b6d8d11144624254c806210b7c16b0e94a5950e03420e41523ef6d7"
+        },
+        {
+          "path": "polyhaven/blue_metal_plate/blue_metal_plate_arm_2k.jpg",
+          "bytes": 1640935,
+          "sha256": "64991aa1059eb36d74fb5973dcc55de9153cf277e8f587a5b7939966737a04e4"
+        }
+      ]
+    },
+    {
+      "id": "ph_boombox",
+      "name": "Boombox (model)",
+      "creator": "Thomas Paul Mouilleron (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/boombox",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "neon_vice",
+        "the_last_horizon"
+      ],
+      "modifications": "neon_vice, the_last_horizon: thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/boombox/boombox_1k.fbx",
+          "bytes": 368796,
+          "sha256": "cd379b3640934fe80f8ca6e0c71cad779af85a5bf7ace47b736d55e880e74a2b"
+        },
+        {
+          "path": "polyhaven/boombox/boombox_nor_gl_1k.jpg",
+          "bytes": 491377,
+          "sha256": "684211254308ea8c8235852dc93b5c22dc80f62f2acfa83f71cf083076ab00cd"
+        },
+        {
+          "path": "polyhaven/boombox/boombox_speakers_arm_1k.jpg",
+          "bytes": 717847,
+          "sha256": "00d7de33b77f5c8f7386679dfcc9daad3f5ca124ced0021f641ecb6739364443"
+        },
+        {
+          "path": "polyhaven/boombox/boombox_diff_1k.jpg",
+          "bytes": 471435,
+          "sha256": "8ad03125524ecc218810f2b100dc047958184b3e98c6c2d89854fd7ec88be981"
+        },
+        {
+          "path": "polyhaven/boombox/boombox_speakers_diff_1k.jpg",
+          "bytes": 638537,
+          "sha256": "4240a5bbbed85dab19e10c753aa6022a9d5e8d3d1c3ff05620b8e62459dcd1b3"
+        },
+        {
+          "path": "polyhaven/boombox/boombox_arm_1k.jpg",
+          "bytes": 415692,
+          "sha256": "8fa0c9a71c2606a9acea192763adc733298267243a3abae75c75a2477f42cbf6"
+        }
+      ]
+    },
+    {
+      "id": "ph_boulder_01",
+      "name": "Boulder 01 (model)",
+      "creator": "Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/boulder_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/boulder_01/boulder_01_1k.fbx",
+          "bytes": 6482860,
+          "sha256": "aa0613a9df686e9252df1e9d34c356d25c4ab135d9754af66b4794438957d94f"
+        },
+        {
+          "path": "polyhaven/boulder_01/boulder_01_diff_1k.jpg",
+          "bytes": 987467,
+          "sha256": "c38f0e918f6dc16b8d386ba3cdd89805c78320c119a1ceec85856f82b09a65b8"
+        },
+        {
+          "path": "polyhaven/boulder_01/boulder_01_rough_1k.exr",
+          "bytes": 496072,
+          "sha256": "8f70563b37e26abc8c389a9bae8e7d42d8b73758e75e4341e929f25ed732ffd2"
+        },
+        {
+          "path": "polyhaven/boulder_01/boulder_01_nor_gl_1k.exr",
+          "bytes": 2421732,
+          "sha256": "9ed94c347a8ddcb0485e59c47cfd1c6abdfceef937c9a7e9186abd4c32438b2d"
+        }
+      ]
+    },
+    {
+      "id": "ph_brick_wall_10",
+      "name": "Brick Wall 10 (texture)",
+      "creator": "Dimitrios Savva (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/brick_wall_10",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon",
+        "neon_vice"
+      ],
+      "modifications": "dead_mans_saloon, neon_vice: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/brick_wall_10/brick_wall_10_diff_2k.jpg",
+          "bytes": 2984617,
+          "sha256": "7a01acd1f4ecd0de5e7755bc411e7f43278327513a0712002c2ead3aa24c8444"
+        },
+        {
+          "path": "polyhaven/brick_wall_10/brick_wall_10_nor_dx_2k.jpg",
+          "bytes": 3631910,
+          "sha256": "ae498260cbfd8ca5889629ea74dc68f23542692522802d11f54a26533b7ca119"
+        },
+        {
+          "path": "polyhaven/brick_wall_10/brick_wall_10_arm_2k.jpg",
+          "bytes": 2417827,
+          "sha256": "4c25ab8541cedd28f07672970e5e8eecd25c506f5e4a9d53d1b0a636e35a2946"
+        }
+      ]
+    },
+    {
+      "id": "ph_bronze_ray_statue",
+      "name": "Bronze Ray Statue (model)",
+      "creator": "Tina (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/bronze_ray_statue",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory",
+        "the_blackwake"
+      ],
+      "modifications": "drowned_observatory, the_blackwake: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/bronze_ray_statue/bronze_ray_statue_1k.fbx",
+          "bytes": 78956,
+          "sha256": "fa7c7263357c6d117fbc6a226149901a61c4774a410352111b778fa231cc4b8e"
+        },
+        {
+          "path": "polyhaven/bronze_ray_statue/bronze_ray_statue_nor_gl_1k.jpg",
+          "bytes": 609481,
+          "sha256": "f232c13302f332e7f4a2e9c9dbe8676283fec1fcdbebf0a720a397edbed78914"
+        },
+        {
+          "path": "polyhaven/bronze_ray_statue/bronze_ray_statue_diff_1k.jpg",
+          "bytes": 497632,
+          "sha256": "8cf13cff2c8d01dc4c38db221f7a4a847ea15b68ca4aaa31f66000b5723ce880"
+        },
+        {
+          "path": "polyhaven/bronze_ray_statue/bronze_ray_statue_arm_1k.jpg",
+          "bytes": 850297,
+          "sha256": "ad7ebcfc95ffc24b3fba2a039dde29ecbbb59a22cd804247f436b45107aff3f9"
+        }
+      ]
+    },
+    {
+      "id": "ph_bronze_whale_statue",
+      "name": "Bronze Whale Statue (model)",
+      "creator": "Tina (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/bronze_whale_statue",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/bronze_whale_statue/bronze_whale_statue_1k.fbx",
+          "bytes": 137596,
+          "sha256": "89c9b99d5cc857edd0ec9f25d24a8add3936ac5e5abcef4d7bf54ff34638a45a"
+        },
+        {
+          "path": "polyhaven/bronze_whale_statue/bronze_whale_statue_diff_1k.jpg",
+          "bytes": 493169,
+          "sha256": "b7cc4ec674f2c49d09eb66bca291104a10c79a9b384faacb031b49df74c82655"
+        },
+        {
+          "path": "polyhaven/bronze_whale_statue/bronze_whale_statue_metal_1k.exr",
+          "bytes": 541995,
+          "sha256": "25fa7ed17b912bca79441c3f881a00298d4c355625db9556c886b9e448f77cf5"
+        },
+        {
+          "path": "polyhaven/bronze_whale_statue/bronze_whale_statue_nor_gl_1k.exr",
+          "bytes": 1643420,
+          "sha256": "a249c8f651dfd16535d980f853fc4cbefcbde84cd34dfee841874470568f94f3"
+        },
+        {
+          "path": "polyhaven/bronze_whale_statue/bronze_whale_statue_rough_1k.exr",
+          "bytes": 825261,
+          "sha256": "3a28e11c635f34562477c4a750f4ff1a9c6ca5dde2fea7d9369d4d3581438977"
+        }
+      ]
+    },
+    {
+      "id": "ph_calathea_orbifolia_01",
+      "name": "Calathea Orbifolia 01 (model)",
+      "creator": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/calathea_orbifolia_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory",
+        "neon_vice",
+        "the_last_horizon"
+      ],
+      "modifications": "drowned_observatory, neon_vice, the_last_horizon: thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_1k.fbx",
+          "bytes": 481804,
+          "sha256": "252e4eedd2f6cc27f2370292e4c98d053aba6e1acb72e7fa54b606fe8eb89247"
+        },
+        {
+          "path": "polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_arm_1k.jpg",
+          "bytes": 421555,
+          "sha256": "df4ea4dfc74a6965476200cffea69886ac26d3c089f356a7b69518149ef585e0"
+        },
+        {
+          "path": "polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_diff_1k.jpg",
+          "bytes": 455819,
+          "sha256": "a105a093d74317a3853319a06fdc78cad2a13e353962298d2094195720b9b4a0"
+        },
+        {
+          "path": "polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_nor_gl_1k.jpg",
+          "bytes": 581558,
+          "sha256": "52aac88c18bf42c369aad9b2b5e41dbe58b015ca2fac7ff6ed4cb21147cb49c8"
+        }
+      ]
+    },
+    {
+      "id": "ph_cannon_01",
+      "name": "Cannon 01 (model)",
+      "creator": "Yann Kervran, James Ray Cock (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/cannon_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/cannon_01/cannon_01_1k.fbx",
+          "bytes": 1692172,
+          "sha256": "be6998a51eca2bc11603f286711723ccfd55ec6beac11c6bbe1644816e6c0992"
+        },
+        {
+          "path": "polyhaven/cannon_01/cannon_01_nor_gl_1k.jpg",
+          "bytes": 758209,
+          "sha256": "f041013490c5549c797485abf8479adbd8f4977438daa75eb42ff234c0175b4c"
+        },
+        {
+          "path": "polyhaven/cannon_01/cannon_01_diff_1k.jpg",
+          "bytes": 729247,
+          "sha256": "5ea48e1e18f8a9156b9f6464d8a8679db169d6aa07e479cec54e3b61bb015fac"
+        },
+        {
+          "path": "polyhaven/cannon_01/cannon_01_arm_1k.jpg",
+          "bytes": 837622,
+          "sha256": "7a7afd1a036964272219b514f9deaa29e512e9792ac6df9d33dcfd9ea909a881"
+        }
+      ]
+    },
+    {
+      "id": "ph_clay_plaster",
+      "name": "Clay Plaster (texture)",
+      "creator": "Amal Kumar (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/clay_plaster",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina",
+        "dead_mans_saloon"
+      ],
+      "modifications": "twin_sun_cantina, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/clay_plaster/clay_plaster_diff_2k.jpg",
+          "bytes": 1621557,
+          "sha256": "e7ed1892b319d8a1ddb8b95242cc8b9d627bd2a558ec107da174a463f3dbc561"
+        },
+        {
+          "path": "polyhaven/clay_plaster/clay_plaster_nor_dx_2k.jpg",
+          "bytes": 3202797,
+          "sha256": "2cd9ba46d931e8bdd31a4e01ba083a625b4a780b66a9e1e59755b51293d7134b"
+        },
+        {
+          "path": "polyhaven/clay_plaster/clay_plaster_arm_2k.jpg",
+          "bytes": 1449174,
+          "sha256": "bd9e6161c2ec8af153a9102587da07bd034d34a16ea30c105d809d1876f8e487"
+        }
+      ]
+    },
+    {
+      "id": "ph_cliff_side",
+      "name": "Cliff Side (texture)",
+      "creator": "James Ray Cock, Jenelle van Heerden, Dario Barresi (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/cliff_side",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "dead_mans_saloon"
+      ],
+      "modifications": "hollow_keep, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/cliff_side/cliff_side_diff_2k.jpg",
+          "bytes": 3387348,
+          "sha256": "bc6f92d72eb6383ecc3a1094ed9f5b37efb36ccf83cf29699bb5990e6775afee"
+        },
+        {
+          "path": "polyhaven/cliff_side/cliff_side_nor_dx_2k.jpg",
+          "bytes": 3594268,
+          "sha256": "662c3a48018c4e20ca0dc4cb9ba881955d502ae789f9ae9e26d090df199fa058"
+        },
+        {
+          "path": "polyhaven/cliff_side/cliff_side_arm_2k.jpg",
+          "bytes": 2130381,
+          "sha256": "4c7eda3983f14892717baea852690840e6b4f6e7f30fb95f4f2c7c25b1856230"
+        }
+      ]
+    },
+    {
+      "id": "ph_coast_rocks_05",
+      "name": "Coast Rocks 05 (model)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/coast_rocks_05",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/coast_rocks_05/coast_rocks_05_1k.fbx",
+          "bytes": 63976124,
+          "sha256": "ccca12a78c8dbcf22cf42b8877ee9542f739f830bc3f79abf768456c4a37b724"
+        },
+        {
+          "path": "polyhaven/coast_rocks_05/coast_rocks_05_rough_1k.exr",
+          "bytes": 837722,
+          "sha256": "0baaaebf40f8ecfb9363865c5e567b4e41dc49680009d7a89f0f41b92fd2d763"
+        },
+        {
+          "path": "polyhaven/coast_rocks_05/coast_rocks_05_nor_gl_1k.exr",
+          "bytes": 2590910,
+          "sha256": "c216c8580f470af95af8cd8899bc30b376b08a25d844db7375178fe6f767ff93"
+        },
+        {
+          "path": "polyhaven/coast_rocks_05/coast_rocks_05_diff_1k.jpg",
+          "bytes": 954605,
+          "sha256": "2ec4ec09422a14d55cc890ad902486cf76df8e663688fbc32f78a15684646ee1"
+        }
+      ]
+    },
+    {
+      "id": "ph_concrete_floor_worn_001",
+      "name": "Concrete Floor Worn 001 (texture)",
+      "creator": "Dimitrios Savva, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/concrete_floor_worn_001",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg",
+          "bytes": 482906,
+          "sha256": "e29b45cdcd6d02fae3c087c456196ffa750779a9b62e7071aa3831dc322a0cc4"
+        },
+        {
+          "path": "polyhaven/concrete_floor_worn_001/concrete_floor_worn_001_nor_dx_2k.jpg",
+          "bytes": 864456,
+          "sha256": "b2c2dfb210c08b3308eb03549f6c0cdb2d34523c2f1d384baa4cdb688222a219"
+        },
+        {
+          "path": "polyhaven/concrete_floor_worn_001/concrete_floor_worn_001_arm_2k.jpg",
+          "bytes": 649883,
+          "sha256": "f239a75b8b816ceb85058933b6115e0fcd92e4709e9210e2b4f834f47d9fa7c6"
+        }
+      ]
+    },
+    {
+      "id": "ph_coral_mud_01",
+      "name": "Coral Mud 01 (texture)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/coral_mud_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/coral_mud_01/coral_mud_01_diff_2k.jpg",
+          "bytes": 3052106,
+          "sha256": "1487c5b8ab1189460dd63f64a0f57fd9e7288f78e222af1d03e5087f7a0edafa"
+        },
+        {
+          "path": "polyhaven/coral_mud_01/coral_mud_01_nor_dx_2k.jpg",
+          "bytes": 3242390,
+          "sha256": "5e4b73afa6e8711ac1ec1b8094df93fa8c06a62bfb546ab1aaf3b39bc27e5fd8"
+        },
+        {
+          "path": "polyhaven/coral_mud_01/coral_mud_01_arm_2k.jpg",
+          "bytes": 1184363,
+          "sha256": "b1836f91403b08a8027eaef00e819c5b8956c4463490e7956397523242b5375f"
+        }
+      ]
+    },
+    {
+      "id": "ph_dark_wooden_planks",
+      "name": "Dark Wooden Planks (texture)",
+      "creator": "Amal Kumar (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/dark_wooden_planks",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "dead_mans_saloon",
+        "the_blackwake"
+      ],
+      "modifications": "hollow_keep, dead_mans_saloon, the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/dark_wooden_planks/dark_wooden_planks_diff_2k.jpg",
+          "bytes": 2884395,
+          "sha256": "527fa684c78d0a3b4fbfa87b9e2b48691215fcac8af0bf79fc6e01cefb4c4647"
+        },
+        {
+          "path": "polyhaven/dark_wooden_planks/dark_wooden_planks_nor_dx_2k.jpg",
+          "bytes": 2885979,
+          "sha256": "4dac0299b22ed41b4e4a64e5b4b5bf61eafc799ad5978699cdfee6bec141e018"
+        },
+        {
+          "path": "polyhaven/dark_wooden_planks/dark_wooden_planks_arm_2k.jpg",
+          "bytes": 3171369,
+          "sha256": "f1ac45d462735e24fbc443d7825a5528bf7a7dafd9d42597cb40172bec339d58"
+        }
+      ]
+    },
+    {
+      "id": "ph_dirt",
+      "name": "Dirt (texture)",
+      "creator": "Charlotte Baglioni (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/dirt",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/dirt/dirt_diff_2k.jpg",
+          "bytes": 3053062,
+          "sha256": "126d3e4886cc94b494ba609ddc323a77ff0362a1b156c3750d5d2a0a0ead02b8"
+        },
+        {
+          "path": "polyhaven/dirt/dirt_nor_dx_2k.jpg",
+          "bytes": 4899425,
+          "sha256": "50f56472147f593d8b62d71bf91a454b73674112dd3da94a43ebc5906e311dc4"
+        },
+        {
+          "path": "polyhaven/dirt/dirt_arm_2k.jpg",
+          "bytes": 2562993,
+          "sha256": "bc8993cef8c8ac85e3c9d4d26e560e866a0e46d64ffa0826c3173fa2a4bc7bc5"
+        }
+      ]
+    },
+    {
+      "id": "ph_distressed_painted_planks",
+      "name": "Distressed Painted Planks (texture)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/distressed_painted_planks",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/distressed_painted_planks/distressed_painted_planks_diff_2k.jpg",
+          "bytes": 1422193,
+          "sha256": "d774c704ab449a860ae6620c4472fd75a01d48ac93a5bdd79d414b16e56bca30"
+        },
+        {
+          "path": "polyhaven/distressed_painted_planks/distressed_painted_planks_nor_dx_2k.jpg",
+          "bytes": 1707581,
+          "sha256": "f31169b83f60990e1df696cb38be3279e7284cb73fcd947576349a5768d26593"
+        },
+        {
+          "path": "polyhaven/distressed_painted_planks/distressed_painted_planks_arm_2k.jpg",
+          "bytes": 1449641,
+          "sha256": "66b615472647f5d92971ba484bb2b89fcd7650dff6e8b581cf90febc51c5c734"
+        }
+      ]
+    },
+    {
+      "id": "ph_dutch_ship_large_01",
+      "name": "Dutch Ship Large 01 (model)",
+      "creator": "James Ray Cock, Rico Cilliers, Nicolò Zubbini (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/dutch_ship_large_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory",
+        "the_blackwake"
+      ],
+      "modifications": "drowned_observatory: thinned out, its textures made smaller and repacked for the game; the_blackwake: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_2k.fbx",
+          "bytes": 4221180,
+          "sha256": "e00ed906d50bbedb1c20f2221a861c69d993ee172fb576c290eb8849be40ae7a"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_rigging_nor_dx_2k.jpg",
+          "bytes": 1994175,
+          "sha256": "e3e3932390d9895d13844f9dcd3e7d2ed415ef88ee6dd5f55b99e2ecbd6db03d"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_rigging_diff_2k.jpg",
+          "bytes": 2198962,
+          "sha256": "129c4173d1e1911d8e5989676aa2b1de5878ec0cb4b43fecf96fda4a7c473784"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_sails_diff_2k.jpg",
+          "bytes": 2656547,
+          "sha256": "09264e16a5a7628cf46159e55ba608389aa28f581b1c0a235f97fa1e29a32049"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_sails_nor_dx_2k.jpg",
+          "bytes": 3362479,
+          "sha256": "1febe3dbb8208070c0dff9806ea4c5b0515f9ae1c6a3c56345c39fe0898467da"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_sails_alpha_2k.png",
+          "bytes": 28224,
+          "sha256": "3bbe694f8f8423ccf117f800d2c6073e95364cc9ce524c31827a995c016a168e"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_sails_arm_2k.jpg",
+          "bytes": 2506529,
+          "sha256": "9458ce6469aae5f8de32f1167252c63fd463564b93d9c9588033484545574c92"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_hull_arm_2k.jpg",
+          "bytes": 3901702,
+          "sha256": "9b85322cac6c81e755d53a16e072cc08f0ee5d7898eeb8f9ac2da8f9982ec23b"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_hull_nor_dx_2k.jpg",
+          "bytes": 3715368,
+          "sha256": "6783fd80b74599bad4a249abfd77afd6ca3a18e9981e59bfc4f789f93c4be91e"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_hull_diff_2k.jpg",
+          "bytes": 2945586,
+          "sha256": "a82695a4d093723de3f9f29e9b8f809b43ed54d4401b0e4046caae9e10d2f192"
+        },
+        {
+          "path": "polyhaven/dutch_ship_large_01/dutch_ship_large_01_rigging_arm_2k.jpg",
+          "bytes": 2058601,
+          "sha256": "5e300de802699affe8c9585ef154f4e2425aa383512411e02ad7fe5e48a85fc5"
+        }
+      ]
+    },
+    {
+      "id": "ph_dutch_ship_medium",
+      "name": "Dutch Ship Medium (model)",
+      "creator": "James Ray Cock, Rico Cilliers, Nicolò Zubbini (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/dutch_ship_medium",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/dutch_ship_medium/dutch_ship_medium_2k.fbx",
+          "bytes": 2533532,
+          "sha256": "03311d7b83e2729d1df28b2715b0ac89326e2ee416fa61491f7276fb2c42c4ce"
+        }
+      ]
+    },
+    {
+      "id": "ph_fabric_leather_02",
+      "name": "Fabric Leather 02 (texture)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/fabric_leather_02",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/fabric_leather_02/fabric_leather_02_diff_2k.jpg",
+          "bytes": 2938354,
+          "sha256": "d2cd2e14face20b152dffd1d59a48d91bbef7b516242bc39c401c09d018e7eb8"
+        },
+        {
+          "path": "polyhaven/fabric_leather_02/fabric_leather_02_nor_dx_2k.jpg",
+          "bytes": 877346,
+          "sha256": "73316d7c8b727eddeba130263188af3ef4b62a9fc549a98056f8a8c02606cb81"
+        },
+        {
+          "path": "polyhaven/fabric_leather_02/fabric_leather_02_arm_2k.jpg",
+          "bytes": 1679800,
+          "sha256": "c1b7d3266b3954f9864fa88f626425e0be5cbe45fa42d2e6ab873aefafd9ba9b"
+        }
+      ]
+    },
+    {
+      "id": "ph_fancy_picture_frame_01",
+      "name": "Fancy Picture Frame 01 (model)",
+      "creator": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/fancy_picture_frame_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/fancy_picture_frame_01/fancy_picture_frame_01_1k.fbx",
+          "bytes": 63100,
+          "sha256": "b163b5f7593ce7e50855b9a2d5f74d08f7dd9bc8e58c377334c6bb9652715d31"
+        },
+        {
+          "path": "polyhaven/fancy_picture_frame_01/fancy_picture_frame_01_nor_gl_1k.jpg",
+          "bytes": 216212,
+          "sha256": "b200c284bbdc9c16f6705b1f4c7bca2486898d83333f2e490d298c4422ee4b4a"
+        },
+        {
+          "path": "polyhaven/fancy_picture_frame_01/fancy_picture_frame_01_canvas_diff_1k.jpg",
+          "bytes": 100534,
+          "sha256": "86619612e96004b3c8dd61a6e745edda46b8d1793d5a1fb8306abed11448ffd9"
+        },
+        {
+          "path": "polyhaven/fancy_picture_frame_01/fancy_picture_frame_01_canvas_rough_1k.jpg",
+          "bytes": 71299,
+          "sha256": "58efa8c350534ef0161e37a6eeed480cab611c992deae9df5d64797cef5a269e"
+        },
+        {
+          "path": "polyhaven/fancy_picture_frame_01/fancy_picture_frame_01_canvas_nor_gl_1k.jpg",
+          "bytes": 52182,
+          "sha256": "a77c51fc74606c177b79a1f2e5ebafde1e1d4f6ca851f3f39469afadae0e66ab"
+        },
+        {
+          "path": "polyhaven/fancy_picture_frame_01/fancy_picture_frame_01_rough_1k.jpg",
+          "bytes": 119837,
+          "sha256": "a393111f86fa9ffb8fa09f26c7f72a2a519f4120e9a68ee462280444a8a6055f"
+        },
+        {
+          "path": "polyhaven/fancy_picture_frame_01/fancy_picture_frame_01_diff_1k.jpg",
+          "bytes": 150435,
+          "sha256": "e511bd3a45b6979d505a652bc21bbb7b0d1cffb9908c67d9b5cd0d77b732a1b1"
+        }
+      ]
+    },
+    {
+      "id": "ph_gothic_statue",
+      "name": "Gothic Statue (model)",
+      "creator": "Benny Weimer (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/gothic_statue",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "drowned_observatory"
+      ],
+      "modifications": "hollow_keep: thinned out, its textures made smaller and repacked for the game; drowned_observatory: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/gothic_statue/gothic_statue_1k.fbx",
+          "bytes": 902972,
+          "sha256": "e350c59399ebce96b9281d9a7bb6af3bcc69bf7f1e72cc0a4390bebb4f4b009b"
+        },
+        {
+          "path": "polyhaven/gothic_statue/gothic_statue_nor_gl_1k.jpg",
+          "bytes": 1064867,
+          "sha256": "f0d1de09cb49f38ea5de9fb3b0af80834837616188d0504f07ee0cfc39a1ca91"
+        },
+        {
+          "path": "polyhaven/gothic_statue/gothic_statue_diff_1k.jpg",
+          "bytes": 1037433,
+          "sha256": "7c74e5a4e5af689d5c7556bb8b0bd60c8cc6c0cac9d8445fbd9f153abd1eddf1"
+        },
+        {
+          "path": "polyhaven/gothic_statue/gothic_statue_arm_1k.jpg",
+          "bytes": 960949,
+          "sha256": "fbe7cec4c4745fb796c98a03209b6d664fca81b8b20d155e39509f85daa61fbb"
+        }
+      ]
+    },
+    {
+      "id": "ph_jug_01",
+      "name": "Jug 01 (model)",
+      "creator": "Kuutti Siitonen (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/jug_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/jug_01/jug_01_1k.fbx",
+          "bytes": 206748,
+          "sha256": "2fe73d87b8f96b69ca23ed3dcb1c9e64778e41eff46ed2da24f8776decbe2f5d"
+        },
+        {
+          "path": "polyhaven/jug_01/jug_01_diff_1k.jpg",
+          "bytes": 423757,
+          "sha256": "c716b455f46c1fa06745383f4237bb587a196c919e0af8b19fe207db192b74e4"
+        },
+        {
+          "path": "polyhaven/jug_01/jug_01_nor_gl_1k.jpg",
+          "bytes": 86094,
+          "sha256": "f06aef6c2cbb434beee5323ce28b30c9f03bbc72bc1bfe291f6a2db926e027d7"
+        },
+        {
+          "path": "polyhaven/jug_01/jug_01_arm_1k.jpg",
+          "bytes": 578188,
+          "sha256": "ca3559de912341bf0661ea89d2b33c8b804344124e1f0ba65f1d34cd2859f947"
+        }
+      ]
+    },
+    {
+      "id": "ph_katana_stand_01",
+      "name": "Katana Stand 01 (model)",
+      "creator": "Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/katana_stand_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/katana_stand_01/katana_stand_01_1k.fbx",
+          "bytes": 132988,
+          "sha256": "bb7795f0a419e6f78d18e888b72d6697924a245e87d2b56d3b0697375e5abb2d"
+        },
+        {
+          "path": "polyhaven/katana_stand_01/katana_stand_01_nor_gl_1k.jpg",
+          "bytes": 137816,
+          "sha256": "c0369fdce69625d24126e7eba54c05dc0cb98c3cb15d00ec5df24c40205c905c"
+        },
+        {
+          "path": "polyhaven/katana_stand_01/katana_stand_01_arm_1k.jpg",
+          "bytes": 164709,
+          "sha256": "de42e49d39ba68adf2eb30f0594a3aae5dc8bf03202b97dde30621fa50d1862d"
+        },
+        {
+          "path": "polyhaven/katana_stand_01/katana_stand_01_diff_1k.jpg",
+          "bytes": 147585,
+          "sha256": "87590566a10127b4c2cb94663a0b6dccd48bd045930cac499738e29f9df20249"
+        }
+      ]
+    },
+    {
+      "id": "ph_kloppenheim_07_puresky",
+      "name": "Kloppenheim 07 (Pure Sky) (sky photograph)",
+      "creator": "Greg Zaal, Jarod Guest (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/kloppenheim_07_puresky",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "rendered into our own picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/kloppenheim_07_puresky/kloppenheim_07_puresky_4k.hdr",
+          "bytes": 19356904,
+          "sha256": "98a94dc8c290a89de0147642750beb9dae4c791ee33c1689bebbf58126e97f22"
+        }
+      ]
+    },
+    {
+      "id": "ph_korean_fire_extinguisher_01",
+      "name": "Korean Fire Extinguisher 01 (model)",
+      "creator": "UM JOORIN (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_1k.fbx",
+          "bytes": 345196,
+          "sha256": "45c2fcf1fc412fcc7601ec579c5abad9d2eef75f492f0107cc4e12019818c949"
+        },
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_paper_nor_gl_1k.jpg",
+          "bytes": 267306,
+          "sha256": "caaa26dd438e827e994c69605091d58ecc6a152813ece776cc561e0b24a8433a"
+        },
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_paper_diff_1k.jpg",
+          "bytes": 161849,
+          "sha256": "2d56948aa72a9bad6133db3e6b17fa0df1a56cdf25db4b7e21e6ceb21999a038"
+        },
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_body_nor_gl_1k.jpg",
+          "bytes": 95607,
+          "sha256": "b6ba7a7cafa04557c93dc63b44260b635863f0a95f8ba1445b75758dac3443d3"
+        },
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_paper_arm_1k.jpg",
+          "bytes": 221117,
+          "sha256": "542b45184bb0ea66cdd2f180792148c45d45862a12f1ac341f798e53029015b9"
+        },
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_glass_diff_1k.jpg",
+          "bytes": 150097,
+          "sha256": "ca7e49959126aa51e2d4ab440aeb9f7ff17a8a6d025b116f6327f2343ee041af"
+        },
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_glass_nor_gl_1k.jpg",
+          "bytes": 36344,
+          "sha256": "3b299c54cb9b6f72d4f79e6ecd2f8cfcc618292c87881de1d17892b5ca668896"
+        },
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_glass_arm_1k.jpg",
+          "bytes": 61925,
+          "sha256": "412712fddc3654d801949889f78c9ee92d8855624a1fe1057be29a38e766bda0"
+        },
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_body_diff_1k.jpg",
+          "bytes": 127270,
+          "sha256": "2d874513cfb6d7485b67e936ee32e7af14992da6a5eedf980dbdfc32a2119987"
+        },
+        {
+          "path": "polyhaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_body_arm_1k.jpg",
+          "bytes": 209865,
+          "sha256": "2c8fa0a85d5acc5f4e784ecefd8bfd16e1aafd112e553bfcece0c81c9b129eea"
+        }
+      ]
+    },
+    {
+      "id": "ph_lambis_shell",
+      "name": "Lambis Shell (model)",
+      "creator": "Kuutti Siitonen (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/lambis_shell",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/lambis_shell/lambis_shell_1k.fbx",
+          "bytes": 357068,
+          "sha256": "29ebe19d4d7e72051ecef38e78a07f6ce244afc03f1c78bb917785487dbf08b5"
+        },
+        {
+          "path": "polyhaven/lambis_shell/lambis_shell_diff_1k.jpg",
+          "bytes": 785669,
+          "sha256": "0b9296a51b8a157fff2245fced2a7723db9db4c7ea3e976802e1f9d3f93b7cc8"
+        },
+        {
+          "path": "polyhaven/lambis_shell/lambis_shell_arm_1k.jpg",
+          "bytes": 567463,
+          "sha256": "360e5e637404cd8999914ba679d4bcc726b73016b69697631ba7ab33b31b4d2c"
+        },
+        {
+          "path": "polyhaven/lambis_shell/lambis_shell_nor_gl_1k.jpg",
+          "bytes": 582208,
+          "sha256": "285344a5bd1ea5710fdd0447be0fb7b86bd2b5a8d67f1c93d01d4201d8f3e369"
+        }
+      ]
+    },
+    {
+      "id": "ph_leather_red_02",
+      "name": "Leather Red 02 (texture)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/leather_red_02",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "twin_sun_cantina",
+        "the_blackwake",
+        "the_last_horizon"
+      ],
+      "modifications": "hollow_keep, twin_sun_cantina, the_blackwake, the_last_horizon: made smaller, tinted and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/leather_red_02/leather_red_02_coll2_2k.jpg",
+          "bytes": 4090691,
+          "sha256": "562a50c7437aa9dd77d76da01bed478103d4c08003f1205bbaa62afbb4379162"
+        },
+        {
+          "path": "polyhaven/leather_red_02/leather_red_02_nor_dx_2k.jpg",
+          "bytes": 4316834,
+          "sha256": "262c9779ae6dabf3e0b7fa427ad7837ed483708569a42eb6ea962dd316c0f5b2"
+        },
+        {
+          "path": "polyhaven/leather_red_02/leather_red_02_arm_2k.jpg",
+          "bytes": 4273943,
+          "sha256": "bf74e3cd4d8eaeba2421bee516fae612f8e29aefb939d92e33350fcf3f718aa9"
+        }
+      ]
+    },
+    {
+      "id": "ph_medieval_blocks_03",
+      "name": "Medieval Blocks 03 (texture)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/medieval_blocks_03",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "made smaller, tinted and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/medieval_blocks_03/medieval_blocks_03_diff_2k.jpg",
+          "bytes": 3839924,
+          "sha256": "63cc2220ed9e72c8dda620474c10fc26657552c5309c77c114b5ac725edfb902"
+        },
+        {
+          "path": "polyhaven/medieval_blocks_03/medieval_blocks_03_nor_dx_2k.jpg",
+          "bytes": 5068618,
+          "sha256": "42583ebdaaec84eb94fe231a38dab37086f34b3848fc2d594dfa55d9ec4fe9c3"
+        },
+        {
+          "path": "polyhaven/medieval_blocks_03/medieval_blocks_03_arm_2k.jpg",
+          "bytes": 2286192,
+          "sha256": "50b7486187a39cf92bdd27f2723b45d048458dae8eca20723f447bbfe7057b8c"
+        }
+      ]
+    },
+    {
+      "id": "ph_metal_plate_02",
+      "name": "Metal Plate 02 (texture)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate_02",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "made smaller, tinted and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/metal_plate_02/metal_plate_02_diff_2k.jpg",
+          "bytes": 2604239,
+          "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581"
+        },
+        {
+          "path": "polyhaven/metal_plate_02/metal_plate_02_nor_dx_2k.jpg",
+          "bytes": 569450,
+          "sha256": "b0b96f77e9f396fffd97bc2ba6882f0e06bf12732e7a0e3d6c2dec9d66c4e637"
+        },
+        {
+          "path": "polyhaven/metal_plate_02/metal_plate_02_arm_2k.jpg",
+          "bytes": 4445975,
+          "sha256": "7224eb8f7563ba0822fc882dff8d287049929a5cb17299f08004b1a3c3fe9e55"
+        }
+      ]
+    },
+    {
+      "id": "ph_metal_toolbox",
+      "name": "Metal Toolbox (model)",
+      "creator": "Mateusz Sadek (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/metal_toolbox",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/metal_toolbox/metal_toolbox_1k.fbx",
+          "bytes": 535580,
+          "sha256": "83c192a6ff834c76cf26c407e00f1c77d026d0b17ad28def91534d5fa8d23626"
+        },
+        {
+          "path": "polyhaven/metal_toolbox/metal_toolbox_nor_gl_1k.jpg",
+          "bytes": 572273,
+          "sha256": "7ba19a233bcfff9c3d95b62c3a992c8e19cb2d6355c98d6e12bdc756a8af44cf"
+        },
+        {
+          "path": "polyhaven/metal_toolbox/metal_toolbox_diff_1k.jpg",
+          "bytes": 661804,
+          "sha256": "21e1d21880e49db3fde0457d53b78a70db61234a201da9f0181dd0880b110473"
+        },
+        {
+          "path": "polyhaven/metal_toolbox/metal_toolbox_arm_1k.jpg",
+          "bytes": 1033149,
+          "sha256": "97676b2324b105b710904b20bfdeb32bfce3c6b4ccaaf215827b37961fc22763"
+        }
+      ]
+    },
+    {
+      "id": "ph_namaqualand_cliff_02",
+      "name": "Namaqualand Cliff 02 (model)",
+      "creator": "Dario Barresi, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_cliff_02",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/namaqualand_cliff_02/namaqualand_cliff_02_2k.fbx",
+          "bytes": 6028748,
+          "sha256": "465bf72788387b5ef4306bd3858610c942a7cf127b8a84a555e6aa5cd39b209d"
+        },
+        {
+          "path": "polyhaven/namaqualand_cliff_02/namaqualand_cliff_02_diff_2k.jpg",
+          "bytes": 2845716,
+          "sha256": "9618e2a42155b93189e0bac9edebcc46a6af1357f4f6ed56f79ca1714690d4f0"
+        },
+        {
+          "path": "polyhaven/namaqualand_cliff_02/namaqualand_cliff_02_nor_gl_2k.exr",
+          "bytes": 8567909,
+          "sha256": "89fec17b228802c94ca51c06bffd0d42aadec0eb1c0908655258e63b3188ae64"
+        },
+        {
+          "path": "polyhaven/namaqualand_cliff_02/namaqualand_cliff_02_rough_2k.exr",
+          "bytes": 1934747,
+          "sha256": "d72097288c77991f8688cded5f43bb3faa98d93e850a850228c226eb5d8a2db4"
+        }
+      ]
+    },
+    {
+      "id": "ph_oak_wood_planks",
+      "name": "Oak Wood Planks (texture)",
+      "creator": "Dimitrios Savva (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/oak_wood_planks",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory",
+        "dead_mans_saloon"
+      ],
+      "modifications": "drowned_observatory, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/oak_wood_planks/oak_wood_planks_diff_2k.jpg",
+          "bytes": 2736142,
+          "sha256": "ec3d2deb1fe21150ede5f987b48c691b3c7dbffe4183850a9b8717e904917a46"
+        },
+        {
+          "path": "polyhaven/oak_wood_planks/oak_wood_planks_nor_dx_2k.jpg",
+          "bytes": 2151399,
+          "sha256": "65ae2bc2d0adf4e13a5ab6515c31cf1d2fbeefd861cfd2bb3e0dbfca31148f85"
+        },
+        {
+          "path": "polyhaven/oak_wood_planks/oak_wood_planks_arm_2k.jpg",
+          "bytes": 4016413,
+          "sha256": "f8822f8c5d87e6408ba07207fa5c8d722f3681dc292b4bc5ca7af1d59bcf521e"
+        }
+      ]
+    },
+    {
+      "id": "ph_quatrefoil_jacquard_fabric",
+      "name": "Quatrefoil Jacquard Fabric (texture)",
+      "creator": "colormass, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_2k.jpg",
+          "bytes": 2631567,
+          "sha256": "7ecc9e2c7f0e8640d229fefc7f97f0cb5615a73687c258d42072facc31f743cd"
+        },
+        {
+          "path": "polyhaven/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_nor_dx_2k.jpg",
+          "bytes": 4205744,
+          "sha256": "0ce475b45a87ec10eaea0d956df2434bf786cb7c4b0e1643cbdb00a7f43cdf44"
+        },
+        {
+          "path": "polyhaven/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_arm_2k.jpg",
+          "bytes": 4712310,
+          "sha256": "1ccf792f6da201ed7a024f72f545255647fba0b02d5a552c8a10e1e4bc696580"
+        }
+      ]
+    },
+    {
+      "id": "ph_qwantani_sunset_puresky",
+      "name": "Qwantani Sunset (Pure Sky) (sky photograph)",
+      "creator": "Greg Zaal, Jarod Guest (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_sunset_puresky",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "rendered into our own picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/qwantani_sunset_puresky/qwantani_sunset_puresky_4k.hdr",
+          "bytes": 16890545,
+          "sha256": "10ac5a0327925511e17fb0b6d903899265ffbb2b4a5ebdc9c66abec38778eddb"
+        }
+      ]
+    },
+    {
+      "id": "ph_red_sand",
+      "name": "Red Sand (texture)",
+      "creator": "Rohit Seervi (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/red_sand",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/red_sand/red_sand_diff_2k.jpg",
+          "bytes": 2284307,
+          "sha256": "edc4db33e3edbb7b2d1dfad6c9f6337046fe11b75e8943c0fec38b86d14280a4"
+        },
+        {
+          "path": "polyhaven/red_sand/red_sand_nor_dx_2k.jpg",
+          "bytes": 4549540,
+          "sha256": "cec3d4da05280bf04cdf89df3a4540363e0ef73ebe612604061496a333edce6d"
+        },
+        {
+          "path": "polyhaven/red_sand/red_sand_arm_2k.jpg",
+          "bytes": 2864047,
+          "sha256": "b156ee8243a855426a97a3e13959b3bdc47857c91e75020259076c0621aa1982"
+        }
+      ]
+    },
+    {
+      "id": "ph_rock_face_01",
+      "name": "Rock Face 01 (model)",
+      "creator": "Dario Barresi (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/rock_face_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/rock_face_01/rock_face_01_1k.fbx",
+          "bytes": 764220,
+          "sha256": "00a9aab19a5adcabf1257906b5da6ccaf7cc7bbc1ec4619ee3e83e653b49d4a0"
+        },
+        {
+          "path": "polyhaven/rock_face_01/rock_face_01_nor_gl_1k.exr",
+          "bytes": 2166418,
+          "sha256": "d34488b8d29d95e8f15f84b9bc4bb8fbdc5b0c8acaa7a2d8a924cc7169e8fc3e"
+        },
+        {
+          "path": "polyhaven/rock_face_01/rock_face_01_rough_1k.exr",
+          "bytes": 379887,
+          "sha256": "b976a89e9b6913c69f3bdce6a36c6e64a5071c41278c63837339391a8ab7376d"
+        },
+        {
+          "path": "polyhaven/rock_face_01/rock_face_01_diff_1k.jpg",
+          "bytes": 853749,
+          "sha256": "41bd26ed2db1332b1ebb4b1326fd8af4d21f0f0eb57b8ea385033115c722cfdb"
+        }
+      ]
+    },
+    {
+      "id": "ph_roof_slates_02",
+      "name": "Roof Slates 02 (texture)",
+      "creator": "Rob Tuytel (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/roof_slates_02",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/roof_slates_02/roof_slates_02_diff_2k.jpg",
+          "bytes": 1838933,
+          "sha256": "5be7e739997e9f5560b07ee42f335d7ad70213359d48cbffc9c04ad129e9a2c4"
+        },
+        {
+          "path": "polyhaven/roof_slates_02/roof_slates_02_nor_dx_2k.jpg",
+          "bytes": 2850394,
+          "sha256": "02485e197cc3874333c4866829ea166c5dd085d9314eb15ee7f83a806b732632"
+        },
+        {
+          "path": "polyhaven/roof_slates_02/roof_slates_02_arm_2k.jpg",
+          "bytes": 788012,
+          "sha256": "2696f42f9d3d021ce32fa7999bbb0b1e33dab673a5df2a334214526d1d456193"
+        }
+      ]
+    },
+    {
+      "id": "ph_rosewood_veneer1",
+      "name": "Rosewood Veneer1 (texture)",
+      "creator": "Jenelle van Heerden (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/rosewood_veneer1",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina",
+        "drowned_observatory",
+        "dead_mans_saloon"
+      ],
+      "modifications": "twin_sun_cantina: made smaller, tinted and repacked for the game; drowned_observatory, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/rosewood_veneer1/rosewood_veneer1_diff_2k.jpg",
+          "bytes": 3294736,
+          "sha256": "4aae1766165d5058ae0311d94d53fb0d5c7cb55d3314916e801b9505cf34ed8e"
+        },
+        {
+          "path": "polyhaven/rosewood_veneer1/rosewood_veneer1_nor_dx_2k.jpg",
+          "bytes": 1564056,
+          "sha256": "e31901b95dcf081adb77339f5b273ba98deeaf5d25d075b41296a0f8542c9730"
+        },
+        {
+          "path": "polyhaven/rosewood_veneer1/rosewood_veneer1_arm_2k.jpg",
+          "bytes": 1651626,
+          "sha256": "ceca7e5c1f0093ba16ff42ea8667ee4b7c9d1600a185bd2464d0eefb131e6816"
+        }
+      ]
+    },
+    {
+      "id": "ph_rusty_metal_04",
+      "name": "Rusty Metal 04 (texture)",
+      "creator": "Amal Kumar (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/rusty_metal_04",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina",
+        "drowned_observatory",
+        "dead_mans_saloon"
+      ],
+      "modifications": "twin_sun_cantina: made smaller, tinted and repacked for the game; drowned_observatory, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/rusty_metal_04/rusty_metal_04_diff_2k.jpg",
+          "bytes": 3463347,
+          "sha256": "dc17baa7c113af0a8db59a7166dbebd1d8bc842e69b1f07b89d9e90531ebbd22"
+        },
+        {
+          "path": "polyhaven/rusty_metal_04/rusty_metal_04_nor_dx_2k.jpg",
+          "bytes": 3580485,
+          "sha256": "0e6fb6217b31b2476da9ed7e1135f3c105b428e827e90171096421318b65f12d"
+        },
+        {
+          "path": "polyhaven/rusty_metal_04/rusty_metal_04_arm_2k.jpg",
+          "bytes": 2940102,
+          "sha256": "ac62465ccd41994d31fc5b6f0c1651a1e9cdd2d80ec32e3bb0cc3b4fe22f3caa"
+        }
+      ]
+    },
+    {
+      "id": "ph_seadogs_compass",
+      "name": "Seadogs Compass (model)",
+      "creator": "Benny Weimer (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/seadogs_compass",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/seadogs_compass/seadogs_compass_1k.fbx",
+          "bytes": 377900,
+          "sha256": "482058f2ab460443b5151cf2c8c710ad57cb080d5e8ba544a59ef9b985ac1240"
+        },
+        {
+          "path": "polyhaven/seadogs_compass/seadogs_compass_nor_gl_1k.jpg",
+          "bytes": 674750,
+          "sha256": "f5bdeb37f58d2967b9b31e9665e234be1b9f9e694ca35a4ca3ced17187de0ed5"
+        },
+        {
+          "path": "polyhaven/seadogs_compass/seadogs_compass_diff_1k.jpg",
+          "bytes": 727504,
+          "sha256": "f5bd77e551b00fcc5886cc5d13978a79447ce0be770277a116943e2ed635db27"
+        },
+        {
+          "path": "polyhaven/seadogs_compass/seadogs_compass_arm_1k.jpg",
+          "bytes": 901867,
+          "sha256": "3a4dd86ffb9e3d3d3423fc399011a91f69a2bfb1ab9d181672e735b8aa0a48bb"
+        }
+      ]
+    },
+    {
+      "id": "ph_security_camera_01",
+      "name": "Security Camera 01 (model)",
+      "creator": "Alexander Otterbeck, Yann Kervran (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/security_camera_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/security_camera_01/security_camera_01_1k.fbx",
+          "bytes": 459724,
+          "sha256": "aea3f3d1a2a0e6e695cd6068b294a08c5ed79206033b4f4cb757a96b4a7652a4"
+        },
+        {
+          "path": "polyhaven/security_camera_01/security_camera_01_diff_1k.jpg",
+          "bytes": 521174,
+          "sha256": "572968d8c693682aa5c87d59428e1db234b0d81ec620af8a019c72e3f011d53f"
+        },
+        {
+          "path": "polyhaven/security_camera_01/security_camera_01_arm_1k.jpg",
+          "bytes": 530966,
+          "sha256": "68bb728aff5af6bd4141201cd221c7e17ef537f49978c321b0e183677f8877ba"
+        },
+        {
+          "path": "polyhaven/security_camera_01/security_camera_01_nor_gl_1k.jpg",
+          "bytes": 315604,
+          "sha256": "80e791da5d975177d16d5f30202deac0b262ffe6b13311605c09c630b93d0de5"
+        }
+      ]
+    },
+    {
+      "id": "ph_treasure_chest",
+      "name": "Treasure Chest (model)",
+      "creator": "Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/treasure_chest",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory",
+        "the_blackwake"
+      ],
+      "modifications": "drowned_observatory, the_blackwake: thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/treasure_chest/treasure_chest_1k.fbx",
+          "bytes": 5062700,
+          "sha256": "f9ba545a7fb4d890dedb1dc3fc102e7c277a1ea5b8133fc20b462aab99202567"
+        },
+        {
+          "path": "polyhaven/treasure_chest/treasure_chest_arm_1k.jpg",
+          "bytes": 958484,
+          "sha256": "1f09896cfad5b2f80483ab440b732fb03e94a67c3b09eee4c864af7ad2c6cc12"
+        },
+        {
+          "path": "polyhaven/treasure_chest/treasure_chest_diff_1k.jpg",
+          "bytes": 812089,
+          "sha256": "4a2ee3b53835e7d4a3e411863c7829f37df1221aeb1cd78d89e24239cf8bbd0b"
+        },
+        {
+          "path": "polyhaven/treasure_chest/treasure_chest_nor_gl_1k.jpg",
+          "bytes": 893221,
+          "sha256": "c86a694f7d40e46dfdd0293a5a9bae32061a8476132bbd679b63404cc1795b68"
+        }
+      ]
+    },
+    {
+      "id": "ph_utility_box_01",
+      "name": "Utility Box 01 (model)",
+      "creator": "James Ray Cock (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/utility_box_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/utility_box_01/utility_box_01_1k.fbx",
+          "bytes": 140860,
+          "sha256": "74777342eb9ea303109137c9b844f1bafe38557a2db643261e83082273fb2b84"
+        },
+        {
+          "path": "polyhaven/utility_box_01/utility_box_01_diff_1k.jpg",
+          "bytes": 558681,
+          "sha256": "6a703a4cdf20c3fc3d0400fa815e5a1834836c96c207bdb57ba9e4a5db3a5532"
+        },
+        {
+          "path": "polyhaven/utility_box_01/utility_box_01_nor_gl_1k.jpg",
+          "bytes": 557001,
+          "sha256": "1c4e377906c13e864c9c7ffbd31a7d86075f28b948bf54872d6ad3ab38a08124"
+        },
+        {
+          "path": "polyhaven/utility_box_01/utility_box_01_arm_1k.jpg",
+          "bytes": 716061,
+          "sha256": "e65428774e94b6a8aeb7a23802e0af8f1568952ea79e21a7a3475b957e34956b"
+        }
+      ]
+    },
+    {
+      "id": "ph_velour_velvet",
+      "name": "Velour Velvet (texture)",
+      "creator": "colormass, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/velour_velvet",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon",
+        "the_blackwake"
+      ],
+      "modifications": "dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download; the_blackwake: made smaller, tinted and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/velour_velvet/velour_velvet_diff_2k.jpg",
+          "bytes": 3195339,
+          "sha256": "7c81a1577f50a023825d8d5e26ec7f8596e47534d8ff601aa0b074980833e875"
+        },
+        {
+          "path": "polyhaven/velour_velvet/velour_velvet_nor_dx_2k.jpg",
+          "bytes": 2624320,
+          "sha256": "8096e87f88075d629eb1b171ab83484602fb57ee64c576ceff346fcef3273d90"
+        },
+        {
+          "path": "polyhaven/velour_velvet/velour_velvet_arm_2k.jpg",
+          "bytes": 4679421,
+          "sha256": "13a25a85c9d082fc55cfb0db1a9a4a860d5db0c9fbdbffb9309810210d281016"
+        }
+      ]
+    },
+    {
+      "id": "ph_vintage_grandfather_clock_01",
+      "name": "Vintage Grandfather Clock 01 (model)",
+      "creator": "Yann Kervran, James Ray Cock (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "drowned_observatory",
+        "dead_mans_saloon",
+        "the_blackwake"
+      ],
+      "modifications": "drowned_observatory, the_blackwake: thinned out, its textures made smaller and repacked for the game; dead_mans_saloon: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/vintage_grandfather_clock_01/vintage_grandfather_clock_01_1k.fbx",
+          "bytes": 346844,
+          "sha256": "51861779c5ca4ea46ada02b0d79c3f036016ce345767c48447e35618c1a82175"
+        },
+        {
+          "path": "polyhaven/vintage_grandfather_clock_01/vintage_grandfather_clock_01_nor_gl_1k.jpg",
+          "bytes": 639744,
+          "sha256": "a41aff853e19918f81c6b3d2a4b14034ca002b136779f8e5daa10d33cbdbecf7"
+        },
+        {
+          "path": "polyhaven/vintage_grandfather_clock_01/vintage_grandfather_clock_01_diff_1k.jpg",
+          "bytes": 628931,
+          "sha256": "2da73ab925dd5c18aa4c428f34519919a115dc45c37cf27976a3a15323ef7d9f"
+        },
+        {
+          "path": "polyhaven/vintage_grandfather_clock_01/vintage_grandfather_clock_01_arm_1k.jpg",
+          "bytes": 748415,
+          "sha256": "e0425b70773bc624f296f3b83f3a8001ac05f3d2cbcd1b1e1bd79dd1ca4b94de"
+        }
+      ]
+    },
+    {
+      "id": "ph_vintage_spacecraft_instrument",
+      "name": "Vintage Spacecraft Instrument (model)",
+      "creator": "Michał Wiśniewski (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/vintage_spacecraft_instrument",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "the_last_horizon"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/vintage_spacecraft_instrument/vintage_spacecraft_instrument_1k.fbx",
+          "bytes": 917100,
+          "sha256": "a397f83becb1d06b211dbd5d0a0c2da245fdcb9f56b8befbe42c67444958e65e"
+        },
+        {
+          "path": "polyhaven/vintage_spacecraft_instrument/vintage_spacecraft_instrument_nor_gl_1k.jpg",
+          "bytes": 546173,
+          "sha256": "78cda94c22ff39758761e0f2c4d67c82846f3981549dad4bccf2f5f8df8c0283"
+        },
+        {
+          "path": "polyhaven/vintage_spacecraft_instrument/vintage_spacecraft_instrument_diff_1k.jpg",
+          "bytes": 629038,
+          "sha256": "00beca6621b91592a17b9146cd59ce70fb63926f94f62074d62d65a10c021f0e"
+        },
+        {
+          "path": "polyhaven/vintage_spacecraft_instrument/vintage_spacecraft_instrument_arm_1k.jpg",
+          "bytes": 756316,
+          "sha256": "4fcb32adabc7a129206dc42f41c5ad1d285048ce97066bdee94472151806fe3d"
+        }
+      ]
+    },
+    {
+      "id": "ph_weathered_brown_planks",
+      "name": "Weathered Brown Planks (texture)",
+      "creator": "Dimitrios Savva, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/weathered_brown_planks/weathered_brown_planks_diff_2k.jpg",
+          "bytes": 911358,
+          "sha256": "070ebc4c56a6729ca73a791f7cd3bab7670eb03bfa9ac0218864a554228bcc30"
+        },
+        {
+          "path": "polyhaven/weathered_brown_planks/weathered_brown_planks_nor_dx_2k.jpg",
+          "bytes": 1031164,
+          "sha256": "0a37a723213cdb4a62f6f15f710724ab815874965641e54004c5c6f924e97f7f"
+        },
+        {
+          "path": "polyhaven/weathered_brown_planks/weathered_brown_planks_arm_2k.jpg",
+          "bytes": 824806,
+          "sha256": "61fbdcbd05b7fd66f11f691833dbca6fe458038e97695cfd4b8a96c4e0425311"
+        }
+      ]
+    },
+    {
+      "id": "ph_wild_rooibos_bush",
+      "name": "Wild Rooibos Bush (model)",
+      "creator": "James Ray Cock, Jenelle van Heerden (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/wild_rooibos_bush",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/wild_rooibos_bush/wild_rooibos_bush_1k.fbx",
+          "bytes": 1037820,
+          "sha256": "11e96153fe66b290a3e2c25d54e697d1de986b69043a8bdb002779b1dacc9359"
+        },
+        {
+          "path": "polyhaven/wild_rooibos_bush/wild_rooibos_bush_alpha_1k.png",
+          "bytes": 90888,
+          "sha256": "6a9fcd7a62aab1366b0ae50273c4a638591e932049a647ccadce6687ce657b72"
+        },
+        {
+          "path": "polyhaven/wild_rooibos_bush/wild_rooibos_bush_rough_1k.exr",
+          "bytes": 255509,
+          "sha256": "436d0eca5456cc0a78dc109b80af6050b5cff7907e3e54cdfc08e28251b70720"
+        },
+        {
+          "path": "polyhaven/wild_rooibos_bush/wild_rooibos_bush_diff_1k.jpg",
+          "bytes": 374003,
+          "sha256": "d963cdaf769bc39bb57295d518b37cd9456168cf5e3b82fd59f58c98d3faf596"
+        },
+        {
+          "path": "polyhaven/wild_rooibos_bush/wild_rooibos_bush_nor_gl_1k.exr",
+          "bytes": 1012009,
+          "sha256": "a3b82cc7ba73e546e2ac272425d031e4175a54da80a44f5bb1137bbdf1489e5b"
+        }
+      ]
+    },
+    {
+      "id": "ph_wine_barrel_01",
+      "name": "Wine Barrel 01 (model)",
+      "creator": "James Ray Cock (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/wine_barrel_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina",
+        "drowned_observatory",
+        "dead_mans_saloon",
+        "the_blackwake"
+      ],
+      "modifications": "twin_sun_cantina, drowned_observatory, the_blackwake: thinned out, its textures made smaller and repacked for the game; dead_mans_saloon: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/wine_barrel_01/wine_barrel_01_1k.fbx",
+          "bytes": 573628,
+          "sha256": "ac938620a2d55a2741106763c2eb6251f78610ca8e2e564793a3249b093f6672"
+        },
+        {
+          "path": "polyhaven/wine_barrel_01/wine_barrel_01_diff_1k.jpg",
+          "bytes": 195980,
+          "sha256": "6bea25b4fadda0636b6b7e46e0cc15153eda21ef62c823d5ee2e06a5a7589214"
+        },
+        {
+          "path": "polyhaven/wine_barrel_01/wine_barrel_01_arm_1k.jpg",
+          "bytes": 172531,
+          "sha256": "be658e1389dbe8669e847b8fc7df8affdce46d6582f01ac701555b6446a40b9d"
+        },
+        {
+          "path": "polyhaven/wine_barrel_01/wine_barrel_01_nor_gl_1k.jpg",
+          "bytes": 163587,
+          "sha256": "86cdb0729b44d1687c75d895e6d0ef650f7580d70f3bcb52bce6fedc5fd79b6f"
+        }
+      ]
+    },
+    {
+      "id": "ph_wood_cabinet_worn_long",
+      "name": "Wood Cabinet Worn Long (texture)",
+      "creator": "Dimitrios Savva, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/wood_cabinet_worn_long",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "dead_mans_saloon",
+        "the_blackwake"
+      ],
+      "modifications": "dead_mans_saloon, the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/wood_cabinet_worn_long/wood_cabinet_worn_long_diff_2k.jpg",
+          "bytes": 1681201,
+          "sha256": "de86a6c12fed2284c57be666abfabfa6601dcd5226bd56e70fd6c9722df3291a"
+        },
+        {
+          "path": "polyhaven/wood_cabinet_worn_long/wood_cabinet_worn_long_nor_dx_2k.jpg",
+          "bytes": 1858441,
+          "sha256": "b69b8fc981fecba07fc17642308d2ea77bec71053a681723fbdb15497d3f2e35"
+        },
+        {
+          "path": "polyhaven/wood_cabinet_worn_long/wood_cabinet_worn_long_arm_2k.jpg",
+          "bytes": 1523835,
+          "sha256": "1f5e4f07ffd2565c5892c7539ab8109f18fca101bfd36e422444541c50076587"
+        }
+      ]
+    },
+    {
+      "id": "ph_wood_table_worn",
+      "name": "Wood Table Worn (texture)",
+      "creator": "Dimitrios Savva, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/wood_table_worn",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "the_blackwake"
+      ],
+      "modifications": "hollow_keep: made smaller, tinted and repacked for the game; the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/wood_table_worn/wood_table_worn_diff_2k.jpg",
+          "bytes": 3108339,
+          "sha256": "165cdba449d56ea8e9675116622b95d7af372b7d7c47b8a98a03fcc630f1d51c"
+        },
+        {
+          "path": "polyhaven/wood_table_worn/wood_table_worn_nor_dx_2k.jpg",
+          "bytes": 3132034,
+          "sha256": "31afdf5338eb630b9602eb0cd0a3175b083a6be2478e5a42972367928538a21e"
+        },
+        {
+          "path": "polyhaven/wood_table_worn/wood_table_worn_arm_2k.jpg",
+          "bytes": 3298102,
+          "sha256": "7f6bf892105ec6be35bcdf4fbd8cac9f804c98457ae1cf23f4660f3b35e7c5a2"
+        }
+      ]
+    },
+    {
+      "id": "ph_wooden_handle_saber",
+      "name": "Wooden Handle Saber (model)",
+      "creator": "Ulan Cabanilla (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/wooden_handle_saber",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "the_blackwake"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/wooden_handle_saber/wooden_handle_saber_1k.fbx",
+          "bytes": 148140,
+          "sha256": "9640c99d39a224760fefa65dc8ad5143fa882657071c563ee1421bb3cbb8d787"
+        },
+        {
+          "path": "polyhaven/wooden_handle_saber/wooden_handle_saber_nor_gl_1k.jpg",
+          "bytes": 507069,
+          "sha256": "0646795086192634a25583623c1126d222898cf3879af5938d6f659242f29bf8"
+        },
+        {
+          "path": "polyhaven/wooden_handle_saber/wooden_handle_saber_diff_1k.jpg",
+          "bytes": 467365,
+          "sha256": "cae0c923165bf6a0694b11d757fd23edf9540051a46b0190ac5fbf8863a7a07b"
+        },
+        {
+          "path": "polyhaven/wooden_handle_saber/wooden_handle_saber_arm_1k.jpg",
+          "bytes": 732962,
+          "sha256": "768de3e00c7a5e7ae706fbbc8acca6b5178cba99d9cb006f63e983adaf27af07"
+        }
+      ]
+    },
+    {
+      "id": "ph_worn_rock_natural_01",
+      "name": "Worn Rock Natural 01 (texture)",
+      "creator": "Rob Tuytel, Dimitrios Savva (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/worn_rock_natural_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "drowned_observatory",
+        "dead_mans_saloon"
+      ],
+      "modifications": "hollow_keep, drowned_observatory, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/worn_rock_natural_01/worn_rock_natural_01_diff_2k.jpg",
+          "bytes": 3376056,
+          "sha256": "084e528a8b63684cf6cd9c9c1d44cef32a8f4c9e8404394a4a1a40c70cbf000d"
+        },
+        {
+          "path": "polyhaven/worn_rock_natural_01/worn_rock_natural_01_nor_dx_2k.jpg",
+          "bytes": 3484366,
+          "sha256": "e76ced931974d30ea9fe9869ece624ded020f90ca6e2d69e920adb53cc478b3c"
+        },
+        {
+          "path": "polyhaven/worn_rock_natural_01/worn_rock_natural_01_arm_2k.jpg",
+          "bytes": 2498156,
+          "sha256": "f45f946c6fab5feacef1e8aaf86011b93aab16c94a83416e988b946e507656ae"
         }
       ]
     },

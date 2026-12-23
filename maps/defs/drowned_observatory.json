@@ -35,7 +35,12 @@
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "fpd_aquarium", "oga_nautilus", "fs_504641", "fs_82325", "fs_500008",
-    "fs_529383", "fs_177958"
+    "acg_Wood060", "acg_Metal007", "acg_Metal048B", "acg_PaintedMetal012", "acg_Rope001", "gf_Limelight-Regular",
+    "gf_Metamorphous-Regular", "ph_GothicCabinet_01", "ph_blue_metal_plate", "ph_boulder_01", "ph_bronze_ray_statue",
+    "ph_calathea_orbifolia_01", "ph_coast_rocks_05", "ph_coral_mud_01", "ph_dutch_ship_large_01", "ph_fabric_leather_02",
+    "ph_gothic_statue", "ph_lambis_shell", "ph_namaqualand_cliff_02", "ph_oak_wood_planks", "ph_quatrefoil_jacquard_fabric",
+    "ph_rock_face_01", "ph_rosewood_veneer1", "ph_rusty_metal_04", "ph_seadogs_compass", "ph_treasure_chest",
+    "ph_vintage_grandfather_clock_01", "ph_wine_barrel_01", "ph_worn_rock_natural_01", "fpd_aquarium", "oga_nautilus", "fs_504641",
+    "fs_82325", "fs_500008", "fs_529383", "fs_177958"
   ]
 }

@@ -32,6 +32,9 @@
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "acg_Metal046B", "acg_Fabric061", "fpd_infinite-wonder", "fs_871662", "fs_614461", "fs_883847", "fs_397311"
+    "acg_Metal046B", "acg_Wood060", "acg_Leather026", "acg_Metal007", "acg_Metal048B", "eso_eso1208a", "eso_potw2623a",
+    "gf_Limelight-Regular", "gf_Michroma-Regular", "gf_SairaStencilOne-Regular", "nasa_3d-resources", "ph_anthurium_botany_01",
+    "ph_blue_metal_plate", "ph_boombox", "ph_calathea_orbifolia_01", "ph_korean_fire_extinguisher_01", "ph_leather_red_02",
+    "ph_vintage_spacecraft_instrument", "fpd_infinite-wonder", "fs_871662", "fs_614461", "fs_883847", "fs_397311"
   ]
 }

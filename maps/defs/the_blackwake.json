@@ -35,7 +35,10 @@
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "oga_pirates-orchestra-208", "oga_eyes-of-the-ocean",
-    "fs_851577", "fs_31574", "fs_231438", "fs_582523", "fs_208074"
+    "acg_Metal046B", "acg_Metal007", "acg_Rope001", "gf_Metamorphous-Regular", "ph_bronze_ray_statue", "ph_bronze_whale_statue",
+    "ph_cannon_01", "ph_dark_wooden_planks", "ph_dutch_ship_large_01", "ph_dutch_ship_medium", "ph_leather_red_02",
+    "ph_treasure_chest", "ph_velour_velvet", "ph_vintage_grandfather_clock_01", "ph_wine_barrel_01", "ph_wood_cabinet_worn_long",
+    "ph_wood_table_worn", "ph_wooden_handle_saber", "oga_pirates-orchestra-208", "oga_eyes-of-the-ocean", "fs_851577", "fs_31574",
+    "fs_231438", "fs_582523", "fs_208074"
   ]
 }
