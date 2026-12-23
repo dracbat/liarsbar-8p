@@ -39,7 +39,9 @@ internal static class TurnKickstart
     private static readonly System.Collections.Generic.HashSet<int> _dealtThisRound = new();
 
     /// <summary>Called when a round begins, to forget what the last one was doing.</summary>
-    internal static void RoundStarting()
+    internal static void RoundStarting() => Forget();
+
+    private static void Forget()
     {
         _startedThisRound = false;
         _stalledSince = 0f;
@@ -50,12 +52,17 @@ internal static class TurnKickstart
     {
         try
         {
-            if (!Mirror.NetworkServer.active) return;
+            // With no match of ours under way there is no round to remember, however the last one
+            // ended: won, called off, left for the lobby or for somebody else's table. A round's
+            // start alone does not do: a match's first comes some ten seconds in, and until then
+            // the seats of the match before counted as dealt. So in every match after the first of
+            // a session seat 0 was given the turn before a card was on the table.
+            if (!Mirror.NetworkServer.active) { Forget(); return; }
 
             var m = Manager.Instance;
-            if (m == null || m.Players == null || m.Players.Count < 2 || !m.GameStarted)
+            if (m == null || m.Players == null || m.Players.Count < 2 || !m.GameStarted || m.GameEnd)
             {
-                _stalledSince = 0f;
+                Forget();
                 return;
             }
 

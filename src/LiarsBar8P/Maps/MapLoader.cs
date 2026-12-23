@@ -261,6 +261,22 @@ internal static partial class MapLoader
     internal static bool Busy => _job != null || _preJob != null || _closing.Count > 0 || (_step != Step.Live && _step != Step.Idle && _step != Step.Stock);
 
     /// <summary>
+    /// A number that changes whenever the room's load moves on: its step, the bundles open, and how far the engine is
+    /// with the one it opens or with the scene. By it the opening shot tells a slow load from one that is stuck.
+    /// </summary>
+    internal static float Mark
+    {
+        get
+        {
+            // The last step takes a few frames. Only a test makes it longer, and that is a slow load unless it says otherwise.
+            if (_step == Step.Prepare && !TestStuck) return Time.frameCount;
+            var engine = _load?.SceneOp ?? _jobReq ?? _preReq;
+            int open = (_load?.Bundles ?? _pre?.Bundles)?.Count ?? 0;
+            return (int)_step * 100 + open * 2 + (engine?.progress ?? 0f);
+        }
+    }
+
+    /// <summary>
     /// This copy will show a map, or does: nothing so far says the game's bar instead. A test's own load is
     /// not that. A guest can be at the table before the host's lock reaches it (messages wait while the
     /// scene loads), so until then the table's pick in the lobby counts.
@@ -296,7 +312,7 @@ internal static partial class MapLoader
 
     /// <summary>Test only (<c>map slow</c>, <c>map fail</c>): the room held back this long at the table, or refused there.</summary>
     internal static float TestSlow;
-    internal static bool TestFail;
+    internal static bool TestStuck, TestFail;
 
     /// <summary>True while a map is shown.</summary>
     internal static bool Showing => _step == Step.Live && _load != null;
@@ -838,6 +854,9 @@ internal static partial class MapLoader
             // Even when the pick changes meanwhile, the open is waited for, so it can be closed again.
             while (!req.isDone)
             {
+                // The limit is the table's. In the lobby nobody waits for the file, and one asked for while the table's scene
+                // loads (RANDOM, a late pick) opens after that, however long it takes: the engine does one load at a time.
+                if (BaseBars.Find(SceneManager.GetActiveScene().name) == null) t0 = Time.realtimeSinceStartup;
                 if (Time.realtimeSinceStartup - t0 > OpenTimeout) { PreFailed(pre, $"{file} did not open in {OpenTimeout:F0} s", MapWords.CouldNotLoad); yield break; }
                 yield return null;
             }

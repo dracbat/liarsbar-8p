@@ -37,10 +37,16 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   vault are gone.
 - **Every custom map has its own Liar's Bar - Fully Loaded sign,** and a match opens on it: the
   camera waits at the sign, then flies to your seat at the table.
+- **The game's own bar no longer flashes up before a custom map.** The loading picture stays
+  until the map is ready, for up to 20 seconds on a slow PC.
 - **Every custom map has its own sound:** the sounds of the room, a short piece of music at the
   start, and very quiet music during the match. All of it is set low, so voice chat stays easy
   to hear. Switch off **Map Music** in the Fully Loaded settings and you hear the game's own
   music instead; the others at the table keep theirs.
+- **Nobody is given the turn before the deal any more.** In Liar's Deck the first seat had it for
+  a few seconds before the first cards came, from the second match in a row on.
+- **The turn line in the top left corner waits for the first turn.** It used to name a player
+  while the match was still opening and the cards were being dealt, and mostly the wrong one.
 - **The download is bigger.** It is now about 200 MB, up from about 105 MB, and almost all of
   that is the maps.
 

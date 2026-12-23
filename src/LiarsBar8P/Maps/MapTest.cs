@@ -93,8 +93,9 @@ internal static partial class MapTest
                     break;
                 case "sharp": Sharp(rest); break;
                 case "slow":
-                    float.TryParse(rest, NumberStyles.Float, CultureInfo.InvariantCulture, out MapLoader.TestSlow);
-                    MapApi.Log($"map slow: every room from now on comes {MapLoader.TestSlow:0.0} s late");
+                    MapLoader.TestStuck = rest.EndsWith(" stuck");
+                    float.TryParse(rest.Split(' ')[0], NumberStyles.Float, CultureInfo.InvariantCulture, out MapLoader.TestSlow);
+                    MapApi.Log($"map slow: every room from now on comes {MapLoader.TestSlow:0.0} s late, its load {(MapLoader.TestStuck ? "standing still" : "moving (map slow <s> stuck: standing still)")}");
                     break;
                 case "fail":
                     MapLoader.TestFail = rest != "off";
