@@ -26,6 +26,9 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   look, with small faults fixed.
 - **Real-looking views outside.** A cathedral city under the moon, a reef full of life, Main
   Street at sunset, a rainy city at night, a storm at sea, and fighter ships over the desert.
+- **Sharper textures.** At the two higher quality levels, signs, prints and the views outside
+  were blurrier than they had to be, on every custom map. They are sharp now, for a few
+  megabytes more of graphics memory.
 - **The Last Horizon looks out at a black hole now.** Its glowing gas turns outside the
   windows, in front of clouds from real photographs of space.
 - **No more fish in the room.** In The Drowned Observatory all sea life now stays outside the
