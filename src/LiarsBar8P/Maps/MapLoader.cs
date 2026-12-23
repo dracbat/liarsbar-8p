@@ -849,6 +849,9 @@ internal static partial class MapLoader
             // Even when the pick changes meanwhile, the open is waited for, so it can be closed again.
             while (!req.isDone)
             {
+                // The limit is the table's. In the lobby nobody waits for the file, and one asked for while the table's scene
+                // loads (RANDOM, a late pick) opens after that, however long it takes: the engine does one load at a time.
+                if (BaseBars.Find(SceneManager.GetActiveScene().name) == null) t0 = Time.realtimeSinceStartup;
                 if (Time.realtimeSinceStartup - t0 > OpenTimeout) { PreFailed(pre, $"{file} did not open in {OpenTimeout:F0} s", MapWords.CouldNotLoad); yield break; }
                 yield return null;
             }
