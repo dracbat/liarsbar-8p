@@ -1,12 +1,12 @@
 {
   "id": "the_last_horizon",
-  "version": 4,
+  "version": 5,
   "name": "THE LAST HORIZON",
   "description": {
-    "en": "A ringed gas giant turns above the bow of an exploration ship, framed by blue starlight and glowing navigation charts.",
-    "tr": "Keşif gemisinin pruvası üzerinde halkalı bir gaz devi dönüyor. Mavi yıldız ışığı ve seyir ekranları güverteyi aydınlatıyor.",
-    "ru": "Над носом исследовательского корабля вращается газовый гигант с кольцами. Палубу освещают голубые звёзды и навигационные экраны.",
-    "zh-Hans": "探索飞船的舰艏上方, 一颗带有光环的气态巨行星缓缓旋转. 蓝色星光和导航屏照亮甲板."
+    "en": "The crew's bar on a deep space station. A black hole burns outside the window.",
+    "tr": "Derin uzaydaki bir istasyonda, nöbetten çıkanların barı. Pencerenin ardında bir kara delik alev alev yanıyor.",
+    "ru": "Бар для свободной смены на станции в глубоком космосе. За окном пылает чёрная дыра.",
+    "zh-Hans": "深空空间站里, 下班船员的酒吧. 窗外, 一个黑洞正在燃烧."
   },
   "thumb": "the_last_horizon.jpg",
   "base": "Game",
@@ -32,6 +32,9 @@
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "acg_Metal046B", "acg_Fabric061", "fpd_infinite-wonder", "fs_871662", "fs_614461", "fs_883847", "fs_397311"
+    "acg_Metal046B", "acg_Wood060", "acg_Leather026", "acg_Metal007", "acg_Metal048B", "eso_eso1208a", "eso_potw2623a",
+    "gf_Limelight-Regular", "gf_Michroma-Regular", "gf_SairaStencilOne-Regular", "nasa_3d-resources", "ph_anthurium_botany_01",
+    "ph_blue_metal_plate", "ph_boombox", "ph_calathea_orbifolia_01", "ph_korean_fire_extinguisher_01", "ph_leather_red_02",
+    "ph_vintage_spacecraft_instrument", "fpd_infinite-wonder", "fs_871662", "fs_614461", "fs_883847", "fs_397311"
   ]
 }

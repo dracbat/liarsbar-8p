@@ -1,12 +1,12 @@
 {
   "id": "neon_vice",
-  "version": 5,
+  "version": 6,
   "name": "NEON VICE",
   "description": {
-    "en": "Pink and cyan neon lights the lounge high above the city, where an elevated railway winds between towers.",
-    "tr": "Pembe ve turkuaz neon ışıkları gökdelenin üst katındaki barı aydınlatıyor. Dışarıda tren yolu kulelerin arasından kıvrılarak geçiyor.",
-    "ru": "Розовый и бирюзовый неон освещает бар на верхнем этаже. За окнами между башнями петляет надземная железная дорога.",
-    "zh-Hans": "粉色与青色的霓虹灯照亮高层酒吧. 窗外, 高架铁路在楼宇之间蜿蜒."
+    "en": "A late-night card club high above a rainy city. Pink and teal neon glows inside, and a lit train winds between the towers outside.",
+    "tr": "Yağmurlu şehrin üzerinde, geceleri açılan bir kart kulübü. İçeride pembe ve turkuaz neonlar yanıyor, dışarıda ışıklı bir tren kulelerin arasından kıvrılıyor.",
+    "ru": "Ночной карточный клуб высоко над дождливым городом. Внутри горит розовый и бирюзовый неон, а за окнами между башнями идёт освещённый поезд.",
+    "zh-Hans": "雨夜都市上空的纸牌俱乐部. 室内亮着粉色与青色的霓虹灯, 窗外一列亮着灯的列车在高楼之间蜿蜒."
   },
   "thumb": "neon_vice.jpg",
   "base": "Game",
@@ -32,7 +32,9 @@
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "acg_Metal046B", "acg_Wood060", "acg_Rock035", "oga_space-city", "oga_electric-city", "fs_616530", "fs_385104", "fs_637729",
+    "acg_Metal046B", "acg_Wood060", "acg_Concrete034", "acg_Leather026", "ph_anthurium_botany_01", "ph_antique_katana_01",
+    "ph_boombox", "ph_brick_wall_10", "ph_calathea_orbifolia_01", "ph_concrete_floor_worn_001", "ph_katana_stand_01",
+    "ph_security_camera_01", "ph_utility_box_01", "oga_space-city", "oga_electric-city", "fs_616530", "fs_385104", "fs_637729",
     "fs_796529"
   ]
 }

@@ -1,12 +1,12 @@
 {
   "id": "the_blackwake",
-  "version": 4,
+  "version": 5,
   "name": "THE BLACKWAKE",
   "description": {
-    "en": "Lanterns sway in a galleon's cabin as moonlit waves break below an island fortress.",
-    "tr": "Bir kalyonun kamarasında fenerler sallanıyor. Ay ışığında dalgalar ada kalesinin altındaki kayalıklara çarpıyor.",
-    "ru": "В каюте галеона качаются фонари. В лунном свете волны разбиваются о скалы под островной крепостью.",
-    "zh-Hans": "帆船舱内, 提灯轻轻摇晃. 月光下, 海浪拍打着海岛要塞脚下的礁石."
+    "en": "The captain's cabin of an old privateer in a night storm. Beyond the gilded windows, lightning shows an island fortress.",
+    "tr": "Gece fırtınasında eski bir korsan gemisinin kaptan kamarası. Yaldızlı pencerelerin ardında şimşekler bir ada kalesini aydınlatıyor.",
+    "ru": "Каюта капитана на старом каперском корабле в ночной шторм. За позолоченными окнами молнии освещают крепость на острове.",
+    "zh-Hans": "夜间风暴中, 一艘老私掠船的船长室. 鎏金的窗外, 闪电照亮一座海岛要塞."
   },
   "thumb": "the_blackwake.jpg",
   "base": "Game",
@@ -35,7 +35,11 @@
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "oga_pirates-orchestra-208", "oga_eyes-of-the-ocean",
-    "fs_851577", "fs_31574", "fs_231438", "fs_582523", "fs_208074"
+    "acg_Metal046B", "acg_Metal007", "acg_Rope001", "gf_Metamorphous-Regular", "ph_bronze_ray_statue", "ph_bronze_whale_statue",
+    "ph_cannon_01", "ph_dark_wooden_planks", "ph_dutch_ship_large_01", "ph_dutch_ship_medium", "ph_leather_red_02",
+    "ph_treasure_chest", "ph_velour_velvet", "ph_vintage_grandfather_clock_01", "ph_wine_barrel_01", "ph_wood_cabinet_worn_long",
+    "ph_wood_table_worn", "ph_wooden_handle_saber", "ph_kloppenheim_07_puresky", "ph_medieval_blocks_03", "ph_roof_slates_02",
+    "ph_worn_rock_natural_01", "oga_pirates-orchestra-208", "oga_eyes-of-the-ocean", "fs_851577", "fs_31574", "fs_231438",
+    "fs_582523", "fs_208074"
   ]
 }

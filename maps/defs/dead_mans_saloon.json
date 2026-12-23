@@ -1,12 +1,12 @@
 {
   "id": "dead_mans_saloon",
-  "version": 4,
+  "version": 5,
   "name": "DEAD MAN'S SALOON",
   "description": {
-    "en": "Oil lamps glow over green felt in a timber saloon. Beyond the swinging doors, the sun sinks over a frontier town.",
-    "tr": "Ahşap salonda gaz lambaları yeşil çuhayı aydınlatıyor. Çift kanatlı kapının ardında güneş sınır kasabasının üzerinde batıyor.",
-    "ru": "В деревянном салуне масляные лампы освещают зелёное сукно. За створками дверей солнце садится над городком Дикого Запада.",
-    "zh-Hans": "木屋酒馆里, 油灯照亮绿色牌桌. 摇摆的门扇外, 夕阳洒在西部小镇上."
+    "en": "A cattle-town saloon in the last light of the day. Beyond the swinging doors, Main Street runs out towards the buttes.",
+    "tr": "Günün son ışığında bir sığır kasabasının barı. Çift kanatlı kapının ardında ana cadde kayalık tepelere doğru uzanıyor.",
+    "ru": "Салун в городке скотоводов на исходе дня. За створками дверей главная улица тянется к скалистым холмам.",
+    "zh-Hans": "夕阳余晖中的牛仔小镇酒馆. 摇摆的门扇外, 大街一直伸向远处的孤峰."
   },
   "thumb": "dead_mans_saloon.jpg",
   "base": "Game",
@@ -35,7 +35,11 @@
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
-    "acg_Metal046B", "acg_Wood060", "acg_Fabric061", "acg_Rock035", "fpd_sun-up-gunned-down", "oga_un-desert", "fs_637083",
-    "fs_376832", "fs_397620", "fs_538697", "fs_820118"
+    "acg_Metal046B", "acg_Wood060", "acg_Leather026", "acg_Metal007", "gf_Rye-Regular", "oga_realtime-ranchers-3d-model-pack",
+    "ph_Rockingchair_01", "ph_brick_wall_10", "ph_clay_plaster", "ph_cliff_side", "ph_dark_wooden_planks", "ph_dirt",
+    "ph_distressed_painted_planks", "ph_fancy_picture_frame_01", "ph_jug_01", "ph_oak_wood_planks", "ph_qwantani_sunset_puresky",
+    "ph_red_sand", "ph_rosewood_veneer1", "ph_rusty_metal_04", "ph_velour_velvet", "ph_vintage_grandfather_clock_01",
+    "ph_weathered_brown_planks", "ph_wine_barrel_01", "ph_wood_cabinet_worn_long", "ph_worn_rock_natural_01",
+    "fpd_sun-up-gunned-down", "oga_un-desert", "fs_637083", "fs_376832", "fs_397620", "fs_538697", "fs_820118"
   ]
 }

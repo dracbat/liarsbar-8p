@@ -14,48 +14,54 @@
   <img alt="Licence" src="https://img.shields.io/badge/licence-MIT-444?style=flat-square">
 </p>
 
-## Eight custom maps in v4.0.0
+## Eight custom maps
 
 **Pick the setting for your next match.** In a Fully Loaded lobby, the host can use the
 map arrows to choose a room or select **Random**. Guests see the choice in the lobby.
 Choose **Stock** or use **Switch Bar** to return to the game's own bars.
 
-Each map has a custom table, chairs, lighting and animated scenery. The rules and seat
-positions stay the same. A guest who has custom maps switched off or lacks the matching
-map plays at the same table in the original bar.
+**New in v4.1.0:** seven of the eight rooms are rebuilt, fuller and more realistic, with
+real-looking views outside; The Crafting Lodge keeps its look. Each map has its own table,
+chairs, lighting, moving scenery, room sounds and music, and its own Liar's Bar - Fully Loaded
+sign: a match opens on the sign, and the camera then flies to your seat. The music is set low,
+so voice chat stays easy to hear; switch off **Map Music** to hear the game's own music
+instead.
+
+The rules and seat positions stay the same. A guest who has custom maps switched off or lacks
+the matching map plays at the same table in the original bar.
 
 Select a preview to see the full-size image.
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/hollow-keep.jpg"><img src="docs/images/maps/hollow-keep.jpg" alt="Braziers light a stone hall facing a Gothic castle under a full moon" width="100%"></a><br>
+      <a href="docs/images/maps/hollow-keep.jpg"><img src="docs/images/maps/hollow-keep.jpg" alt="A tavern in a ruined Gothic hall, open to a moonlit cathedral city" width="100%"></a><br>
       <strong>The Hollow Keep</strong><br>
-      Braziers light the ruined hall as a moonlit fortress rises through the mist.
+      The night watch’s tavern in a ruined hall, with a cathedral city under the moon.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/neon-vice.jpg"><img src="docs/images/maps/neon-vice.jpg" alt="A purple table and paper lanterns overlook a skyline of neon signs" width="100%"></a><br>
+      <a href="docs/images/maps/neon-vice.jpg"><img src="docs/images/maps/neon-vice.jpg" alt="A card club in pink and teal neon above a rainy city at night" width="100%"></a><br>
       <strong>Neon Vice</strong><br>
-      Paper lanterns glow above a night market and an elevated railway.
+      Neon glows in a card club above a rainy city as a lit train winds between the towers.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/the-blackwake.jpg"><img src="docs/images/maps/the-blackwake.jpg" alt="A captain’s chart desk and brass-framed stern windows looking out to sea" width="100%"></a><br>
+      <a href="docs/images/maps/the-blackwake.jpg"><img src="docs/images/maps/the-blackwake.jpg" alt="A captain’s cabin with carved, gilded stern windows looking out on a stormy sea" width="100%"></a><br>
       <strong>The Blackwake</strong><br>
-      Lanterns sway in the captain’s cabin as waves break below an island fortress.
+      A privateer’s cabin in a night storm, with an island fortress beyond the windows.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/dead-mans-saloon.jpg"><img src="docs/images/maps/dead-mans-saloon.jpg" alt="A green felt table beneath a wagon-wheel chandelier in a two-storey saloon" width="100%"></a><br>
+      <a href="docs/images/maps/dead-mans-saloon.jpg"><img src="docs/images/maps/dead-mans-saloon.jpg" alt="A green felt table in a timber saloon with a long bar and a gallery" width="100%"></a><br>
       <strong>Dead Man's Saloon</strong><br>
-      Oil lamps light the green felt beneath a gallery of guest rooms at sunset.
+      Oil lamps light the green felt as the sun goes down over Main Street.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/twin-sun-cantina.jpg"><img src="docs/images/maps/twin-sun-cantina.jpg" alt="Curved booths frame a desert settlement and two suns above the canyon" width="100%"></a><br>
+      <a href="docs/images/maps/twin-sun-cantina.jpg"><img src="docs/images/maps/twin-sun-cantina.jpg" alt="A round desert bar looking out at a landing field under two suns" width="100%"></a><br>
       <strong>The Twin-Sun Cantina</strong><br>
-      Cargo ships pass the desert spaceport under twin suns.
+      Fighter ships fly past the crew bar of a desert landing field under two suns.
     </td>
     <td width="50%" valign="top">
       <a href="docs/images/maps/crafting-lodge.jpg"><img src="docs/images/maps/crafting-lodge.jpg" alt="A block-built fireplace and crafting table facing a windmill in a valley" width="100%"></a><br>
@@ -65,14 +71,14 @@ Select a preview to see the full-size image.
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/drowned-observatory.jpg"><img src="docs/images/maps/drowned-observatory.jpg" alt="Fish swim past submerged ruins beyond a brass-framed glass dome" width="100%"></a><br>
+      <a href="docs/images/maps/drowned-observatory.jpg"><img src="docs/images/maps/drowned-observatory.jpg" alt="A brass-framed glass dome on the sea floor, with a coral reef and ruins outside" width="100%"></a><br>
       <strong>The Drowned Observatory</strong><br>
-      Fish drift past the ruins of a sunken temple just outside the glass dome.
+      A divers’ club under a glass dome, with a living reef and a sunken temple outside.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/the-last-horizon.jpg"><img src="docs/images/maps/the-last-horizon.jpg" alt="A starship observation deck facing a ringed planet through panoramic windows" width="100%"></a><br>
+      <a href="docs/images/maps/the-last-horizon.jpg"><img src="docs/images/maps/the-last-horizon.jpg" alt="The bar of a space station with a glowing black hole outside its tall windows" width="100%"></a><br>
       <strong>The Last Horizon</strong><br>
-      A ringed planet fills the windows above the ship’s navigation consoles.
+      A black hole burns outside the crew’s bar on a deep space station.
     </td>
   </tr>
 </table>
@@ -81,6 +87,11 @@ The release ZIP includes all eight maps. If an older in-game updater installed o
 plugin, accept the map download when prompted and restart the game. You can also rerun
 the installer. **Custom Maps**, **Map Effects** and **Map Music** are on the **Fully Loaded**
 settings tab when maps are installed. Lower Map Effects to reduce the cost of scenery.
+
+The maps are why the download is big: about 200 MB in v4.1.0. The authors of the models, textures,
+sounds, music and photographs in them are in [the map credits](maps/CREDITS.md). Nebula photographs
+outside The Last Horizon: ESO/T. Preibisch and ESO/VPHAS+ team, CC BY 4.0, cropped, recoloured and
+combined. Spacecraft models: NASA 3D Resources (public domain).
 
 > **Unofficial.** A fan-made mod, not affiliated with or endorsed by Curve Animation, the makers
 > of Liar's Bar. You need your own copy of the game.
