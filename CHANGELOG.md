@@ -35,6 +35,9 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   glass.
 - **The Hollow Keep is whole again.** The stray dark room behind a doorway and the hole in the
   vault are gone.
+- **The names over the players are easy to read everywhere.** On the custom maps a soft dark
+  shade lies behind the name, the rank and the bullet count, so they no longer vanish in front
+  of a bright window, a sun or a lantern.
 - **Every custom map has its own Liar's Bar - Fully Loaded sign,** and a match opens on it: the
   camera waits at the sign, then flies to your seat at the table.
 - **The game's own bar no longer flashes up before a custom map.** The loading picture stays
