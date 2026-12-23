@@ -557,6 +557,9 @@ namespace LB8P
                     var skin = g.AddComponent<SkinnedMeshRenderer>(); skin.sharedMesh = mesh; skin.sharedMaterial = mat;
                     return MapAnim.Make(g, "Seeded_Swimmer", new[] { ("m_LocalPosition.z", z) });
                 })),
+                // sounds the mod would pass over without a word: a source that lost its clip, and a one-shot with neither clip nor place
+                ("SOUND_MISSING", root => root.transform.Find("Static").gameObject.AddComponent<AudioSource>()),
+                ("SOUND_MISSING", root => def.Raw["audio"] = Json.Parse("{\"oneShots\":[{\"clips\":[\"no_such\"],\"every\":[60,90],\"volume\":0.01,\"at\":\"Anchors/Audio_NoSuch\"}]}")),
                 // a clip that also moves a child which is not there (any more)
                 ("CLIP_TARGET", root => Drifter(root, "Seeded_Renamed", new Vector3(-30, 5, -40), (g, y, z) =>
                 {

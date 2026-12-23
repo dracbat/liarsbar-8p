@@ -238,7 +238,7 @@ bars. The winner music is always the game's.
   refused: it reads from the bundle's file, which the mod closes when the map goes.
 - **At most 6 MB** for all sound of a map together, the room's own included.
 - **What the validator refuses** (`unity-tools/Editor/MapSound.cs`): a field the mod could not read (`MUSIC_DEF`), a clip that
-  is not there (`MUSIC_CLIP`), a length outside the limits (`MUSIC_LENGTH`), anything but mono or stereo Vorbis
+  is not there (`MUSIC_CLIP`; for the room's own sounds, and for a one-shot's place, `SOUND_MISSING`), a length outside the limits (`MUSIC_LENGTH`), anything but mono or stereo Vorbis
   (`MUSIC_FORMAT`), the wrong load type (`MUSIC_LOAD`), too much sound (`SOUND_SIZE`), music that gets in the way of voices
   (`MUSIC_LEVEL`), and, when `gap` begins under 1 s, a
   click or a leap in loudness between the end of a clip and the beginning of the next (`MUSIC_JOIN`). It warns about

@@ -2,7 +2,7 @@
 
 Every third-party asset in the maps is **CC0 1.0** (a public domain dedication). No attribution is required; the creators are credited here anyway. Each licence was checked on the asset's own page on the download date. Files, hashes and modifications: `assets-manifest.json`.
 
-Music and sounds: "cut" means that a passage was taken out, faded or looped, filtered where needed, and brought to one common loudness. All are Vorbis q35 in the maps.
+Music and sounds: "cut" means that a passage was taken out, faded or looped, filtered where needed, and brought to one common loudness. All are Vorbis q35 in the maps, the crickets of the Crafting Lodge q60.
 
 ## The Hollow Keep (`hollow_keep`)
 
@@ -98,7 +98,7 @@ The recipe builds a timber saloon, piano, gallery rooms, bar, banjo, tufted benc
 
 ## Neon Vice (`neon_vice`)
 
-The recipe builds the lounge, neon mountain relief, paper lanterns, serving sets, bar, plants, table, chairs, night market, lattice observation tower and elevated rail line. It paints the wet flooring, upholstery, foliage, façades, storm clouds, roof surfaces and displays. The shop signs use original hand-drawn Japanese lettering and illustrations. A train and passing traffic animate the skyline. The equipment hum is synthesized.
+The recipe builds the lounge, neon mountain relief, paper lanterns, serving sets, bar, plants, table, chairs, night market, lattice observation tower and elevated rail line. It paints the wet flooring, upholstery, foliage, façades, storm clouds, roof surfaces and displays. The shop signs use original hand-drawn Japanese lettering and illustrations. A train and passing traffic animate the skyline.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|

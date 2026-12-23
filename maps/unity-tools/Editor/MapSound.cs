@@ -240,6 +240,7 @@ namespace LB8P
             r.AudioBytes += facts.Values.Where(f => f != null).Sum(f => f.Bytes);   // into the zip estimate, beside the room's own
             Check(def.Id, start, music, n => facts.TryGetValue(n, out var f) ? f : null, bytes, r);
 
+            CheckThere(def.Raw, root, paths, r);
             var room = Room(def.Raw, root, paths);
             CheckRoom(def.Id, room, r);
             string levels = Levels(start, music, n => facts.TryGetValue(n, out var f) ? f : null, room);
@@ -291,6 +292,22 @@ namespace LB8P
                 }
             }
             return room;
+        }
+
+        /// <summary>Sounds that are asked for and would never be heard: the mod passes over them without a word, so the room would only be quieter than it was made.</summary>
+        static void CheckThere(JObj raw, GameObject root, List<string> clips, MapValidate.Result r)
+        {
+            foreach (var a in root.GetComponentsInChildren<AudioSource>(true))
+                if (!a.clip && a.playOnAwake && a.enabled) r.Add(MapValidate.Sev.Error, "SOUND_MISSING", a.name, "a sound source with no clip, or with one that is not in the project any more");
+            var names = new HashSet<string>(clips.Select(Path.GetFileNameWithoutExtension));
+            foreach (var shot in Shots(raw))
+            {
+                string at = shot.Str("at");
+                foreach (string n in Clips(shot).Where(n => !names.Contains(n)))
+                    r.Add(MapValidate.Sev.Error, "SOUND_MISSING", n, "the definition plays it, and no audio clip under this map's folder has that name, letter for letter");
+                if (!string.IsNullOrEmpty(at) && !root.transform.Find(at) && Clips(shot).Any())
+                    r.Add(MapValidate.Sev.Error, "SOUND_MISSING", at, $"{Clips(shot).First()} is to be heard from there, and the scene has no such object");
+            }
         }
 
         static double StartAt(Start s, double lufs) => lufs + SoundLevels.Db(s.Asked) + SoundLevels.StingersGroup;

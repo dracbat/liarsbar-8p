@@ -843,7 +843,7 @@
       "maps": [
         "crafting_lodge"
       ],
-      "modifications": "crafting_lodge: steady sound of the room: cut to amb_cl_crickets_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "modifications": "crafting_lodge: steady sound of the room: cut to amb_cl_crickets_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35, the crickets q60",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
