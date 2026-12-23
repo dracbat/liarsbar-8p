@@ -145,8 +145,9 @@ internal sealed class MapOpeningTimer : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (MapOpeningBody.Away == 0) return;
-        MapApi.Log($"opening: the player's own character ({MapOpeningBody.Away} parts) is drawn again, as its timer has gone");
-        MapOpeningBody.GiveBack();
+        int away = MapOpeningBody.Away;
+        if (away == 0) return;
+        MapOpening.TimeIsUp();
+        MapApi.Log($"opening: the player's own character ({away} parts) is drawn again, as its timer has gone");
     }
 }

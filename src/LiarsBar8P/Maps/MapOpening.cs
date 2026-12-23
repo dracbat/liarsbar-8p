@@ -541,6 +541,16 @@ internal static class MapOpening
         MapOpeningBody.Show();
     }
 
+    /// <summary>
+    /// From the engine's clock (<see cref="MapOpeningTimer"/>): the glide should be long over, and nothing here may run
+    /// any more. What it has changed on the player's own character goes back, the look as well.
+    /// </summary>
+    internal static void TimeIsUp()
+    {
+        MapOpeningBody.GiveBack();
+        try { Look(false); } catch { }
+    }
+
     private static void NoBody(Exception e)
     {
         _bodyOff = true;
