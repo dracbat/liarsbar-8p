@@ -32,12 +32,20 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   glass.
 - **The Hollow Keep is whole again.** The stray dark room behind a doorway and the hole in the
   vault are gone.
+- **A boss fight outside The Hollow Keep.** Look through the broken wall: a knight and a giant
+  fight on the bridge, with quiet sounds of their own.
 - **Every custom map has its own Liar's Bar - Fully Loaded sign,** and a match opens on it: the
   camera waits at the sign, then flies to your seat at the table.
 - **Every custom map has its own sound:** the sounds of the room, a short piece of music at the
   start, and very quiet music during the match. All of it is set low, so voice chat stays easy
   to hear. Switch off **Map Music** in the Fully Loaded settings and you hear the game's own
   music instead; the others at the table keep theirs.
+- **Names are easy to read on custom maps.** Every name and bullet count has a soft dark shade
+  behind it now, so bright windows and signs no longer swallow it.
+- **Bots no longer freeze when they fold at Liar's Poker.** A bot that folded could sit still
+  with a half-loaded gun for the rest of the match. It loads and pulls the trigger now.
+- **No glimpse of the game's own bar while a custom map loads slowly.** The loading picture
+  stays until the room is there.
 - **The download is bigger.** It is now about 200 MB, up from about 105 MB, and almost all of
   that is the maps.
 
