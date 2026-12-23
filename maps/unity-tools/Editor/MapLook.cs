@@ -270,7 +270,9 @@ namespace LB8P
         /// <summary>How bright the fill is against the probes it stands in for. Light.color is a gamma field: the first maps
         /// wrote the linear tint into it, which squared the tint (orange players) and dimmed the light with it. Every map's
         /// lamps were set by eye beside that dimmer fill, so its brightness is kept and only the tint is put right: 1 for a
-        /// white light, 0.8 to 0.95 for the usual lamplight, 0.6 for a deep orange.</summary>
+        /// white light, 0.8 to 0.95 for the usual lamplight, 0.6 for a deep orange. Kept against the old formula, that is: a
+        /// recipe that raised or lowered the two lights by hand afterwards gets another brightness than it had, and should
+        /// set the players' share in its Volume instead (OwnVolume).</summary>
         public static float FillLevel(Color tint) => Lum(tint.linear) / Lum(tint);
 
         /// <summary>The fill for a map's probes (<paramref name="probe"/>: the light at a point of the world), or null and why.</summary>

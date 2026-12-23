@@ -613,7 +613,7 @@ namespace LB8P
                 foreach (var m in root.GetComponentsInChildren<Renderer>(true).SelectMany(x => x.sharedMaterials).Where(m => m)) shared[m] = m.enableInstancing;
                 seed(root);
                 var res = Run(scene, d);
-                foreach (var kv in shared) kv.Key.enableInstancing = kv.Value;   // never leave a seeded change on an asset
+                foreach (var kv in shared) { kv.Key.enableInstancing = kv.Value; EditorUtility.ClearDirty(kv.Key); }   // never leave a seeded change on an asset, nor a reason to save it
                 bool caught = res.Issues.Any(i => i.Sev == Sev.Error && i.Code == code);
                 Debug.Log($"[selftest] fault {code}: {(caught ? "REJECTED (good)" : "NOT CAUGHT")}; got " +
                           string.Join(", ", res.Issues.Where(i => i.Sev == Sev.Error).Select(i => i.Code).Distinct()));

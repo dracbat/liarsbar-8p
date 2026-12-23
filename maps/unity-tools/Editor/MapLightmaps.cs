@@ -6,8 +6,13 @@
 // The baked file looks sound there: only the packed picture shows it, so that is what this compares with the baked one.
 //
 // Use: MapLightmaps.Mend() after a recipe's bake and before its last MapLook.ApvFill or save, with the scene open. It
-// changes only the lightmap files, and in them only the nought texels of the squares that came out black. A second call
-// finds nothing left. Batchmode: -executeMethod LB8P.MapLightmaps.CheckBatch -maps <id,id|all> says what is there and changes
+// changes only the lightmap files, and in them only two kinds of texels:
+//   - texels that are no number (or below nought), wherever they are: they take the mean of the nearest sound ones;
+//   - in the squares that came out black, the darkest texels, which take the mean of their nearest brighter neighbours in
+//     that square. The first round lifts texels up to 0.2 % of the square's brightest, as good as nought. A square that is
+//     still black gets a second round up to 2 %, and a third up to 20 %: there a true dark edge can become brighter.
+// A second call finds nothing left. A lightmap that is imported smaller than its file is refused, for mending it would
+// write the smaller picture over the baked one. Batchmode: -executeMethod LB8P.MapLightmaps.CheckBatch -maps <id,id|all> says what is there and changes
 // nothing; MendBatch mends. None of them needs the graphics card.
 using System;
 using System.Collections.Generic;
@@ -48,7 +53,7 @@ namespace LB8P
                 var asShipped = ti.GetDefaultPlatformTextureSettings();
                 var raw = Read(ti, Exact(asShipped), out int w, out int h);
                 var packed = Read(ti, asShipped, out int pw, out int ph);
-                if (pw != w || ph != h) throw new Exception($"{path} is {w} x {h} and is imported at {pw} x {ph}");
+                if (pw != w || ph != h) throw new Exception($"{path} is {w} x {h} and is imported at {pw} x {ph}: raise Max Size in its import settings");
                 f.NoNumber = raw.Count(c => !Number(c));
                 var black = BlackSquares(raw, packed, w, h);
                 f.Black = f.Left = black.Count;
@@ -171,11 +176,12 @@ namespace LB8P
         }
 
         // ------------------------------------------------------------------ files
+        /// <summary>The file as it is: every texel, at its full size whatever size limit the import has.</summary>
         static TextureImporterPlatformSettings Exact(TextureImporterPlatformSettings like)
         {
             var s = new TextureImporterPlatformSettings();
             like.CopyTo(s);
-            s.format = TextureImporterFormat.RGBAFloat; s.textureCompression = TextureImporterCompression.Uncompressed;
+            s.format = TextureImporterFormat.RGBAFloat; s.textureCompression = TextureImporterCompression.Uncompressed; s.maxTextureSize = 8192;
             return s;
         }
 
@@ -248,9 +254,16 @@ namespace LB8P
                     return i != wrong && b != 303 && b != 507 && b != 909 && Mathf.Abs(Sum(after[i]) - Sum(p[i])) > Sum(p[i]) * 0.002f;
                 });
                 var again = Mend(path);
-                bool ok = look.Black >= 3 && look.NoNumber == 1 && untouched && did.Mended >= 5 && did.Left == 0 && other == 0 && again.Black == 0 && again.NoNumber == 0 && again.Mended == 0;
+                // imported at half its size: refused, and the baked file stays as it is
+                ti.maxTextureSize = size / 2; ti.SaveAndReimport();
+                File.WriteAllBytes(path, before);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                bool refused = false;
+                try { Mend(path); } catch (Exception e) { refused = e.Message.Contains("is imported at"); }
+                refused &= before.SequenceEqual(File.ReadAllBytes(path));
+                bool ok = refused && look.Black >= 3 && look.NoNumber == 1 && untouched && did.Mended >= 5 && did.Left == 0 && other == 0 && again.Black == 0 && again.NoNumber == 0 && again.Mended == 0;
                 Debug.Log($"[selftest] lightmap: {look.Black} black squares and {look.NoNumber} non-number found, file {(untouched ? "untouched" : "CHANGED")} by the look, {did.Mended} texels mended, {did.Left} left, " +
-                          $"{other} others changed, a second time {again.Black}/{again.NoNumber}: {(ok ? "good" : "WRONG")}");
+                          $"{other} others changed, a second time {again.Black}/{again.NoNumber}, imported too small {(refused ? "refused" : "NOT REFUSED")}: {(ok ? "good" : "WRONG")}");
                 return ok;
             }
             finally { AssetDatabase.DeleteAsset(path); }
