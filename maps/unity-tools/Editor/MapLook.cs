@@ -249,46 +249,172 @@ namespace LB8P
 
         public static readonly Vector3 ApvFillPos = new Vector3(0, 2.6f, 0);
 
-        /// <summary>Sets ApvOnly/Ambient from the map's baked light probes (run after a bake): the probes' light on the
-        /// players' faces at the 8 seats (heads 1.46 m up at r 1.4, facing the table), times the Volume's players'
-        /// multiplier, as a point light over the table that gives the faces the same brightness. Its colour is the probes'
-        /// average over all directions (the face direction alone is the fire across the table, too saturated). So the
-        /// players look alike at quality 0 and 3 (no map probes there) and at 1 and 2. Says what it set.</summary>
-        public static string ApvFill(Transform root)
+        /// <summary>What ApvFill sets, reckoned from the probes and not yet written to the lights.</summary>
+        public struct Fill
         {
-            var lp = LightmapSettings.lightProbes;
-            if (!lp || lp.count == 0) return "ApvFill: no baked light probes, the fill keeps its value";
-            var vol = MainVolume(root);
-            float m = vol ? PlayersIndirect(vol.sharedProfile) : 1f;
+            /// <summary>E/pi the probes give the faces and the tops of the heads, linear, before the players' multiplier.</summary>
+            public Color Face, Top;
+            /// <summary>The probes' tint, linear, its largest channel 1; and the same as Light.color wants it (gamma).</summary>
+            public Color Tint, Field;
+            /// <summary>Ambient in lumens, Sky in lux.</summary>
+            public float Lumen, Lux;
+            /// <summary>The players' multiplier of the Volume, and how bright the fill makes the faces and the tops against what the
+            /// probes give them at that multiplier.</summary>
+            public float Share, OnFace, OnTop;
+        }
+
+        /// <summary>The first maps' fill reckoned the point light's angle to the top of a head and not to the face, so it lit
+        /// the faces 1.23 times as bright as meant. Their lamps were set by eye with that, so it stays, by name.</summary>
+        const float FaceGain = 1.4f / (2.6f - 1.46f);
+
+        /// <summary>How bright the fill is against the probes it stands in for. Light.color is a gamma field: the first maps
+        /// wrote the linear tint into it, which squared the tint (orange players) and dimmed the light with it. Every map's
+        /// lamps were set by eye beside that dimmer fill, so its brightness is kept and only the tint is put right: 1 for a
+        /// white light, 0.8 to 0.95 for the usual lamplight, 0.6 for a deep orange.</summary>
+        public static float FillLevel(Color tint) => Lum(tint.linear) / Lum(tint);
+
+        /// <summary>The fill for a map's probes (<paramref name="probe"/>: the light at a point of the world), or null and why.</summary>
+        public static Fill? Reckon(Transform root, Func<Vector3, SphericalHarmonicsL2> probe, float share, out string why)
+        {
             var dirs = new Vector3[1]; var res = new Color[1];
             Color face = Color.black, avg = Color.black, up = Color.black; float k = 0f;
             var src = root.TransformPoint(ApvFillPos);
             for (int i = 0; i < 8; i++)
             {
                 var head = root.TransformPoint(Quaternion.Euler(0, i * 45f, 0) * new Vector3(0, 1.46f, 1.4f));
-                LightProbes.GetInterpolatedProbe(head, null, out var sh);
+                var sh = probe(head);
                 dirs[0] = (root.TransformPoint(new Vector3(0, 1.46f, 0)) - head).normalized;   // the face, towards the table
                 sh.Evaluate(dirs, res);
                 face += res[0];
+                k += FromFill(head, dirs[0], src);
                 dirs[0] = root.up;                                                              // heads, shoulders, the table's props
                 sh.Evaluate(dirs, res);
                 up += res[0];
                 avg += new Color(sh[0, 0], sh[1, 0], sh[2, 0]);                                 // L0: the mean over the sphere
-                // E/pi on the face from a point light of 1 cd at the fill: cos / (pi d^2)
-                var toSrc = src - head;
-                k += Mathf.Max(0.05f, Vector3.Dot(dirs[0], toSrc.normalized)) / (Mathf.PI * toSrc.sqrMagnitude);
             }
             face /= 8f; avg /= 8f; up /= 8f; k /= 8f;
-            float aMax = Mathf.Max(avg.r, Mathf.Max(avg.g, avg.b));
-            if (aMax <= 0f || Lum(face) <= 0f) return "ApvFill: the probes are black at the seats, the fill keeps its value";
-            var col = new Color(avg.r / aMax, avg.g / aMax, avg.b / aMax);
+            avg = new Color(Mathf.Max(0f, avg.r), Mathf.Max(0f, avg.g), Mathf.Max(0f, avg.b));
+            float aMax = avg.maxColorComponent;
+            why = aMax <= 0f || Lum(face) <= 0f ? "the probes are black at the seats" : null;
+            if (why != null) return null;
+            var tint = new Color(avg.r / aMax, avg.g / aMax, avg.b / aMax);
+            var f = new Fill { Face = face, Top = up, Tint = tint, Field = tint.gamma, Share = share, OnFace = FillLevel(tint) * FaceGain, OnTop = FillLevel(tint) };
+            f.Field.a = 1f;
             // the faces: a point over the table; the tops: a directional straight down (E/pi = lux / pi on an upward face)
-            float candela = m * Lum(face) / (Lum(col) * k), lumen = candela * 4f * Mathf.PI;
-            float lux = m * Mathf.PI * Lum(up) / Lum(col);
-            PlayerLight(root, "ApvOnly/Ambient", LightType.Point, ApvFillPos, Vector3.zero, col, lumen, 6f);
-            PlayerLight(root, "ApvOnly/Sky", LightType.Directional, new Vector3(0, 6f, 0), new Vector3(0, 0, 0.001f), col, lux);
-            return $"ApvFill: the probes give the faces E/pi ({face.r:0.#}, {face.g:0.#}, {face.b:0.#}) and the tops ({up.r:0.#}, {up.g:0.#}, {up.b:0.#}), " +
-                   $"x{m:0.###} on the players' layer; ApvOnly/Ambient {lumen:0} lm and ApvOnly/Sky {lux:0} lux, colour ({col.r:0.00}, {col.g:0.00}, {col.b:0.00})";
+            f.Lumen = f.OnFace * share * Lum(face) / (Lum(tint) * k) * 4f * Mathf.PI;
+            f.Lux = f.OnTop * share * Mathf.PI * Mathf.Max(0f, Lum(up)) / Lum(tint);
+            return f;
+        }
+
+        /// <summary>E/pi on a face at <paramref name="head"/> looking along <paramref name="dir"/>, from a point light of 1 cd: cos / (pi d^2).</summary>
+        static float FromFill(Vector3 head, Vector3 dir, Vector3 src)
+        {
+            var to = src - head;
+            return Mathf.Max(0.05f, Vector3.Dot(dir, to.normalized)) / (Mathf.PI * to.sqrMagnitude);
+        }
+
+        /// <summary>The same for the open scene: its baked probes and its Volume's players' multiplier.</summary>
+        public static Fill? Reckon(Transform root, out string why)
+        {
+            var lp = LightmapSettings.lightProbes;
+            why = "no baked light probes";
+            if (!lp || lp.count == 0) return null;
+            var vol = MainVolume(root);
+            return Reckon(root, p => { LightProbes.GetInterpolatedProbe(p, null, out var sh); return sh; }, vol ? PlayersIndirect(vol.sharedProfile) : 1f, out why);
+        }
+
+        /// <summary>Sets ApvOnly/Ambient and Sky from the map's baked light probes (run after a bake): the probes' light on the
+        /// players' faces at the 8 seats (heads 1.46 m up at r 1.4, facing the table), times the Volume's players' multiplier
+        /// and OnFace, as a point light over the table that lights the faces alike. Its colour is the probes' average over
+        /// all directions (the face direction alone is the fire across the table, too saturated). So the players look alike at
+        /// quality 0 and 3 (no map probes there) and at 1 and 2. A recipe does not correct the two lights afterwards; the
+        /// validator says so when they are not what this sets (APV_FILL). Says what it set.</summary>
+        public static string ApvFill(Transform root)
+        {
+            var got = Reckon(root, out var why);
+            if (got == null) return $"ApvFill: {why}, the fill keeps its value";
+            var f = got.Value;
+            PlayerLight(root, "ApvOnly/Ambient", LightType.Point, ApvFillPos, Vector3.zero, f.Field, f.Lumen, 6f);
+            PlayerLight(root, "ApvOnly/Sky", LightType.Directional, new Vector3(0, 6f, 0), new Vector3(0, 0, 0.001f), f.Field, f.Lux);
+            return $"ApvFill: the probes give the faces E/pi ({f.Face.r:0.#}, {f.Face.g:0.#}, {f.Face.b:0.#}) and the tops ({f.Top.r:0.#}, {f.Top.g:0.#}, {f.Top.b:0.#}), " +
+                   $"x{f.Share:0.###} on the players' layer; the fill gives the faces x{f.OnFace:0.##} and the tops x{f.OnTop:0.##} of that; ApvOnly/Ambient {f.Lumen:0} lm and ApvOnly/Sky {f.Lux:0} lux, colour ({f.Field.r:0.00}, {f.Field.g:0.00}, {f.Field.b:0.00})";
+        }
+
+        /// <summary>What is wrong with the two fill lights against the probes of the open scene: (error?, text), or null.
+        /// More colour than the probes have is an error: the light was set by older tools, or before the last bake. Less
+        /// colour or another brightness may be meant, so that is a warning.</summary>
+        static (bool Error, string What)? FillFault(Transform root)
+        {
+            var got = Reckon(root, out _);
+            if (got == null) return null;
+            var f = got.Value;
+            foreach (var (name, want) in new[] { ("Ambient", f.Lumen), ("Sky", f.Lux) })
+            {
+                var t = root.Find(ApvOnlyGroup + "/" + name);
+                var l = t ? t.GetComponent<Light>() : null;
+                var hd = t ? t.GetComponent<HDAdditionalLightData>() : null;
+                if (!l || !hd) return (false, $"{ApvOnlyGroup}/{name} is missing: at quality 0 and 3 the players get no light from the room's probes. Use MapLook.ApvFill");
+                var c = l.color.linear; float m = Mathf.Max(c.maxColorComponent, 1e-4f), have = Lum(c) * hd.intensity, should = Lum(f.Tint) * want;
+                float dr = c.r / m - f.Tint.r, dg = c.g / m - f.Tint.g, db = c.b / m - f.Tint.b, low = Mathf.Min(dr, Mathf.Min(dg, db)), high = Mathf.Max(dr, Mathf.Max(dg, db));
+                string said = $"{name} is ({l.color.r:0.00}, {l.color.g:0.00}, {l.color.b:0.00}) at {hd.intensity:0}; the probes call for ({f.Field.r:0.00}, {f.Field.g:0.00}, {f.Field.b:0.00}) at {want:0}";
+                if (low < -0.05f) return (true, said + ". The players come out more coloured than the room: run MapLook.ApvFill again (MapLook.RefillBatch does it without a bake)");
+                if (high > 0.05f || Mathf.Abs(have / Mathf.Max(should, 1e-4f) - 1f) > 0.1f)
+                    return (false, said + ". If a recipe corrects the light after MapLook.ApvFill, take that out: ApvFill writes the true colour");
+            }
+            return null;
+        }
+
+        /// <summary>Batchmode: -executeMethod LB8P.MapLook.RefillBatch -maps &lt;id,id|all&gt;. Opens each scene, runs ApvFill on the
+        /// probes it has and saves it. No bake, no graphics card.</summary>
+        public static void RefillBatch() => Cli.Run("refill", () =>
+        {
+            bool ok = true;
+            foreach (var id in MapValidate.Ids(Cli.Arg("maps")))
+            {
+                var def = MapDef.Load(id);
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(def.Scene, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                var root = scene.GetRootGameObjects().First(g => g.name == def.Root).transform;
+                Debug.Log($"[refill] {id}: {ApvFill(root)}");
+                var left = FillFault(root);
+                if (left != null || !LightmapSettings.lightProbes) { Debug.LogError($"[refill] {id}: {(left != null ? left.Value.What : "no baked light probes")}"); ok = false; continue; }
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+                ok &= UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            }
+            return ok;
+        });
+
+        /// <summary>The fill against made-up probes: whatever the probes' tint, the light that leaves the lamp has it (Unity
+        /// turns Light.color into linear), and it is as bright on the faces as before the tint was put right.</summary>
+        public static bool SelfTest()
+        {
+            var go = new GameObject("SelfTestRoot") { hideFlags = HideFlags.HideAndDontSave };
+            bool ok = true;
+            try
+            {
+                foreach (var (name, tint) in new[] { ("white", Color.white), ("lamplight", new Color(1f, 0.6f, 0.36f)), ("deep orange", new Color(1f, 0.34f, 0.11f)), ("moonlight", new Color(0.5f, 0.7f, 1f)) })
+                {
+                    var sh = new SphericalHarmonicsL2();
+                    sh.AddAmbientLight(tint * 40f);
+                    sh.AddDirectionalLight(Vector3.up, tint, 60f);
+                    var f = Reckon(go.transform, p => sh, 0.6f, out var why);
+                    if (f == null) { Debug.LogError($"[selftest] fill, {name}: {why}"); ok = false; continue; }
+                    PlayerLight(go.transform, "ApvOnly/Ambient", LightType.Point, ApvFillPos, Vector3.zero, f.Value.Field, f.Value.Lumen);
+                    var l = go.transform.Find(ApvOnlyGroup + "/Ambient").GetComponent<Light>();
+                    var c = l.color.linear;
+                    float off = Mathf.Max(Mathf.Abs(c.r - tint.r), Mathf.Max(Mathf.Abs(c.g - tint.g), Mathf.Abs(c.b - tint.b)));
+                    // What the first tools set, from their own formula: the linear tint in the gamma field, and the point light's
+                    // angle taken to the top of the head. The light on a face must be as strong as then.
+                    var head = new Vector3(0, 1.46f, 1.4f);
+                    float d2 = (ApvFillPos - head).sqrMagnitude, cosTop = (ApvFillPos.y - head.y) / Mathf.Sqrt(d2);
+                    float first = 0.6f * Lum(f.Value.Face) / (Lum(tint) * cosTop / (Mathf.PI * d2)) * 4f * Mathf.PI;
+                    float times = Lum(c) * f.Value.Lumen / (Lum(tint.linear) * first);
+                    bool good = off < 0.01f && Mathf.Abs(times - 1f) < 0.01f;
+                    Debug.Log($"[selftest] fill, {name}: colour off by {off:0.000}, brightness x{times:0.000} of the first tools': {(good ? "good" : "WRONG")}");
+                    ok &= good;
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
+            return ok;
         }
 
         static float Lum(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
@@ -347,6 +473,7 @@ namespace LB8P
 
             if (postBake)
             {
+                if (players.Count > 0 && FillFault(root) is (bool, string) fill) list.Add((fill.Item1, "APV_FILL", ApvOnlyGroup, fill.Item2));
                 var lms = LightmapSettings.lightmaps;
                 if (lms.Length > 0 && (LightmapSettings.lightmapsMode != LightmapsMode.CombinedDirectional || lms.Any(m => !m.lightmapDir)))
                     list.Add((true, "LIGHTMAP_MODE", root.name, "the lightmaps must be directional (CombinedDirectional): the game renders them with DIRLIGHTMAP_COMBINED only, and a non-directional bake turns floors black and lights -X/-Y/-Z faces"));
