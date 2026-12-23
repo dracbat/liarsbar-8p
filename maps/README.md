@@ -249,7 +249,7 @@ bars. The winner music is always the game's.
 ```
 
 - **`start`** plays once, at the moment the game plays its own start music, or as the room comes into view if the loading
-  picture is still up then. If the room is not in by the time the picture goes, the game's own start music plays: music
+  picture is still up then. If the room is not in when the picture goes, or 6 s after the start, the game's own plays: music
   that begins in the middle of the first turn belongs to nothing on the screen. **6 to 40 s, best 10 to 15 s:** a shot,
   the end of the match or the game's music for the first round fades it out, and in Liar's Deck and Liar's Chaos that
   round music begins 16 to 19 s after the start.

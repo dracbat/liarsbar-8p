@@ -523,7 +523,8 @@ internal static class MapMusic
         _theirs.Play();
     }
 
-    private static string Waited(float held) => held > 0f ? $", {held:F1} s after the start, as the loading picture goes" : "";
+    private static string Waited(float held) =>
+        held > 0f ? $", {held:F1} s after the start, {(MapOpening.Covering ? "behind the loading picture" : "as the loading picture goes")}" : "";
 
     /// <summary>The map's start music has ended, or was ended: the source is the game's again.</summary>
     private static void StartOver()

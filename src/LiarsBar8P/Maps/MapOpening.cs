@@ -22,8 +22,10 @@ namespace LiarsBar8P.Maps;
 ///          <see cref="HoldSign"/> after the picture has gone, or <see cref="LeaveBy"/> after the match
 ///          started if that comes first, it is switched off, and the camera brain blends to the seat as it
 ///          does from the game's own waiting camera
-/// late     a room that comes after <see cref="Overdue"/> finds the picture gone and the game's bar up: it
-///          is swapped behind a short dip to black instead
+/// slow     the picture stays while the room is really loading, <see cref="Longest"/> at most. It gives way to the
+///          game's bar at once when the load has failed, and early when the load stands still or it is the
+///          player's own turn (<see cref="Overdue"/>)
+/// late     a room that comes after that finds the game's bar up: it is swapped behind a short dip to black
 /// </code>
 ///
 /// The match does not wait for it: the game's first shake, deal or spin and the first turn's clock run from
@@ -32,24 +34,36 @@ namespace LiarsBar8P.Maps;
 /// camera: the game keeps voice chat shut until it is at the seat (15 s at most, its own rule), and the
 /// player's look stays locked until then (<see cref="Look"/>), as the game locks it for its own glide.
 ///
+/// So a slow room holds up nobody. Behind the picture the game's camera goes to the seat, and voice chat opens. At
+/// the cards the first turn comes after the whole deal, some 24 seconds in. At the dice and the spin it comes after
+/// three, and then only the player who has it needs the table.
+///
 /// Nothing here can stay: every wait has a limit, a change of scene or a map that falls back ends it, the
 /// engine itself destroys both objects after a while even if this code never runs again, and a fault takes
 /// them away and leaves the opening as the game has it for the rest of the session (the maps stay on).
 /// </summary>
 internal static class MapOpening
 {
-    /// <summary>A room not in this long after the table's scene came up is late: the picture gives way to the game's bar...</summary>
+    /// <summary>The picture stays for a room that is still loading, this long at most after the table's scene came up.</summary>
+    private const float Longest = 20f;
+    /// <summary>A load that has not moved for this long is stuck, or never began: the picture gives way to the game's bar...</summary>
     private const float GiveWay = 5f;
     /// <summary>...but not in the match's first moments, nor while it waits for players: there is only the bar's sign to see.</summary>
     private const float GiveWayStarted = 3f;
     private const float GiveWayAnyway = 12f;
+    /// <summary>A slow frame counts as this much of a standstill at most: the longest ones are the load's own work.</summary>
+    private const float StillStep = 0.25f;
+    /// <summary>It is the player's own turn, and its clock runs (30 s, or 15): the room gets this much of it.</summary>
+    private const float OwnTurn = 5f;
     /// <summary>
     /// How long the picture stays for a map this copy has not been told yet (RANDOM, and the host's lock is
     /// still on its way: messages wait while the scene loads).
     /// </summary>
     private const float TellBy = 2.5f;
     /// <summary>The engine takes the picture away after this long, whatever happens here. Its own seconds: longer when frames are very slow.</summary>
-    private const float CoverLimit = 16f;
+    private const float CoverLimit = 24f;
+    /// <summary>The same for the dip: plain black must be gone sooner.</summary>
+    private const float DipLimit = 8f;
     /// <summary>The engine takes our camera away after this long, counted the same way: the game's waiting camera stands in the same place.</summary>
     private const float CameraLimit = 30f;
 
@@ -95,6 +109,10 @@ internal static class MapOpening
     private static int _lobby;          // the scene the cover was made in; 0 once the table is up
     private static int _table;          // the table's scene
     private static float _tableAt;
+    private static float _mark;         // how far the room's load was at the last look...
+    private static float _still;        // ...and how long it has not moved since
+    private static float _turnAt = -1f; // when the player was first seen with the turn, the room not in yet
+    private static bool _said;          // the longer wait is in the log
     private static float _loadingAt = -1f;
     private static float _loadingSeen;
     private static bool _film;          // the copy was made before the map's own picture was over the film
@@ -234,20 +252,44 @@ internal static class MapOpening
             // The pause menu and the chat open under the picture: it gives way, and a room still to come dips.
             else if (!_dip && _target > 0f && Reading()) { _late = true; _target = 0f; }
             else if (_swapAt >= 0f) { if (_target > 0f && Settled(now)) _target = 0f; }
-            else if (!_late && Overdue(now))
-            {
-                _late = true;
-                MapApi.Log($"opening: the room is not in after {now - _tableAt:F0} s; the game's bar shows until it is");
-                _target = 0f;
-            }
+            else if (!_late) StayOrGo(now);
             Fade(now);
         }
         else if (_sign != null) Glide(now);
         Look((_cover != null && !_late) || _sign != null || Landing(now));
     }
 
-    private static bool Overdue(float now) =>
-        now - _tableAt > GiveWayAnyway || (now - _tableAt > GiveWay && _startedAt >= 0f && now - _startedAt > GiveWayStarted);
+    /// <summary>The room is not in yet: the picture stays for it, or gives way.</summary>
+    private static void StayOrGo(float now)
+    {
+        float mark = MapLoader.Mark;
+        _still = mark == _mark ? _still + Mathf.Min(Time.unscaledDeltaTime, StillStep) : 0f;
+        _mark = mark;
+        if (_turnAt < 0f && MyTurn()) _turnAt = now;
+
+        float waited = now - _tableAt;
+        string why = Overdue(now);
+        if (why != null)
+        {
+            _late = true;
+            _target = 0f;
+            MapApi.Log($"opening: the room is not in after {waited:F0} s; the game's bar shows until it is ({why})");
+        }
+        else if (!_said && _still <= 0f && waited > GiveWay)
+        {
+            _said = true;
+            MapApi.Log($"opening: the room is still on its way after {waited:F0} s; the loading picture stays for it, {Longest:F0} s at most");
+        }
+    }
+
+    /// <summary>Why the picture waits no longer for a room that is not in, or null.</summary>
+    private static string Overdue(float now)
+    {
+        if (now - _tableAt > Longest) return "the picture stays no longer";
+        if (_turnAt >= 0f && now - _turnAt > OwnTurn) return "it is this player's turn";
+        bool still = _still > GiveWay && (now - _tableAt > GiveWayAnyway || (_startedAt >= 0f && now - _startedAt > GiveWayStarted));
+        return still ? "its load stands still" : null;
+    }
 
     /// <summary>The start is locked on a map and the loading picture is fully up: take a copy of it, unseen.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -345,7 +387,7 @@ internal static class MapOpening
     {
         if (_table == 0) { _table = SceneManager.GetActiveScene().handle; _tableAt = Time.unscaledTime; }
         _cover.SetActive(true);
-        UnityEngine.Object.Destroy(_cover, CoverLimit);
+        UnityEngine.Object.Destroy(_cover, _dip ? DipLimit : CoverLimit);
         MapApi.Log(_dip ? "opening: a short dip to black for a late room" : "opening: the loading picture stays up until the room is in");
     }
 
@@ -460,6 +502,14 @@ internal static class MapOpening
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool Started() => Manager.Instance != null && Manager.Instance.GameStarted;
 
+    /// <summary>The player at this computer has the turn.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool MyTurn()
+    {
+        var me = DiceTable.Local;
+        return me != null && me.playerStats != null && me.playerStats.HaveTurn;
+    }
+
     /// <summary>The pause menu or the chat is open.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool Reading() => Manager.Instance != null && (Manager.Instance.GamePaused || Manager.Instance.Chatting);
@@ -477,8 +527,9 @@ internal static class MapOpening
         _cover = null;
         _fade = null;
         _lobby = _table = 0;
-        _swapAt = _startedAt = _leftAt = _waitAt = -1f;
-        _dip = _late = _film = false;
+        _swapAt = _startedAt = _leftAt = _waitAt = _turnAt = -1f;
+        _still = 0f;
+        _dip = _late = _film = _said = false;
         if (cover != null) UnityEngine.Object.Destroy(cover);
         Leave();
         Look(false);

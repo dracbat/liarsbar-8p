@@ -30,7 +30,10 @@ internal sealed class MapScore
 
     /// <summary>A piece ends by itself from here on. More than the longest time between two looks.</summary>
     internal const float LastLapAt = 1f;
-    /// <summary>The start music waits for the room this long at most. The loading picture gives way before that.</summary>
+    /// <summary>
+    /// The start music waits for the room this long at most. The loading picture stays longer for a slow one: the
+    /// game's own start music begins behind it then, rather than a long silence.
+    /// </summary>
     internal const float HoldLimit = 6f;
     /// <summary>A looped piece that jumps back this close to its end came round by itself (a frame of a second or more).</summary>
     private const float CameRound = 3f;
@@ -144,9 +147,9 @@ internal sealed class MapScore
     /// <summary>
     /// The game has just begun its start music, or did <paramref name="held"/> seconds ago and it is held back.
     /// The map's own begins with the picture of the room: at once when the room is in view, and when the loading
-    /// picture gives way if it is still up. If the bar comes into view instead (a late room, or none), or no
-    /// picture hides the wait (the opening shot is off), the game's own plays: start music that begins in the
-    /// middle of the first turn belongs to nothing on the screen.
+    /// picture gives way if it is still up. If the bar comes into view instead (a late room, or none), the room
+    /// takes longer than <see cref="HoldLimit"/>, or no picture hides the wait (the opening shot is off), the game's
+    /// own plays: start music that begins in the middle of the first turn belongs to nothing on the screen.
     /// </summary>
     /// <param name="ready">The map is up and its start music is loaded.</param>
     /// <param name="coming">The map is up, or this copy still means to show it.</param>

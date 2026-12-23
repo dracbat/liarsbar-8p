@@ -34,6 +34,8 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   vault are gone.
 - **Every custom map has its own Liar's Bar - Fully Loaded sign,** and a match opens on it: the
   camera waits at the sign, then flies to your seat at the table.
+- **The game's own bar no longer flashes up before a custom map.** The loading picture stays
+  until the map is ready, for up to 20 seconds on a slow PC.
 - **Every custom map has its own sound:** the sounds of the room, a short piece of music at the
   start, and very quiet music during the match. All of it is set low, so voice chat stays easy
   to hear. Switch off **Map Music** in the Fully Loaded settings and you hear the game's own
