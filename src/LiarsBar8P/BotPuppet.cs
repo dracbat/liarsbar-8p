@@ -187,10 +187,15 @@ internal static class BotPuppet
     private static void LoadGun(Animator anim, TexasGamePlay gp)
     {
         if (TestNoLoad && Fair.TestsAllowed) return;
-        if (gp.waitingforbul || anim.GetCurrentAnimatorStateInfo(0).shortNameHash != AnimHash.State.PutBullet1) return;
+        if (gp.waitingforbul) return;
+
+        // A fold leaves its last count in the animator. With that, the next fold runs past the first bullet within a frame, too
+        // short to be seen from here, and freezes at the second. So the count is back at nothing whenever no gun is being loaded.
+        anim.SetFloat(TexasGamePlay.Put, 0f);
+        if (anim.GetCurrentAnimatorStateInfo(0).shortNameHash != AnimHash.State.PutBullet1) return;
+
         gp.bulletput = 0f;
         gp.putt = 0;
-        anim.SetFloat(TexasGamePlay.Put, 0f);
         gp.waitingforbul = true;
         gp.StartCoroutine(gp.waitforPutBullet());
     }
