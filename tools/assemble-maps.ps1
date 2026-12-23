@@ -24,6 +24,10 @@
   and its files' SHA-256, MapBuild.Fnv) is recomputed. The fingerprint comes from the base bar's data in
   maps\unity-tools\BaseBars\ (measured in the game), never from the build.
 
+  Every map's two bundles are checked against budgets.zipMB in its maps\defs file (the size they take in the
+  release zip); over it nothing is assembled (with -Dev it is only said). The last lines give each map's size
+  and the sum of all.
+
   Developer maps (IDs starting with _) never go into the release folder: with -Dev they are allowed,
   and the default output moves to dist\maps-dev\LiarsBar8P.Maps, for test copies only.
 
@@ -31,7 +35,8 @@
 .PARAMETER Maps        Map IDs to take, comma-separated. Default: every map the given builds made.
 .PARAMETER Out         The folder to write. Default dist\LiarsBar8P.Maps (package.ps1's default), or
                        dist\maps-dev\LiarsBar8P.Maps with -Dev. Replaced as a whole.
-.PARAMETER SharedFrom  The build folder whose lb8p_shared to use, when the builds' shared bundles differ.
+.PARAMETER SharedFrom  The build folder whose lb8p_shared to use. Default: when the builds' copies differ, the first that
+                       holds every shader variant of ours (LB8P/*) the maps' materials use. The one named is checked too.
 .PARAMETER Thumbs      A folder of pictures (<thumb> names) to look in before the build folder's own thumbs\.
 .PARAMETER Version     The mod version for pack.version and release.txt. Default: the csproj's.
 .PARAMETER Hdrp        The HDRP version the maps were built with (pack.hdrp). Default 14.0.11.
@@ -170,11 +175,16 @@ foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $Repo 'maps\unity-tools\B
 }
 # The definitions, for the spike's human fields (by the root they name).
 $defsByRoot = @{}
+$budgets = @{}   # map ID -> budgets.zipMB
 foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $Repo 'maps\defs') -Filter '*.json' -File)) {
     if ($f.Name -eq '_schema.json') { continue }
     $d = Read-Json $f.FullName
     if ($d.root) { $defsByRoot[[string]$d.root] = $d }
+    if ($d.id) { $z = Get-Prop (Get-Prop $d 'budgets') 'zipMB'; $budgets[[string]$d.id] = if ($null -ne $z) { [double]$z } else { 20.0 } }   # 20: MapDef's own default
 }
+# What a bundle takes in the release zip: as the build measured it, else (older builds) its whole size, which LZMA leaves about the same.
+function Get-ZipBytes($entry) { if ($entry.Contains('zipBytes')) { return [long]$entry.zipBytes } else { return [long]$entry.bytes } }
+function Format-MiB([double]$bytes) { return ($bytes / 1MB).ToString('0.00', [Globalization.CultureInfo]::InvariantCulture) + ' MB' }
 
 # One file a map or the pack names: there, with the size and SHA-256 its entry says.
 function Test-BuildFile($entry, [string]$dir, [string]$owner) {
@@ -192,8 +202,16 @@ function Test-BuildFile($entry, [string]$dir, [string]$owner) {
     return [pscustomobject]@{ Entry = $o; Path = $path }
 }
 
+# A shader variant as text: the shader and its keywords in order (a material of maps.json, or a line of _shared.json).
+function Get-VariantKey($m) {
+    $all = Get-Prop $m 'keywords'
+    $kws = [string[]]@($all | Where-Object { $_ })
+    [Array]::Sort($kws, [StringComparer]::Ordinal)
+    return "$(Get-Prop $m 'shader') [$($kws -join ',')]"
+}
+
 $found = New-Object System.Collections.Generic.List[object]    # Id, Def (ordered), Files (Test-BuildFile results), Dir, Unity
-$shareds = New-Object System.Collections.Generic.List[object]  # Dir, File (Test-BuildFile result)
+$shareds = New-Object System.Collections.Generic.List[object]  # Dir, File (Test-BuildFile result), Holds (variant keys, or $null)
 foreach ($dir in $From) {
     if (-not (Test-Path -LiteralPath $dir -PathType Container)) { Fail "no build folder at $dir"; continue }
     $dir = (Get-Item -LiteralPath $dir).FullName.TrimEnd('\')
@@ -215,7 +233,10 @@ foreach ($dir in $From) {
         $sf = Join-Path $frag '_shared.json'
         if (Test-Path -LiteralPath $sf) {
             $s = Test-BuildFile (Get-Prop (Read-Json $sf) 'shared') $dir "the shared bundle of $dir"
-            if ($s) { $shareds.Add([pscustomobject]@{ Dir = $dir; File = $s }) }
+            # The variants of our own shaders it holds; builds of older tools do not say ($null).
+            $vs = Get-Prop (Read-Json $sf) 'variants'
+            $holds = if ($null -eq $vs) { $null } else { , @($vs | ForEach-Object { Get-VariantKey $_ }) }
+            if ($s) { $shareds.Add([pscustomobject]@{ Dir = $dir; File = $s; Holds = $holds }) }
         } else { Fail "${dir}: no fragments\_shared.json" }
         foreach ($id in $built) {
             $fp = Join-Path $frag "$id.json"
@@ -236,7 +257,7 @@ foreach ($dir in $From) {
         if ($byName.ContainsKey($sharedName)) {
             $e = [pscustomobject]@{ file = $sharedName; bytes = $byName[$sharedName].bytes; sha256 = $byName[$sharedName].sha256 }
             $r = Test-BuildFile $e $dir "the shared bundle of $dir"
-            if ($r) { $shareds.Add([pscustomobject]@{ Dir = $dir; File = $r }) }
+            if ($r) { $shareds.Add([pscustomobject]@{ Dir = $dir; File = $r; Holds = $null }) }
         }
         # Assets first, then the scene: MapBuild's order.
         $bundles = @(@($s.bundles) | Where-Object { $_ -ne $sharedName } | Sort-Object { if ($_ -like '*_assets') { 0 } else { 1 } })
@@ -284,18 +305,35 @@ $unities = @($take | ForEach-Object { $_.Unity } | Sort-Object -Unique)
 if ($unities.Count -ne 1) { Fail "the builds were made with different Unity versions: $($unities -join ', ')" }
 elseif ($unities[0] -ne $MapsUnity) { Fail "the maps were built with Unity $($unities[0]), not $MapsUnity (the game's)" }
 
-# One shared bundle. The maps' own bundles depend on it by name, so every map must be loadable with it:
-# when the builds' copies differ, -SharedFrom says which one goes in.
+# One shared bundle. The maps' own bundles depend on it by name, so every map must be loadable with it: it has to
+# hold every variant of our own shaders that a map's material asks for, or the game draws that material magenta.
+# Maps built in different projects can bring different copies (a shader only one of them has).
+$needs = [ordered]@{}   # variant -> the maps that use it
+foreach ($m in $take) {
+    $mats = Get-Prop $m.Def 'materials'
+    foreach ($x in $mats) {
+        if ([string](Get-Prop $x 'shader') -clike 'LB8P/*') { $k = Get-VariantKey $x; if (-not $needs.Contains($k)) { $needs[$k] = @() }; if ($needs[$k] -notcontains $m.Id) { $needs[$k] += $m.Id } }
+    }
+}
+function Get-Lacking($s) { return , @($needs.Keys | Where-Object { $s.Holds -cnotcontains $_ }) }
+function Get-LackingText($s) { return ((Get-Lacking $s) | ForEach-Object { "$_ for $($needs[$_] -join ', ')" }) -join '; ' }
 $shared = $null
 $distinct = @($shareds | Group-Object { $_.File.Entry.sha256 })
 if ($SharedFrom) {
     $sfDir = (Get-Item -LiteralPath $SharedFrom).FullName.TrimEnd('\')
     $shared = $shareds | Where-Object { $_.Dir -eq $sfDir } | Select-Object -First 1
     if (-not $shared) { Fail "-SharedFrom $SharedFrom is not one of the -From builds with a shared bundle" }
-} elseif ($distinct.Count -gt 1) {
-    Fail "the builds' shared bundles differ ($(($shareds | ForEach-Object { $_.Dir }) -join ', ')); say which one goes in with -SharedFrom"
-} elseif ($shareds.Count -ge 1) { $shared = $shareds[0] }
-else { Fail 'none of the builds has a shared bundle (lb8p_shared)' }
+    elseif ($null -ne $shared.Holds -and (Get-Lacking $shared).Count) { Fail "the shared bundle of $SharedFrom lacks $(Get-LackingText $shared)" }
+} elseif ($shareds.Count -eq 0) { Fail 'none of the builds has a shared bundle (lb8p_shared)' }
+else {
+    $shared = $shareds | Where-Object { $null -ne $_.Holds -and (Get-Lacking $_).Count -eq 0 } | Select-Object -First 1
+    if (-not $shared -and $distinct.Count -eq 1 -and $null -eq $shareds[0].Holds) { $shared = $shareds[0] }
+    if (-not $shared) {
+        $why = ($shareds | ForEach-Object { "$($_.Dir): $(if ($null -eq $_.Holds) { 'built by older tools, does not say what it holds' } else { "lacks $(Get-LackingText $_)" })" }) -join '; '
+        Fail "no shared bundle here is known to hold every shader variant the maps use. $why. Build lb8p_shared once in a project that has all our shaders and the maps' materials that use them, or, for older builds, name one with -SharedFrom"
+    } elseif ($distinct.Count -gt 1) { Write-Host "  note: the builds' shared bundles differ; taking the one from $($shared.Dir), which holds all $($needs.Count) variants the maps use" -ForegroundColor Yellow }
+}
+if ($shared -and $null -eq $shared.Holds -and $needs.Count) { Write-Warning "the shared bundle of $($shared.Dir) was built by older tools and does not say which shader variants it holds; not checked: $($needs.Keys -join '; ')" }
 
 # The fingerprint, from the base bar's measured data (one base for the whole folder: the registry
 # compares one game block against the running game).
@@ -327,13 +365,19 @@ $names = @{ ([string]$shared.File.Entry.file) = 'the shared bundle' }
 foreach ($m in $take) {
     $d = $m.Def
     $owner = "map '$($m.Id)'"
-    $files = @()
+    $files = @(); $zip = 0
     foreach ($f in @($d.files)) {
         $r = Test-BuildFile $f $m.Dir $owner
         if (-not $r) { continue }
         if ($names.ContainsKey($r.Entry.file)) { Fail "${owner}: $($r.Entry.file) is also $($names[$r.Entry.file])'s"; continue }
         $names[$r.Entry.file] = $owner
         $files += $r
+        $zip += Get-ZipBytes $r.Entry
+    }
+    $budget = $budgets[$m.Id]
+    if ($budget -and $zip -gt $budget * 1MB) {
+        $over = "${owner}: its bundles take $(Format-MiB $zip) in the zip, over its budget of $budget MB (budgets.zipMB in maps\defs\$($m.Id).json)"
+        if ($Dev) { Write-Warning $over } else { Fail $over }
     }
     if ($files.Count -eq 0) { Fail "${owner} has no files"; continue }
     if ($files.Count -ne @($d.files).Count) { continue }   # a file was refused above; its hash would only say so again
@@ -449,11 +493,13 @@ if (-not $Dev) {
 
 Write-Host "Assembled $($entries.Count) map(s) into $Out (v$Version, Unity $($unities[0]))" -ForegroundColor Green
 Write-Host ("  {0,-24} {1,9:N0} bytes   from {2}" -f 'lb8p_shared', $shared.File.Entry.bytes, $shared.Dir)
+$allZip = 0; $allBudget = 0
 foreach ($e in $entries) {
     $bytes = 0; $zip = 0
-    foreach ($f in $e.files) { $bytes += $f.bytes; if ($f.Contains('zipBytes')) { $zip += $f.zipBytes } }
-    $z = if ($zip) { ', about {0:N1} MB in the zip' -f ($zip / 1MB) } else { '' }
-    Write-Host ("  {0,-24} {1,9:N0} bytes   hash {2}{3}" -f $e.id, $bytes, $e.hash, $z)
+    foreach ($f in $e.files) { $bytes += $f.bytes; $zip += Get-ZipBytes $f }
+    $allZip += $zip; $allBudget += [double]$budgets[$e.id]
+    Write-Host ("  {0,-24} {1,9:N0} bytes   hash {2}, {3} in the zip{4}" -f $e.id, $bytes, $e.hash, (Format-MiB $zip), $(if ($budgets[$e.id]) { " of its $($budgets[$e.id]) MB" } else { '' }))
 }
+Write-Host ("  {0,-24} {1} in the zip for all {2} maps (their budgets: {3} MB)" -f 'sum', (Format-MiB $allZip), $entries.Count, $allBudget)
 Write-Host "  game: $($game.qualityAssets.Count) quality levels, Lit keywords $($game.litKeywords), Unlit keywords $($game.unlitKeywords), Lit sets $($game.litSets)"
 exit 0

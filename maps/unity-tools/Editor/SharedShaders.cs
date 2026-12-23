@@ -56,6 +56,13 @@ namespace LB8P
             AssetDatabase.SaveAssets();
             return paths;
         }
+
+        /// <summary>The carriers as assemble-maps.ps1 compares them with the maps' material tables: shader and sorted keywords.</summary>
+        public static List<object> Variants(IEnumerable<string> carriers) =>
+            carriers.Select(AssetDatabase.LoadAssetAtPath<Material>)
+                .Select(m => (Shader: m.shader.name, Keywords: m.shaderKeywords.Where(k => !string.IsNullOrEmpty(k)).OrderBy(k => k, StringComparer.Ordinal).ToArray()))
+                .GroupBy(v => v.Shader + "|" + string.Join(",", v.Keywords)).Select(g => g.First())
+                .Select(v => (object)new JObj { ["shader"] = v.Shader, ["keywords"] = v.Keywords.Cast<object>().ToList() }).ToList();
     }
 
     /// <summary>Records the shader variants of our own shaders that survive every stripper (callbackOrder is the

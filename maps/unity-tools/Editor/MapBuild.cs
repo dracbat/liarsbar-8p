@@ -14,7 +14,7 @@
 //                              and Unlit before the scene loads; the chairs' materials are in the same table)
 //   lb8p_shared                our own shaders (Assets/LB8P/Shaders) + variant carrier materials
 //   fragments/<id>.json        maps/defs/<id>.json + the computed fields (files, hash, materials, stats, zip)
-//   fragments/_shared.json     lb8p_shared's file entry
+//   fragments/_shared.json     lb8p_shared's file entry, and the variants of our own shaders it holds
 //   build-report.txt, shader-variants.txt
 //   ../<out name>-excluded/    lb8p_hdrp_excluded (HDRP's shaders: built so nothing ships them, never shipped)
 // All bundles: LZMA (see Packing), StrictMode, type trees on, StandaloneWindows64, force rebuild.
@@ -146,10 +146,13 @@ namespace LB8P
 
             var shared = FileEntry(Path.Combine(outDir, SharedBundle));
             Directory.CreateDirectory(Path.Combine(outDir, "fragments"));
-            var sharedFrag = new JObj { ["shared"] = shared };
+            // Which variants of our own shaders this lb8p_shared holds: the maps are built in several projects and share one
+            // copy of it, and assemble-maps.ps1 takes the one that has them all.
+            var sharedFrag = new JObj { ["shared"] = shared, ["variants"] = SharedShaders.Variants(carriers) };
             File.WriteAllText(Path.Combine(outDir, "fragments", "_shared.json"), Json.Write(sharedFrag));
             report.AppendLine($"{SharedBundle}: {shared["bytes"]} bytes, zip {shared["zipBytes"]} bytes");
 
+            float allZip = 0f, allGuess = 0f, allBudget = 0f;
             foreach (var it in items)
             {
                 var def = it.Def;
@@ -161,10 +164,13 @@ namespace LB8P
                 int comb = combined != null && combined.TryGetValue(SceneBundle(def.Id), out var c) ? c : -1;
                 report.AppendLine($"{def.Id}: hash {frag["hash"]}, bundles {files.Cast<JObj>().Sum(f => (long)f.Num("bytes"))} bytes, " +
                                   $"zip {zip} bytes ({zipMB:0.00} MB of the {def.Budget.ZipMB} MB budget), static batches {(comb < 0 ? "not checked" : comb.ToString())}");
-                if (zipMB > def.Budget.ZipMB) { report.AppendLine($"  ERROR SIZE: {zipMB:0.00} MB in the zip is over the budget"); ok = false; }
+                report.AppendLine($"  size: {string.Join(" + ", files.Cast<JObj>().Select(f => $"{f.Str("file")} {f.Num("zipBytes") / 1048576f:0.00}"))} = {zipMB:0.00} MB in the zip; the validator guessed {it.Val.EstimateZipMB:0.0}");
+                if (zipMB > def.Budget.ZipMB) { report.AppendLine($"  ERROR SIZE: {zipMB:0.00} MB in the zip is over the {def.Budget.ZipMB} MB budget (budgets.zipMB in maps/defs/{def.Id}.json)"); ok = false; }
+                allZip += zipMB; allGuess += it.Val.EstimateZipMB; allBudget += def.Budget.ZipMB;
                 if (comb == 0 && it.Val.Issues.All(i => i.Code != "NOT_STATIC") && HasStatic(def))
                 { report.AppendLine("  ERROR BATCHING: no 'Combined Mesh (root: ...)' in the scene bundle"); ok = false; }
             }
+            report.AppendLine($"all maps of this build: {items.Count}, {allZip:0.00} MB in the zip (budgets {allBudget:0} MB, guessed {allGuess:0.0}), {SharedBundle} {shared.Num("zipBytes") / 1048576f:0.00} MB");
             report.AppendLine(ok ? "RESULT: OK" : "RESULT: FAILED");
             File.WriteAllText(Report(outDir), report.ToString());
             Debug.Log("[mapbuild] report:\n" + report);
