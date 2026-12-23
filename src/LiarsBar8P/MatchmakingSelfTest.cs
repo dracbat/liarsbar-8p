@@ -1227,6 +1227,11 @@ internal static class MatchmakingSelfTest
                 BotBrain.TestNoLook = rest == "off";
                 Plugin.Log.LogInfo($"[matchmaking] drive: bots {(BotBrain.TestNoLook ? "throw without the look" : "raise their cards to throw")}");
                 break;
+            case "botload":
+                // Host, Liar's Poker: "botload off": no bot's gun is loaded for it, so one that folds freezes; "botload on".
+                BotPuppet.TestNoLoad = rest == "off";
+                Plugin.Log.LogInfo($"[matchmaking] drive: bots that fold {(BotPuppet.TestNoLoad ? "are left to load their guns themselves, and freeze" : "have their guns loaded")}");
+                break;
             case "dicewatch":
                 // Any copy: every frame, whether another seat's die is drawn here. "dicewatch on" starts the count, "dicewatch" says it.
                 if (rest == "on")
@@ -1243,6 +1248,13 @@ internal static class MatchmakingSelfTest
                                    $"(a bot's in {_botLitOutside}, a person's in {_personLitOutside}), during one in {_litInReveal}, " +
                                    $"put out of sight since the last roll or shake in {_litRolled}; a row of face pictures up in {_rowFrames}, " +
                                    $"a put-away die's picture drawn in {_awayFrames}; {HiddenDice.Describe()}");
+                break;
+            case "posewatch":
+                // Any copy, Liar's Poker: "posewatch on": from now on, each seat's animation each time it changes,
+                // with how long the last one ran. "posewatch": where every seat is now. "posewatch off".
+                if (rest == "on") { _poseWatch = true; _poses.Clear(); _poseSeats.Clear(); _poseSeatsAt = 0f; }
+                else if (rest == "off") _poseWatch = false;
+                Plugin.Log.LogInfo($"[matchmaking] drive: pose watch {(_poseWatch ? "on" : "off")}{Poses()}");
                 break;
             case "momentshots":
                 // Liar's Dice: shots of this copy's screen just after each of the next N calls, and through the drinking.
@@ -1472,6 +1484,89 @@ internal static class MatchmakingSelfTest
     private static bool _watchCalled2;
     private static float _revealEndedAt;
 
+    /// <summary>The Liar's Poker animations by name, as the game's animators spell them; a seat's is only known by its hash.</summary>
+    private static readonly string[] PokerPoses =
+    {
+        "NoCard", "CardsClosedIdle", "CardsOpen", "CardsOpenIdle", "CardsClose", "CardsOpenNoTurn", "CardsOpenIdleNoTurn", "CardsCloseNoTurn",
+        "LoadBullets", "UnloadBullets", "UnloadBulletsCardsClosed", "LoadBulletsCardsOpen", "Reveal", "RevealIdle", "RevealIdleTransition",
+        "Roulette", "PutBullet1", "PutBullet2", "PutBullet3", "PutBullet4", "PutBullet5", "FoldShoot", "AllInShoot", "Dead", "DeadCardsClosed",
+        "Winner", "SwitchCard1", "SwitchCard1Part1", "SwitchCard1Part2", "SwitchCard1Part3", "SwitchCard2", "SwitchCard2Part1", "SwitchCard2Part2",
+        "SwitchCard2Part3"
+    };
+
+    private static bool _poseWatch;
+    private static float _poseSeatsAt;
+    private static readonly List<TexasGamePlay> _poseSeats = new();
+    private static readonly Dictionary<uint, (int Pose, float Since)> _poses = new();
+
+    private static string PokerPose(int hash)
+    {
+        foreach (string name in PokerPoses)
+            if (Animator.StringToHash(name) == hash) return name;
+        return $"#{hash}";
+    }
+
+    /// <summary>A Liar's Poker seat for the pose watch: whose it is, its stake, and the values that lead out of a fold.</summary>
+    private static string PoseOf(TexasGamePlay gp, PlayerStats ps)
+    {
+        var anim = gp.animator;
+        return $"stake {gp.Bullets}, folded {gp.Folded}, dead {ps.Dead}, winner {ps.Winner}; Roulet {anim.GetBool("Roulet")} " +
+               $"PutBullet {anim.GetBool("PutBullet")} Put {anim.GetFloat("Put"):0.0} Dead {anim.GetBool("Dead")} HaveCard {anim.GetBool("HaveCard")}";
+    }
+
+    /// <summary>"posewatch": where every Liar's Poker seat's animation is on this copy, and for how long.</summary>
+    private static string Poses()
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var gp in UnityEngine.Object.FindObjectsOfType<TexasGamePlay>())
+        {
+            var ps = gp != null ? gp.GetComponent<PlayerStats>() : null;
+            if (ps == null || gp.animator == null) continue;
+            int pose = gp.animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+            bool timed = _poses.TryGetValue(gp.netId, out var was) && was.Pose == pose;
+            sb.Append($"; seat {ps.Slot} ({(BotManager.IsBot(ps) ? "bot" : "person")}) {PokerPose(pose)}" +
+                      $"{(timed ? $" for {Time.time - was.Since:0.0} s" : "")}, {PoseOf(gp, ps)}");
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// "posewatch on", every frame: each Liar's Poker seat's animation as this copy plays it, the host's
+    /// or a guest's, said each time it changes. The way to see that a seat acts its fold out to the end:
+    /// every rule of the game carried on while a folded bot sat still with its gun half loaded.
+    /// </summary>
+    private static void PoseWatch()
+    {
+        if (!_poseWatch) return;
+        try
+        {
+            if (Time.time >= _poseSeatsAt)
+            {
+                _poseSeatsAt = Time.time + 1f;
+                _poseSeats.Clear();
+                foreach (var gp in UnityEngine.Object.FindObjectsOfType<TexasGamePlay>())
+                    if (gp != null) _poseSeats.Add(gp);
+            }
+            foreach (var gp in _poseSeats)
+            {
+                var ps = gp != null ? gp.GetComponent<PlayerStats>() : null;
+                if (ps == null || gp.animator == null) continue;
+                int pose = gp.animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+                bool known = _poses.TryGetValue(gp.netId, out var was);
+                if (known && was.Pose == pose) continue;
+                _poses[gp.netId] = (pose, Time.time);
+                Plugin.Log.LogInfo($"[matchmaking] drive: pose: seat {ps.Slot} ({(BotManager.IsBot(ps) ? "bot" : "person")}) " +
+                                   $"{(known ? $"{PokerPose(was.Pose)} ({Time.time - was.Since:0.0} s) -> " : "")}{PokerPose(pose)}; {PoseOf(gp, ps)}");
+            }
+        }
+        catch (Exception e)
+        {
+            // Every frame would say it again: once, and the watch stops.
+            _poseWatch = false;
+            Plugin.Log.LogError($"[matchmaking] drive: pose watch stopped: {e.Message}");
+        }
+    }
+
     /// <summary>The picture "logoshot" asked for, taken in the frame the sign is as asked.</summary>
     private static void LogoShot()
     {
@@ -1494,6 +1589,7 @@ internal static class MatchmakingSelfTest
     internal static void LateFrame()
     {
         LogoShot();
+        PoseWatch();
         if (!_diceWatch) return;
         try
         {
