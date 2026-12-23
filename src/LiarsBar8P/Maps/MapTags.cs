@@ -17,18 +17,19 @@ namespace LiarsBar8P.Maps;
 /// 3D kind, the signs are sprites, and all are drawn at one brightness that suits the game's dark bars. In front of a
 /// map's window, sun or lantern they vanish.
 ///
-/// <b>The shade</b> is one soft black shape behind each line and each sign, a sorting step behind the tag. A dark wall
-/// swallows it. Where the letters are it is black in full, and has to be: it is mixed with what is behind it before the
-/// picture's bloom and tone curve, where a sun is forty times as bright as a letter, so a tenth of it would still
-/// outshine the name. The letters and signs themselves stay the game's own, so no language, font, colour, length or
-/// mode makes a difference.
+/// <b>The shade</b> is one soft black shape behind each line and each sign, a sorting step behind the tag, and each
+/// reaches to the name's, so that the tag stands on one dark cloud. A dark wall swallows it. Where the letters are it is
+/// black in full, and has to be: it is mixed with what is behind it before the picture's bloom and tone curve, where a
+/// sun is forty times as bright as a letter, so a tenth of it would still outshine the name. The letters and signs
+/// themselves stay the game's own, so no language, font, colour, length or mode makes a difference.
 ///
 /// <b>Following.</b> The shade hangs on the tag, so it moves, goes off and comes on with it. Four times a second its size
 /// catches up with the text, and once a second new players are looked for.
 ///
 /// <b>What it changes of the game's</b> is one number, noted and put back: the sorting order of the few tags that have a
-/// lower one than all the others. Nobody else sees any of this. A failure costs only the shade: all of it goes, one line
-/// is logged, no map has it for the rest of the session, and the map stays.
+/// lower one than all the others, and of the table's own words in the air ("Deck Contains", "LIAR!"), which float
+/// nearer than the tags and would lie under their shade. Nobody else sees any of this. A failure costs only the shade:
+/// all of it goes, one line is logged, no map has it for the rest of the session, and the map stays.
 /// </summary>
 internal static class MapTags
 {
@@ -42,10 +43,10 @@ internal static class MapTags
     private const int Front = 3;
 
     // The look, chosen on pictures of the real rooms with the game's bloom and tone curve worked in
-    // (tools/isil_out/ov/maps/v402/prep/nametag). Lengths go by the size of the letters, or by half a sign.
+    // (tools/isil_out/ov/maps/v402/prep/nametag). Lengths go by the size of the letters.
 
-    /// <summary>How far the shade fades out beyond its full black, and how round the corners of that are.</summary>
-    private const float Fade = 1f, Round = 0.3f;
+    /// <summary>How far every shade fades out beyond its full black, and how round the corners of that are: by the name's letters.</summary>
+    private const float Fade = 1.6f, Round = 0.3f;
 
     /// <summary>How much of a line's height is black in full (its capitals and a little more), and how much of a sign.</summary>
     private const float Tall = 0.75f, Wide = 0.6f;
@@ -59,11 +60,25 @@ internal static class MapTags
     /// </summary>
     private const float Badge = 0.9f, Cylinder = 0.3f;
 
+    /// <summary>
+    /// How far from the name's full black another part's may be and still reach to it, by the name's letters. The signs
+    /// stand up to two of them over it; one that is moved away for good is no part of the cloud.
+    /// </summary>
+    private const float Gap = 3f;
+
+    /// <summary>
+    /// The longest and the highest line that gets a shade, by its own letters. The longest names have about twenty, two
+    /// lines of the tallest letters three. A name can hold codes for letters of any size: those read well as they are,
+    /// and their shade would be a black wall across the table.
+    /// </summary>
+    private const float Longest = 30f, Highest = 4f;
+
     /// <summary>One character's tag.</summary>
     private sealed class Tag
     {
         internal int Id;
         internal Transform Top;
+        /// <summary>The name first.</summary>
         internal readonly List<Part> Parts = new();
         /// <summary>What had a lower sorting order than the other tags have, and which.</summary>
         internal readonly List<(Renderer Of, int Order)> Lifted = new();
@@ -73,6 +88,7 @@ internal static class MapTags
     private sealed class Part
     {
         internal Renderer Theirs;
+        internal Transform At;          // its place
         internal TMP_Text Text;         // null: a sign
         internal bool IsName;
         internal SpriteRenderer Icon;   // the sign, or what stands beside the line (null: nothing)
@@ -82,6 +98,7 @@ internal static class MapTags
     }
 
     private static readonly List<Tag> _tags = new();
+    private static readonly List<(Renderer Of, int Order)> _words = new();   // the table's own words in the air, and their orders
 
     /// <summary>Seconds between two looks for characters that have no shade yet (the known ones are followed on every tick).</summary>
     private const float LookEvery = 1f;
@@ -105,13 +122,13 @@ internal static class MapTags
         if (_broken != null) return $"name tags: the game's (the shade is off this session: {_broken})";
         _bar = bar;
         _live = true;
-        try { Follow(); }
+        try { Begin(); }
         catch (Exception e)
         {
             Fail(e, "the first look");
             return $"name tags: the game's ({_broken})";
         }
-        return $"name tags: a soft shade behind {_tags.Count} so far, the rest as they come";
+        return $"name tags: a soft shade behind {_tags.Count} so far, the rest as they come; {_words.Count} of the table's own words and signs stay in front of it";
     }
 
     /// <summary>Four times a second while the map is live. Never throws.</summary>
@@ -131,8 +148,7 @@ internal static class MapTags
     internal static int Stop()
     {
         int tags = _tags.Count;
-        foreach (var tag in _tags) PutBack(tag);
-        _tags.Clear();
+        End();
         _bar = default;
         _plain = null;
         _live = false;
@@ -142,6 +158,67 @@ internal static class MapTags
     }
 
     // ---------------------------------------------------------------- the work
+
+    /// <summary>The table's words in front of all, then the first pass over the tags.</summary>
+    private static void Begin()
+    {
+        foreach (var r in Words(_bar)) Lift(r, _words);
+        _nextLook = 0f;
+        Follow();
+    }
+
+    /// <summary>The game's own again, all of it. Never throws.</summary>
+    private static void End()
+    {
+        foreach (var tag in _tags) PutBack(tag);
+        _tags.Clear();
+        Lower(_words);
+    }
+
+    /// <summary>
+    /// The table's own words and signs in the air, whatever the mode, shown or not. Not the names at the seats and not
+    /// the table: those lie flat, far below the tags.
+    /// </summary>
+    private static List<Renderer> Words(Scene bar)
+    {
+        var words = new List<Renderer>();
+        var b = BaseBars.Find(bar.name);
+        var settings = b != null ? MapScenes.Root(bar, b.SettingsRoot) : null;
+        for (int i = 0; settings != null && i < settings.transform.childCount; i++)
+        {
+            var part = settings.transform.GetChild(i);
+            if (part.name == "SpawnPoints" || part.name == b.TablePath) continue;
+            foreach (var r in part.GetComponentsInChildren<Renderer>(true))
+                if (r.TryCast<SpriteRenderer>() != null || r.GetComponent<TMP_Text>() != null || r.GetComponent<TMP_SubMesh>() != null) words.Add(r);
+        }
+        return words;
+    }
+
+    /// <summary>In front, and what it was is noted. What the game has further in front already stays there.</summary>
+    private static void Lift(Renderer r, List<(Renderer Of, int Order)> noted)
+    {
+        if (r.sortingOrder >= Front) return;
+        noted.Add((r, r.sortingOrder));
+        r.sortingOrder = Front;
+    }
+
+    /// <summary>Everything noted as the game had it. Never throws: what went with its scene is passed over.</summary>
+    private static void Lower(List<(Renderer Of, int Order)> noted)
+    {
+        for (int i = noted.Count - 1; i >= 0; i--)   // backwards: what hangs on a line before the line itself
+        {
+            var (of, order) = noted[i];
+            try
+            {
+                if (of == null) continue;
+                // With the letters of further fonts, which a line may have been given since: they took over its order.
+                foreach (var r in of.GetComponentsInChildren<Renderer>(true))
+                    if (r.sortingOrder == Front && (r.GetInstanceID() == of.GetInstanceID() || r.GetComponent<TMP_SubMesh>() != null)) r.sortingOrder = order;
+            }
+            catch { }
+        }
+        noted.Clear();
+    }
 
     /// <summary>One pass: drops the tags whose character went, follows the others, and now and then looks for new ones.</summary>
     private static void Follow()
@@ -157,8 +234,9 @@ internal static class MapTags
         float now = Time.unscaledTime;
         if (now < _nextLook) return;
         _nextLook = now + LookEvery;
-        foreach (var p in MapChairs.Characters(_bar))
+        foreach (var p in MapChairs.CharactersNow(_bar))
         {
+            if (p == null) continue;
             var name = p.NameText;
             var top = name != null ? name.transform.parent : null;
             // The game keeps a player's own tag off, and takes the winner's away: nothing to do until one shows.
@@ -175,74 +253,113 @@ internal static class MapTags
         _tags.Add(tag);   // before anything is changed, so a failure half way is put back too
         foreach (var r in top.GetComponentsInChildren<Renderer>(true))
         {
-            if (r.sortingOrder < Front)
-            {
-                tag.Lifted.Add((r, r.sortingOrder));
-                r.sortingOrder = Front;
-            }
+            Lift(r, tag.Lifted);
             var text = r.GetComponent<TMP_Text>();
             var icon = text == null ? r.TryCast<SpriteRenderer>() : null;
-            if (text != null) tag.Parts.Add(new Part { Theirs = r, Text = text, IsName = text == name });
+            if (text != null)
+            {
+                bool first = text == name;
+                tag.Parts.Insert(first ? 0 : tag.Parts.Count, new Part { Theirs = r, At = r.transform, Text = text, IsName = first });
+            }
             else if (icon != null)
             {
                 if (_plain == null) _plain = icon.sharedMaterial;
                 // The cylinder hangs under the counter, and the list names a parent before its children.
-                var line = tag.Parts.Find(p => p.Text != null && p.Text.transform == r.transform.parent);
+                var line = tag.Parts.Find(p => p.Text != null && p.At == r.transform.parent);
                 if (line != null) line.Icon = icon;
-                else tag.Parts.Add(new Part { Theirs = r, Icon = icon });
+                else tag.Parts.Add(new Part { Theirs = r, At = r.transform, Icon = icon });
             }
             // Neither: letters of a further font, which belong to their line.
         }
         return tag;
     }
 
+    /// <summary>
+    /// Every shade as large as its part is now. The name's comes first: its letters are the measure for the others, and
+    /// they reach to its full black. Two shades that only touch with their soft ends let a sun through in between.
+    /// </summary>
     private static void Follow(Tag tag)
     {
+        var name = tag.Parts[0];
+        if (name.Theirs == null) return;
+        float em = name.Text.fontSize * 0.1f;
+        Vector4? full = null;   // the name's black, if it has any
         foreach (var part in tag.Parts)
         {
             if (part.Theirs == null) continue;
-            bool any = part.Text != null ? FollowLine(part) : FollowSign(part);
+            Vector4 black;
+            bool any = part.Text != null ? Line(part, out black) : Sign(part, out black);
             // What hangs on a line or a sign goes on and off with it. The name's shade stands beside the name.
             bool on = any && part.Theirs.enabled && (!part.IsName || part.Theirs.gameObject.activeSelf);
+            if (on)
+            {
+                float unit = em;
+                if (part.IsName) full = black;
+                else
+                {
+                    // The name's heights as this part measures them. A tag's parts lie in one plane and are turned alike.
+                    float zero = part.At.InverseTransformPoint(name.At.TransformPoint(Vector3.zero)).y;
+                    unit = part.At.InverseTransformPoint(name.At.TransformPoint(new Vector3(0f, em, 0f))).y - zero;
+                    if (full is { } its) Reach(ref black, zero + its.y * unit / em, zero + its.w * unit / em, unit);
+                }
+                if (unit > 0f) Shade(part, black, unit);
+            }
             if (part.Ours != null && part.Ours.activeSelf != on) part.Ours.SetActive(on);
         }
     }
 
-    /// <summary>A line's shade: as long as the line is drawn, with what stands beside it. False: the line is empty.</summary>
-    private static bool FollowLine(Part part)
+    /// <summary>
+    /// A part's full black on to the name's, which ends at these heights: up to it from below, or down to it from above.
+    /// It goes a corner's round further than that, so that no notch is left where the two meet.
+    /// </summary>
+    private static void Reach(ref Vector4 black, float bottom, float top, float unit)
+    {
+        if (black.w < bottom && bottom - black.w < Gap * unit) black.w = bottom + Round * unit;
+        else if (black.y > top && black.y - top < Gap * unit) black.y = top - Round * unit;
+    }
+
+    /// <summary>Where a line needs full black: as long as it is drawn, with what stands beside it. False: it gets none.</summary>
+    private static bool Line(Part part, out Vector4 black)
     {
         var drawn = part.Text.textBounds;
-        float em = part.Text.fontSize * 0.1f, left = drawn.min.x, right = drawn.max.x;
-        if (right <= left || right - left > 100f * em) return false;   // an empty text gives a size that makes no sense
+        float em = part.Text.fontSize * 0.1f, left = drawn.min.x, right = drawn.max.x, up = drawn.extents.y;
+        black = default;
+        // An empty text gives a size that makes no sense.
+        if (right <= left || right - left > Longest * em || 2f * up > Highest * em) return false;
         if (part.IsName) left += Badge * em;
+        else up *= Counter;
         var beside = part.Icon != null ? part.Icon.sprite : null;
         if (beside != null)
         {
             var at = part.Icon.transform;
             left = Mathf.Min(left, at.localPosition.x - beside.bounds.extents.x * at.localScale.x + Cylinder * em);
         }
-        float larger = part.IsName ? 1f : Counter, middle = drawn.center.y, up = drawn.extents.y * Tall * larger;
-        Shade(part, new Vector4(left, middle - up, right, middle + up), em * larger);
+        black = new Vector4(left, drawn.center.y - up * Tall, right, drawn.center.y + up * Tall);
         return true;
     }
 
-    /// <summary>A sign's shade. False: it shows nothing.</summary>
-    private static bool FollowSign(Part part)
+    /// <summary>The same for a sign. False: it shows nothing.</summary>
+    private static bool Sign(Part part, out Vector4 black)
     {
         var sprite = part.Icon.sprite;
+        black = default;
         if (sprite == null) return false;
         Vector3 c = sprite.bounds.center, e = sprite.bounds.extents;
-        Shade(part, new Vector4(c.x - e.x * Wide, c.y - e.y * Wide, c.x + e.x * Wide, c.y + e.y * Wide), Mathf.Min(e.x, e.y));
+        black = new Vector4(c.x - e.x * Wide, c.y - e.y * Wide, c.x + e.x * Wide, c.y + e.y * Wide);
         return true;
     }
 
-    /// <summary>The soft shape behind a part: made at first, and reshaped when the part has another size.</summary>
+    /// <summary>The soft shape behind a part: made at first, and again should anybody remove it; reshaped when the part has another size.</summary>
     private static void Shade(Part part, Vector4 black, float unit)
     {
         if (_plain == null) return;
-        bool made = part.Shape != null;
+        bool made = part.Ours != null && part.Shape != null;
         if (made && (black - part.Black).sqrMagnitude < 0.0004f * unit * unit) return;   // within a fiftieth of a letter
-        if (!made) part.Shape = new Mesh { name = ShadeName, hideFlags = HideFlags.HideAndDontSave };
+        if (!made)
+        {
+            Remove(part);
+            part.Shape = new Mesh { name = ShadeName, hideFlags = HideFlags.HideAndDontSave };
+        }
         part.Black = black;
         part.Shape.vertices = Points(black, Round * unit, Fade * unit);
         if (!made)
@@ -251,7 +368,20 @@ internal static class MapTags
             part.Shape.triangles = Faces;
         }
         part.Shape.RecalculateBounds();
-        if (part.Ours == null) part.Ours = Behind(part);
+        if (!made) part.Ours = Behind(part);
+    }
+
+    /// <summary>What is left of a part's shade goes.</summary>
+    private static void Remove(Part part)
+    {
+        if (part.Ours != null)
+        {
+            part.Ours.SetActive(false);   // now; the object itself goes at the end of the frame
+            Object.Destroy(part.Ours);
+        }
+        if (part.Shape != null) Object.Destroy(part.Shape);
+        part.Ours = null;
+        part.Shape = null;
     }
 
     /// <summary>
@@ -260,7 +390,7 @@ internal static class MapTags
     /// </summary>
     private static GameObject Behind(Part part)
     {
-        var theirs = part.Theirs.transform;
+        var theirs = part.At;
         var go = new GameObject(ShadeName) { layer = part.Theirs.gameObject.layer };
         var t = go.transform;
         t.SetParent(part.IsName ? theirs.parent : theirs, false);
@@ -285,26 +415,10 @@ internal static class MapTags
     {
         foreach (var part in tag.Parts)
         {
-            try
-            {
-                if (part.Ours != null)
-                {
-                    part.Ours.SetActive(false);   // now; the object itself goes at the end of the frame
-                    Object.Destroy(part.Ours);
-                }
-                if (part.Shape != null) Object.Destroy(part.Shape);
-            }
+            try { Remove(part); }
             catch { }
         }
-        foreach (var (of, order) in tag.Lifted)
-        {
-            try
-            {
-                // With the letters of further fonts, which a line may have been given since: they take over its order.
-                if (of != null) foreach (var r in of.GetComponentsInChildren<Renderer>(true)) r.sortingOrder = order;
-            }
-            catch { }
-        }
+        Lower(tag.Lifted);
     }
 
     /// <summary>
@@ -380,12 +494,10 @@ internal static class MapTags
         if (!_live) return $"nothing to shade: {_broken ?? "no map is live"}";
         try
         {
-            foreach (var tag in _tags) PutBack(tag);
-            _tags.Clear();
+            End();
             _paused = off;
             if (off) return "the game's bare tags; 'map tags on' brings the shade back";
-            _nextLook = 0f;
-            Follow();
+            Begin();
             return $"the shade is behind {_tags.Count} name tag(s) again";
         }
         catch (Exception e)
@@ -396,13 +508,36 @@ internal static class MapTags
     }
 
     /// <summary>
-    /// The driver's <c>map tags</c> lines: the state, then every character's tag as it is now, read from the scene and
-    /// not from our notes, so that they also show whether anything of ours is left on a bar without a map.
+    /// What it costs besides the drawing, in milliseconds (<c>map tags cost</c>, test harness only): one of the four
+    /// passes a second, and the search for new players, which the chairs' pass saves it on a map with chairs.
+    /// </summary>
+    internal static (double Pass, double Search) Timed()
+    {
+        const int passes = 200;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        MapChairs.Characters(_bar);
+        double search = watch.Elapsed.TotalMilliseconds;
+        _nextLook = Time.unscaledTime + LookEvery;
+        watch.Restart();
+        for (int i = 0; i < passes; i++) Tick();
+        return (watch.Elapsed.TotalMilliseconds / passes, search);
+    }
+
+    /// <summary>
+    /// The driver's <c>map tags</c> lines: the state, the table's words by their sorting orders, then every character's
+    /// tag as it is now, all read from the scene and not from our notes, so that they also show whether anything of ours
+    /// is left on a bar without a map.
     /// </summary>
     internal static List<string> Lines()
     {
         var lines = new List<string> { $"state {(_broken != null ? $"OFF for the session ({_broken})" : !_live ? "not live" : _paused ? "paused by a test" : "on")}, {_tags.Count} tag(s) shaded" };
-        foreach (var p in MapChairs.Characters(_bar.IsValid() && _bar.isLoaded ? _bar : SceneManager.GetActiveScene()))
+        var bar = _bar.IsValid() && _bar.isLoaded ? _bar : SceneManager.GetActiveScene();
+        var orders = new SortedDictionary<int, int>();
+        foreach (var r in Words(bar)) orders[r.sortingOrder] = orders.TryGetValue(r.sortingOrder, out int n) ? n + 1 : 1;
+        var words = new List<string>();
+        foreach (var (order, n) in orders) words.Add($"{n} of order {order}");
+        lines.Add($"the table's words and signs: {(words.Count > 0 ? string.Join(", ", words) : "none")}");
+        foreach (var p in MapChairs.Characters(bar))
         {
             var top = p.NameText != null ? p.NameText.transform.parent : null;
             if (top == null) { lines.Add($"{p.transform.name}: no tag"); continue; }

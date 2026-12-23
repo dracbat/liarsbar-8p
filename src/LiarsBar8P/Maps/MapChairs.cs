@@ -117,6 +117,7 @@ internal static class MapChairs
     private static string _none;      // why this map shows the game's chairs (no entry, prefab missing, refused)
     private static string _broken;   // a failure: no map chairs for the rest of the session
     private static int _backOn, _remade, _changed;
+    private static (List<PlayerStats> Who, float At) _seen;   // the characters the last pass found, and that frame's time
 
     /// <summary>How many seats show the map's chair now (the loader's state line).</summary>
     internal static int Count => _seats.Count;
@@ -401,7 +402,8 @@ internal static class MapChairs
 
         // New characters: every player and bot at this table, on this copy.
         float now = Time.unscaledTime;
-        foreach (var p in Characters(_bar))
+        _seen = (Characters(_bar), now);
+        foreach (var p in _seen.Who)
         {
             var root = p.transform;
             int id = root.GetInstanceID();
@@ -496,6 +498,13 @@ internal static class MapChairs
         }
         return list;
     }
+
+    /// <summary>
+    /// The same for the bar the map is over, without searching all the game's objects a second time in the frame in which
+    /// the pass over the chairs just has (the name tags' look comes right after it).
+    /// </summary>
+    internal static List<PlayerStats> CharactersNow(Scene bar) =>
+        _seen.Who != null && _seen.At == Time.unscaledTime && bar.handle == _bar.handle ? _seen.Who : Characters(bar);
 
     /// <summary>
     /// The character's own chair: an active direct child of its root named <c>Chair</c> or <c>Chair (n)</c> with a
@@ -683,6 +692,7 @@ internal static class MapChairs
         _def = null;
         _mapId = null;
         _bar = default;
+        _seen = default;
         _live = false;
         _paused = false;
         _none = null;
