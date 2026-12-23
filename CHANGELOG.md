@@ -46,10 +46,6 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   start, and very quiet music during the match. All of it is set low, so voice chat stays easy
   to hear. Switch off **Map Music** in the Fully Loaded settings and you hear the game's own
   music instead; the others at the table keep theirs.
-- **Names are easy to read on custom maps.** Every name and bullet count has a soft dark shade
-  behind it now, so bright windows and signs no longer swallow it.
-- **No glimpse of the game's own bar while a custom map loads slowly.** The loading picture
-  stays until the room is there.
 - **Nobody is given the turn before the deal any more.** In Liar's Deck the first seat had it for
   a few seconds before the first cards came, from the second match in a row on.
 - **The turn line in the top left corner waits for the first turn.** It used to name a player
