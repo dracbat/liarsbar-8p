@@ -6,8 +6,10 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Cinemachine;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Profiling;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace LiarsBar8P.Maps;
@@ -32,7 +34,7 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
-                                "chairs [off|on], tags [off|on], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
+                                "chairs [off|on], tags [off|on|shots [label]], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -213,12 +215,13 @@ internal static partial class MapTest
     /// <summary>
     /// <c>map tags</c>: every character's name tag as it is now, and what of ours is on it (none on a bar without a map).
     /// <c>map tags off</c> shows the game's bare tags on this map (A/B shots, the restore check); <c>map tags on</c>
-    /// brings the shade back.
+    /// brings the shade back. <c>map tags shots</c> photographs what every seat sees, both ways.
     /// </summary>
     private static void Tags(string rest)
     {
+        if (rest == "shots" || rest.StartsWith("shots ")) { Begin("tags", TagShots(rest.Length > 6 ? rest.Substring(6).Trim() : "tags")); return; }
         if (rest == "off" || rest == "on") MapApi.Log($"map tags {rest}: {MapTags.Pause(rest == "off")}");
-        else if (rest.Length > 0) { MapApi.Log("map tags: say nothing, off or on"); return; }
+        else if (rest.Length > 0) { MapApi.Log("map tags: say nothing, off, on or shots"); return; }
         foreach (string l in MapTags.Lines()) MapApi.Log($"map tags: {l}");
     }
 
@@ -523,6 +526,73 @@ internal static partial class MapTest
         _undo();
         _undo = null;
         MapApi.Log($"map seats: {poses.Count} shots, the camera is the brain's again");
+    }
+
+    /// <summary>
+    /// From every player's eye two shots half a second apart: the name tags with the map's shade, and the game's bare
+    /// ones. On a bar without a map the two are the same.
+    /// </summary>
+    private static IEnumerator TagShots(string label)
+    {
+        var cam = Camera.main;
+        var poses = cam == null ? null : SeatPoses().FindAll(p => p.Name.EndsWith("-eye", StringComparison.Ordinal));
+        if (poses == null || poses.Count == 0) { MapApi.Log($"map tags shots {label}: no seat to look from (not at a table?)"); yield break; }
+
+        float fovWas = cam.fieldOfView;
+        var camera = TakeCamera(cam);
+        _undo = () => { MapTags.Pause(false); camera(); };
+        foreach (var (name, pos, rot, fov, near) in poses)
+        {
+            cam.transform.SetPositionAndRotation(pos, rot);
+            cam.fieldOfView = fov > 1f ? fov : fovWas;
+            cam.nearClipPlane = near;
+            yield return null; yield return null; yield return null;
+            foreach (string how in new[] { "shade", "bare" })
+            {
+                MapTags.Pause(how == "bare");
+                yield return null;
+                MapApi.Log($"map tags shots {label} {name} {how}: {TagPlaces(cam)}");
+                ScreenCapture.CaptureScreenshot(Shot($"{label}-{name}-{how}"));
+                yield return null;
+            }
+            MapTags.Pause(false);
+        }
+        _undo();
+        _undo = null;
+        MapApi.Log($"map tags shots {label}: {poses.Count} pairs, the shade is on and the camera is the brain's again");
+    }
+
+    /// <summary>
+    /// Where the lines of every showing tag are in the picture, in pixels from its left and top: left, top, right, bottom.
+    /// A tag that something else hides is among them too.
+    /// </summary>
+    private static string TagPlaces(Camera cam)
+    {
+        var places = new List<string>();
+        foreach (var p in MapChairs.Characters(SceneManager.GetActiveScene()))
+        {
+            var top = p.NameText != null ? p.NameText.transform.parent : null;
+            if (top == null || !top.gameObject.activeInHierarchy) continue;
+            foreach (var text in top.GetComponentsInChildren<TMP_Text>(false))
+            {
+                var b = text.textBounds;
+                if (b.max.x <= b.min.x) continue;   // empty
+                float left = float.MaxValue, bottom = float.MaxValue, right = float.MinValue, high = float.MinValue;
+                bool ahead = true;
+                for (int i = 0; i < 4 && ahead; i++)
+                {
+                    var corner = new Vector3(i % 2 == 0 ? b.min.x : b.max.x, i < 2 ? b.min.y : b.max.y, 0f);
+                    var at = cam.WorldToScreenPoint(text.transform.TransformPoint(corner));
+                    ahead = at.z > 0f;
+                    left = MathF.Min(left, at.x);
+                    right = MathF.Max(right, at.x);
+                    bottom = MathF.Min(bottom, at.y);
+                    high = MathF.Max(high, at.y);
+                }
+                if (ahead) places.Add($"{p.transform.name}/{text.name} {left:0} {Screen.height - high:0} {right:0} {Screen.height - bottom:0}");
+            }
+        }
+        return places.Count > 0 ? string.Join("; ", places) : "none";
     }
 
     /// <summary>
