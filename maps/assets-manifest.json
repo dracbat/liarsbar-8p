@@ -3745,9 +3745,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none (optional credit \"Kenney\" or \"www.kenney.nl\")",
       "maps": [
+        "hollow_keep",
         "crafting_lodge"
       ],
-      "modifications": "only creak1 to creak3. crafting_lodge: single sounds: cut to sfx_cl_creak_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "modifications": "hollow_keep: only drawKnife1, drawKnife3, metalPot1; the far fight outside: slowed down and mixed into sfx_hollow_keep_duel_scrape, sfx_hollow_keep_duel_clang; crafting_lodge: only creak1 to creak3; single sounds: cut to sfx_cl_creak_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -3775,6 +3776,21 @@
           "path": "kenney/rpg-audio/x/Audio/creak3.ogg",
           "bytes": 10408,
           "sha256": "f9638787f95004b9d2d06f8eff8e99d4e594c21b51947daf562856fbcec905d1"
+        },
+        {
+          "path": "kenney/rpg-audio/x/Audio/drawKnife1.ogg",
+          "bytes": 11134,
+          "sha256": "276403e72c3b71c47bc24db3083970c23f8e5551ffa78f436f83483c56f3f0bb"
+        },
+        {
+          "path": "kenney/rpg-audio/x/Audio/drawKnife3.ogg",
+          "bytes": 12726,
+          "sha256": "a11ae62fb1a628425769d11a9de394980ad8909c31f4c9a4316f226963e21caf"
+        },
+        {
+          "path": "kenney/rpg-audio/x/Audio/metalPot1.ogg",
+          "bytes": 31619,
+          "sha256": "159def979e8e386c2c539f5e99cc30a080eb2dcb6c911fa2e4ccc0785b2522fd"
         }
       ]
     },
@@ -3812,9 +3828,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-21",
       "attribution": "none",
       "maps": [
+        "hollow_keep",
         "crafting_lodge"
       ],
-      "modifications": "only sfx100v2_loop_water_01. crafting_lodge: steady sound of the room: cut to amb_cl_water_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "modifications": "hollow_keep: only sfx100v2_metal_05, sfx100v2_stones_01 to sfx100v2_stones_03, sfx100v2_thunder_01, sfx100v2_wood_hit_01, sfx100v2_hit_01, sfx100v2_metal_hit_01; the far fight outside: slowed down and mixed into sfx_hollow_keep_duel_scrape, sfx_hollow_keep_duel_thud, sfx_hollow_keep_duel_clang, sfx_hollow_keep_duel_stones, sfx_hollow_keep_duel_toll; crafting_lodge: only sfx100v2_loop_water_01; steady sound of the room: cut to amb_cl_water_3d. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -3827,6 +3844,69 @@
           "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_loop_water_01.ogg",
           "bytes": 72644,
           "sha256": "955a367cf87f150f7868e2ecf5745ef13cec2c78a29304eda27e74f1fea06c57"
+        },
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_metal_05.ogg",
+          "bytes": 9663,
+          "sha256": "64e7b8d40642f59c0aa2f925d66ce9333b0cbb20bc010f1496cd89cd7197d247"
+        },
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_stones_03.ogg",
+          "bytes": 12455,
+          "sha256": "94d7e0978fd90621d2d24e8ea33eefbae2933a434bb14c643cc12ea5175cefa9"
+        },
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_thunder_01.ogg",
+          "bytes": 51493,
+          "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9"
+        },
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_wood_hit_01.ogg",
+          "bytes": 7629,
+          "sha256": "84abc80d93011d86f29bc55c10a023265ece0851d0784d1bf07c5990f08daeab"
+        },
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_hit_01.ogg",
+          "bytes": 7903,
+          "sha256": "61b8b2a790e2c8dcf315886933aaefc89a8e4053d81c6869c264e40aa80f8233"
+        },
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_metal_hit_01.ogg",
+          "bytes": 13340,
+          "sha256": "ad7167446b3d2fe0f5bb9009c4c4c6bca583107d4525549239782a22d84a5db0"
+        },
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_stones_01.ogg",
+          "bytes": 12669,
+          "sha256": "20d293a892e1fa6330da2569065aa260a822198bddce2b183f8c11642e7deb4d"
+        },
+        {
+          "path": "opengameart/100-cc0-sfx-2/x/sfx100v2_stones_02.ogg",
+          "bytes": 12558,
+          "sha256": "23f8c7335eb656ea759899946ed665712ec41f4572656f421f7f5652bea66279"
+        }
+      ]
+    },
+    {
+      "id": "oga_tree-creaking",
+      "name": "Tree Creaking (OGG; recorded by Department64, cleaned by antumdeluge)",
+      "creator": "antumdeluge (OpenGameArt), source by Department64",
+      "sourceUrl": "https://opengameart.org/content/tree-creaking",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenceVerifiedOnAssetPage": "2026-12-21",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "hollow_keep: the far fight outside: slowed down and mixed into sfx_hollow_keep_duel_groan. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "downloaded": "2026-12-21",
+      "archives": [],
+      "files": [
+        {
+          "path": "opengameart/tree-creaking/tree_creak_0.ogg",
+          "bytes": 71424,
+          "sha256": "465356e0e32e71a5c29fda529a0ac23af7791c62e3bd862e8cb2961eb104e1b1"
         }
       ]
     },
@@ -3911,7 +3991,7 @@
       "maps": [
         "hollow_keep"
       ],
-      "modifications": "hollow_keep: single sounds: cut to sfx_hollow_keep_bell_1 to _3. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
+      "modifications": "hollow_keep: single sounds: cut to sfx_hollow_keep_bell_1 to _3; the far fight outside: slowed down and mixed into sfx_hollow_keep_duel_toll. Faded or looped, filtered where needed and brought to one loudness; Vorbis q35",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
