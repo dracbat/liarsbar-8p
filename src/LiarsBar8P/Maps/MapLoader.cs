@@ -24,11 +24,11 @@ namespace LiarsBar8P.Maps;
 /// Prepare    the root found and held off; its pose checked against the bar's table (never moved:
 ///            static batching and baked light are fixed in world space)
 /// Swap       in one frame: bar hidden, tier set, root on, sound on the game's mixer, probes and
-///            volume, camera markers, effects, the map's chairs at the seats (MapChairs), its music
-///            in place of the game's (MapMusic)
+///            volume, camera markers, effects, the map's chairs at the seats (MapChairs), the shade
+///            behind the name tags (MapTags), its music in place of the game's (MapMusic)
 /// Live       effects every frame; the tier when the quality or the row changes; the hider again
-///            after the game's settings apply; the chairs of players who sit down later; the
-///            music where the game has its own
+///            after the game's settings apply; the chairs and the tags' shade of players who sit
+///            down later; the music where the game has its own
 /// </code>
 ///
 /// Why it is shaped like this:
@@ -214,6 +214,7 @@ internal static partial class MapLoader
                 }
                 float now = Time.unscaledTime;
                 MapChairs.Tick();   // its own failures cost only the chairs, never the map
+                MapTags.Tick();     // likewise: only the shade behind the name tags
                 if (MapTiers.Stale()) MapApi.Log(MapTiers.Apply(_load.Root, _load.Plan));
                 if (!_load.CamerasAgain && now - _load.SwappedAt >= CamerasAgainAfter)
                 {
@@ -241,7 +242,7 @@ internal static partial class MapLoader
     {
         string s = $"loader {State}";
         if (_load != null && _step == Step.Live)
-            s += $", tier {MapTiers.Current}{(MapTiers.Forced.HasValue ? " (forced)" : "")}, bar parts hidden {BarHider.Count}, effects {MapFx.Count}, chairs {MapChairs.Count}";
+            s += $", tier {MapTiers.Current}{(MapTiers.Forced.HasValue ? " (forced)" : "")}, bar parts hidden {BarHider.Count}, effects {MapFx.Count}, chairs {MapChairs.Count}, name tags {MapTags.Count}";
         else if (BarHider.Count > 0) s += $", bar parts hidden {BarHider.Count}";
         if (_pre != null) s += $", pre-opened {_pre.Id} ({(_pre.Done ? $"{_pre.Bundles.Count} bundles" : "opening")})";
         if (_closing.Count > 0) s += $", closing {_closing.Count}";
@@ -559,6 +560,7 @@ internal static partial class MapLoader
         string opening = L.Test ? "opening: a test load" : MapOpening.Swapped(L.Bar, L.Base);
         string fx = MapFx.Start(root, plan);
         string chairs = MapChairs.Start(L.Bar);
+        string tags = MapTags.Start(L.Bar);
         MapMaterials.Watch(root);
         MapMusic.MapUp(L.Def);
         L.SwappedAt = Time.unscaledTime;
@@ -570,6 +572,7 @@ internal static partial class MapLoader
         MapApi.Log($"swap: {hidden}");
         MapApi.Log($"swap: {tier}; {audio}; {light}; {cams}; {opening}; {fx}");
         MapApi.Log($"swap: {chairs}");
+        MapApi.Log($"swap: {tags}");
         MapApi.Log($"swap: key and event lights: {BarHider.KeyLights(L.Bar, L.Base)}");
     }
 
@@ -688,6 +691,8 @@ internal static partial class MapLoader
             else MapChairs.Forget();
         }
         catch (Exception e) { Plugin.Log.LogError($"{MapApi.Tag} putting the game's chairs back went wrong: {e.Message}"); }
+        int tags = MapTags.Stop();
+        if (restore) MapApi.Log($"the game's name tags are back: {tags} had the shade");
         try { MapMaterials.Stop(); } catch { }
         try { MapAudio.Forget(); } catch { }
         try { MapTiers.Forget(); } catch { }
