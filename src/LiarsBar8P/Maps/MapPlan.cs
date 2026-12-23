@@ -56,7 +56,7 @@ internal sealed class MapPlan
 
     // Cameras (§1.13).
     internal string CamWaiting;
-    internal readonly List<string> CamSpectators = new();
+    internal readonly List<MapSpectator> CamSpectators = new();
 
     /// <summary>Route B's table (§1.9): material name to the game's shader, keywords and queue.</summary>
     internal readonly Dictionary<string, (string Shader, string[] Keywords, int Queue)> Materials = new(StringComparer.OrdinalIgnoreCase);
@@ -170,9 +170,7 @@ internal sealed class MapPlan
         if (Prop(entry, out var cams, "cameras"))
         {
             plan.CamWaiting = Str(cams, "waiting");
-            if (Prop(cams, out var spec, "spectators") && spec.ValueKind == JsonValueKind.Array)
-                foreach (var s in spec.EnumerateArray())
-                    if (s.ValueKind == JsonValueKind.String && !string.IsNullOrEmpty(s.GetString())) plan.CamSpectators.Add(s.GetString());
+            if (Prop(cams, out var spec, "spectators")) plan.CamSpectators.AddRange(MapSpectator.ReadAll(spec));
         }
 
         if (Prop(entry, out var mats, "materials") && mats.ValueKind == JsonValueKind.Array)

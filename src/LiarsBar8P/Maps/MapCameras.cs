@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using Cinemachine;
 using UnityEngine;
@@ -13,8 +14,9 @@ namespace LiarsBar8P.Maps;
 /// corridors open and nothing moves. A small map can name:
 /// - <c>cameras.waiting</c>: a marker the waiting view's camera moves to (the Underground's stands 9 m
 ///   out, at (9.19, 2.27, -9.33), looking at the table);
-/// - <c>cameras.spectators</c>: markers for the spectators' far cameras. Each marker takes the far
-///   camera nearest to it, so an author puts it where the bar's camera was, just inside their walls.
+/// - <c>cameras.spectators</c>: markers for the spectators' far cameras (<see cref="MapSpectator"/>). Each marker
+///   takes the far camera it names; one without a name takes the far camera nearest to it, so an author
+///   puts it where the bar's camera was, just inside their walls.
 ///   Only cameras farther than about 4 m from the table move: the nearer ones are the mod's own seat
 ///   spectator cameras (DiceTable.SpectatorCams) and are never touched.
 /// Markers change only the transform, position and rotation. A spectator vcam keeps its own look target, so it still
@@ -54,19 +56,18 @@ internal static class MapCameras
         {
             var table = MapScenes.Table(bar, b);
             var far = FarCameras(bar, b, table);
-            foreach (string path in plan.CamSpectators)
+            // Those that name their camera first, so that a nearest one never takes it from them.
+            foreach (var one in plan.CamSpectators.OrderBy(s => s.Camera == null))
             {
-                var marker = root.transform.Find(path);
-                if (marker == null) { notes.Add($"spectator marker {path} missing"); continue; }
-                Transform best = null; float bestD = float.MaxValue;
-                foreach (var c in far)
-                {
-                    float d = Vector3.Distance(c.position, marker.position);
-                    if (d < bestD) { best = c; bestD = d; }
-                }
-                if (best == null) { notes.Add($"no far spectator camera left for {path}"); continue; }
-                far.Remove(best);
-                _moves.Add((best, marker));
+                var marker = root.transform.Find(one.Anchor);
+                if (marker == null) { notes.Add($"spectator marker {one.Anchor} missing"); continue; }
+                var free = new List<(string, float)>();
+                foreach (var c in far) free.Add((MapScenes.PathOf(c), Vector3.Distance(c.position, marker.position)));
+                int at = one.Pick(free, out bool lost);
+                if (at < 0) { notes.Add($"no far spectator camera left for {one.Anchor}"); continue; }
+                if (lost) notes.Add($"the bar has no far spectator camera {one.Camera}: {one.Anchor} takes the nearest, {free[at].Item1}");
+                _moves.Add((far[at], marker));
+                far.RemoveAt(at);
             }
         }
 

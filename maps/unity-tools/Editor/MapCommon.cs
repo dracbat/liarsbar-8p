@@ -54,6 +54,11 @@ namespace LB8P
 
         public sealed class Cam { public string Name, Kind; public Vector3 Local; public float Yaw, Pitch, Distance; public bool Corridor; }
 
+        /// <summary>The spectators' cameras farther from the table than this are the ones a map may move, as in the mod
+        /// (BaseBar.FarCamera); the nearer ones are the seats' own.</summary>
+        public const float FarCamera = 4f;
+        public IEnumerable<Cam> FarCameras => Cameras.Where(c => c.Kind == "spectator" && c.Local.x * c.Local.x + c.Local.z * c.Local.z > FarCamera * FarCamera);
+
         static readonly Dictionary<string, BaseBar> cache = new Dictionary<string, BaseBar>();
 
         /// <summary>base scene name in the definition ("Game") or the bar's name ("Underground").</summary>
@@ -107,6 +112,9 @@ namespace LB8P
         public float TableRadius = 1.12f, TableTop = 0.83f, ClearRadius = 2.5f, ClearHeight = 3.2f;
         public string WaitingAnchor;
         public readonly Dictionary<string, string> CameraAnchors = new Dictionary<string, string>();   // base camera name -> anchor path
+        /// <summary>Anchors in the first form of cameras.spectators, a path without a camera's name: each takes the far spectator
+        /// camera nearest to it. Read as the mod reads them (MapSpectator.ReadAll).</summary>
+        public readonly List<string> NearestAnchors = new List<string>();
         public Budgets Budget = new Budgets();
         public string Path;
         /// <summary>The map's own chair (maps:chairs), or null: the game's chairs show.</summary>
@@ -251,7 +259,11 @@ namespace LB8P
             {
                 d.WaitingAnchor = cams.Str("waiting");
                 foreach (var s in cams.Arr("spectators") ?? new List<object>())
-                    if (s is JObj so && so.Str("camera") != null && so.Str("anchor") != null) d.CameraAnchors[so.Str("camera")] = so.Str("anchor");
+                {
+                    string anchor = s as string ?? (s as JObj)?.Str("anchor"), camera = (s as JObj)?.Str("camera");
+                    if (string.IsNullOrEmpty(anchor)) continue;
+                    if (string.IsNullOrEmpty(camera)) d.NearestAnchors.Add(anchor); else d.CameraAnchors[camera] = anchor;
+                }
             }
             d.NeedsChairs = (o.Arr("needs") ?? new List<object>()).Contains("chairs");
             if (o["chair"] != null) d.Chair = ReadChair(o["chair"], out d.ChairWhy);

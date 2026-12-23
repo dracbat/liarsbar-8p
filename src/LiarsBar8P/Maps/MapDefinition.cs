@@ -39,6 +39,54 @@ internal sealed class MapMaterial
     internal int Queue;
 }
 
+/// <summary>
+/// One marker of "cameras.spectators": where one of the bar's far spectator cameras stands in this map. The registry
+/// (<see cref="MapIndex"/>) and the loader (<c>MapPlan</c>) both read the list with <see cref="ReadAll"/>, and the map
+/// tools read the same two forms (MapDef.FromJson):
+/// <c>{ "camera": "SpecCams/Virtual Camera (3)", "anchor": "Anchors/Cam_Far" }</c> moves the camera it names, and a plain
+/// string, the first form, is an anchor that takes the far camera nearest to it.
+/// </summary>
+internal sealed class MapSpectator
+{
+    /// <summary>The bar's camera, as a path or its last part; null for the first form.</summary>
+    internal string Camera;
+    /// <summary>The marker, a path under the map's root.</summary>
+    internal string Anchor;
+
+    /// <summary>The list's markers, in its order. What is neither form is left out, as everywhere in this folder's index.</summary>
+    internal static List<MapSpectator> ReadAll(JsonElement list)
+    {
+        var all = new List<MapSpectator>();
+        if (list.ValueKind != JsonValueKind.Array) return all;
+        foreach (var e in list.EnumerateArray())
+        {
+            string Text(string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String && v.GetString().Length > 0 ? v.GetString() : null;
+            var one = e.ValueKind == JsonValueKind.String ? new MapSpectator { Anchor = e.GetString() }
+                : e.ValueKind == JsonValueKind.Object ? new MapSpectator { Camera = Text("camera"), Anchor = Text("anchor") } : null;
+            if (!string.IsNullOrEmpty(one?.Anchor)) all.Add(one);
+        }
+        return all;
+    }
+
+    /// <summary>
+    /// Which of the bar's far cameras this marker takes, or -1 when none is left: the one it names, else the nearest. A name
+    /// the bar does not have falls back to the nearest too (<paramref name="lost"/>), so the view never stays inside a wall.
+    /// </summary>
+    internal int Pick(IReadOnlyList<(string Path, float Distance)> free, out bool lost)
+    {
+        lost = false;
+        if (Camera != null)
+        {
+            for (int i = 0; i < free.Count; i++)
+                if (free[i].Path == Camera || free[i].Path.EndsWith("/" + Camera, StringComparison.Ordinal)) return i;
+            lost = true;
+        }
+        int best = -1;
+        for (int i = 0; i < free.Count; i++) if (best < 0 || free[i].Distance < free[best].Distance) best = i;
+        return best;
+    }
+}
+
 /// <summary>A one-shot sound the map plays now and then (design §1.12).</summary>
 internal sealed class MapOneShot
 {
@@ -190,7 +238,7 @@ internal sealed partial class MapDefinition
 
     // cameras.
     internal string WaitingCamera;
-    internal string[] Spectators = Array.Empty<string>();
+    internal List<MapSpectator> Spectators = new();
 
     // lighting.
     internal string Probes;
@@ -562,7 +610,7 @@ internal static class MapIndex
         if (m.TryGetProperty("cameras", out var cams) && cams.ValueKind == JsonValueKind.Object)
         {
             def.WaitingCamera = Str(cams, "waiting");
-            def.Spectators = Strings(cams, "spectators");
+            if (cams.TryGetProperty("spectators", out var far)) def.Spectators = MapSpectator.ReadAll(far);
         }
         if (m.TryGetProperty("lighting", out var l) && l.ValueKind == JsonValueKind.Object)
         {

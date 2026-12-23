@@ -41,8 +41,11 @@
       "type": "object",
       "properties": {
         "waiting": { "type": ["string", "null"], "description": "An anchor path under the root (e.g. Anchors/Cam_Waiting) that replaces the base's WaitingCamera; A map that ships names Anchors/Cam_Waiting, in front of its Sign_FullyLoaded. null (the base camera, whose corridor must stay open) is for developer maps only." },
-        "spectators": { "type": "array", "items": { "type": "object", "required": ["camera", "anchor"],
-          "properties": { "camera": { "type": "string" }, "anchor": { "type": "string" } } } }
+        "spectators": { "type": "array",
+          "description": "Markers for the bar's far spectator cameras (more than 4 m from the table), for a map whose walls would stand in their way. camera is its name in unity-tools/BaseBars/<bar>.json, e.g. SpecCams/Virtual Camera (3). A plain string, the first form, is an anchor that takes the far camera nearest to it: still read, not for new maps.",
+          "items": { "oneOf": [
+            { "type": "object", "required": ["camera", "anchor"], "properties": { "camera": { "type": "string" }, "anchor": { "type": "string" } } },
+            { "type": "string" } ] } }
       }
     },
     "lighting": {
