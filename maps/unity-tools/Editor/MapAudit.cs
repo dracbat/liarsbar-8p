@@ -839,6 +839,8 @@ namespace LB8P
                 sb.AppendLine($"The players' ring: {bar.BodyRing} m round the table's axis, below {bar.BodyTop} m. " + (room == null ? "No Static/Shell group, so no room outline." :
                     $"The room: the outline of Static/Shell from above (x {room.Min(p => p.x):0.0} to {room.Max(p => p.x):0.0}, z {room.Min(p => p.y):0.0} to {room.Max(p => p.y):0.0}), y {floor:0.0} to {roof:0.0}."));
                 sb.AppendLine(notes.Count == 0 ? "Nothing enters the ring. No clip holds a channel away from the object's own value." : string.Join("\n", notes));
+                int still = notes.Count(n => n.EndsWith(": moves no mesh")), ring = notes.Count(n => n.StartsWith("IN THE PLAYERS' RING ")), pinned = notes.Count(n => n.StartsWith("PINNED "));
+                sb.AppendLine($"Looked at {clips.Count()} clip(s): {rows.Count} followed, {still} without a mesh of their own, {ring} in the players' ring, {pinned} pinned.");   // the last word of the look: a report without it broke off
                 if (rows.Count > 0)
                 {
                     rows = rows.OrderBy(r => float.Parse(r[3].Split(' ')[0], CultureInfo.InvariantCulture)).ToList();
