@@ -3,10 +3,10 @@
   "version": 6,
   "name": "THE TWIN-SUN CANTINA",
   "description": {
-    "en": "A worn metal cantina overlooking a desert spaceport beneath two suns, with amber lamps and passing cargo craft.",
-    "tr": "İki güneşin altındaki çöl uzay limanına bakan, kehribar lambalı ve kargo gemilerinin geçtiği eski bir metal kantin.",
-    "ru": "Потёртая металлическая кантина с янтарными лампами и видом на пустынный космопорт под двумя солнцами, мимо которого пролетают грузовые корабли.",
-    "zh-Hans": "两轮太阳下的沙漠太空港旁，一间陈旧的金属酒馆亮着琥珀色灯光，货运飞船从窗外掠过。"
+    "en": "The crew bar of a desert landing field. Two suns hang low over the buttes as fighter ships fly past.",
+    "tr": "Çöldeki bir iniş alanının mürettebat barı. İki güneş kaya tepelerinin üzerinde alçalmış, dışarıda avcı gemileri uçuyor.",
+    "ru": "Бар для экипажей у посадочного поля в пустыне. Над скалами низко висят два солнца, мимо пролетают истребители.",
+    "zh-Hans": "沙漠起降场旁的机组酒吧. 两轮太阳低垂在孤峰之上, 战斗飞船从窗外飞过."
   },
   "thumb": "twin_sun_cantina.jpg",
   "base": "Game",

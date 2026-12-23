@@ -3,10 +3,10 @@
   "version": 5,
   "name": "DEAD MAN'S SALOON",
   "description": {
-    "en": "Oil lamps glow over green felt in a timber saloon. Beyond the swinging doors, the sun sinks over a frontier town.",
-    "tr": "Ahşap salonda gaz lambaları yeşil çuhayı aydınlatıyor. Çift kanatlı kapının ardında güneş sınır kasabasının üzerinde batıyor.",
-    "ru": "В деревянном салуне масляные лампы освещают зелёное сукно. За створками дверей солнце садится над городком Дикого Запада.",
-    "zh-Hans": "木屋酒馆里, 油灯照亮绿色牌桌. 摇摆的门扇外, 夕阳洒在西部小镇上."
+    "en": "A cattle-town saloon in the last light of the day. Beyond the swinging doors, Main Street runs out towards the buttes.",
+    "tr": "Günün son ışığında bir sığır kasabasının salonu. Çift kanatlı kapının ardında ana cadde kayalık tepelere doğru uzanıyor.",
+    "ru": "Салун в городке скотоводов на исходе дня. За створками дверей главная улица тянется к скалистым холмам.",
+    "zh-Hans": "夕阳余晖中的牛仔小镇酒馆. 摇摆的门扇外, 大街一直伸向远处的孤峰."
   },
   "thumb": "dead_mans_saloon.jpg",
   "base": "Game",

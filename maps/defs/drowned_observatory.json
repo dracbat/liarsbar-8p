@@ -3,10 +3,10 @@
   "version": 5,
   "name": "THE DROWNED OBSERVATORY",
   "description": {
-    "en": "Beneath a glass dome, brass lanterns light the table as fish drift past the ruins of a sunken temple.",
-    "tr": "Cam kubbenin altında pirinç fenerler masayı aydınlatırken balıklar batık bir tapınağın kalıntıları arasında süzülüyor.",
-    "ru": "Под стеклянным куполом стол освещают латунные фонари. За окнами среди руин затонувшего храма скользят рыбы.",
-    "zh-Hans": "玻璃穹顶下, 黄铜提灯照亮牌桌. 窗外, 鱼群游过沉没的神殿遗迹."
+    "en": "A club for divers and stargazers under a glass dome on the sea floor. Outside, fish drift over a reef and a sunken temple.",
+    "tr": "Deniz dibinde, cam kubbe altında dalgıçların ve yıldız gözlemcilerinin kulübü. Dışarıda balıklar resifin ve batık tapınağın üzerinde süzülüyor.",
+    "ru": "Клуб ныряльщиков и звездочётов под стеклянным куполом на дне моря. Снаружи рыбы плывут над рифом и затонувшим храмом.",
+    "zh-Hans": "海底的玻璃穹顶下, 是潜水员和观星者的俱乐部. 窗外, 鱼群游过珊瑚礁和沉没的神殿."
   },
   "thumb": "drowned_observatory.jpg",
   "base": "Game",

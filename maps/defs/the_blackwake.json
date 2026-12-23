@@ -3,10 +3,10 @@
   "version": 5,
   "name": "THE BLACKWAKE",
   "description": {
-    "en": "Lanterns sway in a galleon's cabin as moonlit waves break below an island fortress.",
-    "tr": "Bir kalyonun kamarasında fenerler sallanıyor. Ay ışığında dalgalar ada kalesinin altındaki kayalıklara çarpıyor.",
-    "ru": "В каюте галеона качаются фонари. В лунном свете волны разбиваются о скалы под островной крепостью.",
-    "zh-Hans": "帆船舱内, 提灯轻轻摇晃. 月光下, 海浪拍打着海岛要塞脚下的礁石."
+    "en": "The captain's cabin of an old privateer in a night storm. Beyond the gilded windows, lightning shows an island fortress.",
+    "tr": "Gece fırtınasında eski bir korsan gemisinin kaptan kamarası. Yaldızlı pencerelerin ardında şimşekler bir ada kalesini aydınlatıyor.",
+    "ru": "Каюта капитана на старом каперском корабле в ночной шторм. За позолоченными окнами молнии освещают крепость на острове.",
+    "zh-Hans": "夜间风暴中, 一艘老私掠船的船长室. 鎏金的窗外, 闪电照亮一座海岛要塞."
   },
   "thumb": "the_blackwake.jpg",
   "base": "Game",
