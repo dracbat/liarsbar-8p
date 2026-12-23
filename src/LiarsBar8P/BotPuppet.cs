@@ -19,6 +19,9 @@ namespace LiarsBar8P;
 /// cup in Liar's Dice, because it has nobody to show its dice to; what the host draws of them is
 /// <see cref="HiddenDice"/>'s.
 ///
+/// At Liar's Poker the owner's copy also has a part in the fold: it loads the gun the seat then
+/// fires (<see cref="LoadGun"/>).
+///
 /// Also, once per seat, the animator is told to run whether or not the host's camera can see the
 /// seat: a seat behind the host still has to finish an animation the game waits for, a throw's
 /// among them. At Liar's Poker and Liar's Slots every animator of the seat is, its machine's reels
@@ -156,13 +159,40 @@ internal static class BotPuppet
 
     /// <summary>
     /// What the owner's copy of a Liar's Poker seat sets: its cards held while it has any, until it
-    /// is out or has won. The game's own value for the pose, so it is the one that seat's animator has.
+    /// is out or has won, the win, and its gun loaded for a fold. The game's own values for the
+    /// poses, so they are the ones that seat's animator has.
     /// </summary>
     private static void Texas(Animator anim, BotSeats.Seat seat)
     {
         var p = seat.Player;
-        if (p.Dead || p.Winner) return;
-        anim.SetBool(TexasGamePlay.HaveCard, seat.Texas.HaveCards);
+        if (p.Winner) anim.SetBool(TexasGamePlay.Winner, true);
+        else if (!p.Dead) anim.SetBool(TexasGamePlay.HaveCard, seat.Texas.HaveCards);
+        LoadGun(anim, seat.Texas);
+    }
+
+    /// <summary>
+    /// The test driver's "botload off": no bot's gun is loaded for it, so a bot that folds freezes the
+    /// way it did before <see cref="LoadGun"/>, and a test can show that it would see that.
+    /// </summary>
+    internal static bool TestNoLoad { get; set; }
+
+    /// <summary>
+    /// A seat that folds at Liar's Poker takes up its gun, puts in its bullets one at a time and
+    /// pulls the trigger. The server settles the fold by itself, but only the owner's copy counts
+    /// the bullets in and then says the gun is loaded, and the seat's animation goes no further
+    /// until it does. A bot that folded said its line and then sat still with its gun half loaded
+    /// for the rest of the match, on every screen. So the host starts the game's own count for it,
+    /// as the owner's copy would: when the seat reaches the first bullet, and once at a time.
+    /// </summary>
+    private static void LoadGun(Animator anim, TexasGamePlay gp)
+    {
+        if (TestNoLoad && Fair.TestsAllowed) return;
+        if (gp.waitingforbul || anim.GetCurrentAnimatorStateInfo(0).shortNameHash != AnimHash.State.PutBullet1) return;
+        gp.bulletput = 0f;
+        gp.putt = 0;
+        anim.SetFloat(TexasGamePlay.Put, 0f);
+        gp.waitingforbul = true;
+        gp.StartCoroutine(gp.waitforPutBullet());
     }
 
     /// <summary>How long after its shot a seat's own copy takes its gun down, as the shot's picture ends.</summary>
