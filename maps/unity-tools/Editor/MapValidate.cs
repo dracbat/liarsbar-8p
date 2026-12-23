@@ -247,8 +247,8 @@ namespace LB8P
                 if (dressing)
                 {
                     float minR = MinRadius(b);
-                    if (rxz > bar.DressRMax || minR < bar.DressRMin - 0.05f || b.max.y > def.TableTop + bar.DressMaxAboveTop || !Under(rd.transform, rt, "Tier_MediumUp"))
-                        r.Add(zoneSev, "DRESSING", where, $"table dressing must sit in r {bar.DressRMin}-{bar.DressRMax}, at most {bar.DressMaxAboveTop} m above the top, inside Tier_MediumUp/TableDressing");
+                    if (rxz > bar.DressRMax || minR < bar.DressRMin - 0.05f || b.max.y > def.TableTop + bar.DressMaxAboveTop || !(Under(rd.transform, rt, "Tier_MediumUp") || Under(rd.transform, rt, "Static")))
+                        r.Add(zoneSev, "DRESSING", where, $"table dressing must sit in r {bar.DressRMin}-{bar.DressRMax}, at most {bar.DressMaxAboveTop} m above the top, inside Tier_MediumUp/TableDressing (or Static/TableDressing, when its light and shadow are baked: then it stays on at every quality)");
                     continue;
                 }
                 float near = MinRadius(b);

@@ -70,7 +70,8 @@ project that holds the scenes and third-party assets is local only and never pub
      loader applies a common 0.7 gain, and the game's mixer then lifts the ambience by 12 dB: a flat wind of -20 LUFS
      belongs at a volume of about 0.016, not 0.5;
    - nothing within **r 2.5 m, up to 3.2 m** except the floor, `Table` (r 1.12 or less) and
-     `Tier_MediumUp/TableDressing` (r 0.45-0.75, at most 0.25 m above the top); things hanging over the table
+     `Tier_MediumUp/TableDressing` (r 0.45-0.75, at most 0.25 m above the top; `Static/TableDressing` when its light or
+     shadow is baked, because that part must then stay on at every quality); things hanging over the table
      start at 3.4 m;
    - keep the base cameras' sight lines open (the `_Guides/BaseCameras` markers), or give an anchor in
      `cameras` in the definition. `cameras.spectators` is a list of `{ "camera", "anchor" }`: the far spectator camera to
