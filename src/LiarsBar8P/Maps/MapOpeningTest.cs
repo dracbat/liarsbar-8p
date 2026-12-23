@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -17,6 +18,14 @@ namespace LiarsBar8P.Maps;
 // sat at the seat for a second. One log line a picture, with what the player's camera was doing, and one
 // at the end that counts the frames in which the game's own bar could be seen, the fastest turn of the
 // view in one frame, how far a scripted look (map turn) got before the seat, and when the mouse and voice chat opened.
+// Another line has the glide's slow frames. With 30000 ms between the pictures there is none on the way, so these are
+// the game's own.
+//
+// A picture a frame makes each frame some 150 ms long, so a glide is hardly more than a dozen of them. With a fourth
+// number the game itself runs that many times slower from the sign to the seat, and the film shows what is between.
+//
+// "map body": everybody at the table as the end of the glide would see them if it went to their seat, from so many
+// metres before it. One match shows eight characters, and the sign behind them, beside them and across the table.
 internal static partial class MapTest
 {
     private sealed class Opening
@@ -38,18 +47,24 @@ internal static partial class MapTest
         internal bool Seen;         // the frame before showed the room too, so the view can be compared
         internal float Turned, TurnedAt;
         internal float Look0 = float.NaN, LookSeat;
+        internal float Slower = 1f;
+        internal bool Sign, Slow;
+        internal float LeftAt = -1f;
+        internal int Glide;
+        internal readonly List<string> Long = new();
     }
 
     private static Opening _opening;
     private static float _turn;
 
-    /// <summary><c>map opening [label] [ms between pictures, 0 = every frame] [longest, seconds]</c>.</summary>
+    /// <summary><c>map opening [label] [ms between pictures, 0 = every frame] [longest, seconds] [the glide so many times slower]</c>.</summary>
     private static void ArmOpening(string rest)
     {
         var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var o = new Opening { Label = words.Length > 0 ? words[0] : "opening", Every = 0.1f, Longest = 20f, Lobby = SceneManager.GetActiveScene().handle };
         if (words.Length > 1 && float.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float ms)) o.Every = Mathf.Max(0f, ms / 1000f);
         if (words.Length > 2 && float.TryParse(words[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float longest)) o.Longest = Mathf.Clamp(longest, 1f, 120f);
+        if (words.Length > 3 && float.TryParse(words[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float slower)) o.Slower = Mathf.Clamp(slower, 1f, 20f);
         _opening = o;
         MapApi.Log($"map opening {o.Label}: armed, a picture every {(o.Every > 0f ? $"{o.Every * 1000f:0} ms" : "frame")} from the scene change");
     }
@@ -61,12 +76,13 @@ internal static partial class MapTest
         if (o == null) return;
         try
         {
-            if (!Fair.TestsAllowed) { _opening = null; return; }
+            if (!Fair.TestsAllowed) { _opening = null; Slow(o, false); return; }
             Film(o);
         }
         catch (Exception e)
         {
             _opening = null;
+            Slow(o, false);
             Plugin.Log.LogWarning($"{MapApi.Tag} map opening failed: {e.GetType().Name}: {e.Message}");
         }
     }
@@ -111,6 +127,17 @@ internal static partial class MapTest
         if (!seat) o.SeatSince = -1f;
         else if (o.SeatSince < 0f) o.SeatSince = t;
         bool last = t > o.Longest || (o.SeatSince >= 0f && t - o.SeatSince > 1f && !MapLoader.Busy);
+        if (o.LeftAt >= 0f && (o.SeatSince < 0f || o.SeatSince == t))
+        {
+            o.Glide++;
+            if (Time.unscaledDeltaTime > 0.025f) o.Long.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2}:{1:F0}", t - o.LeftAt, Time.unscaledDeltaTime * 1000f));
+        }
+        if (who == MapOpening.CameraName) o.Sign = true;
+        else if (o.Sign)
+        {
+            if (o.LeftAt < 0f) o.LeftAt = t;
+            Slow(o, !seat && !last);
+        }
 
         if (now >= o.Next || last)
         {
@@ -119,18 +146,87 @@ internal static partial class MapTest
             ScreenCapture.CaptureScreenshot(Shot(name));
             var at = cam != null ? MapSpace(cam.transform.position) : Vector3.zero;
             MapApi.Log(string.Format(CultureInfo.InvariantCulture,
-                "map opening {0}: t={1:F3} frame={2} worst={3:F0}ms map={4} started={5} cover={13:F2} cam={6}{7} at=({8:F2}, {9:F2}, {10:F2}) yaw={11:F0} fov={12:F0}",
+                "map opening {0}: t={1:F3} frame={2} worst={3:F0}ms map={4} started={5} cover={13:F2} cam={6}{7} at=({8:F2}, {9:F2}, {10:F2}) yaw={11:F0} fov={12:F0} seat={14:F2} away={15}",
                 name, t, Time.frameCount - o.Frame0, o.Worst * 1000f, MapLoader.Showing, started, who, blending ? " (blending)" : "",
-                at.x, at.y, at.z, cam != null ? cam.transform.eulerAngles.y : 0f, cam != null ? cam.fieldOfView : 0f, MapOpening.Shade));
+                at.x, at.y, at.z, cam != null ? cam.transform.eulerAngles.y : 0f, cam != null ? cam.fieldOfView : 0f, MapOpening.Shade, ToSeat(cam), MapOpeningBody.Away));
             o.Worst = 0f;
         }
         if (!last) return;
 
         _opening = null;
+        Slow(o, false);
         MapApi.Log(string.Format(CultureInfo.InvariantCulture,
             "map opening {0} result: pictures={1} frames={2} started={3:F2} swap={4:F2} seat={5:F2} bareFrames={6} bareLast={7:F2} fastestTurn={8:F1} at={9:F2} lookedBeforeSeat={10:F1} mouse={11:F2} voice={12:F2}",
             o.Label, o.Shots, Time.frameCount - o.Frame0, o.StartedAt, o.SwapAt, o.SeatSince, o.Bare, o.BareLast, o.Turned, o.TurnedAt, o.LookSeat, o.MouseAt, o.VoiceAt));
+        if (o.LeftAt >= 0f) MapApi.Log($"map opening {o.Label} glide: frames={o.Glide}, over 25 ms (at s:ms): {(o.Long.Count == 0 ? "none" : string.Join(" ", o.Long))}");
         SayEyes(o.Label, cam);
+    }
+
+    private static void Slow(Opening o, bool on)
+    {
+        if (o.Slower <= 1f || o.Slow == on) return;
+        o.Slow = on;
+        Time.timeScale = on ? 1f / o.Slower : 1f;
+        MapApi.Log($"map opening {o.Label}: the game runs {(on ? $"{o.Slower:0.#} times slower from here to the seat" : "at its own pace again")}");
+    }
+
+    /// <summary>How far the picture is taken from the player's own seat's camera, in metres; -1 while there is none.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static float ToSeat(Camera cam)
+    {
+        var me = DiceTable.Local;
+        var eye = me != null ? me.VRCamera : null;
+        return cam != null && eye != null ? Vector3.Distance(cam.transform.position, eye.transform.position) : -1f;
+    }
+
+    // ---------------------------------------------------------------- map body
+
+    /// <summary><c>map body [label] [metres before the seat]...</c>: every seat's own character (its head not drawn, as its player has it) from the end of a glide to it.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static IEnumerator Bodies(string rest)
+    {
+        var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string label = words.Length > 0 ? words[0] : "body";
+        var before = new List<float>();
+        for (int i = 1; i < words.Length; i++) if (float.TryParse(words[i], NumberStyles.Float, CultureInfo.InvariantCulture, out float m)) before.Add(m);
+        if (before.Count == 0) before.AddRange(new[] { 0.3f, 0.15f });
+
+        var cam = Camera.main;
+        var sign = SeatPoses().Find(p => p.Name == "waiting");
+        if (cam == null || sign.Name == null) { MapApi.Log("map body: no Main Camera or no waiting view"); yield break; }
+        float fovWas = cam.fieldOfView;
+        var heads = new List<Renderer>();
+        void Heads() { foreach (var r in heads) if (r != null) r.forceRenderingOff = false; heads.Clear(); }
+        var camera = TakeCamera(cam);
+        _undo = () => { Heads(); camera(); };
+
+        int shots = 0;
+        foreach (var p in Dev.TablePlayers())
+        {
+            var one = p != null ? p.GetComponent<CharController>() : null;
+            var eye = one != null && one.VRCamera != null ? one.VRCamera.transform : null;
+            if (eye == null || one.HeadMeshes == null) continue;
+            for (int i = 0; i < one.HeadMeshes.Count; i++)
+                if (one.HeadMeshes[i] != null)
+                    foreach (var r in one.HeadMeshes[i].GetComponentsInChildren<Renderer>(true))
+                        if (r != null && !r.forceRenderingOff) { r.forceRenderingOff = true; heads.Add(r); }
+            var lens = eye.GetComponent<CinemachineVirtualCamera>();
+            foreach (float m in before)
+            {
+                for (int i = 0; i < 3 && cam != null && eye != null; i++)      // the head moves, so every tick anew
+                {
+                    float way = Vector3.Distance(sign.Pos, eye.position), done = way > m ? 1f - m / way : 0f;
+                    cam.transform.SetPositionAndRotation(Vector3.Lerp(sign.Pos, eye.position, done), Quaternion.Slerp(sign.Rot, eye.rotation, done));
+                    cam.fieldOfView = Mathf.Lerp(fovWas, lens != null ? lens.m_Lens.FieldOfView : fovWas, done);
+                    if (i == 2) { ScreenCapture.CaptureScreenshot(Shot(string.Format(CultureInfo.InvariantCulture, "{0}-{1}-{2}-{3:0.00}", label, p.Slot, p.name.Replace("Char_", "").Replace("(Clone)", ""), m))); shots++; }
+                    yield return null;
+                }
+            }
+            Heads();
+        }
+        _undo();
+        _undo = null;
+        MapApi.Log($"map body {label}: {shots} shots, the camera is the brain's again");
     }
 
     /// <summary>

@@ -38,9 +38,13 @@ namespace LiarsBar8P.Maps;
 /// the cards the first turn comes after the whole deal, some 24 seconds in. At the dice and the spin it comes after
 /// three, and then only the player who has it needs the table.
 ///
+/// The camera's seat is inside the player's own character, which has no head on this screen, and from a map's sign the
+/// glide may come to it from behind. So that character is not drawn on the way (<see cref="MapOpeningBody"/>).
+///
 /// Nothing here can stay: every wait has a limit, a change of scene or a map that falls back ends it, the
-/// engine itself destroys both objects after a while even if this code never runs again, and a fault takes
-/// them away and leaves the opening as the game has it for the rest of the session (the maps stay on).
+/// engine itself destroys both objects and brings the character back after a while even if this code never runs
+/// again, and a fault takes them away and leaves the opening as the game has it for the rest of the session (the
+/// maps stay on).
 /// </summary>
 internal static class MapOpening
 {
@@ -94,6 +98,11 @@ internal static class MapOpening
     private const float GlideFor = 2f;
     /// <summary>How long the sign waits for the seat's camera once the match has started (a guest's seat can come late).</summary>
     private const float SeatWait = 3f;
+    /// <summary>
+    /// This near to its seat, in metres, the camera is inside the player's own character and sees no more of it than
+    /// the hands: from there on it is drawn. A test can change it (<c>map cover near</c>).
+    /// </summary>
+    internal static float Near = 0.15f;
 
     /// <summary>Over the game's canvases and the mod's own lines: whose turn it is has no place on a loading picture.</summary>
     private const int Order = 31000;
@@ -123,6 +132,12 @@ internal static class MapOpening
     private static float _clearAt;
     private static float _startedAt = -1f;
     private static float _leftAt = -1f; // when the glide began, until it has landed
+    private static int _frames;         // of the glide...
+    private static float _slowest, _slowestAt; // ...its longest frame, and when that was over
+    private static bool _outside;       // the camera is on its way, and not in the player's own character yet
+    private static float _insideAt = -1f;
+    private static int _parts;          // of the character, out of the picture until then
+    private static bool _bodyOff;       // hiding it has failed: it is seen as it is for the rest of the session
     private static CharController _look; // whose look is held
 
     /// <summary>The player's switch, and nothing has gone wrong this session.</summary>
@@ -138,10 +153,13 @@ internal static class MapOpening
     internal static bool Covering => _cover != null && _target > 0f;
 
     /// <summary>Test only (<c>map cover off|on</c>): as after a fault, and back.</summary>
-    internal static void ForTest(bool on) { Clear(); _off = !on; }
+    internal static void ForTest(bool on) { Clear(); _off = !on; _bodyOff = TestStill = false; }
 
-    /// <summary>Test only (<c>map cover throw step|swap|glide</c>): the next time that step runs, it fails.</summary>
+    /// <summary>Test only (<c>map cover throw step|swap|glide|body</c>): the next time that step runs, it fails.</summary>
     internal static string TestThrow;
+
+    /// <summary>Test only (<c>map cover still</c>): with the player's own character out of the picture, nothing here runs any more.</summary>
+    internal static bool TestStill;
 
     private static void Trip(string step)
     {
@@ -158,7 +176,7 @@ internal static class MapOpening
     /// </summary>
     internal static void Frame(bool coming, bool untold)
     {
-        if (_off) return;
+        if (_off || (TestStill && MapOpeningBody.Away > 0)) return;
         try { Step(coming || (untold && (_table == 0 || Time.unscaledTime - _tableAt < TellBy))); }
         catch (Exception e) { Fault(e); }
     }
@@ -166,7 +184,7 @@ internal static class MapOpening
     /// <summary>The frames stop coming here (the Arena): nothing of ours stays up, and the look is the player's.</summary>
     internal static void Away()
     {
-        if (_cover is null && _sign is null && _look is null) return;
+        if (_cover is null && _sign is null && _look is null && !_outside) return;
         try { Clear(); }
         catch (Exception e) { Fault(e); }
     }
@@ -219,6 +237,7 @@ internal static class MapOpening
             _target = 0f;
             _swapAt = _waitAt = -1f;
             Leave();
+            Inside();
         }
         catch (Exception e) { Fault(e); }
     }
@@ -245,6 +264,7 @@ internal static class MapOpening
 
         float now = Time.unscaledTime;
         if (_startedAt < 0f && Started()) _startedAt = now;
+        if (_leftAt >= 0f) Count(now);
         if (_cover != null)
         {
             if (now - _tableAt > 0.5f) Trip("step");
@@ -256,7 +276,10 @@ internal static class MapOpening
             Fade(now);
         }
         else if (_sign != null) Glide(now);
-        Look((_cover != null && !_late) || _sign != null || Landing(now));
+        bool landing = Landing(now);
+        Look((_cover != null && !_late) || _sign != null || landing);
+        if (_outside) Body(landing);
+        if (_leftAt >= 0f && !landing) Landed(now);
     }
 
     /// <summary>The room is not in yet: the picture stays for it, or gives way.</summary>
@@ -434,6 +457,8 @@ internal static class MapOpening
         _sign.Priority = 1000;
         go.SetActive(true);
         UnityEngine.Object.Destroy(go, CameraLimit);
+        try { if (!_bodyOff) MapOpeningBody.Ready(); }
+        catch (Exception e) { NoBody(e); }
         return "opening: holding the map's waiting view";
     }
 
@@ -449,6 +474,10 @@ internal static class MapOpening
         MapApi.Log($"opening: to the seat, {held:F1} s on the waiting view, {now - _startedAt:F1} s after the start");
         Leave();
         _leftAt = now;
+        _frames = _parts = 0;
+        _slowest = 0f;
+        _insideAt = -1f;
+        _outside = !_bodyOff;
     }
 
     /// <summary>The glide is on its way. The blend counts the game's seconds, so a slow one gets one more.</summary>
@@ -456,9 +485,66 @@ internal static class MapOpening
     {
         if (_leftAt < 0f) return false;
         float gone = now - _leftAt;
-        if (gone < GlideFor || (gone < GlideFor + 1f && Blending())) return true;
+        return gone < GlideFor || (gone < GlideFor + 1f && Blending());
+    }
+
+    private static void Count(float now)
+    {
+        _frames++;
+        if (Time.unscaledDeltaTime <= _slowest) return;
+        _slowest = Time.unscaledDeltaTime;
+        _slowestAt = now - _leftAt;
+    }
+
+    private static void Landed(float now)
+    {
+        string body = _parts == 0 ? "" : $"; the player's own character ({_parts} parts) came into the picture after {_insideAt - _leftAt:F1} s";
+        MapApi.Log($"opening: at the seat after {now - _leftAt:F1} s and {_frames} frames, the longest {_slowest * 1000f:F0} ms, at {_slowestAt:F1} s{body}");
         _leftAt = -1f;
-        return false;
+    }
+
+    /// <summary>
+    /// The player's own character stays out of the picture until the camera is in it. Whose it is may be known late,
+    /// for a guest: it goes as soon as it is. A fault here costs only this, and the camera glides on.
+    /// </summary>
+    private static void Body(bool landing)
+    {
+        try
+        {
+            if (MapOpeningBody.Away > 0) Trip("body");
+            var me = DiceTable.Local;
+            bool on = landing || Blending();
+            if (on && (me == null || (!AtSeat(me) && MapOpeningBody.Hide(me)))) return;
+            Inside();
+        }
+        catch (Exception e) { NoBody(e); }
+    }
+
+    /// <summary>The camera is as good as in the player's own character, or the player is out of the match or has won it, and is to be seen.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool AtSeat(CharController me)
+    {
+        var stats = me.playerStats;
+        if (stats != null && (stats.Dead || stats.Winner)) return true;
+        var cam = Camera.main;
+        var eye = me.VRCamera;
+        return cam != null && eye != null && Vector3.Distance(cam.transform.position, eye.transform.position) < Near;
+    }
+
+    private static void Inside()
+    {
+        if (!_outside) return;
+        _outside = false;
+        _insideAt = Time.unscaledTime;
+        _parts = MapOpeningBody.Away;
+        MapOpeningBody.Show();
+    }
+
+    private static void NoBody(Exception e)
+    {
+        _bodyOff = true;
+        Plugin.Log.LogWarning($"{MapApi.Tag} opening: the player's own character stays in the picture for this session ({e.GetType().Name}: {e.Message})");
+        try { Inside(); } catch { }
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -531,6 +617,7 @@ internal static class MapOpening
         _still = 0f;
         _dip = _late = _film = _said = false;
         if (cover != null) UnityEngine.Object.Destroy(cover);
+        Inside();
         Leave();
         Look(false);
     }
@@ -540,6 +627,7 @@ internal static class MapOpening
         _off = true;
         Plugin.Log.LogWarning($"{MapApi.Tag} opening: left as the game has it for this session ({e.GetType().Name}: {e.Message})");
         try { Clear(); } catch { }
+        try { Inside(); } catch { }
         try { Look(false); } catch { }
     }
 }
