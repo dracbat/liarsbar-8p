@@ -26,6 +26,9 @@ internal sealed class TurnHud : MonoBehaviour
     private static string _line;
     private static bool _isYou;
 
+    /// <summary>This match's first turn has been given out: somebody was seen with it.</summary>
+    private static bool _begun;
+
     // The words, in one place for the word table. A name is never declined: other languages put it after a colon.
     private const string SeatTurn = "Seat {0}'s turn";
     private const string SeatWord = "seat {0}";
@@ -88,7 +91,7 @@ internal sealed class TurnHud : MonoBehaviour
         {
             // Nobody has a turn on the win screen, and the awards are written where this sits.
             var m = Manager.Instance;
-            if (m == null || !m.GameStarted || m.GameEnd) { _line = null; return; }
+            if (m == null || !m.GameStarted || m.GameEnd) { _line = null; _begun = false; return; }
 
             // Liar's Texas says whose turn it is itself, by name, in the top right - and
             // keeps a ranking ladder down the left edge, which this line was drawn straight
@@ -108,6 +111,13 @@ internal sealed class TurnHud : MonoBehaviour
                 var p = seated[i];
                 if (p != null && p.HaveTurn && !p.Dead) { up = p; break; }
             }
+
+            // Nobody is up before the first turn is given out, which every mode does by that same
+            // flag: three seconds in at the dice, after the whole deal at the cards. The active slot
+            // below is no answer until then. It is only where the count starts, and mostly not the
+            // seat that begins.
+            if (up != null) _begun = true;
+            else if (!_begun) { _line = null; return; }
 
             // Nobody is claiming the turn. The active slot is a SyncVar and is right on every
             // machine, so it still answers the question - and it tracks the game's own notion
