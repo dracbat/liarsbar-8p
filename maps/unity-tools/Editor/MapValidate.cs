@@ -163,6 +163,8 @@ namespace LB8P
                 bool shared = sh && AssetDatabase.GetAssetPath(sh).StartsWith(MapPaths.SharedShadersDir + "/", StringComparison.Ordinal) && sn.StartsWith("LB8P/");
                 if (!game && !shared)
                     r.Add(Sev.Error, "SHADER", where, $"shader '{sn}' is not one the game has (HDRP/Lit, HDRP/Unlit) nor one of ours in lb8p_shared ({MapPaths.SharedShadersDir}/LB8P/*)");
+                else if (shared && ShaderUtil.ShaderHasError(sh))
+                    r.Add(Sev.Error, "SHADER", where, $"our shader '{sn}' does not compile, so lb8p_shared would hold a broken one (Unity's log says why)");
                 if (m.enableInstancing) r.Add(Sev.Error, "INSTANCING", where, "GPU instancing is on; the game's Lit has no INSTANCING_ON variant");
                 var kws = m.shaderKeywords.Where(k => !string.IsNullOrEmpty(k)).OrderBy(k => k, StringComparer.Ordinal).ToArray();
                 foreach (var k in kws)
@@ -223,6 +225,7 @@ namespace LB8P
                 r.Add(err ? Sev.Error : Sev.Warn, code, where, what);
 
             // ---- placement: floor, table, clear zone, corridors
+            var moved = MovedCameras(def, bar, rt, r);
             var inv = rt.worldToLocalMatrix;
             bool floor = false;
             foreach (var rd in renderers)
@@ -257,7 +260,7 @@ namespace LB8P
                     r.Add(Sev.Warn, "HANG_SHADOW", where, "hangs over the table and casts shadows");
                 foreach (var cam in bar.Cameras.Where(c => c.Corridor))
                 {
-                    if (def.CameraAnchors.ContainsKey(cam.Name) || (cam.Kind == "waiting" && def.WaitingAnchor != null)) continue;
+                    if (moved.Contains(cam.Name) || (cam.Kind == "waiting" && def.WaitingAnchor != null)) continue;
                     if (SightBlocked(b, cam.Local, bar, def))
                         r.Add(zoneSev, "CORRIDOR", where, $"blocks the {cam.Name} sight line to the table (supply an anchor in cameras{{}} or move it)");
                 }
@@ -268,7 +271,6 @@ namespace LB8P
                 r.Add(Sev.Warn, "WAITING", rt.Find(MapLook.WaitingAnchor) ? MapLook.WaitingAnchor : root.name,
                     "cameras.waiting is null, so the game's WaitingCamera keeps its own pose, which faces the bar's sign wall (+X), away from the table: " +
                     $"name {MapLook.WaitingAnchor} in the definition, or dress that wall");
-            foreach (var a in def.CameraAnchors.Values) if (!rt.Find(a)) r.Add(Sev.Error, "ANCHOR_MISSING", a, "a cameras.spectators anchor is missing");
 
             foreach (var g in new[] { "Static", "Table", "Dynamic", "Tier_MediumUp", "Tier_HighOnly", "Lights", "Probes", "Volumes", "Anchors" })
                 if (!rt.Find(g)) r.Add(Sev.Warn, "GROUP", g, "a template group is missing");
@@ -347,26 +349,53 @@ namespace LB8P
             return r;
         }
 
+        /// <summary>The bar's cameras that cameras.spectators moves, found as the mod finds them (MapCameras.Apply): first the
+        /// markers that name a camera, then each of the others takes the nearest far camera that is left.</summary>
+        static HashSet<string> MovedCameras(MapDef def, BaseBar bar, Transform root, Result r)
+        {
+            var moved = new HashSet<string>();
+            var free = bar.FarCameras.ToList();
+            foreach (var kv in def.CameraAnchors)
+            {
+                if (!root.Find(kv.Value)) { r.Add(Sev.Error, "ANCHOR_MISSING", kv.Value, "a cameras.spectators anchor is missing"); continue; }
+                if (free.RemoveAll(c => c.Name == kv.Key) == 0)
+                    r.Add(Sev.Error, "CAMERA_NAME", kv.Value, $"cameras.spectators names '{kv.Key}', which is not a camera a map can move; those are: {string.Join(", ", bar.FarCameras.Select(c => c.Name))}");
+                else moved.Add(kv.Key);
+            }
+            foreach (var a in def.NearestAnchors)
+            {
+                var t = root.Find(a);
+                if (!t) { r.Add(Sev.Error, "ANCHOR_MISSING", a, "a cameras.spectators anchor is missing"); continue; }
+                var at = root.InverseTransformPoint(t.position);
+                var cam = free.OrderBy(c => Vector3.Distance(c.Local, at)).FirstOrDefault();
+                if (cam == null) { r.Add(Sev.Error, "CAMERA_NAME", a, "cameras.spectators has more markers than the bar has far cameras"); continue; }
+                free.Remove(cam);
+                moved.Add(cam.Name);
+            }
+            return moved;
+        }
+
         /// <summary>
-        /// What a room adds to the release zip, guessed before it is built (LZMA bundles, MapBuild.Packing): pictures shrink a
-        /// little, vertices are halved by the build and then pack well, sound does not shrink. Over 23 builds of the eight
-        /// rooms the guess was never under the real size and up to 1.9 times over it (the Crafting Lodge 2.9 times). Not
-        /// counted: the chairs' meshes, and the copies the build makes of a static mesh that is used more than once.
+        /// What a room adds to the release zip, guessed before it is built (LZMA bundles, MapBuild.Packing). The shares are
+        /// fitted to the real sizes of 14 builds of the eight finished rooms: the 12 of rooms over 10 MB came out within
+        /// GuessOff of the guess, on both sides. A small, plain room (the Crafting Lodge, 2 and 5.6 MB) is guessed much too
+        /// high. How well pictures and meshes pack differs that much from room to room, so nothing before the build is
+        /// closer; not counted are the chairs' meshes and the copies the build makes of a static mesh used more than once.
         /// </summary>
         public static float EstimateZip(long textures, long meshes, long lightmaps, long audio) =>
-            textures * 0.8f + meshes * 0.28f + lightmaps * 0.65f + audio;
+            textures * 0.4f + meshes * 0.38f + lightmaps * 0.6f + audio;
 
-        /// <summary>How far over the real size the guess for a full room may be (1.5 at most over the rebuilt ones).</summary>
-        const float GuessOver = 1.6f;
+        /// <summary>How far the real size of a full room may be from the guess, either way (1.16 at most over the fitted ones).</summary>
+        const float GuessOff = 1.2f;
 
-        /// <summary>A guess over the budget is a warning, because the build measures the real size and fails on that; an
-        /// error only when the room cannot fit even if the guess is as far over as it has ever been.</summary>
+        /// <summary>Only a warning when the room may come out over the budget, because the build measures the real size and fails
+        /// on that; an error when it cannot fit even if the guess is as far over as it has ever been.</summary>
         static void CheckSize(Result r, string where, float budget)
         {
-            if (r.EstimateZipMB <= budget) return;
-            bool hopeless = r.EstimateZipMB > budget * GuessOver;
-            r.Add(hopeless ? Sev.Error : Sev.Warn, "SIZE", where, $"estimated {r.EstimateZipMB:0.0} MB in the zip, over the {budget} MB per-map budget" +
-                (hopeless ? "" : "; the guess runs high, and the build measures the real size"));
+            if (r.EstimateZipMB * GuessOff <= budget) return;
+            bool hopeless = r.EstimateZipMB > budget * GuessOff;
+            r.Add(hopeless ? Sev.Error : Sev.Warn, "SIZE", where, $"estimated {r.EstimateZipMB / GuessOff:0} to {r.EstimateZipMB * GuessOff:0} MB in the zip, " +
+                (hopeless ? $"over the {budget} MB per-map budget" : $"and the per-map budget is {budget} MB; the build measures the real size"));
         }
 
         // ------------------------------------------------------------------ geometry helpers
@@ -504,6 +533,8 @@ namespace LB8P
                     var w = BaseBar.Load(def.Base).Cameras.First(c => c.Kind == "waiting").Local;
                     Cube(root, "Static/Seeded_Screen", new Vector3(w.x * 0.6f, 1.9f, w.z * 0.6f), new Vector3(0.4f, 1.2f, 2f), FirstMat(root));
                 }),
+                ("CAMERA_NAME", root => def.CameraAnchors["SpecCams/SpecCam"] = "Anchors/TableTop"),   // a seat's own camera: the mod never moves it
+                ("ANCHOR_MISSING", root => def.NearestAnchors.Add("Anchors/Cam_NoSuch")),
                 ("ROOT_POSE", root => root.transform.rotation = Quaternion.Euler(0, 180, 0)),
                 ("ROOT_INACTIVE", root => root.SetActive(false)),
                 ("TIER_INACTIVE", root => root.transform.Find("Tier_HighOnly").gameObject.SetActive(false)),
@@ -591,6 +622,8 @@ namespace LB8P
             AssetDatabase.Refresh();
             EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single);   // discard the seeded copy
             ok &= ChairSelfTest(id);
+            ok &= MapLook.SelfTest();
+            ok &= MapLightmaps.SelfTest();
             ok &= MapSound.SelfTest();
             ok &= MapIntro.SelfTest(id, FirstMat(EditorSceneManager.OpenScene(def.Scene, OpenSceneMode.Single).GetRootGameObjects().First(g => g.name == def.Root)));
             return ok;

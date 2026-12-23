@@ -50,7 +50,9 @@ project that holds the scenes and third-party assets is local only and never pub
      `Tier_MediumUp/TableDressing` (r 0.45-0.75, at most 0.25 m above the top); things hanging over the table
      start at 3.4 m;
    - keep the base cameras' sight lines open (the `_Guides/BaseCameras` markers), or give an anchor in
-     `cameras` in the definition;
+     `cameras` in the definition. `cameras.spectators` is a list of `{ "camera", "anchor" }`: the far spectator camera to
+     move, by its name in `BaseBars/Underground.json`, and where to. A plain string (an anchor that takes the far camera
+     nearest to it) is the first form of the list: still read by the mod and the tools, not for new maps;
    - materials are asset files on `HDRP/Lit` or `HDRP/Unlit` with a keyword set the game's own materials use
      (listed in `BaseBars/Underground.json`), or on one of our shaders in `Assets/LB8P/Shaders`; no GPU instancing;
    - only Unity renderers, lights, probes, audio, particles, animators, LOD groups and HDRP's light, probe, fog and
@@ -76,26 +78,37 @@ project that holds the scenes and third-party assets is local only and never pub
      - **The players' rig**, `Lights/Players`: realtime, shadowless lights on the players' layer only (a warm key over
        the table, fire or lamp fills, a cool rim), on at every tier. `Lights/Players/ApvOnly` is switched on by the
        loader only at quality 0 and 3, where the game lights the players with the bar's probe volumes and a map's light
-       probes never reach them: after the bake, `MapLook.ApvFill(root)` sets it from the map's own probes at the seats.
+       probes never reach them: after the bake, `MapLook.ApvFill(root)` sets it from the map's own probes at the seats,
+       with their colour as it is. A recipe leaves the two lights alone afterwards; the validator says `APV_FILL` when they are
+       not what the probes call for (an error when they are more coloured). `-executeMethod LB8P.MapLook.RefillBatch
+       -maps <id>` sets them again without a bake.
        A map with hot probes at the seats scales them on the players' layer only (`OwnVolume(..., playersIndirect)`).
      - **Directional lightmaps** (CombinedDirectional): the game renders every lightmap with `DIRLIGHTMAP_COMBINED`. A
        non-directional bake shows black floors and glowing edges on every surface facing -X, -Y or -Z.
+     - **Black squares in a lightmap:** where a lit texel sits beside an empty one, the packing now and then stores a whole
+       square of 4 x 4 texels black, and only the packed picture shows it. `MapLightmaps.Mend()` after the bake finds and
+       mends them in the open scene's lightmaps. `-executeMethod LB8P.MapLightmaps.CheckBatch -maps <id,id|all>` only counts
+       them, `MendBatch` mends.
      - **The waiting view:** `Anchors/Cam_Waiting` (`MapLook.WaitingMarker`), named in the definition's
        `cameras.waiting`; the validator refuses a map that ships without it. The game's WaitingCamera has no
        look-at target and faces the bar's sign wall, away from the table, unless a marker moves it.
 4. **Build.** `tools\build-maps.ps1 -Maps <id>` validates, bakes, builds and writes `Build/maps/`:
    `lb8p_map_<id>` (the scene), `lb8p_map_<id>_assets` (materials, light probes, one-shot clips, music),
    `lb8p_shared`, `fragments/<id>.json` (the definition plus files, hashes, materials and stats) and
-   `build-report.txt`. Fix until the report says `RESULT: OK`. The report gives each map's size **in the release
-   zip**: at most **25 MB per map** with its sound (`budgets.zipMB`; what a definition does not say is 20), and all of them
+   `build-report.txt`. Fix until the report says `RESULT: OK`. The report gives the size of each map's two bundles **in the
+   release zip**, and their sum: at most **25 MB per map** with its sound (`budgets.zipMB`; what a definition does not say is
+   20), or the build fails and `assemble-maps.ps1` refuses it, which also gives the sum of all maps; and all of them
    together have to leave the whole release zip at or under 200 MiB, which every in-game updater checks: about 155 MB for
    eight maps. `package.ps1` and `release.ps1` say so from 190 MiB on, with the biggest files, and `release.ps1` refuses a zip
-   over 200. The validator's `SIZE` is a guess before the build and runs high, so it is a warning until the room cannot fit;
-   the build measures.
+   over 200. The validator's `SIZE` is a guess before the build, up to a fifth off either way (a small room is guessed too
+   high), so it warns as soon as the room may not fit and is an error only when it cannot; the build measures.
    The bundles are packed with **LZMA**: about a sixth smaller in the zip than LZ4. The engine unpacks such a bundle whole
    into memory when it opens it, so the mod opens the match's map ahead of time, in the lobby and while the table loads
    (`MapAhead.cs`), keeps it open through the match and closes it after. `-Lz4` packs the old way for a quick trial: the mod
    loads both, but do not ship it. The report's second line says which it was.
+   `lb8p_shared` holds our own shaders (`Assets/LB8P/Shaders`, `LB8P/*`) with every variant the maps' materials use, and
+   there is one for all maps. When maps are built in different projects, `assemble-maps.ps1` takes the copy that has all
+   those variants (`variants` in `fragments/_shared.json`) and refuses when none has: a missing one is drawn magenta.
    `-ValidateOnly` checks without building; `-SelfTest` proves the validator still rejects seeded faults.
    A build that passes is then assembled (`tools\assemble-maps.ps1`) into the folder the mod reads: `maps.json`
    with the game's fingerprint, the bundles, `thumbs/` (from the build folder's `thumbs/`; pictures never go in the repo), `CREDITS.txt` and `release.txt`, in
