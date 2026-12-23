@@ -181,12 +181,16 @@ internal static partial class MapTest
 
     // ---------------------------------------------------------------- map body
 
-    /// <summary><c>map body [label] [metres before the seat]...</c>: every seat's own character (its head not drawn, as its player has it) from the end of a glide to it.</summary>
+    /// <summary>
+    /// <c>map body [label] [behind] [metres before the seat]...</c>: every seat's own character (its head not drawn, as its player has it) from the
+    /// end of a glide to it. <c>behind</c>: as if the sign hung right behind each of them, where the glide comes through the character's back.
+    /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static IEnumerator Bodies(string rest)
     {
         var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         string label = words.Length > 0 ? words[0] : "body";
+        bool behind = Array.IndexOf(words, "behind") > 0;
         var before = new List<float>();
         for (int i = 1; i < words.Length; i++) if (float.TryParse(words[i], NumberStyles.Float, CultureInfo.InvariantCulture, out float m)) before.Add(m);
         if (before.Count == 0) before.AddRange(new[] { 0.3f, 0.15f });
@@ -211,12 +215,21 @@ internal static partial class MapTest
                     foreach (var r in one.HeadMeshes[i].GetComponentsInChildren<Renderer>(true))
                         if (r != null && !r.forceRenderingOff) { r.forceRenderingOff = true; heads.Add(r); }
             var lens = eye.GetComponent<CinemachineVirtualCamera>();
+            var from = sign.Pos;
+            var look = sign.Rot;
+            if (behind)
+            {
+                Vector3 s = MapSpace(from), e = MapSpace(eye.position);
+                var round = Quaternion.AngleAxis((Mathf.Atan2(e.x, e.z) - Mathf.Atan2(s.x, s.z)) * Mathf.Rad2Deg, Vector3.up);
+                from += round * s - s;
+                look = round * look;
+            }
             foreach (float m in before)
             {
                 for (int i = 0; i < 3 && cam != null && eye != null; i++)      // the head moves, so every tick anew
                 {
-                    float way = Vector3.Distance(sign.Pos, eye.position), done = way > m ? 1f - m / way : 0f;
-                    cam.transform.SetPositionAndRotation(Vector3.Lerp(sign.Pos, eye.position, done), Quaternion.Slerp(sign.Rot, eye.rotation, done));
+                    float way = Vector3.Distance(from, eye.position), done = way > m ? 1f - m / way : 0f;
+                    cam.transform.SetPositionAndRotation(Vector3.Lerp(from, eye.position, done), Quaternion.Slerp(look, eye.rotation, done));
                     cam.fieldOfView = Mathf.Lerp(fovWas, lens != null ? lens.m_Lens.FieldOfView : fovWas, done);
                     if (i == 2) { ScreenCapture.CaptureScreenshot(Shot(string.Format(CultureInfo.InvariantCulture, "{0}-{1}-{2}-{3:0.00}", label, p.Slot, p.name.Replace("Char_", "").Replace("(Clone)", ""), m))); shots++; }
                     yield return null;

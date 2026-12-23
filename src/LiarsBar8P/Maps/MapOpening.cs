@@ -100,10 +100,11 @@ internal static class MapOpening
     private const float SeatWait = 3f;
     /// <summary>
     /// This near to its seat, in metres, the camera is inside the player's own character and sees no more of it than
-    /// the hands: from there on it is drawn, about 0.16 s before the camera lands. Only a little further out the
-    /// collar still shows at the lower edge from some seats. A test can change it (<c>map cover near</c>).
+    /// the hands: from there on it is drawn, about a tenth of a second before the camera lands. Twice as far out a
+    /// broad collar still shows at the lower edge, from the seat under the sign. A test can change it
+    /// (<c>map cover near</c>).
     /// </summary>
-    internal static float Near = 0.1f;
+    internal static float Near = 0.05f;
 
     /// <summary>Over the game's canvases and the mod's own lines: whose turn it is has no place on a loading picture.</summary>
     private const int Order = 31000;

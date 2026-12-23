@@ -35,7 +35,7 @@ internal static partial class MapTest
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, sharp [off | on | list [n] | look <label> <x> <y> <z> [lens]], thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
                                 "chairs [off|on], tags [off|on|shots [label] [seats]|cost [label]], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, " +
-                                "opening [label] [ms] [longest s] [times slower], body [label] [m] [m]..., slow <s>, fail [off], cover on|off|near <m>|still|throw <step|swap|glide|body>, turn <deg/s>, drop";
+                                "opening [label] [ms] [longest s] [times slower], body [label] [behind] [m] [m]..., slow <s>, fail [off], cover on|off|near <m>|still|throw <step|swap|glide|body>, turn <deg/s>, drop";
 
     private static IEnumerator _job;
     private static string _jobName;
