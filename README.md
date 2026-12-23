@@ -20,11 +20,12 @@
 map arrows to choose a room or select **Random**. Guests see the choice in the lobby.
 Choose **Stock** or use **Switch Bar** to return to the game's own bars.
 
-**New in v4.1.0:** the rooms are rebuilt, fuller and more realistic, with real-looking views
-outside. Each map has its own table, chairs, lighting, moving scenery, room sounds and music,
-and its own Liar's Bar - Fully Loaded sign: a match opens on the sign, and the camera then flies
-to your seat. The music is set low, so voice chat stays easy to hear; switch off **Map Music**
-to hear the game's own music instead.
+**New in v4.1.0:** seven of the eight rooms are rebuilt, fuller and more realistic, with
+real-looking views outside; The Crafting Lodge keeps its look. Each map has its own table,
+chairs, lighting, moving scenery, room sounds and music, and its own Liar's Bar - Fully Loaded
+sign: a match opens on the sign, and the camera then flies to your seat. The music is set low,
+so voice chat stays easy to hear; switch off **Map Music** to hear the game's own music
+instead.
 
 The rules and seat positions stay the same. A guest who has custom maps switched off or lacks
 the matching map plays at the same table in the original bar.
@@ -41,7 +42,7 @@ Select a preview to see the full-size image.
     <td width="50%" valign="top">
       <a href="docs/images/maps/neon-vice.jpg"><img src="docs/images/maps/neon-vice.jpg" alt="A card club in pink and teal neon above a rainy city at night" width="100%"></a><br>
       <strong>Neon Vice</strong><br>
-      Neon glows in a card club above the rain as a lit train winds between the towers.
+      Neon glows in a card club above a rainy city as a lit train winds between the towers.
     </td>
   </tr>
   <tr>
@@ -77,7 +78,7 @@ Select a preview to see the full-size image.
     <td width="50%" valign="top">
       <a href="docs/images/maps/the-last-horizon.jpg"><img src="docs/images/maps/the-last-horizon.jpg" alt="The bar of a space station with a glowing black hole outside its tall windows" width="100%"></a><br>
       <strong>The Last Horizon</strong><br>
-      A black hole burns outside the off-watch bar of a deep space station.
+      A black hole burns outside the crew’s bar on a deep space station.
     </td>
   </tr>
 </table>

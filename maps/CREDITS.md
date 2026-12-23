@@ -15,7 +15,7 @@ Music and sounds: "cut" means that a passage was taken out, faded or looped, fil
 
 Our own work, not listed below: the hall and its vault, stone by stone, with the broken bay and its shoring; the oak loft with the bar and the store under it, choir screen, organ, tapestry, armoury, watch bell, scaffold, fire baskets and candle wheels; the octagonal table and the chairs, the banners and their two devices, the painting, ivy and stained glass, and the sign over the door. Outside: the cathedral city, the castle on its crag, the viaduct, hills, mist and birds, built as models of ours and rendered into the pictures of the view. Also the lighting, the movements and the layout.
 
-| Asset | Creator | Source | Licence | What we did with it |
+| Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
 | Castle Wall Variation (texture, 1K) | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/castle_wall_varriation | [CC0 1.0](https://polyhaven.com/license) | made smaller, tinted and repacked for the game |
 | Rogland Moonlit Night (HDRI, 2K .hdr) | Greg Zaal (Poly Haven) | https://polyhaven.com/a/rogland_moonlit_night | [CC0 1.0](https://polyhaven.com/license) | made smaller, tinted and repacked for the game |
@@ -76,7 +76,7 @@ Our own work, not listed below: the canteen with its round ceiling, copper-toppe
 
 Our own work, not listed below: every texture of the map, drawn as pixel art in our own palette by the map recipe (the 512 px block atlas: planks, logs and beams, fieldstone, stone-brick paving, soot and cut stone, iron and gold, cloth, books, scrolls, potions, a crystal, plants and vines, our four tool emblems (a cog, a hammer and wrench, a saw and axe, an anvil), chest, crate, barrel, lantern, candle, door, grass, soil, rock, snow, water, falls, bark, pines, roofs, plaster, timber and lit windows, with hazed copies for the far land; the 128 px crafting top with its square grid; the stepped rug; the banner and its device, a gold cog round a cream anvil; the painted pixel sunset sky; the pixel flame, waterfall, sail, spray and light-shaft sprites). The map recipe builds the workshop from blocks: the lodge (plank and log walls on a fieldstone base, the stepped ceiling, cubic beams, the windows, the open bay and its railing, the door), the voxel crafting workbench, the hearth, lanterns, chests, crates, barrels, shelves and their clutter, the extruded tools, chairs, plants and vines, and the workshop fittings, including a stepped clock and bracket lamps at the entrance. The village, bridge, mill and waterfall use the same voxel style. An additional pixel atlas shades the stepped valley, snowcaps, pine groves and autumn orchards at four distances. Also the lighting and the layout. No third-party texture or model is used.
 
-| Asset | Creator | Source | Licence | What we did with it |
+| Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
 | Fireplace Sound loop (WAV, 29 s stereo 32-bit) | pagdev (OpenGameArt) | https://opengameart.org/content/fireplace-sound-loop | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | steady sound of the room: cut to `amb_cl_fire_3d` |
 | Calm Ambient Piano Loop | Jadis0x (Freesound) | https://freesound.org/people/Jadis0x/sounds/832628/ | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | start music: cut to `mus_cl_start` |
@@ -90,7 +90,7 @@ Our own work, not listed below: every texture of the map, drawn as pixel art in 
 
 ## The Drowned Observatory (`drowned_observatory`)
 
-Our own work, not listed below: the dome and its brass frame, the great telescope, the ring of brass planets, the astronomical clock, the bar under the chart gallery, the diving gear, sea charts, dials and labels, the card table, the shell-backed chairs in four colours, and the sign. Outside: the reef with its corals and kelp, the sunken temple, the wreck, the second dome, the submersible, and every fish, turtle, ray, shark, whale and jellyfish with its movement. Also the light under water and the layout.
+Our own work, not listed below: the dome and its brass frame, the great telescope, the ring of brass planets, the astronomical clock, the bar under the chart gallery, the diving gear, sea charts, dials and labels, the card table, the shell-backed chairs in four colours, and the sign. Outside: the reef with its corals and kelp, the sunken temple, the masts and rigging of the wreck (its hull is Dutch Ship Large 01, listed below), the second dome, the submersible, and every fish, turtle, ray, shark, whale and jellyfish with its movement. Also the light under water and the layout.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -199,7 +199,7 @@ Our own work, not listed below: the club room with its bar, neon signs and their
 
 ## The Blackwake (`the_blackwake`)
 
-Our own work, not listed below: the great cabin with its curved hull, carved and gilded stern windows, chart corner, library, rum bar, captain's bunk, ship's wheel, rigging and flags; the riveted table and the compass chairs; charts, paintings, rug and the sign. Outside: the sea and its waves, the island fortress on its cliffs, the storm clouds, moon, rain and lightning, and the ships under way. Also the lighting, the movements and the layout.
+Our own work, not listed below: the great cabin with its curved hull, carved and gilded stern windows, chart corner, library, rum bar, captain's bunk, ship's wheel, rigging and flags; the riveted table and the compass chairs; charts, rug, the sign, and the paintings, some of them made from pictures of the ship and whale models listed below. Outside: the sea and its waves, the island fortress on its cliffs, the rain and the lightning. The ships under way and the sky are other people's work and are listed below. Also the lighting, the movements and the layout.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -231,7 +231,7 @@ Our own work, not listed below: the great cabin with its curved hull, carved and
 
 ## The Last Horizon (`the_last_horizon`)
 
-Our own work, not listed below: the bar and flight deck of the station with its gallery, booths, workshop, chart table and orrery, the metal table, the chairs in four colours, screens, flags, labels and the sign. Outside: the black hole with its turning disk of gas, calculated from the way light bends around it, the stars, the ring ship, and the hull and solar wings of the station. Also the lighting, the movements and the layout.
+Our own work, not listed below: the bar and flight deck of the station with its gallery, booths, workshop, chart table and orrery, the metal table, the chairs in four colours, screens, flags, labels and the sign. Outside: the black hole with its turning disk of gas, calculated from the way light bends around it, the stars, the ring ship, the ferry, and the station's own modules. Its dome of windows, girder, robot arm and solar wings and the satellite are NASA's models, and the coloured clouds come from ESO's photographs, all listed below. Also the lighting, the movements and the layout.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|

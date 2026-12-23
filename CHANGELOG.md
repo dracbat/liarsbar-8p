@@ -29,7 +29,7 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 - **The Last Horizon looks out at a black hole now.** Its glowing gas turns outside the
   windows, in front of clouds from real photographs of space.
 - **No more fish in the room.** In The Drowned Observatory all sea life now stays outside the
-  glass. Thank you to the player who reported it.
+  glass.
 - **The Hollow Keep is whole again.** The stray dark room behind a doorway and the hole in the
   vault are gone.
 - **Every custom map has its own Liar's Bar - Fully Loaded sign,** and a match opens on it: the
