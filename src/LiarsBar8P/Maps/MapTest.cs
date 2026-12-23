@@ -34,7 +34,7 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
-                                "chairs [off|on], tags [off|on|shots [label]|cost [label]], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
+                                "chairs [off|on], tags [off|on|shots [label] [seats]|cost [label]], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -215,12 +215,17 @@ internal static partial class MapTest
     /// <summary>
     /// <c>map tags</c>: every character's name tag as it is now, and what of ours is on it (none on a bar without a map).
     /// <c>map tags off</c> shows the game's bare tags on this map (A/B shots, the restore check); <c>map tags on</c>
-    /// brings the shade back. <c>map tags shots</c> photographs what every seat sees, both ways, and <c>map tags cost</c>
-    /// times the frames, both ways.
+    /// brings the shade back. <c>map tags shots</c> photographs what every seat sees (or only the first few), both ways,
+    /// and <c>map tags cost</c> times the frames, both ways, and what is done four times a second.
     /// </summary>
     private static void Tags(string rest)
     {
-        if (rest == "shots" || rest.StartsWith("shots ")) { Begin("tags", TagShots(rest.Length > 6 ? rest.Substring(6).Trim() : "tags")); return; }
+        if (rest == "shots" || rest.StartsWith("shots "))
+        {
+            var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            Begin("tags", TagShots(words.Length > 1 ? words[1] : "tags", words.Length > 2 && int.TryParse(words[2], out int seats) ? seats : int.MaxValue));
+            return;
+        }
         if (rest == "cost" || rest.StartsWith("cost ")) { Begin("tags", TagCost(rest.Length > 5 ? rest.Substring(5).Trim() : "tags")); return; }
         if (rest == "off" || rest == "on") MapApi.Log($"map tags {rest}: {MapTags.Pause(rest == "off")}");
         else if (rest.Length > 0) { MapApi.Log("map tags: say nothing, off, on, shots or cost"); return; }
@@ -534,14 +539,15 @@ internal static partial class MapTest
     private const float TagShotsUp = 12f;
 
     /// <summary>
-    /// From every player's eye two shots half a second apart: the name tags with the map's shade, and the game's bare
-    /// ones. On a bar without a map the two are the same.
+    /// From every player's eye, or the first few, two shots half a second apart: the name tags with the map's shade, and
+    /// the game's bare ones. On a bar without a map the two are the same.
     /// </summary>
-    private static IEnumerator TagShots(string label)
+    private static IEnumerator TagShots(string label, int seats)
     {
         var cam = Camera.main;
         var poses = cam == null ? null : SeatPoses().FindAll(p => p.Name.EndsWith("-eye", StringComparison.Ordinal));
         if (poses == null || poses.Count == 0) { MapApi.Log($"map tags shots {label}: no seat to look from (not at a table?)"); yield break; }
+        if (poses.Count > seats) poses.RemoveRange(seats, poses.Count - seats);
 
         float fovWas = cam.fieldOfView;
         var camera = TakeCamera(cam);
@@ -568,8 +574,8 @@ internal static partial class MapTest
     }
 
     /// <summary>
-    /// Where the lines of every showing tag are in the picture, in pixels from its left and top: left, top, right, bottom.
-    /// A tag that something else hides is among them too.
+    /// Where the lines and signs of every showing tag are in the picture, in pixels from its left and top: left, top,
+    /// right, bottom. A tag that something else hides is among them too.
     /// </summary>
     private static string TagPlaces(Camera cam)
     {
@@ -578,16 +584,19 @@ internal static partial class MapTest
         {
             var top = p.NameText != null ? p.NameText.transform.parent : null;
             if (top == null || !top.gameObject.activeInHierarchy) continue;
-            foreach (var text in top.GetComponentsInChildren<TMP_Text>(false))
+            foreach (var part in top.GetComponentsInChildren<Renderer>(false))
             {
-                var b = text.textBounds;
+                var text = part.GetComponent<TMP_Text>();
+                var sign = text == null ? part.TryCast<SpriteRenderer>() : null;
+                if (!part.enabled || (text == null && (sign == null || sign.sprite == null))) continue;
+                var b = text != null ? text.textBounds : sign.sprite.bounds;
                 if (b.max.x <= b.min.x) continue;   // empty
                 float left = float.MaxValue, bottom = float.MaxValue, right = float.MinValue, high = float.MinValue;
                 bool ahead = true;
                 for (int i = 0; i < 4 && ahead; i++)
                 {
                     var corner = new Vector3(i % 2 == 0 ? b.min.x : b.max.x, i < 2 ? b.min.y : b.max.y, 0f);
-                    var drawn = cam.WorldToScreenPoint(text.transform.TransformPoint(corner));
+                    var drawn = cam.WorldToScreenPoint(part.transform.TransformPoint(corner));
                     ahead = drawn.z > 0f;
                     var at = InPicture(cam, new Vector2(drawn.x, drawn.y));
                     left = MathF.Min(left, at.x);
@@ -597,7 +606,7 @@ internal static partial class MapTest
                 }
                 // Only what touches the picture: far outside of it the bent places mean nothing.
                 if (ahead && right > 0f && left < Screen.width && high > 0f && bottom < Screen.height)
-                    places.Add($"{p.transform.name}/{text.name} {left:0} {Screen.height - high:0} {right:0} {Screen.height - bottom:0}");
+                    places.Add($"{p.transform.name}/{part.name} {left:0} {Screen.height - high:0} {right:0} {Screen.height - bottom:0}");
             }
         }
         return places.Count > 0 ? string.Join("; ", places) : "none";
@@ -655,9 +664,11 @@ internal static partial class MapTest
         _undo();
         _undo = null;
         foreach (var times in new[] { with, without, more }) times.Sort();
+        var (pass, search) = MapTags.Timed();
         MapApi.Log(string.Format(CultureInfo.InvariantCulture,
-            "map tags cost {0}: a frame takes {1:0.000} ms with the shade and {2:0.000} without, {3:0.000} more in the middle of {4} pairs, half of them between {5:0.000} and {6:0.000}",
-            label, with[pairs / 2], without[pairs / 2], more[pairs / 2], pairs, more[pairs / 4], more[pairs * 3 / 4]));
+            "map tags cost {0}: a frame takes {1:0.000} ms with the shade and {2:0.000} without, {3:0.000} more in the middle of {4} pairs, half of them between {5:0.000} and {6:0.000}; " +
+            "a pass over the tags takes {7:0.000} ms, four a second; a search for players of its own would take {8:0.000}",
+            label, with[pairs / 2], without[pairs / 2], more[pairs / 2], pairs, more[pairs / 4], more[pairs * 3 / 4], pass, search));
     }
 
     /// <summary>
