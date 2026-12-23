@@ -34,7 +34,7 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
-                                "chairs [off|on], tags [off|on|shots [label]], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
+                                "chairs [off|on], tags [off|on|shots [label]|cost [label]], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -215,13 +215,15 @@ internal static partial class MapTest
     /// <summary>
     /// <c>map tags</c>: every character's name tag as it is now, and what of ours is on it (none on a bar without a map).
     /// <c>map tags off</c> shows the game's bare tags on this map (A/B shots, the restore check); <c>map tags on</c>
-    /// brings the shade back. <c>map tags shots</c> photographs what every seat sees, both ways.
+    /// brings the shade back. <c>map tags shots</c> photographs what every seat sees, both ways, and <c>map tags cost</c>
+    /// times the frames, both ways.
     /// </summary>
     private static void Tags(string rest)
     {
         if (rest == "shots" || rest.StartsWith("shots ")) { Begin("tags", TagShots(rest.Length > 6 ? rest.Substring(6).Trim() : "tags")); return; }
+        if (rest == "cost" || rest.StartsWith("cost ")) { Begin("tags", TagCost(rest.Length > 5 ? rest.Substring(5).Trim() : "tags")); return; }
         if (rest == "off" || rest == "on") MapApi.Log($"map tags {rest}: {MapTags.Pause(rest == "off")}");
-        else if (rest.Length > 0) { MapApi.Log("map tags: say nothing, off, on or shots"); return; }
+        else if (rest.Length > 0) { MapApi.Log("map tags: say nothing, off, on, shots or cost"); return; }
         foreach (string l in MapTags.Lines()) MapApi.Log($"map tags: {l}");
     }
 
@@ -528,6 +530,9 @@ internal static partial class MapTest
         MapApi.Log($"map seats: {poses.Count} shots, the camera is the brain's again");
     }
 
+    /// <summary>How far the tag shots look up from a player's eye, in degrees: the tags across the table are whole then.</summary>
+    private const float TagShotsUp = 12f;
+
     /// <summary>
     /// From every player's eye two shots half a second apart: the name tags with the map's shade, and the game's bare
     /// ones. On a bar without a map the two are the same.
@@ -543,7 +548,7 @@ internal static partial class MapTest
         _undo = () => { MapTags.Pause(false); camera(); };
         foreach (var (name, pos, rot, fov, near) in poses)
         {
-            cam.transform.SetPositionAndRotation(pos, rot);
+            cam.transform.SetPositionAndRotation(pos, rot * Quaternion.Euler(-TagShotsUp, 0f, 0f));
             cam.fieldOfView = fov > 1f ? fov : fovWas;
             cam.nearClipPlane = near;
             yield return null; yield return null; yield return null;
@@ -582,17 +587,77 @@ internal static partial class MapTest
                 for (int i = 0; i < 4 && ahead; i++)
                 {
                     var corner = new Vector3(i % 2 == 0 ? b.min.x : b.max.x, i < 2 ? b.min.y : b.max.y, 0f);
-                    var at = cam.WorldToScreenPoint(text.transform.TransformPoint(corner));
-                    ahead = at.z > 0f;
+                    var drawn = cam.WorldToScreenPoint(text.transform.TransformPoint(corner));
+                    ahead = drawn.z > 0f;
+                    var at = InPicture(cam, new Vector2(drawn.x, drawn.y));
                     left = MathF.Min(left, at.x);
                     right = MathF.Max(right, at.x);
                     bottom = MathF.Min(bottom, at.y);
                     high = MathF.Max(high, at.y);
                 }
-                if (ahead) places.Add($"{p.transform.name}/{text.name} {left:0} {Screen.height - high:0} {right:0} {Screen.height - bottom:0}");
+                // Only what touches the picture: far outside of it the bent places mean nothing.
+                if (ahead && right > 0f && left < Screen.width && high > 0f && bottom < Screen.height)
+                    places.Add($"{p.transform.name}/{text.name} {left:0} {Screen.height - high:0} {right:0} {Screen.height - bottom:0}");
             }
         }
         return places.Count > 0 ? string.Join("; ", places) : "none";
+    }
+
+    /// <summary>
+    /// Where a point the camera draws ends up in the finished picture. The game's graphics option "Panini projection"
+    /// bends the picture at the end, and the game itself only knows the way back, from a finished point to the drawn one:
+    /// a few steps along that lead there.
+    /// </summary>
+    private static Vector2 InPicture(Camera cam, Vector2 drawn)
+    {
+        var at = drawn;
+        for (int i = 0; i < 12 && PaniniProjectionMath.TrySourcePixel(cam, at, out var source); i++) at += drawn - source;
+        return at;
+    }
+
+    /// <summary>
+    /// What the shade costs. It goes off and on every quarter of a second, the frames in between are timed, and each time
+    /// is compared with its neighbour's, so whatever else the PC is doing slows both alike.
+    /// </summary>
+    private static IEnumerator TagCost(string label)
+    {
+        const int pairs = 60;
+        var ours = new List<Renderer>();
+        foreach (var p in MapChairs.Characters(SceneManager.GetActiveScene()))
+        {
+            var top = p.NameText != null ? p.NameText.transform.parent : null;
+            if (top == null) continue;
+            foreach (var r in top.GetComponentsInChildren<Renderer>(true)) if (r.name == MapTags.ShadeName) ours.Add(r);
+        }
+        if (ours.Count == 0) { MapApi.Log($"map tags cost {label}: no shade to time"); yield break; }
+
+        void Show(bool on) { foreach (var r in ours) if (r != null) r.enabled = on; }
+        int vsync = QualitySettings.vSyncCount, target = Application.targetFrameRate;
+        _undo = () => { Show(true); QualitySettings.vSyncCount = vsync; Application.targetFrameRate = target; };
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = -1;
+        yield return null; yield return null;
+
+        List<float> with = new(), without = new(), more = new();
+        for (int pair = 0; pair < pairs; pair++)
+        {
+            for (int half = 0; half < 2; half++)
+            {
+                bool on = (pair + half) % 2 == 0;   // on off, off on, and so on: a slow change hits both alike too
+                Show(on);
+                int frame = Time.frameCount;
+                float since = Time.realtimeSinceStartup;
+                yield return null;
+                (on ? with : without).Add((Time.realtimeSinceStartup - since) * 1000f / Math.Max(1, Time.frameCount - frame));
+            }
+            more.Add(with[pair] - without[pair]);
+        }
+        _undo();
+        _undo = null;
+        foreach (var times in new[] { with, without, more }) times.Sort();
+        MapApi.Log(string.Format(CultureInfo.InvariantCulture,
+            "map tags cost {0}: a frame takes {1:0.000} ms with the shade and {2:0.000} without, {3:0.000} more in the middle of {4} pairs, half of them between {5:0.000} and {6:0.000}",
+            label, with[pairs / 2], without[pairs / 2], more[pairs / 2], pairs, more[pairs / 4], more[pairs * 3 / 4]));
     }
 
     /// <summary>
