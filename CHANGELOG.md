@@ -38,6 +38,8 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   start, and very quiet music during the match. All of it is set low, so voice chat stays easy
   to hear. Switch off **Map Music** in the Fully Loaded settings and you hear the game's own
   music instead; the others at the table keep theirs.
+- **Nobody is given the turn before the deal any more.** In Liar's Deck the first seat had it for
+  a few seconds before the first cards came, from the second match in a row on.
 - **The download is bigger.** It is now about 200 MB, up from about 105 MB, and almost all of
   that is the maps.
 
