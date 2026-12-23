@@ -18,6 +18,29 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
+## v4.1.0 — The maps, rebuilt
+
+- **Fuller, more realistic rooms.** Seven of the eight custom maps are rebuilt from wall to
+  wall: a night watch's tavern in The Hollow Keep, a divers' club in The Drowned Observatory,
+  a card club in Neon Vice, and more to look at from every seat. The Crafting Lodge keeps its
+  look, with small faults fixed.
+- **Real-looking views outside.** A cathedral city under the moon, a reef full of life, Main
+  Street at sunset, a rainy city at night, a storm at sea, and fighter ships over the desert.
+- **The Last Horizon looks out at a black hole now.** Its glowing gas turns outside the
+  windows, in front of clouds from real photographs of space.
+- **No more fish in the room.** In The Drowned Observatory all sea life now stays outside the
+  glass. Thank you to the player who reported it.
+- **The Hollow Keep is whole again.** The stray dark room behind a doorway and the hole in the
+  vault are gone.
+- **Every custom map has its own Liar's Bar - Fully Loaded sign,** and a match opens on it: the
+  camera waits at the sign, then flies to your seat at the table.
+- **Every custom map has its own sound:** the sounds of the room, a short piece of music at the
+  start, and very quiet music during the match. All of it is set low, so voice chat stays easy
+  to hear. Switch off **Map Music** in the Fully Loaded settings and you hear the game's own
+  music instead; the others at the table keep theirs.
+- **The download is bigger.** It is now about 200 MB, up from about 105 MB, and almost all of
+  that is the maps.
+
 ## v4.0.1 — Custom map fixes
 
 - Cards stay visible when they spread across the table and when someone plays a hand. All eight maps now leave room for the cards without changing the game's physics.

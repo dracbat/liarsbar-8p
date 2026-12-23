@@ -12,8 +12,26 @@ project that holds the scenes and third-party assets is local only and never pub
 | `defs/_schema.json` | the definition format (JSON Schema) |
 | `defs/<id>.json` | one definition per map; `_example.json` is the one to copy |
 | `thumbs/<id>.jpg` | the picker's picture per map (150 KB or less) |
-| `assets-manifest.json`, `CREDITS.md` | every third-party asset the maps ship: source, licence, files and SHA-256, what was changed |
+| `assets-manifest.json`, `CREDITS.md` | every third-party asset the maps ship or were made with: source, author, licence, files and SHA-256, what was changed |
 | `../tools/build-maps.ps1` | runs the build in Unity batchmode |
+
+## New in v4.1.0, for people who build maps
+- **A sign and an opening shot.** Every map that ships has its own LIAR'S BAR FULLY LOADED sign (`Sign_FullyLoaded`)
+  and a camera marker in front of it (`Anchors/Cam_Waiting`); the match opens there and glides to the seat. Step 5 has
+  the measures, the validator's `INTRO` rule refuses the rest, and `LB8P.MapIntro.Batch` draws the shot and the glide.
+- **Sounds and music.** A map brings its own start music and match music (`audio.start`, `audio.music`) and its own room
+  sounds. There are firm limits, so that nobody has to turn a map down to follow a friend: "How loud a map may be" and "The
+  map's own music". `MUSIC_LEVEL` and `AMBIENCE_LEVEL` refuse what is too loud, `SOUND_MISSING` what would never be heard.
+- **Up to 8 different chairs** round one table (`chair.variants`).
+- **New limits** in the definition's `budgets`. The rebuilt maps allow themselves 300,000 triangles, 220 renderers (The Hollow Keep
+  400), 45 materials, 128 MB of textures on the graphics card and 25 MB in the release zip. A chair may go to 12,000 triangles, 8 renderers
+  and 4 materials.
+- **LZMA bundles.** About a sixth smaller in the zip; the mod opens the match's map ahead of time to make up for the slower
+  opening. Step 4 has the rest.
+- **Two new checks before the game:** `LB8P.MapAudit.Batch` looks all round from the table, a seat and the floor, marks every hole
+  in hot pink and plays every clip through; the validator refuses anything that moves through the players or the table.
+- **Meshes that stand still keep plain float vertices** (`VERTEX_FORMAT`): static batching reads nothing smaller, and packed ones
+  turn to zeros in the bundle while the editor still looks right. The build makes them smaller by itself after the merge.
 
 ## Setting up the Unity project (once)
 - Unity **2022.3.27f1** (the game's version) with HDRP **14.0.11**, linear colour space, Direct3D 11, static batching
@@ -26,9 +44,12 @@ project that holds the scenes and third-party assets is local only and never pub
 ## Adding a map
 1. **Pick an id** (`[a-z0-9_]{1,32}`; not `stock` or `random`; a leading `_` means a dev map that never ships). Copy
    `defs/_example.json` to `defs/<id>.json`. Fill in the name (English, upper case, in every language), the
-   descriptions (en, tr, ru, zh-Hans; no `<` or `>`), `base: "Game"`, the budgets and the audio. Set `cameras.waiting` to
+   descriptions (en, tr, ru, zh-Hans; no `<` or `>`; at most 180 characters, the picker cuts the rest), `base: "Game"`, the budgets and the audio. Set `cameras.waiting` to
    `"Anchors/Cam_Waiting"`: the example has null, which only a developer map may keep.
-2. **Source the assets.** CC0 first. Record every asset in `maps/assets-manifest.json` before it is used. Put raw
+2. **Source the assets.** CC0 and public domain first. Other licences only when they allow sharing a changed copy with credit (CC BY)
+   or are font licences (SIL OFL: draw the letters into meshes or pictures, no font file ships); the credit line goes word for word
+   into `CREDITS.md`. No NonCommercial, NoDerivatives or ShareAlike, no logos, and nothing that hints at an endorsement. Record every
+   asset in `maps/assets-manifest.json` before it is used, those that are only rendered into a picture or painted into a sheet too. Put raw
    downloads in the project's `_downloads/` (never in a repo) and the imported copies in
    `Assets/ThirdParty/<site>/<asset>/`. Import rules apply on the first import under `Assets/Maps/` and
    `Assets/ThirdParty/`: textures 1024 max (2048 with a `_hero` name or `hero` label) with mipmaps and
