@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 
@@ -20,7 +21,8 @@ namespace LiarsBar8P;
 /// <see cref="HiddenDice"/>'s.
 ///
 /// At Liar's Poker the owner's copy also has a part in the fold: it loads the gun the seat then
-/// fires (<see cref="LoadGun"/>).
+/// fires (<see cref="LoadGun"/>). And a bot takes its cards up when a person would, because the bullets of a
+/// stake are seen going in only from there (<see cref="LiftCards"/>).
 ///
 /// Also, once per seat, the animator is told to run whether or not the host's camera can see the
 /// seat: a seat behind the host still has to finish an animation the game waits for, a throw's
@@ -167,8 +169,86 @@ internal static class BotPuppet
         var p = seat.Player;
         if (p.Winner) anim.SetBool(TexasGamePlay.Winner, true);
         else if (!p.Dead) anim.SetBool(TexasGamePlay.HaveCard, seat.Texas.HaveCards);
-        LoadGun(anim, seat.Texas);
+        LoadGun(anim, seat.Texas);     // first: a bot whose gun is not loaded for it freezes, whatever becomes of its cards
+        LiftCards(anim, p, seat.Texas);
     }
+
+    /// <summary>The poses of Liar's Poker in which a seat has its cards up or is taking them up, a swap's included.</summary>
+    private static readonly HashSet<int> CardsUp = Hashes(
+        "CardsOpen", "CardsOpenIdle", "CardsOpenNoTurn", "CardsOpenIdleNoTurn",
+        "SwitchCard1Part1", "SwitchCard1Part2", "SwitchCard1Part3", "SwitchCard1",
+        "SwitchCard2Part1", "SwitchCard2Part2", "SwitchCard2Part3", "SwitchCard2");
+
+    private static HashSet<int> Hashes(params string[] names)
+    {
+        var all = new HashSet<int>();
+        foreach (string name in names) all.Add(Animator.StringToHash(name));
+        return all;
+    }
+
+    /// <summary>
+    /// Liar's Poker: a bot takes its cards up when a person's copy does: after the deal, on its turn, and to answer an all in.
+    /// The game shows the bullets of a stake going into the gun only for a seat that has its cards up; one that has not just
+    /// gets a higher stake, with no bullet in front of it.
+    /// </summary>
+    /// <remarks>
+    /// Only the pose. The seat stays nobody's own here, so its cards show their question marks in every pose, as they do
+    /// lying down (<see cref="TexasSwap"/>).
+    ///
+    /// Both values are written every time, false included: some of these poses are left by nothing else, not even by the
+    /// seat's death. Once a stake or a fold has begun the cards stay up until its own pose has, and are down before it ends,
+    /// or the bot would take them up again for nothing.
+    /// </remarks>
+    private static void LiftCards(Animator anim, PlayerStats p, TexasGamePlay gp)
+    {
+        var table = Manager.Instance != null ? Manager.Instance.TexasGame : null;
+        if (table == null) return;
+        bool vote = table.AllInMode;
+
+        bool up;
+        if (p.Dead || p.Winner || !gp.HaveCards || gp.Reveal || table.ShowdownActive) up = false;
+        else if (anim.GetBool(TexasGamePlay.Reload) || anim.GetBool(TexasGamePlay.Roulet)) up = HasCardsUp(anim);
+        else if (gp.Folded || gp.AllIn || gp.AllInStarter) up = false;
+        else up = vote || gp.NoLook || (p.HaveTurn && !gp.Rised);
+
+        anim.SetBool(TexasGamePlay.HaveTurn, vote || p.HaveTurn);
+        anim.SetBool(TexasGamePlay.Look, up);
+        LetOut(anim, gp);
+    }
+
+    private static readonly int LoadsBullets = Animator.StringToHash("LoadBullets"),
+                                HoldsCard1 = Animator.StringToHash("SwitchCard1Part2"), HoldsCard2 = Animator.StringToHash("SwitchCard2Part2");
+
+    /// <summary>Longer than a seat is ever in one of those: five seconds for a stake, under four for a card held up to swap.</summary>
+    private const float TooLong = 7f;
+
+    /// <summary>
+    /// Three poses end only on the word of the game, or of the bot's own move: a stake being loaded, and a card held up for a
+    /// swap. Should that word ever be missing it is given here, so that no bot sits in one of them for good.
+    /// </summary>
+    private static void LetOut(Animator anim, TexasGamePlay gp)
+    {
+        var pose = anim.GetCurrentAnimatorStateInfo(0);
+        int which = pose.shortNameHash;
+        if (which != LoadsBullets && which != HoldsCard1 && which != HoldsCard2) return;
+        if (pose.normalizedTime * pose.length < TooLong || anim.IsInTransition(0)) return;
+
+        if (which == LoadsBullets)
+        {
+            anim.SetBool(TexasGamePlay.Reload, false);
+            gp._rising = false;
+        }
+        else
+        {
+            anim.SetBool(which == HoldsCard1 ? TexasGamePlay.SwitchStateKart1 : TexasGamePlay.SwitchStateKart2, false);
+            anim.SetTrigger(which == HoldsCard1 ? TexasGamePlay.SwitchKart1 : TexasGamePlay.SwitchKart2);
+        }
+        Plugin.Log.LogWarning($"[bot] a bot at Liar's Poker sat with {(which == LoadsBullets ? "its bullets" : "a card held up")} for {TooLong:0} s - it goes on now");
+    }
+
+    /// <summary>Whether a Liar's Poker seat has its cards up, or is just taking them up.</summary>
+    internal static bool HasCardsUp(Animator anim) =>
+        CardsUp.Contains((anim.IsInTransition(0) ? anim.GetNextAnimatorStateInfo(0) : anim.GetCurrentAnimatorStateInfo(0)).shortNameHash);
 
     /// <summary>
     /// The test driver's "botload off": no bot's gun is loaded for it, so a bot that folds freezes the

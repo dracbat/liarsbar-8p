@@ -1232,6 +1232,18 @@ internal static class MatchmakingSelfTest
                 BotPuppet.TestNoLoad = rest == "off";
                 Plugin.Log.LogInfo($"[matchmaking] drive: bots that fold {(BotPuppet.TestNoLoad ? "are left to load their guns themselves, and freeze" : "have their guns loaded")}");
                 break;
+            case "botcover":
+                // Host, Liar's Poker: "botcover off": nothing of the mod's hides a bot's cards, so that the check for readable cards can be
+                // seen to find them; "botcover on".
+                TexasSwap.TestBareBots = rest == "off";
+                Plugin.Log.LogInfo($"[matchmaking] drive: bots' cards at Liar's Poker are {(TexasSwap.TestBareBots ? "NOT covered" : "covered")}");
+                break;
+            case "botmove":
+                // Host, Liar's Poker: "botmove rise": every bot stays in; "swap": swaps a card where it may, then stays in; "allin": goes all
+                // in from the second round; "botmove off": they choose for themselves.
+                BotBrain.TestPokerMove = rest is "rise" or "swap" or "allin" ? rest : null;
+                Plugin.Log.LogInfo($"[matchmaking] drive: bots at Liar's Poker {(BotBrain.TestPokerMove == null ? "choose for themselves" : $"are told: {rest}")}");
+                break;
             case "dicewatch":
                 // Any copy: every frame, whether another seat's die is drawn here. "dicewatch on" starts the count, "dicewatch" says it.
                 if (rest == "on")

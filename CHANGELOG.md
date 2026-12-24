@@ -62,6 +62,9 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 - **Bots pull the trigger when they fold in Liar's Poker.** A bot that folded said its line and
   then froze for the rest of the match, its gun half loaded. Now it loads its bullets, fires, and
   dies or plays on, like everyone else.
+- **Bots in Liar's Poker act out their turns.** They never touched their cards before, and a raise
+  only made their stake go up. Now they pick up their cards, load the bullets of a raise or an all
+  in, and swap a card where everyone can see it. What they hold stays hidden.
 - **The Fully Loaded tab fits its screen again.** With the rows for the maps, its page in the
   settings ran over the line at the bottom. In a match, the tab's name now has the same letters
   as the tabs beside it.
