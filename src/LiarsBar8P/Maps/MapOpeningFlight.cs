@@ -18,9 +18,10 @@ namespace LiarsBar8P.Maps;
 /// leans, by as much as 15 degrees in the middle. Here the view turns, nods and leans each for itself, so the floor
 /// stays level.
 ///
-/// <b>The own head.</b> Some characters' heads jump, by up to 27 cm and some 16 degrees from one frame to the next, when
-/// the game starts the animation that opens a match. That is three to four seconds after the match's start, while the
-/// camera arrives. What no head does by itself (<see cref="HeadMoves"/>) is spread over the rest of the way.
+/// <b>The own head.</b> The seat's camera hangs on it, and it can be somewhere else from one frame to the next. In a game
+/// that ran slowly, to be filmed, three of the eleven characters' heads jumped on the way, by as much as 32 cm and 30
+/// degrees. At the game's own pace none did, in nineteen flights with all eleven, but a slow PC runs slowly too. What goes
+/// faster than <see cref="HeadMoves"/> is spread over the rest of the way.
 ///
 /// <b>The heads.</b> The straight line runs through those who sit on the way, or a hand's breadth past them. Here the
 /// camera rises a little, crosses the table above everybody's hat and comes down into its seat (<see cref="Over"/>). On
@@ -46,7 +47,7 @@ internal static class MapOpeningFlight
     private const int Tags = 1 << 5;
     /// <summary>Should the brain stop in the middle, the way is over after this long, in the game's own seconds. The blend takes two.</summary>
     private const float Longest = 4f;
-    /// <summary>By itself a head moves no faster than this, in metres and in degrees a second. What goes beyond it is a jump.</summary>
+    /// <summary>What the own head does faster than this, in metres and in degrees a second, is taken for a jump.</summary>
     private const float HeadMoves = 1f, HeadTurns = 90f;
 
     private static bool _off;                           // it has failed: the engine's own way for the rest of the session
