@@ -28,13 +28,16 @@
     "music": { "clips": ["mus_neon_vice_match_1"], "volume": 0.091, "gap": [30, 60] }
   },
   "fx": [],
-  "budgets": { "zipMB": 25, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
+  "budgets": { "zipMB": 28, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [
     "acg_Metal046B", "acg_Wood060", "acg_Concrete034", "acg_Leather026", "ph_anthurium_botany_01", "ph_antique_katana_01",
     "ph_boombox", "ph_brick_wall_10", "ph_calathea_orbifolia_01", "ph_concrete_floor_worn_001", "ph_katana_stand_01",
-    "ph_security_camera_01", "ph_utility_box_01", "oga_space-city", "oga_electric-city", "fs_616530", "fs_385104", "fs_637729",
-    "fs_796529"
+    "ph_security_camera_01", "ph_utility_box_01", "gf_Limelight-Regular", "gf_Michroma-Regular", "gf_Rye-Regular",
+    "gf_SairaStencilOne-Regular", "ph_clay_plaster", "ph_rusty_metal_04", "ph_weathered_brown_planks", "acg_Facade008",
+    "acg_Facade012", "acg_Facade014", "acg_Facade016", "acg_Facade017", "gf_Audiowide-Regular", "gf_Monoton-Regular",
+    "ph_CashRegister_01", "ph_donkin_reserve", "ph_pachira_aquatica_01", "oga_space-city", "oga_electric-city", "fs_616530",
+    "fs_385104", "fs_637729", "fs_796529"
   ]
 }

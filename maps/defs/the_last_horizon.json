@@ -28,7 +28,7 @@
     "music": { "clips": ["mus_the_last_horizon_match_1"], "volume": 0.091, "gap": [20, 60] }
   },
   "fx": [],
-  "budgets": { "zipMB": 25, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
+  "budgets": { "zipMB": 25.5, "trisLod0": 300000, "renderers": 220, "materials": 45, "realtimeLights": 2, "shadowLights": 0,
     "lightmaps": 3, "lightmapSize": 1024, "textureMax": 1024, "textureHeroMax": 2048, "textureGpuMB": 128,
     "chairTris": 12000, "chairRenderers": 4, "chairMaterials": 4 },
   "credits": [

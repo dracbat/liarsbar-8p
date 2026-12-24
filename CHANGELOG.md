@@ -33,6 +33,8 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   windows, in front of clouds from real photographs of space.
 - **No more fish in the room.** In The Drowned Observatory all sea life now stays outside the
   glass.
+- **A fight outside The Hollow Keep.** On a broken bridge beyond the hall, a lone knight stands
+  against a giant while you play.
 - **The Hollow Keep is whole again.** The stray dark room behind a doorway and the hole in the
   vault are gone.
 - **The names over the players are easy to read everywhere.** On the custom maps a soft dark

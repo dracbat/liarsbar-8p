@@ -71,7 +71,7 @@
         "hollow_keep",
         "twin_sun_cantina"
       ],
-      "modifications": "hollow_keep: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download; twin_sun_cantina: thinned out, its textures made smaller and repacked for the game",
+      "modifications": "hollow_keep, twin_sun_cantina: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
       "downloaded": "2026-12-21",
       "archives": [],
       "files": [
@@ -173,7 +173,7 @@
         "the_blackwake",
         "the_last_horizon"
       ],
-      "modifications": "hollow_keep, twin_sun_cantina, neon_vice, the_blackwake, the_last_horizon: made smaller, tinted and repacked for the game; dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "hollow_keep, twin_sun_cantina, the_blackwake, the_last_horizon: made smaller, tinted and repacked for the game; dead_mans_saloon, neon_vice: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -263,7 +263,7 @@
       "maps": [
         "hollow_keep"
       ],
-      "modifications": "made smaller, tinted and repacked for the game",
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-21",
       "archives": [
         {
@@ -1396,9 +1396,10 @@
       "licenceUrl": "https://docs.ambientcg.com/license/",
       "attribution": "none",
       "maps": [
+        "twin_sun_cantina",
         "drowned_observatory"
       ],
-      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "twin_sun_cantina, drowned_observatory: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -1418,10 +1419,11 @@
       "licenceUrl": "https://docs.ambientcg.com/license/",
       "attribution": "none",
       "maps": [
+        "hollow_keep",
         "drowned_observatory",
         "the_blackwake"
       ],
-      "modifications": "drowned_observatory: drawn into textures and pictures of ours; the file itself is not in the download; the_blackwake: made smaller, tinted and repacked for the game",
+      "modifications": "hollow_keep, drowned_observatory: drawn into textures and pictures of ours; the file itself is not in the download; the_blackwake: made smaller, tinted and repacked for the game",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -1488,9 +1490,10 @@
       "attribution": "licence",
       "maps": [
         "drowned_observatory",
+        "neon_vice",
         "the_last_horizon"
       ],
-      "modifications": "drowned_observatory, the_last_horizon: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "modifications": "drowned_observatory, neon_vice, the_last_horizon: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -1535,9 +1538,10 @@
       "attribution": "licence",
       "maps": [
         "twin_sun_cantina",
+        "neon_vice",
         "the_last_horizon"
       ],
-      "modifications": "twin_sun_cantina, the_last_horizon: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "modifications": "twin_sun_cantina, neon_vice, the_last_horizon: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -1557,9 +1561,10 @@
       "licenceUrl": "https://openfontlicense.org",
       "attribution": "licence",
       "maps": [
-        "dead_mans_saloon"
+        "dead_mans_saloon",
+        "neon_vice"
       ],
-      "modifications": "letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "modifications": "dead_mans_saloon, neon_vice: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -1580,9 +1585,10 @@
       "attribution": "licence",
       "maps": [
         "twin_sun_cantina",
+        "neon_vice",
         "the_last_horizon"
       ],
-      "modifications": "twin_sun_cantina, the_last_horizon: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "modifications": "twin_sun_cantina, neon_vice, the_last_horizon: letters drawn from the font as shapes and pictures; the font file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -1595,7 +1601,7 @@
     },
     {
       "id": "nasa_3d-resources",
-      "name": "Spacecraft models",
+      "name": "Spacecraft and antenna models",
       "creator": "NASA 3D Resources",
       "sourceUrl": "https://github.com/nasa/NASA-3D-Resources",
       "licence": "public domain",
@@ -1603,9 +1609,10 @@
       "licenceVerifiedOnAssetPage": "2026-12-23",
       "attribution": "none",
       "maps": [
+        "twin_sun_cantina",
         "the_last_horizon"
       ],
-      "modifications": "parts of real spacecraft, thinned out, all emblems and lettering painted out; used in the view outside. Parts: iss_cupola, iss_port_alpha_rot, iss_ssrms_base, iss_truss_s3, tdrs",
+      "modifications": "twin_sun_cantina: the big dish outside, a deep-space antenna, rendered into our picture of the view; the file itself is not in the download; the_last_horizon: parts of real spacecraft, thinned out, all emblems and lettering painted out; used in the view outside. Parts: dish34m, iss_cupola, iss_port_alpha_rot, iss_ssrms_base, iss_truss_s3, tdrs",
       "downloaded": "2026-12-23",
       "archives": [],
       "files": [
@@ -1628,6 +1635,11 @@
           "path": "nasa/iss/International Space Station (ISS).glb",
           "bytes": 95875648,
           "sha256": "57cecfaf332efb2127d07796c4b65ca570d95a11516c8e046feb5a12efee491d"
+        },
+        {
+          "path": "nasa/dish34m/Deep Space Network 34-meter.glb",
+          "bytes": 2903116,
+          "sha256": "7a4b71f14da463fb70b5da7757c99fb8868a1f0d82f4c28cf3d57019f051a806"
         }
       ]
     },
@@ -1778,7 +1790,7 @@
       "maps": [
         "neon_vice"
       ],
-      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -1849,7 +1861,7 @@
         "neon_vice",
         "the_last_horizon"
       ],
-      "modifications": "neon_vice, the_last_horizon: thinned out, its textures made smaller and repacked for the game",
+      "modifications": "neon_vice: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download; the_last_horizon: thinned out, its textures made smaller and repacked for the game",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -2121,9 +2133,10 @@
       "attribution": "none",
       "maps": [
         "twin_sun_cantina",
-        "dead_mans_saloon"
+        "dead_mans_saloon",
+        "neon_vice"
       ],
-      "modifications": "twin_sun_cantina, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "twin_sun_cantina, dead_mans_saloon, neon_vice: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -2154,9 +2167,11 @@
       "attribution": "none",
       "maps": [
         "hollow_keep",
-        "dead_mans_saloon"
+        "twin_sun_cantina",
+        "dead_mans_saloon",
+        "the_blackwake"
       ],
-      "modifications": "hollow_keep, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "hollow_keep, twin_sun_cantina, dead_mans_saloon, the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -2223,9 +2238,10 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
+        "twin_sun_cantina",
         "neon_vice"
       ],
-      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "twin_sun_cantina, neon_vice: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -2602,9 +2618,11 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
+        "hollow_keep",
+        "twin_sun_cantina",
         "dead_mans_saloon"
       ],
-      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "modifications": "hollow_keep, twin_sun_cantina, dead_mans_saloon: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -2641,7 +2659,7 @@
       "maps": [
         "neon_vice"
       ],
-      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -2905,7 +2923,7 @@
       "maps": [
         "twin_sun_cantina"
       ],
-      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -2978,9 +2996,10 @@
       "attribution": "none",
       "maps": [
         "drowned_observatory",
-        "dead_mans_saloon"
+        "dead_mans_saloon",
+        "the_blackwake"
       ],
-      "modifications": "drowned_observatory, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "drowned_observatory, dead_mans_saloon, the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3064,9 +3083,10 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
+        "twin_sun_cantina",
         "dead_mans_saloon"
       ],
-      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "twin_sun_cantina, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3200,11 +3220,13 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
+        "hollow_keep",
         "twin_sun_cantina",
         "drowned_observatory",
-        "dead_mans_saloon"
+        "dead_mans_saloon",
+        "neon_vice"
       ],
-      "modifications": "twin_sun_cantina: made smaller, tinted and repacked for the game; drowned_observatory, dead_mans_saloon: drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "hollow_keep, drowned_observatory, dead_mans_saloon, neon_vice: drawn into textures and pictures of ours; the file itself is not in the download; twin_sun_cantina: made smaller, tinted and repacked for the game",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3273,7 +3295,7 @@
       "maps": [
         "neon_vice"
       ],
-      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3308,10 +3330,12 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
+        "hollow_keep",
+        "twin_sun_cantina",
         "drowned_observatory",
         "the_blackwake"
       ],
-      "modifications": "drowned_observatory, the_blackwake: thinned out, its textures made smaller and repacked for the game",
+      "modifications": "hollow_keep, twin_sun_cantina: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download; drowned_observatory, the_blackwake: thinned out, its textures made smaller and repacked for the game",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3346,9 +3370,10 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
+        "twin_sun_cantina",
         "neon_vice"
       ],
-      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "modifications": "twin_sun_cantina, neon_vice: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3455,9 +3480,10 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
+        "twin_sun_cantina",
         "the_last_horizon"
       ],
-      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "modifications": "twin_sun_cantina: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download; the_last_horizon: thinned out, its textures made smaller and repacked for the game",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3492,9 +3518,12 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
-        "dead_mans_saloon"
+        "hollow_keep",
+        "dead_mans_saloon",
+        "neon_vice",
+        "the_blackwake"
       ],
-      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "hollow_keep, dead_mans_saloon, neon_vice, the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3524,9 +3553,10 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
-        "hollow_keep"
+        "hollow_keep",
+        "twin_sun_cantina"
       ],
-      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "modifications": "hollow_keep, twin_sun_cantina: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3566,12 +3596,13 @@
       "licenceUrl": "https://polyhaven.com/license",
       "attribution": "none",
       "maps": [
+        "hollow_keep",
         "twin_sun_cantina",
         "drowned_observatory",
         "dead_mans_saloon",
         "the_blackwake"
       ],
-      "modifications": "twin_sun_cantina, drowned_observatory, the_blackwake: thinned out, its textures made smaller and repacked for the game; dead_mans_saloon: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "modifications": "hollow_keep, twin_sun_cantina, dead_mans_saloon: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download; drowned_observatory, the_blackwake: thinned out, its textures made smaller and repacked for the game",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3714,7 +3745,7 @@
         "dead_mans_saloon",
         "the_blackwake"
       ],
-      "modifications": "hollow_keep, drowned_observatory, dead_mans_saloon, the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
+      "modifications": "hollow_keep: made smaller, tinted and repacked for the game; drowned_observatory, dead_mans_saloon, the_blackwake: drawn into textures and pictures of ours; the file itself is not in the download",
       "downloaded": "2026-12-22",
       "archives": [],
       "files": [
@@ -3732,6 +3763,738 @@
           "path": "polyhaven/worn_rock_natural_01/worn_rock_natural_01_arm_2k.jpg",
           "bytes": 2498156,
           "sha256": "f45f946c6fab5feacef1e8aaf86011b93aab16c94a83416e988b946e507656ae"
+        }
+      ]
+    },
+    {
+      "id": "acg_Facade008",
+      "name": "Facade 008 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/a/Facade008",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Facade008/Facade008_1K-JPG.zip",
+          "bytes": 6195327,
+          "sha256": "78197a77df7e262ccb59211cc8378bc2fad5bed477e04fe8bf14b7c855bce6aa"
+        }
+      ]
+    },
+    {
+      "id": "acg_Facade012",
+      "name": "Facade 012 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/a/Facade012",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Facade012/Facade012_1K-JPG.zip",
+          "bytes": 8352793,
+          "sha256": "6a5e596ae5d8208404e984f4ffc7129cce4918059b6f489264163bd8288e970c"
+        }
+      ]
+    },
+    {
+      "id": "acg_Facade014",
+      "name": "Facade 014 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/a/Facade014",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Facade014/Facade014_1K-JPG.zip",
+          "bytes": 7847883,
+          "sha256": "6c4c8c9cb84cbde0607caf8fba9a9a3a5293e114e3d0b4dec5d7d5d34ac6a90c"
+        }
+      ]
+    },
+    {
+      "id": "acg_Facade016",
+      "name": "Facade 016 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/a/Facade016",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Facade016/Facade016_1K-JPG.zip",
+          "bytes": 8622020,
+          "sha256": "8d7872d3802c272de803bf5200c115838ef43a4d6bf7cc75f44765688fbdbc3a"
+        }
+      ]
+    },
+    {
+      "id": "acg_Facade017",
+      "name": "Facade 017 (texture)",
+      "creator": "Lennart Demes (ambientCG)",
+      "sourceUrl": "https://ambientcg.com/a/Facade017",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://docs.ambientcg.com/license/",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "drawn into textures and pictures of ours; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "ambientcg/Facade017/Facade017_2K-JPG.zip",
+          "bytes": 20506926,
+          "sha256": "3589cadbc6a33a388b66d4a1eab631893cbfa898ca8b5ead92d20ca203218c4f"
+        }
+      ]
+    },
+    {
+      "id": "gf_Audiowide-Regular",
+      "name": "Audiowide (font)",
+      "creator": "Astigmatic (AOETI) (Google Fonts)",
+      "sourceUrl": "https://fonts.google.com/specimen/Audiowide",
+      "licence": "SIL Open Font License 1.1",
+      "licenceUrl": "https://openfontlicense.org",
+      "attribution": "licence",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "googlefonts/Audiowide-Regular/Audiowide-Regular.ttf",
+          "bytes": 69916,
+          "sha256": "c7c0f2b0f6fad8c623e31772ce79f94a4edb9321ffce9fce978ea892d20ae730"
+        }
+      ]
+    },
+    {
+      "id": "gf_Monoton-Regular",
+      "name": "Monoton (font)",
+      "creator": "Vernon Adams (Google Fonts)",
+      "sourceUrl": "https://fonts.google.com/specimen/Monoton",
+      "licence": "SIL Open Font License 1.1",
+      "licenceUrl": "https://openfontlicense.org",
+      "attribution": "licence",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "letters drawn from the font as shapes and pictures; the font file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "googlefonts/Monoton-Regular/Monoton-Regular.ttf",
+          "bytes": 51604,
+          "sha256": "951c4cea65ffede784a7c9672feec5d329a7e1e12216c42d53ecf36c90d04dea"
+        }
+      ]
+    },
+    {
+      "id": "ph_CashRegister_01",
+      "name": "Cash Register 01 (model)",
+      "creator": "Joe Seabuhr (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/CashRegister_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina",
+        "neon_vice"
+      ],
+      "modifications": "twin_sun_cantina: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download; neon_vice: thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/CashRegister_01/CashRegister_01_1k.fbx",
+          "bytes": 393100,
+          "sha256": "c26a5710d584768173b0492cbf09ba779277c089bd1a37d57a5570dd5eb80492"
+        },
+        {
+          "path": "polyhaven/CashRegister_01/CashRegister_01_arm_1k.jpg",
+          "bytes": 207527,
+          "sha256": "b2d66b5fcb70ebba6803265936302889fe9d952dca904fb4a8dcd8d884af6d53"
+        },
+        {
+          "path": "polyhaven/CashRegister_01/CashRegister_01_nor_gl_1k.jpg",
+          "bytes": 146745,
+          "sha256": "80e75c35d47e2eb4910932866e66e921d38cd8fc88753eaca4b70f86252c8638"
+        },
+        {
+          "path": "polyhaven/CashRegister_01/CashRegister_01_diff_1k.jpg",
+          "bytes": 133109,
+          "sha256": "0f048e68054f480d773a6d997a5a853610fde80ecb5bae1c3994ed434c02ce84"
+        },
+        {
+          "path": "polyhaven/CashRegister_01/CashRegister_01_glass_arm_1k.jpg",
+          "bytes": 72642,
+          "sha256": "bba4ed60cc9cf3df8862fc4ce6ed18d911013545b0928f3f8c20319819c14497"
+        },
+        {
+          "path": "polyhaven/CashRegister_01/CashRegister_01_glass_nor_gl_1k.jpg",
+          "bytes": 17077,
+          "sha256": "312e24f0f5d025a82bfb2fbc989ac239099ff8b4c46d3cd0125f07da18bd228a"
+        },
+        {
+          "path": "polyhaven/CashRegister_01/CashRegister_01_glass_diff_1k.jpg",
+          "bytes": 99676,
+          "sha256": "25607764f4956a2c59657b0eb4384a1623040ff7fa55acf18d69b2d6facfc1ec"
+        }
+      ]
+    },
+    {
+      "id": "ph_antique_estoc",
+      "name": "Antique Estoc (model)",
+      "creator": "James Ray Cock, Ulan Cabanilla (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/antique_estoc",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/antique_estoc/antique_estoc_1k.fbx",
+          "bytes": 268428,
+          "sha256": "676b2569800693529a9e4d88de524666aa81e513cea8fa332286dcc2663b4108"
+        },
+        {
+          "path": "polyhaven/antique_estoc/antique_estoc_arm_1k.jpg",
+          "bytes": 895669,
+          "sha256": "f8b8b340672af212d019c49e51dcd7a0f1ebac1db361f0a64b363352038e7dc9"
+        },
+        {
+          "path": "polyhaven/antique_estoc/antique_estoc_nor_gl_1k.jpg",
+          "bytes": 719026,
+          "sha256": "0f8bbbcc2ab273d87d66711c65bd61cb44de654543db8576c5fcb2139ae51df2"
+        },
+        {
+          "path": "polyhaven/antique_estoc/antique_estoc_diff_1k.jpg",
+          "bytes": 683853,
+          "sha256": "a67b7f734e8eaaed7584fb35f55166209e2df4d62e349c379309b44def844dd4"
+        }
+      ]
+    },
+    {
+      "id": "ph_brass_goblets",
+      "name": "Brass Goblets (model)",
+      "creator": "Tina (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/brass_goblets",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "twin_sun_cantina"
+      ],
+      "modifications": "hollow_keep, twin_sun_cantina: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/brass_goblets/brass_goblets_1k.fbx",
+          "bytes": 278412,
+          "sha256": "1e937197bc28d9cff9071b355fc0021151c2b1fa651c5217e361096af0fb3467"
+        },
+        {
+          "path": "polyhaven/brass_goblets/brass_goblet_03_nor_gl_1k.jpg",
+          "bytes": 340910,
+          "sha256": "60cf06c6d80de97ef36741bbfe077dc8a6f1f624622defc92dd06307301e8a45"
+        },
+        {
+          "path": "polyhaven/brass_goblets/brass_goblet_01_arm_1k.jpg",
+          "bytes": 548137,
+          "sha256": "d0a038e368f11a819229c5cd81ef3e9a932b141fe55468b14734437bb7876c8b"
+        },
+        {
+          "path": "polyhaven/brass_goblets/brass_goblet_01_nor_gl_1k.jpg",
+          "bytes": 465530,
+          "sha256": "d61c14515de7937b8503011597134196e783ee6f919b833ec881f4304ad1763c"
+        },
+        {
+          "path": "polyhaven/brass_goblets/brass_goblet_02_diff_1k.jpg",
+          "bytes": 656888,
+          "sha256": "4908e0e92bdbfa931337101d9c1d43b0da881d62ec3333f25a60b7a3a3a41c19"
+        },
+        {
+          "path": "polyhaven/brass_goblets/brass_goblet_01_diff_1k.jpg",
+          "bytes": 653366,
+          "sha256": "fdc7000d8e83490e345ccf952f219aa47460b631d74018f0c12864c660d901ba"
+        },
+        {
+          "path": "polyhaven/brass_goblets/brass_goblet_03_arm_1k.jpg",
+          "bytes": 355069,
+          "sha256": "f583aaf07f5d8e36570e87599d8aa7b71db44e8483f5fd5c0a42a9ac4b3c3aef"
+        },
+        {
+          "path": "polyhaven/brass_goblets/brass_goblet_02_arm_1k.jpg",
+          "bytes": 544177,
+          "sha256": "8ed09a195d37d6bf9b21f8a99cb0e4fa7aad894d7fa3908555c6d698e3f75483"
+        },
+        {
+          "path": "polyhaven/brass_goblets/brass_goblet_02_nor_gl_1k.jpg",
+          "bytes": 409051,
+          "sha256": "8a2b13183431b80060e46ee6a7a753f2b0ec92c5d2c1c22a0a2f81fee84be8cf"
+        },
+        {
+          "path": "polyhaven/brass_goblets/brass_goblet_03_diff_1k.jpg",
+          "bytes": 533840,
+          "sha256": "fe02509e3954d97d1e487c2e072238ffe1365a280837a6c85c9ab901ec13f690"
+        }
+      ]
+    },
+    {
+      "id": "ph_brass_pot_01",
+      "name": "Brass Pot 01 (model)",
+      "creator": "Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/brass_pot_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "twin_sun_cantina"
+      ],
+      "modifications": "hollow_keep, twin_sun_cantina: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/brass_pot_01/brass_pot_01_1k.fbx",
+          "bytes": 180540,
+          "sha256": "5590b5c9f3ae3d7798b222b5a44ce3666388a420eb58a50d780e2680ce01cfcc"
+        },
+        {
+          "path": "polyhaven/brass_pot_01/brass_pot_01_nor_gl_1k.jpg",
+          "bytes": 313819,
+          "sha256": "1de8554794d82812bd35b68655c38d81bea1554736d3cba4b1b28bdd911c6c5f"
+        },
+        {
+          "path": "polyhaven/brass_pot_01/brass_pot_01_diff_1k.jpg",
+          "bytes": 648842,
+          "sha256": "6694da42ed8df023265a8245e125fb5048ea6ff998fdc8fc0ece6d61ca359780"
+        },
+        {
+          "path": "polyhaven/brass_pot_01/brass_pot_01_arm_1k.jpg",
+          "bytes": 463572,
+          "sha256": "c99e0f27b65919eb1f378bcbce897114f3907d2f6175a120466b119bfa3825e6"
+        }
+      ]
+    },
+    {
+      "id": "ph_brass_vase_03",
+      "name": "Brass Vase 03 (model)",
+      "creator": "Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/brass_vase_03",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/brass_vase_03/brass_vase_03_1k.fbx",
+          "bytes": 134428,
+          "sha256": "d19ffa7f5a15fd59480602e0ccde33687e66021d4f7b77197eb2703e3e5b335e"
+        },
+        {
+          "path": "polyhaven/brass_vase_03/brass_vase_03_nor_gl_1k.jpg",
+          "bytes": 465274,
+          "sha256": "a1d46771607c6cfd4a33326d1f4365baf695e3ee29c56e8013dd3e41769a1d19"
+        },
+        {
+          "path": "polyhaven/brass_vase_03/brass_vase_03_diff_1k.jpg",
+          "bytes": 565652,
+          "sha256": "88d6e93a1bc7db023aa4321c3315de3625261bb903d84dc3da60a2147a87a58a"
+        },
+        {
+          "path": "polyhaven/brass_vase_03/brass_vase_03_arm_1k.jpg",
+          "bytes": 482887,
+          "sha256": "06780d103fe90af5bcd2b12b9ae5c1f8c744a29b8f584eed24fb67cf092678b1"
+        }
+      ]
+    },
+    {
+      "id": "ph_donkin_reserve",
+      "name": "Donkin Reserve (sky photograph)",
+      "creator": "Jenelle van Heerden (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/donkin_reserve",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "rendered into our own picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/donkin_reserve/donkin_reserve_2k.hdr",
+          "bytes": 6652710,
+          "sha256": "88ee9c70c5c901573d043187032ec8611eb8630ba5c520089e704f5d6af50d2a"
+        }
+      ]
+    },
+    {
+      "id": "ph_kite_shield",
+      "name": "Kite Shield (model)",
+      "creator": "Ulan Cabanilla (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/kite_shield",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/kite_shield/kite_shield_1k.fbx",
+          "bytes": 382940,
+          "sha256": "69fa452f7ee7f8c8aadda5e702ec99a9fad1425a4a5e788c842d22326b84f2d2"
+        },
+        {
+          "path": "polyhaven/kite_shield/kite_shield_body_diff_1k.jpg",
+          "bytes": 761392,
+          "sha256": "7ed490545ccf4df0902d9b9cd71910cdbacb2f4cfef9aac72ca04134436d471b"
+        },
+        {
+          "path": "polyhaven/kite_shield/kite_shield_body_nor_gl_1k.jpg",
+          "bytes": 843237,
+          "sha256": "562b943c11ff3ba16cc0e10b49976faba38f7602c83d501cb36dee5b3ea027db"
+        },
+        {
+          "path": "polyhaven/kite_shield/kite_shield_clamps_trim_diff_1k.jpg",
+          "bytes": 417567,
+          "sha256": "fd786e98045804fc772b1a3005b38a936fe30852919644a30d9241c7beb67f98"
+        },
+        {
+          "path": "polyhaven/kite_shield/kite_shield_clamps_trim_arm_1k.jpg",
+          "bytes": 521972,
+          "sha256": "2e1fe58aab65306124a63b8878fece977382b4662e23a2957c434e71272dc190"
+        },
+        {
+          "path": "polyhaven/kite_shield/kite_shield_clamps_trim_nor_gl_1k.jpg",
+          "bytes": 413510,
+          "sha256": "e430f8032662bccd15ef42037e6971c94277da6eb3549d00965d61b7e3f604d2"
+        },
+        {
+          "path": "polyhaven/kite_shield/kite_shield_body_arm_1k.jpg",
+          "bytes": 563372,
+          "sha256": "a4b6e349a5f33cae71c00f9ab98ee41b2b06817d87d0ef07e8e815f0dc628e38"
+        }
+      ]
+    },
+    {
+      "id": "ph_pachira_aquatica_01",
+      "name": "Pachira Aquatica 01 (model)",
+      "creator": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/pachira_aquatica_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "neon_vice"
+      ],
+      "modifications": "thinned out, its textures made smaller and repacked for the game",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/pachira_aquatica_01/pachira_aquatica_01_1k.fbx",
+          "bytes": 2481564,
+          "sha256": "50952ca5953057eccb6d9451a75fa5c346b4d03dc408fbc638729aef6e624702"
+        },
+        {
+          "path": "polyhaven/pachira_aquatica_01/pachira_aquatica_01_leaves_rough_1k.png",
+          "bytes": 635400,
+          "sha256": "2b56562d5fa240ac595017563ec79177f87205545971af5988f11a46f6bd48c5"
+        },
+        {
+          "path": "polyhaven/pachira_aquatica_01/pachira_aquatica_01_bark_diff_1k.png",
+          "bytes": 3685483,
+          "sha256": "8e1ac0c6016719b00f77ff15b3db405c39f3c45f16f1b9333703c375785551ad"
+        },
+        {
+          "path": "polyhaven/pachira_aquatica_01/pachira_aquatica_01_bark_rough_1k.png",
+          "bytes": 1198995,
+          "sha256": "980a822f63eaca375fa2dd57ac0c650c1351d19e31f01ba9f52edba273e3296c"
+        },
+        {
+          "path": "polyhaven/pachira_aquatica_01/pachira_aquatica_01_leaves_nor_gl_1k.png",
+          "bytes": 3250605,
+          "sha256": "89e9b5258250b86d45ffc6326a2a06a5ff0022336118f45a5e9b3558955547bf"
+        },
+        {
+          "path": "polyhaven/pachira_aquatica_01/pachira_aquatica_01_bark_nor_gl_1k.png",
+          "bytes": 3764086,
+          "sha256": "dc38bf0955259d12bdd5a7d063bea9e8c28c9a3f8d3abd9a2d4ba4b29e3c1f21"
+        },
+        {
+          "path": "polyhaven/pachira_aquatica_01/pachira_aquatica_01_leaves_diff_1k.png",
+          "bytes": 2501917,
+          "sha256": "2779f7c46abcc97649d290d61bde45ff8b9082b2ff09ba38e86df6bb1a9e4d17"
+        },
+        {
+          "path": "polyhaven/pachira_aquatica_01/pachira_aquatica_01_leaves_alpha_1k.png",
+          "bytes": 68381,
+          "sha256": "2021600eca558c0b38d342168f0086550143fc7f676113b3dc5b47f56f4e3a82"
+        }
+      ]
+    },
+    {
+      "id": "ph_qwantani_dusk_2_puresky",
+      "name": "Qwantani Dusk 2 (Pure Sky) (sky photograph)",
+      "creator": "Greg Zaal, Jarod Guest (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "rendered into our own picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/qwantani_dusk_2_puresky/qwantani_dusk_2_puresky_4k.hdr",
+          "bytes": 17976514,
+          "sha256": "dbe5f750e4753f51ef8d178553318ad8550035cac0ce5cfab058e76cf8f021d2"
+        }
+      ]
+    },
+    {
+      "id": "ph_vintage_oil_lamp",
+      "name": "Vintage Oil Lamp (model)",
+      "creator": "Monsta3D (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/vintage_oil_lamp",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "twin_sun_cantina"
+      ],
+      "modifications": "thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/vintage_oil_lamp/vintage_oil_lamp_1k.fbx",
+          "bytes": 262652,
+          "sha256": "211634b883c3d5d80ff60b43917aec8bf0608e6ea4000f6ebcdf04cdffdec940"
+        },
+        {
+          "path": "polyhaven/vintage_oil_lamp/vintage_oil_lamp_glass_diff_1k.jpg",
+          "bytes": 39058,
+          "sha256": "dbe33017c012a00c74419bb8f05b16a2eeee5e06e2ceab49a80462d25c7a7c0a"
+        },
+        {
+          "path": "polyhaven/vintage_oil_lamp/vintage_oil_lamp_nor_gl_1k.jpg",
+          "bytes": 227296,
+          "sha256": "54db7efff64c4117782e25851544a0eb4881e5e28a13a06917a16d15ce26b1db"
+        },
+        {
+          "path": "polyhaven/vintage_oil_lamp/vintage_oil_lamp_flame_diff_1k.jpg",
+          "bytes": 92425,
+          "sha256": "827c6a4fa9274141636cee9415f416a32937f2f257901bbe8488b22b862509f1"
+        },
+        {
+          "path": "polyhaven/vintage_oil_lamp/vintage_oil_lamp_diff_1k.jpg",
+          "bytes": 536650,
+          "sha256": "a96cc1383fb056618eca80a0cf4ae192286c8752f8e83cb52f9fec02ca94a471"
+        },
+        {
+          "path": "polyhaven/vintage_oil_lamp/vintage_oil_lamp_glass_nor_gl_1k.jpg",
+          "bytes": 42123,
+          "sha256": "2752589c8f6c7724bf2aa5d097010bd9257fff8ca0f85add13ec2ac702909df0"
+        },
+        {
+          "path": "polyhaven/vintage_oil_lamp/vintage_oil_lamp_arm_1k.jpg",
+          "bytes": 655961,
+          "sha256": "004b7b6238632e4fc9e2ad7e76529caa292cfd96f5a42d6564531207f25c3e92"
+        },
+        {
+          "path": "polyhaven/vintage_oil_lamp/vintage_oil_lamp_glass_arm_1k.jpg",
+          "bytes": 282607,
+          "sha256": "0ef2b0eb2087895851be979afc5ccb2c11076f71bc667f9e586b7f8038efc158"
+        }
+      ]
+    },
+    {
+      "id": "ph_wooden_bucket_01",
+      "name": "Wooden Bucket 01 (model)",
+      "creator": "James Ray Cock (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/wooden_bucket_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "twin_sun_cantina"
+      ],
+      "modifications": "hollow_keep, twin_sun_cantina: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/wooden_bucket_01/wooden_bucket_01_1k.fbx",
+          "bytes": 203132,
+          "sha256": "c4169585ef42b6ebad3619316d6f346eb437d4f2acc22e51ef467c4d552cdf51"
+        },
+        {
+          "path": "polyhaven/wooden_bucket_01/wooden_bucket_01_arm_1k.jpg",
+          "bytes": 777463,
+          "sha256": "3f093ca45792584632bbcc94fcc6a6521e5338a19202545f143303de6f6e8f17"
+        },
+        {
+          "path": "polyhaven/wooden_bucket_01/wooden_bucket_01_diff_1k.jpg",
+          "bytes": 698083,
+          "sha256": "d9a8ec311099bc94510abdc4b246b67c893df5e829ada4a1014021dbc7c84561"
+        },
+        {
+          "path": "polyhaven/wooden_bucket_01/wooden_bucket_01_nor_gl_1k.jpg",
+          "bytes": 693440,
+          "sha256": "ae12106f8dd1e69813d42d714e9c99b70af3b5fcce6953cfbf8d8a741b4da40f"
+        }
+      ]
+    },
+    {
+      "id": "ph_wooden_lantern_01",
+      "name": "Wooden Lantern 01 (model)",
+      "creator": "James Ray Cock (Poly Haven)",
+      "sourceUrl": "https://polyhaven.com/a/wooden_lantern_01",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep",
+        "twin_sun_cantina"
+      ],
+      "modifications": "hollow_keep, twin_sun_cantina: thinned out and merged into our own meshes and textures, or rendered into our picture of the view; the file itself is not in the download",
+      "downloaded": "2026-12-22",
+      "archives": [],
+      "files": [
+        {
+          "path": "polyhaven/wooden_lantern_01/wooden_lantern_01_1k.fbx",
+          "bytes": 300524,
+          "sha256": "e5999ce0f88c01289604cb14852e7f4875110f87728a9dbdf6241df76284a9f5"
+        },
+        {
+          "path": "polyhaven/wooden_lantern_01/wooden_lantern_01_nor_gl_1k.jpg",
+          "bytes": 747945,
+          "sha256": "06a7d3bb7342b5aa96d8c22d46883153df8948b59cab26e19f0e91ba82dba9ef"
+        },
+        {
+          "path": "polyhaven/wooden_lantern_01/wooden_lantern_01_diff_1k.jpg",
+          "bytes": 712250,
+          "sha256": "5a346e7e3335e9502eb4e25178d16ba29ae49786b75853d7bd36b386edf7a30d"
+        },
+        {
+          "path": "polyhaven/wooden_lantern_01/wooden_lantern_01_glass_nor_gl_1k.jpg",
+          "bytes": 216436,
+          "sha256": "0aaab86f76172aeb7ccfa5f5c7f047f616726e6b3ce6636e162caf633f173c0a"
+        },
+        {
+          "path": "polyhaven/wooden_lantern_01/wooden_lantern_01_glass_arm_1k.jpg",
+          "bytes": 561615,
+          "sha256": "2d549dde55d65c690872f148581d81b3468100e8a0eb22847f31273e47d8f1fb"
+        },
+        {
+          "path": "polyhaven/wooden_lantern_01/wooden_lantern_01_arm_1k.jpg",
+          "bytes": 842111,
+          "sha256": "6bbe63887f60d20445df75dcaef75653b86cb47fe9e139baab717de542cab429"
+        },
+        {
+          "path": "polyhaven/wooden_lantern_01/wooden_lantern_01_glass_diff_1k.jpg",
+          "bytes": 410747,
+          "sha256": "1bfced8c9470ea01e73085439e8cee0c44c8ee8199b806a22cc4f2434ae2f151"
+        }
+      ]
+    },
+    {
+      "id": "x_quaternius_ual1",
+      "name": "Universal Animation Library (Standard) (movements)",
+      "creator": "Quaternius",
+      "sourceUrl": "https://quaternius.itch.io/universal-animation-library",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "movements read as numbers and played by figures of ours; no model from it is shown",
+      "downloaded": "2026-12-23",
+      "archives": [],
+      "files": [
+        {
+          "path": "quaternius/ual1/Universal Animation Library[Standard].zip",
+          "bytes": 15904933,
+          "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724"
+        }
+      ]
+    },
+    {
+      "id": "x_quaternius_ual2",
+      "name": "Universal Animation Library 2 (Standard) (movements)",
+      "creator": "Quaternius",
+      "sourceUrl": "https://quaternius.itch.io/universal-animation-library-2",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "none",
+      "maps": [
+        "hollow_keep"
+      ],
+      "modifications": "movements read as numbers and played by figures of ours; no model from it is shown",
+      "downloaded": "2026-12-23",
+      "archives": [],
+      "files": [
+        {
+          "path": "quaternius/ual2/Universal Animation Library 2[Standard].zip",
+          "bytes": 18735003,
+          "sha256": "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68"
         }
       ]
     },

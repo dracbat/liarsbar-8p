@@ -35,9 +35,9 @@ Select a preview to see the full-size image.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/hollow-keep.jpg"><img src="docs/images/maps/hollow-keep.jpg" alt="A tavern in a ruined Gothic hall, open to a moonlit cathedral city" width="100%"></a><br>
+      <a href="docs/images/maps/hollow-keep.jpg"><img src="docs/images/maps/hollow-keep.jpg" alt="A tavern in a ruined Gothic hall, open to a moonlit cathedral city and a broken bridge" width="100%"></a><br>
       <strong>The Hollow Keep</strong><br>
-      The night watch’s tavern in a ruined hall, with a cathedral city under the moon.
+      A tavern in a ruined hall. Outside, a lone knight fights a giant on a broken bridge.
     </td>
     <td width="50%" valign="top">
       <a href="docs/images/maps/neon-vice.jpg"><img src="docs/images/maps/neon-vice.jpg" alt="A card club in pink and teal neon above a rainy city at night" width="100%"></a><br>

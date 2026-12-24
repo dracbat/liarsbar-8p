@@ -23,8 +23,9 @@ project that holds the scenes and third-party assets is local only and never pub
   sounds. There are firm limits, so that nobody has to turn a map down to follow a friend: "How loud a map may be" and "The
   map's own music". `MUSIC_LEVEL` and `AMBIENCE_LEVEL` refuse what is too loud, `SOUND_MISSING` what would never be heard.
 - **Up to 8 different chairs** round one table (`chair.variants`).
-- **New limits** in the definition's `budgets`. The rebuilt maps allow themselves 300,000 triangles, 220 renderers (The Hollow Keep
-  400), 45 materials, 128 MB of textures on the graphics card and 25 MB in the release zip. A chair may go to 12,000 triangles, 8 renderers
+- **New limits** in the definition's `budgets`. The rebuilt maps allow themselves 300,000 triangles, 220 renderers, 45 materials, 128 MB of
+  textures on the graphics card and 25 MB in the release zip. What a map needs beyond that stands in its definition: The Hollow Keep
+  318,000 triangles, 405 renderers, 50 materials and 4 realtime lights; The Drowned Observatory, The Hollow Keep, Neon Vice and The Last Horizon up to 28 MB. A chair may go to 12,000 triangles, 8 renderers
   and 4 materials.
 - **LZMA bundles.** About a sixth smaller in the zip; the mod opens the match's map ahead of time to make up for the slower
   opening. Step 4 has the rest.
@@ -87,7 +88,7 @@ project that holds the scenes and third-party assets is local only and never pub
      Volume components; no colliders, cameras, scripts of our own, Terrain or TextMeshPro;
    - save `Tier_MediumUp` and `Tier_HighOnly` switched on: the mod turns them on and off by itself, and what is off in
      the saved scene is not checked;
-   - at most 3 realtime lights and 1 shadow caster; at most 3 lightmaps of 1024.
+   - at most 3 realtime lights (The Hollow Keep 4) and 1 shadow caster; at most 3 lightmaps of 1024.
    - **what moves** gets its clip from `MapAnim.Make`, `Store` and `Play` (`unity-tools/Editor/MapAnim.cs`). Place, turn
      and scale the object first, then give the channels that move: Make holds the others at the object's own value. (A
      position, rotation or scale channel that a clip leaves out plays as 0, which takes a prop to the table.) Nothing
@@ -124,7 +125,7 @@ project that holds the scenes and third-party assets is local only and never pub
    `lb8p_map_<id>` (the scene), `lb8p_map_<id>_assets` (materials, light probes, one-shot clips, music),
    `lb8p_shared`, `fragments/<id>.json` (the definition plus files, hashes, materials and stats) and
    `build-report.txt`. Fix until the report says `RESULT: OK`. The report gives the size of each map's two bundles **in the
-   release zip**, and their sum: at most **25 MB per map** with its sound (`budgets.zipMB`; what a definition does not say is
+   release zip**, and their sum: at most **25 MB per map** with its sound, up to 28 for the fullest (`budgets.zipMB`; what a definition does not say is
    20), or the build fails and `assemble-maps.ps1` refuses it, which also gives the sum of all maps; and all of them
    together have to leave the whole release zip at or under 200 MiB, which every in-game updater checks: about 155 MB for
    eight maps. `package.ps1` and `release.ps1` say so from 190 MiB on, with the biggest files, and `release.ps1` refuses a zip

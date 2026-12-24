@@ -34,6 +34,10 @@
   "credits": [
     "acg_Metal046B", "ph_wooden_crate_01", "acg_Concrete034", "acg_Metal007", "gf_Michroma-Regular", "gf_SairaStencilOne-Regular",
     "ph_clay_plaster", "ph_leather_red_02", "ph_metal_plate_02", "ph_metal_toolbox", "ph_rosewood_veneer1", "ph_rusty_metal_04",
-    "ph_wine_barrel_01", "fs_690455", "fs_178443", "fs_452768", "fs_432331", "fs_825860", "fs_883850", "fs_534692"
+    "ph_wine_barrel_01", "acg_PaintedMetal012", "nasa_3d-resources", "ph_cliff_side", "ph_concrete_floor_worn_001", "ph_jug_01",
+    "ph_red_sand", "ph_treasure_chest", "ph_utility_box_01", "ph_vintage_spacecraft_instrument", "ph_wild_rooibos_bush",
+    "ph_CashRegister_01", "ph_brass_goblets", "ph_brass_pot_01", "ph_brass_vase_03", "ph_qwantani_dusk_2_puresky",
+    "ph_vintage_oil_lamp", "ph_wooden_bucket_01", "ph_wooden_lantern_01", "fs_690455", "fs_178443", "fs_452768", "fs_432331",
+    "fs_825860", "fs_883850", "fs_534692"
   ]
 }
