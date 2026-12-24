@@ -1601,7 +1601,7 @@
     },
     {
       "id": "nasa_3d-resources",
-      "name": "Spacecraft and antenna models",
+      "name": "Spacecraft, antenna and space suit models",
       "creator": "NASA 3D Resources",
       "sourceUrl": "https://github.com/nasa/NASA-3D-Resources",
       "licence": "public domain",
@@ -1612,7 +1612,7 @@
         "twin_sun_cantina",
         "the_last_horizon"
       ],
-      "modifications": "twin_sun_cantina: the big dish outside, a deep-space antenna, rendered into our picture of the view; the file itself is not in the download; the_last_horizon: parts of real spacecraft, thinned out, all emblems and lettering painted out; used in the view outside. Parts: dish34m, iss_cupola, iss_port_alpha_rot, iss_ssrms_base, iss_truss_s3, tdrs",
+      "modifications": "twin_sun_cantina: the big dish outside, a deep-space antenna, rendered into our picture of the view; the file itself is not in the download; the_last_horizon: parts of real spacecraft, thinned out, all emblems and lettering painted out, used in the view outside; the space suits in the room, thinned out from the model of a real one. Parts: dish34m, iss_cupola, iss_port_alpha_rot, iss_ssrms_base, iss_truss_s3, tdrs, z2suit",
       "downloaded": "2026-12-23",
       "archives": [],
       "files": [
@@ -1635,6 +1635,11 @@
           "path": "nasa/iss/International Space Station (ISS).glb",
           "bytes": 95875648,
           "sha256": "57cecfaf332efb2127d07796c4b65ca570d95a11516c8e046feb5a12efee491d"
+        },
+        {
+          "path": "nasa/z2suit/Z2 Spacesuit.glb",
+          "bytes": 16933148,
+          "sha256": "4199762c27f8e730030a7bf9f1a453c203457e84c33b36247c0237a74f9a0c2a"
         },
         {
           "path": "nasa/dish34m/Deep Space Network 34-meter.glb",

@@ -91,7 +91,7 @@ settings tab when maps are installed. Lower Map Effects to reduce the cost of sc
 The maps are why the download is big: about 200 MB in v4.1.0. The authors of the models, textures,
 sounds, music and photographs in them are in [the map credits](maps/CREDITS.md). Nebula photographs
 outside The Last Horizon: ESO/T. Preibisch and ESO/VPHAS+ team, CC BY 4.0, cropped, recoloured and
-combined. Spacecraft and antenna models: NASA 3D Resources (public domain).
+combined. Spacecraft, antenna and space suit models: NASA 3D Resources (public domain).
 
 > **Unofficial.** A fan-made mod, not affiliated with or endorsed by Curve Animation, the makers
 > of Liar's Bar. You need your own copy of the game.

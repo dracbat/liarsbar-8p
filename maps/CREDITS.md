@@ -5,7 +5,7 @@ Most third-party assets in the maps are **CC0 1.0** or in the **public domain**:
 - **The nebula clouds outside The Last Horizon are real photographs under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).** Credit: **ESO/T. Preibisch** (Carina Nebula in infrared) and **ESO/VPHAS+ team** (Gum 10 and Gum 11). We cropped, recoloured and combined them.
 - **The lettering is drawn from fonts under the [SIL Open Font License 1.1](https://openfontlicense.org).** The maps hold the finished letters as shapes and pictures, not the font files.
 
-Spacecraft and antenna models: NASA 3D Resources (public domain).
+Spacecraft, antenna and space suit models: NASA 3D Resources (public domain).
 
 None of the people and organisations named here has anything to do with this mod or endorses it. Files, hashes and modifications: `assets-manifest.json`.
 
@@ -75,7 +75,7 @@ Our own work, not listed below: the canteen in the end of an old hangar with its
 | PaintedMetal 012 (texture) | Lennart Demes (ambientCG) | https://ambientcg.com/view?id=PaintedMetal012 | [CC0 1.0](https://docs.ambientcg.com/license/) | drawn into textures and pictures of ours; the file itself is not in the download |
 | Michroma (font) | Vernon Adams (Google Fonts) | https://fonts.google.com/specimen/Michroma | [SIL Open Font License 1.1](https://openfontlicense.org) | letters drawn from the font as shapes and pictures; the font file itself is not in the download |
 | Saira Stencil One (font) | Hector Gatti, Omnibus-Type (Google Fonts) | https://fonts.google.com/specimen/Saira+Stencil+One | [SIL Open Font License 1.1](https://openfontlicense.org) | letters drawn from the font as shapes and pictures; the font file itself is not in the download |
-| Spacecraft and antenna models | NASA 3D Resources | https://github.com/nasa/NASA-3D-Resources | [public domain](https://github.com/nasa/NASA-3D-Resources#readme) | the big dish outside, a deep-space antenna, rendered into our picture of the view; the file itself is not in the download |
+| Spacecraft, antenna and space suit models | NASA 3D Resources | https://github.com/nasa/NASA-3D-Resources | [public domain](https://github.com/nasa/NASA-3D-Resources#readme) | the big dish outside, a deep-space antenna, rendered into our picture of the view; the file itself is not in the download |
 | Clay Plaster (texture) | Amal Kumar (Poly Haven) | https://polyhaven.com/a/clay_plaster | [CC0 1.0](https://polyhaven.com/license) | drawn into textures and pictures of ours; the file itself is not in the download |
 | Cliff Side (texture) | James Ray Cock, Jenelle van Heerden, Dario Barresi (Poly Haven) | https://polyhaven.com/a/cliff_side | [CC0 1.0](https://polyhaven.com/license) | drawn into textures and pictures of ours; the file itself is not in the download |
 | Concrete Floor Worn 001 (texture) | Dimitrios Savva, Rico Cilliers (Poly Haven) | https://polyhaven.com/a/concrete_floor_worn_001 | [CC0 1.0](https://polyhaven.com/license) | drawn into textures and pictures of ours; the file itself is not in the download |
@@ -304,7 +304,7 @@ Our own work, not listed below: the bar and flight deck of the station with its 
 | Limelight (font) | Nicole Fally (Sorkin Type) (Google Fonts) | https://fonts.google.com/specimen/Limelight | [SIL Open Font License 1.1](https://openfontlicense.org) | letters drawn from the font as shapes and pictures; the font file itself is not in the download |
 | Michroma (font) | Vernon Adams (Google Fonts) | https://fonts.google.com/specimen/Michroma | [SIL Open Font License 1.1](https://openfontlicense.org) | letters drawn from the font as shapes and pictures; the font file itself is not in the download |
 | Saira Stencil One (font) | Hector Gatti, Omnibus-Type (Google Fonts) | https://fonts.google.com/specimen/Saira+Stencil+One | [SIL Open Font License 1.1](https://openfontlicense.org) | letters drawn from the font as shapes and pictures; the font file itself is not in the download |
-| Spacecraft and antenna models | NASA 3D Resources | https://github.com/nasa/NASA-3D-Resources | [public domain](https://github.com/nasa/NASA-3D-Resources#readme) | parts of real spacecraft, thinned out, all emblems and lettering painted out; used in the view outside |
+| Spacecraft, antenna and space suit models | NASA 3D Resources | https://github.com/nasa/NASA-3D-Resources | [public domain](https://github.com/nasa/NASA-3D-Resources#readme) | parts of real spacecraft, thinned out, all emblems and lettering painted out, used in the view outside; the space suits in the room, thinned out from the model of a real one |
 | Anthurium Botany 01 (model) | Rob Tuytel, Rico Cilliers (Poly Haven) | https://polyhaven.com/a/anthurium_botany_01 | [CC0 1.0](https://polyhaven.com/license) | thinned out, its textures made smaller and repacked for the game |
 | Blue Metal Plate (texture) | Rob Tuytel (Poly Haven) | https://polyhaven.com/a/blue_metal_plate | [CC0 1.0](https://polyhaven.com/license) | drawn into textures and pictures of ours; the file itself is not in the download |
 | Boombox (model) | Thomas Paul Mouilleron (Poly Haven) | https://polyhaven.com/a/boombox | [CC0 1.0](https://polyhaven.com/license) | thinned out, its textures made smaller and repacked for the game |
