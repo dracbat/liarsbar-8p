@@ -164,7 +164,10 @@ project that holds the scenes and third-party assets is local only and never pub
    12 percent; and 0.35 m stays free along the straight lines to the eight seats' cameras, 1.48 m from the table's
    centre and 1.56 m high as measured in the game, and to a low, a near and a far one, because the camera rides the
    character's head (1.16 to 1.73 m out, 1.30 to 1.66 m high). The validator's INTRO rule refuses the
-   rest (developer maps get warnings). `-executeMethod LB8P.MapIntro.Batch -maps <id> [-out <dir>]` renders the shot, the
+   rest (developer maps get warnings). What it does not check: the camera leaves those lines on its way. It rises to
+   as much as 2.9 m, over the heads of all who sit there, and comes down into its seat, so whatever hangs between the
+   sign and the table hangs at 3.4 m or higher. And it leaves out layer 5, the game's own interface, until it is there:
+   nothing of a map belongs on that. `-executeMethod LB8P.MapIntro.Batch -maps <id> [-out <dir>]` renders the shot, the
    same with the margins drawn in, eight moments of the glide to two opposite seats, and `intro.txt` with the numbers.
 6. **Test in game** with the test kit (map list, pick, the performance run and the acceptance tests), and retake the
    thumbnail from an in-game shot if the in-game look differs.
