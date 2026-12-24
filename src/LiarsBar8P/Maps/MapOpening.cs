@@ -104,7 +104,7 @@ internal static class MapOpening
     /// too, and the glide starts slowly. No longer: the match does not wait, and at the dice and the spin the player who
     /// begins is at the table half a second into his first turn.
     /// </summary>
-    private const float HoldLeast = 0.7f;
+    internal const float HoldLeast = 0.7f;
     /// <summary>The game's own glide, from the match's start to the seat: a room later than that is shown from the seat.</summary>
     private const float GlideFor = 2f;
     /// <summary>How long the sign waits for the seat's camera once the match has started (a guest's seat can come late).</summary>
@@ -302,7 +302,7 @@ internal static class MapOpening
         bool landing = Landing(now);
         Look((_cover != null && !_late) || _sign != null || landing);
         if (_outside) Body(landing);
-        if (!landing && MapOpeningFlight.On) MapOpeningFlight.End();
+        if (MapOpeningFlight.On) MapOpeningFlight.Check(landing || Blending());
         if (_leftAt >= 0f && !landing) Landed(now);
     }
 

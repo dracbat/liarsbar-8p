@@ -9,12 +9,14 @@ namespace LiarsBar8P.Maps;
 /// <summary>
 /// The way of the opening's camera, from the map's sign to the seat.
 ///
-/// The game's camera brain blends from the one to the other in two seconds, on a straight line, and turns the shorter way
+/// The game's camera brain blends from the one to the other in two seconds, on a straight line, and turns the shortest way
 /// round. At a full table that does not do:
 ///
-/// <b>The turn.</b> Which way is the shorter one is asked anew in every frame, and the seat's camera hangs on a head that
+/// <b>The turn.</b> Which way is the shortest is asked anew in every frame, and the seat's camera hangs on a head that
 /// moves. From a seat that looks almost straight back at the sign the answer changed on the way, and the view swung by a
-/// hundred degrees from one frame to the next. Here it is answered once, as the camera leaves.
+/// hundred degrees from one frame to the next. Here it is answered once, as the camera leaves. The shortest way also
+/// leans, by as much as 15 degrees in the middle. Here the view turns, nods and leans each for itself
+/// (<see cref="Look"/>), so the floor stays level.
 ///
 /// <b>The heads.</b> The straight line runs through those who sit on the way, or a hand's breadth past them. Here the
 /// camera rises a little, crosses the table above everybody's hat and comes down into its seat (<see cref="Over"/>). On
@@ -27,8 +29,8 @@ namespace LiarsBar8P.Maps;
 ///
 /// The blend itself stays the engine's: its pace, its lens and both its ends, one of them on a moving head. In every
 /// frame, when it has placed the camera, the brain says so, and only then, before anything is drawn, the camera is moved
-/// over by what is missing. That is nothing at the sign and nothing at the seat: there is no jerk at either, and the
-/// player's own view at the end is exactly that.
+/// from there to where it should be. At the sign and at the seat that is the same place and the same look: there is no
+/// jerk at either, and the player's own view at the end is exactly that.
 ///
 /// It is the brain that ends it too, whatever has become of the opening, the match or the mod's own frames meanwhile: the
 /// blend is over, or it goes somewhere else. A fault here costs only this. The tags are back, and the camera goes to the
@@ -38,7 +40,7 @@ internal static class MapOpeningFlight
 {
     /// <summary>The game's interface layer: the name tags, and nothing else that stands in a room.</summary>
     private const int Tags = 1 << 5;
-    /// <summary>Should the brain stop in the middle, it is over after this long, in the game's own seconds. The blend takes two.</summary>
+    /// <summary>Should the brain stop in the middle, the way is over after this long, in the game's own seconds. The blend takes two.</summary>
     private const float Longest = 4f;
 
     private static bool _off;                           // it has failed: the engine's own way for the rest of the session
@@ -46,7 +48,7 @@ internal static class MapOpeningFlight
     private static bool _on;
     private static float _since;
     private static Vector3 _from;                       // where the sign's camera stood...
-    private static float _look;                         // ...and which way it looked, in degrees round the room
+    private static Vector3 _look;                       // ...and how it looked, in degrees: down, round the room, to the side
     private static float _turn;                         // from there to the way the seat looks. No number before the first frame
     private static Transform _seat;                     // the camera on the player's head
     private static Camera _cam;                         // the picture's, while it leaves the tags out
@@ -87,7 +89,7 @@ internal static class MapOpeningFlight
     {
         End();
         _from = sign.position;
-        _look = sign.eulerAngles.y;
+        _look = sign.eulerAngles;
         _turn = float.NaN;
         _since = Time.time;
         _on = true;
@@ -120,13 +122,17 @@ internal static class MapOpeningFlight
 
         // How much of the way is done, 0 to 1: slowly at first, and slowly at last.
         float done = blend.BlendWeight;
-        float turn = Mathf.DeltaAngle(_look, seat.eulerAngles.y);
+        var look = seat.eulerAngles;
+        float turn = Mathf.DeltaAngle(_look.y, look.y);
         _turn = float.IsNaN(_turn) ? turn : _turn + Mathf.DeltaAngle(_turn, turn);
         var eye = brain.transform;
-        float off = Mathf.DeltaAngle(eye.eulerAngles.y, _look + _turn * done);
-        eye.SetPositionAndRotation(eye.position + Over(seat.position - _from, done), Quaternion.AngleAxis(off, Vector3.up) * eye.rotation);
+        eye.SetPositionAndRotation(eye.position + Over(seat.position - _from, done), Look(_look, look, _turn, done));
         return true;
     }
+
+    /// <summary>The view between two looks, <paramref name="turn"/> degrees round the room from the first to the second.</summary>
+    internal static Quaternion Look(Vector3 from, Vector3 to, float turn, float done) =>
+        Quaternion.Euler(Mathf.LerpAngle(from.x, to.x, done), from.y + turn * done, Mathf.LerpAngle(from.z, to.z, done));
 
     /// <summary>
     /// How far from the engine's straight line the camera is, <paramref name="done"/> of the blend: ahead of it on the
@@ -141,8 +147,14 @@ internal static class MapOpeningFlight
         return new Vector3(way.x * part, (2f + 3f * done) * part, way.z * part);
     }
 
+    /// <summary>Asked in every frame of the way, should the brain not say it: the blend is over, or it hangs.</summary>
+    internal static void Check(bool flying)
+    {
+        if (_on && (!flying || Time.time - _since > Longest)) End();
+    }
+
     /// <summary>At the seat, or over for any other reason: the tags are in the picture again.</summary>
-    internal static void End()
+    private static void End()
     {
         _on = false;
         _seat = null;

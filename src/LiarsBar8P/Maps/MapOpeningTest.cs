@@ -56,7 +56,7 @@ internal static partial class MapTest
         internal float Look0 = float.NaN, LookSeat;
         internal float Slower = 1f;
         internal bool Sign, Slow;
-        internal float LeftAt = -1f;
+        internal float ClearAt = -1f, LeftAt = -1f;
         internal int Glide;
         internal readonly List<string> Long = new();
     }
@@ -141,7 +141,13 @@ internal static partial class MapTest
             if (!TagsIn(cam)) o.Tagless++;
             if (Time.unscaledDeltaTime > 0.025f) o.Long.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2}:{1:F0}", t - o.LeftAt, Time.unscaledDeltaTime * 1000f));
         }
-        if (who == MapOpening.CameraName) o.Sign = true;
+        if (who == MapOpening.CameraName)
+        {
+            o.Sign = true;
+            if (started && MapOpening.Shade <= 0f && o.ClearAt < 0f) o.ClearAt = t;
+            // Just before it leaves: the first frames of the way count too, and everybody at the table moves on as in a game that nobody films.
+            if (o.ClearAt >= 0f && t - o.ClearAt > MapOpening.HoldLeast - 0.2f && !last) Slow(o, true);
+        }
         else if (o.Sign)
         {
             if (o.LeftAt < 0f) o.LeftAt = t;
@@ -155,9 +161,9 @@ internal static partial class MapTest
             ScreenCapture.CaptureScreenshot(Shot(name));
             var at = cam != null ? MapSpace(cam.transform.position) : Vector3.zero;
             MapApi.Log(string.Format(CultureInfo.InvariantCulture,
-                "map opening {0}: t={1:F3} frame={2} worst={3:F0}ms map={4} started={5} cover={13:F2} cam={6}{7} at=({8:F2}, {9:F2}, {10:F2}) yaw={11:F0} fov={12:F0} seat={14:F2} away={15} turn={16:F1} head={17:F2}{18} tags={19}",
+                "map opening {0}: t={1:F3} frame={2} worst={3:F0}ms map={4} started={5} cover={13:F2} cam={6}{7} at=({8:F2}, {9:F2}, {10:F2}) yaw={11:F0} fov={12:F0} seat={14:F2} away={15} turn={16:F1} lean={20:F1} head={17:F2}{18} tags={19}",
                 name, t, Time.frameCount - o.Frame0, o.Worst * 1000f, MapLoader.Showing, started, who, blending ? " (blending)" : "",
-                at.x, at.y, at.z, cam != null ? cam.transform.eulerAngles.y : 0f, cam != null ? cam.fieldOfView : 0f, MapOpening.Shade, ToSeat(cam), MapOpeningBody.Away, o.Turn, o.Head, o.HeadOf, TagsIn(cam) ? "in" : "out"));
+                at.x, at.y, at.z, cam != null ? cam.transform.eulerAngles.y : 0f, cam != null ? cam.fieldOfView : 0f, MapOpening.Shade, ToSeat(cam), MapOpeningBody.Away, o.Turn, o.Head, o.HeadOf, TagsIn(cam) ? "in" : "out", cam != null ? Mathf.DeltaAngle(0f, cam.transform.eulerAngles.z) : 0f));
             o.Worst = 0f;
         }
         if (!last) return;
@@ -188,8 +194,9 @@ internal static partial class MapTest
         return cam != null && eye != null ? Vector3.Distance(cam.transform.position, eye.transform.position) : -1f;
     }
 
+    private const int TagLayer = 1 << 5;
     /// <summary>The name tags are drawn: the picture's camera takes in the game's interface layer.</summary>
-    private static bool TagsIn(Camera cam) => cam == null || (cam.cullingMask & (1 << 5)) != 0;
+    private static bool TagsIn(Camera cam) => cam == null || (cam.cullingMask & TagLayer) != 0;
 
     /// <summary>How near the camera is to somebody else's eyes, and to the box round that head and its hat.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -228,8 +235,9 @@ internal static partial class MapTest
 
     /// <summary>
     /// <c>map seat [number, 0 is the first] [of how many]</c>: from the next match on the host sits there, as the log counts the seats; <c>map seat off</c>: by lot again.
-    /// The match draws a seat for every player, the host first. So the engine's random numbers begin anew just before that, from a number that gives this seat; nothing
-    /// in the match itself is changed. Only in the loopback harness: at a real table there is not even the patch.
+    /// The match goes from seat to seat and draws who gets it among those who have none yet, and until it is drawn the host is the first of them. So the engine's random
+    /// numbers begin anew just before that, from a number with which they come to the host at this seat; nothing in the match itself is changed. Only in the loopback
+    /// harness: at a real table there is not even the patch.
     /// </summary>
     private static void Sit(string rest)
     {
@@ -253,7 +261,9 @@ internal static partial class MapTest
             for (int from = 1; from < 5000; from++)
             {
                 UnityEngine.Random.InitState(from);
-                if (UnityEngine.Random.Range(0, _sitOf) != _sit) continue;
+                int seat = 0;
+                while (seat < _sitOf && UnityEngine.Random.Range(0, _sitOf - seat) != 0) seat++;
+                if (seat != _sit) continue;
                 UnityEngine.Random.InitState(from);
                 return;
             }
@@ -290,7 +300,9 @@ internal static partial class MapTest
         var heads = new List<Renderer>();
         void Heads() { foreach (var r in heads) if (r != null) r.forceRenderingOff = false; heads.Clear(); }
         var camera = TakeCamera(cam);
-        _undo = () => { Heads(); camera(); };
+        int layers = cam.cullingMask;
+        cam.cullingMask &= ~TagLayer;       // as on the way
+        _undo = () => { Heads(); camera(); if (cam != null) cam.cullingMask = layers; };
 
         int shots = 0;
         foreach (var p in Dev.TablePlayers())
@@ -319,7 +331,8 @@ internal static partial class MapTest
                 for (int i = 2 - settle; i < 3 && cam != null && eye != null; i++)      // the head moves, so every tick anew
                 {
                     float done = Before(from, eye.position, m);
-                    cam.transform.SetPositionAndRotation(OnTheWay(from, eye.position, done), Quaternion.Slerp(look, eye.rotation, done));
+                    Vector3 a = look.eulerAngles, b = eye.eulerAngles;
+                    cam.transform.SetPositionAndRotation(OnTheWay(from, eye.position, done), MapOpeningFlight.Look(a, b, Mathf.DeltaAngle(a.y, b.y), done));
                     cam.fieldOfView = Mathf.Lerp(fovWas, lens != null ? lens.m_Lens.FieldOfView : fovWas, done);
                     if (i == 2) { ScreenCapture.CaptureScreenshot(Shot(string.Format(CultureInfo.InvariantCulture, "{0}-{1}-{2}-{3:0.00}", label, p.Slot, p.name.Replace("Char_", "").Replace("(Clone)", ""), m))); shots++; }
                     yield return null;
