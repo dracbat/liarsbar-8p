@@ -532,7 +532,8 @@ internal static class MapOpening
 
     private static void Landed(float now)
     {
-        string body = _parts == 0 ? "; the player's own character was in the picture all the way" : $"; the player's own character ({_parts} parts) came into the picture after {_insideAt - _leftAt:F1} s";
+        // Still outside: the game's own seconds were slower than the clock's, and the blend goes on a while.
+        string body = _outside ? "" : _parts == 0 ? "; the player's own character was in the picture all the way" : $"; the player's own character ({_parts} parts) came into the picture after {_insideAt - _leftAt:F1} s";
         int cleared = GC.CollectionCount(0) - _cleared;
         string tidy = cleared == 0 ? "" : $"; the mod's memory was cleared {cleared} time(s) on the way";
         MapApi.Log($"opening: at the seat after {now - _leftAt:F1} s and {_frames} frames, the longest {_slowest * 1000f:F0} ms, at {_slowestAt:F1} s{body}{tidy}");
