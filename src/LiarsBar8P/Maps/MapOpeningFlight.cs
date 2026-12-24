@@ -138,7 +138,8 @@ internal static class MapOpeningFlight
         _turn += turn;
         if (!float.IsNaN(_done))
         {
-            float rest = done < 1f ? (1f - done) / (1f - _done) : 0f, time = Time.deltaTime;
+            // Never more than one, whatever the last digits do when the way is as good as over.
+            float rest = done < 1f ? Math.Min(1f, (1f - done) / (1f - _done)) : 0f, time = Time.deltaTime;
             _late = (_late + Beyond(at - _at, HeadMoves * time)) * rest;
             _lateTurn = (_lateTurn + Beyond(turn, HeadTurns * time)) * rest;
         }
