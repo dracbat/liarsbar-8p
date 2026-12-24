@@ -16,7 +16,8 @@ namespace LiarsBar8P.Maps;
 /// The players' rig (<see cref="MapPlan.PlayersRig"/>) is not an effect: it is how the players get the map's light,
 /// so it stays on at every tier, never with shadows. Its ApvOnly group is on only where the quality level lights
 /// dynamic objects with probe volumes (APV: quality 0 and 3 in this game), standing in for the map's light probes,
-/// which reach the players only on the legacy-probe levels (1 and 2).
+/// which reach the players only on the legacy-probe levels (1 and 2). At quality 0 a lamp from below comes with it
+/// (<see cref="MapFromBelow"/>).
 /// Re-applied at the swap, after the game's settings apply, when the quality level changes and when the
 /// MAP EFFECTS row changes. Nothing here outlives the map's scene except the forced tier for tests.
 /// </summary>
@@ -89,7 +90,8 @@ internal static class MapTiers
             // Unknown: on, as the map saved it (the safe side: the players keep a fill either way).
             if (apvOnly != null) apvOnly.gameObject.SetActive(apv ?? true);
             rigSaid = $"players' rig {rigLights} light(s) on" + (apvOnly == null ? "" :
-                $", its ApvOnly fill {(apv ?? true ? "on" : "off")} ({(apv.HasValue ? apv.Value ? "probe volumes at this quality" : "legacy light probes at this quality" : "probe system unknown")})");
+                $", its ApvOnly fill {(apv ?? true ? "on" : "off")} ({(apv.HasValue ? apv.Value ? "probe volumes at this quality" : "legacy light probes at this quality" : "probe system unknown")})")
+                + MapFromBelow.Apply(root.transform, rig, apvOnly, (apv ?? true) && _quality <= 0);
         }
         foreach (var g in root.GetComponentsInChildren<LODGroup>(true))
         {
