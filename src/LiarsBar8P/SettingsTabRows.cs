@@ -188,6 +188,11 @@ internal static class SettingsTabRows
         internal Action<object> After;
         /// <summary>Whether the row shows now; built rows that do not are hidden and out of the pad's chain.</summary>
         internal Func<bool> Visible;
+        /// <summary>
+        /// The row comes and goes while the player is on the tab, so its room is kept from the start
+        /// (<see cref="SettingsTabRoom"/>) and no other row changes its height when it comes.
+        /// </summary>
+        internal bool KeepsRoom;
     }
 
     /// <summary>The widest number a help line's blank holds (Max Players' top), for the fit check.</summary>
@@ -281,7 +286,7 @@ internal static class SettingsTabRows
         {
             Key = "Restart", Label = RestartLabel, Help = RestartHelp, HelpArg = () => Limits.Chosen,
             Kind = Kind.Action, Group = Group.AfterRestart, InPause = false,
-            ArmedWord = RestartAgain, DoneWord = Restarting, Visible = () => Limits.Pending,
+            ArmedWord = RestartAgain, DoneWord = Restarting, Visible = () => Limits.Pending, KeepsRoom = true,
 #if !NEXUS
             Extras = _ => Lines(AutoUpdate.Waiting ? new Line(UpdateWaiting) : default),
             CanShow = new[] { new Line(UpdateWaiting) },
