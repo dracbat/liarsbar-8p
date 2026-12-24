@@ -26,9 +26,9 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   look, with small faults fixed.
 - **Real-looking views outside.** A cathedral city under the moon, a reef full of life, Main
   Street at sunset, a rainy city at night, a storm at sea, and fighter ships over the desert.
-- **Sharper textures.** At the two higher quality levels, signs, prints and the views outside
-  were blurrier than they had to be, on every custom map. They are sharp now, for a few
-  megabytes more of graphics memory.
+- **Sharper textures.** Signs, prints and the views outside were blurrier than they had to be on
+  every custom map, most of all at the lower quality levels. Now they are sharp at every level,
+  and so is the loading picture. This takes up to about 50 MB more of graphics memory.
 - **The Last Horizon looks out at a black hole now.** Its glowing gas turns outside the
   windows, in front of clouds from real photographs of space.
 - **No more fish in the room.** In The Drowned Observatory all sea life now stays outside the
@@ -43,8 +43,8 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 - **The game's own bar no longer flashes up before a custom map.** The loading picture stays
   until the map is ready, for up to 20 seconds on a slow PC.
 - **Every custom map has its own sound:** the sounds of the room, a short piece of music at the
-  start, and very quiet music during the match. All of it is set low, so voice chat stays easy
-  to hear. Switch off **Map Music** in the Fully Loaded settings and you hear the game's own
+  start, and very quiet music during the match. All of it is set low so that voice chat stays
+  easy to hear. Switch off **Map Music** in the Fully Loaded settings and you hear the game's own
   music instead; the others at the table keep theirs.
 - **Nobody is given the turn before the deal any more.** In Liar's Deck the first seat had it for
   a few seconds before the first cards came, from the second match in a row on.

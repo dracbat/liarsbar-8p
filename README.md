@@ -23,8 +23,8 @@ Choose **Stock** or use **Switch Bar** to return to the game's own bars.
 **New in v4.1.0:** seven of the eight rooms are rebuilt, fuller and more realistic, with
 real-looking views outside; The Crafting Lodge keeps its look. Each map has its own table,
 chairs, lighting, moving scenery, room sounds and music, and its own Liar's Bar - Fully Loaded
-sign: a match opens on the sign, and the camera then flies to your seat. The music is set low,
-so voice chat stays easy to hear; switch off **Map Music** to hear the game's own music
+sign: a match opens on the sign, and the camera then flies to your seat. The music is set low
+so that voice chat stays easy to hear; switch off **Map Music** to hear the game's own music
 instead.
 
 The rules and seat positions stay the same. A guest who has custom maps switched off or lacks
@@ -59,24 +59,24 @@ Select a preview to see the full-size image.
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/twin-sun-cantina.jpg"><img src="docs/images/maps/twin-sun-cantina.jpg" alt="A round desert bar looking out at a landing field under two suns" width="100%"></a><br>
+      <a href="docs/images/maps/twin-sun-cantina.jpg"><img src="docs/images/maps/twin-sun-cantina.jpg" alt="A desert bar with a wide window on a landing field under two suns" width="100%"></a><br>
       <strong>The Twin-Sun Cantina</strong><br>
       Fighter ships fly past the crew bar of a desert landing field under two suns.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/crafting-lodge.jpg"><img src="docs/images/maps/crafting-lodge.jpg" alt="A block-built fireplace and crafting table facing a windmill in a valley" width="100%"></a><br>
+      <a href="docs/images/maps/crafting-lodge.jpg"><img src="docs/images/maps/crafting-lodge.jpg" alt="A block-built room with a fireplace and a crafting table, looking out on a village and a windmill" width="100%"></a><br>
       <strong>The Crafting Lodge</strong><br>
       A windmill turns beyond the hearth of this block-built workshop.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/drowned-observatory.jpg"><img src="docs/images/maps/drowned-observatory.jpg" alt="A brass-framed glass dome on the sea floor, with a coral reef and ruins outside" width="100%"></a><br>
+      <a href="docs/images/maps/drowned-observatory.jpg"><img src="docs/images/maps/drowned-observatory.jpg" alt="A glass dome with bronze ribs on the sea floor, with a coral reef and ruins outside" width="100%"></a><br>
       <strong>The Drowned Observatory</strong><br>
       A divers’ club under a glass dome, with a living reef and a sunken temple outside.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/the-last-horizon.jpg"><img src="docs/images/maps/the-last-horizon.jpg" alt="The bar of a space station with a glowing black hole outside its tall windows" width="100%"></a><br>
+      <a href="docs/images/maps/the-last-horizon.jpg"><img src="docs/images/maps/the-last-horizon.jpg" alt="The bar of a space station with a glowing black hole outside its wide windows" width="100%"></a><br>
       <strong>The Last Horizon</strong><br>
       A black hole burns outside the crew’s bar on a deep space station.
     </td>
@@ -91,7 +91,7 @@ settings tab when maps are installed. Lower Map Effects to reduce the cost of sc
 The maps are why the download is big: about 200 MB in v4.1.0. The authors of the models, textures,
 sounds, music and photographs in them are in [the map credits](maps/CREDITS.md). Nebula photographs
 outside The Last Horizon: ESO/T. Preibisch and ESO/VPHAS+ team, CC BY 4.0, cropped, recoloured and
-combined. Spacecraft models: NASA 3D Resources (public domain).
+combined. Spacecraft and antenna models: NASA 3D Resources (public domain).
 
 > **Unofficial.** A fan-made mod, not affiliated with or endorsed by Curve Animation, the makers
 > of Liar's Bar. You need your own copy of the game.

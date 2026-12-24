@@ -5,7 +5,7 @@ Most third-party assets in the maps are **CC0 1.0** or in the **public domain**:
 - **The nebula clouds outside The Last Horizon are real photographs under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).** Credit: **ESO/T. Preibisch** (Carina Nebula in infrared) and **ESO/VPHAS+ team** (Gum 10 and Gum 11). We cropped, recoloured and combined them.
 - **The lettering is drawn from fonts under the [SIL Open Font License 1.1](https://openfontlicense.org).** The maps hold the finished letters as shapes and pictures, not the font files.
 
-Spacecraft models: NASA 3D Resources (public domain).
+Spacecraft and antenna models: NASA 3D Resources (public domain).
 
 None of the people and organisations named here has anything to do with this mod or endorses it. Files, hashes and modifications: `assets-manifest.json`.
 
@@ -13,7 +13,7 @@ Music and sounds: "cut" means that a passage was taken out, faded or looped, fil
 
 ## The Hollow Keep (`hollow_keep`)
 
-Our own work, not listed below: the hall and its vault, stone by stone, with the broken bay and its shoring; the oak loft with the bar and the store under it, choir screen, organ, tapestry, armoury, watch bell, scaffold, fire baskets and candle wheels; the octagonal table and the chairs, the banners and their two devices, the painting, ivy and stained glass, and the sign over the door. Outside: the cathedral city, the castle on its crag, the viaduct, hills, mist and birds, built as models of ours and rendered into the pictures of the view. Also the lighting, the movements and the layout.
+Our own work, not listed below: the hall and its vault, stone by stone, with the broken bay and its shoring; the oak loft with the bar and the store under it, choir screen, organ, tapestry, armoury, watch bell, scaffold, fire baskets and candle wheels; the octagonal table and the chairs, the banners and their two devices, the painting, ivy and stained glass, and the sign on its chains. Outside: the cathedral city, the castle on its crag, the viaduct, hills, mist and birds, built as models of ours and rendered into the pictures of the view, and the broken bridge with the knight and the giant (the knight's movements come from the packs listed below). Also the lighting, the movements and the layout.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ Our own work, not listed below: the hall and its vault, stone by stone, with the
 
 ## The Twin-Sun Cantina (`twin_sun_cantina`)
 
-Our own work, not listed below: the canteen with its round ceiling, copper-topped bar, booths, office, repair corner and airlock, the round card table and the chairs in four colours, lamps, machinery and the sign. Outside: the desert basin and its buttes, the landing field with its towers, the two suns and the fighter ships, which are our own design. Also the lighting, the movements and the layout.
+Our own work, not listed below: the canteen in the end of an old hangar with its ring of lamps, copper-topped bar, booth, office, repair corner and airlock, the round card table and the four kinds of chair, machinery and the sign. Outside: the desert basin and its buttes, the landing field with its towers and parked freighter, the two suns and the fighter ships, which are our own design. The big dish beyond it is a NASA model, listed below. Also the lighting, the movements and the layout.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -93,7 +93,7 @@ Our own work, not listed below: every texture of the map, drawn as pixel art in 
 
 ## The Drowned Observatory (`drowned_observatory`)
 
-Our own work, not listed below: the dome and its brass frame, the great telescope, the ring of brass planets, the astronomical clock, the bar under the chart gallery, the diving gear, sea charts, dials and labels, the card table, the shell-backed chairs in four colours, and the sign. Outside: the reef with its corals and kelp, the sunken temple, the masts and rigging of the wreck (its hull is Dutch Ship Large 01, listed below), the second dome, the submersible, and every fish, turtle, ray, shark, whale and jellyfish with its movement. Also the light under water and the layout.
+Our own work, not listed below: the dome and its bronze ribs, the great telescope, the ring of brass planets, the astronomical clock, the bar under the chart gallery, the diving gear, the whale skeleton, sea charts, dials and labels, the card table, the buttoned armchairs in four colours, and the sign. Outside: the reef with its corals and kelp, the sunken temple, the masts and rigging of the wreck (its hull is Dutch Ship Large 01, listed below), the second dome, the submersible, and every fish, turtle, ray, shark, whale and jellyfish with its movement. Also the light under water and the layout.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|
@@ -202,7 +202,7 @@ Our own work, not listed below: the club room with its bar, neon signs and their
 
 ## The Blackwake (`the_blackwake`)
 
-Our own work, not listed below: the great cabin with its curved hull, carved and gilded stern windows, chart corner, library, rum bar, captain's bunk, ship's wheel, rigging and flags; the riveted table and the compass chairs; charts, rug, the sign, and the paintings, some of them made from pictures of the ship and whale models listed below. Outside: the sea and its waves, the island fortress on its cliffs, the rain and the lightning. The ships under way and the sky are other people's work and are listed below. Also the lighting, the movements and the layout.
+Our own work, not listed below: the great cabin with its curved hull, carved and gilded stern windows, chart corner, library, rum bar, captain's bunk, ship's wheel, rigging and flags; the iron-bound table and the chairs with a compass star; charts, rug, the sign, and the paintings, some of them made from pictures of the ship and whale models listed below. Outside: the sea and its waves, the island fortress on its cliffs, the rain and the lightning. The ships under way and the sky are other people's work and are listed below. Also the lighting, the movements and the layout.
 
 | Asset | Creator | Source | Licence | Use |
 |---|---|---|---|---|

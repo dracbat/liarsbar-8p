@@ -30,8 +30,12 @@ project that holds the scenes and third-party assets is local only and never pub
   opening. Step 4 has the rest.
 - **Two new checks before the game:** `LB8P.MapAudit.Batch` looks all round from the table, a seat and the floor, marks every hole
   in hot pink and plays every clip through; the validator refuses anything that moves through the players or the table.
-- **Textures are loaded at their best step.** The mod asks the game for the finest mip of every streamed texture on your map's
-  materials that the player's quality level allows, so nothing looks blurred because a mesh was built by a script or merged.
+- **Textures are stored so that they arrive whole at every quality level.** On the maps of this release every texture, baked light
+  too, has `streamingMipmaps` off and `ignoreMipmapLimit` on in its import settings; that takes 7 to 52 MB of graphics memory a map.
+  The import rules here still switch streaming on, so change both by hand, and switch off Lightmap Streaming in the Player
+  settings, or the next bake brings it back. For a streamed texture the mod asks for the finest mip that the player's level
+  allows, but below the highest level the game's own textures overfill the streaming budget, and the engine then drops up to
+  two more mips from every streamed one.
 - **Meshes that stand still keep plain float vertices** (`VERTEX_FORMAT`): static batching reads nothing smaller, and packed ones
   turn to zeros in the bundle while the editor still looks right. The build makes them smaller by itself after the merge.
 
@@ -54,9 +58,9 @@ project that holds the scenes and third-party assets is local only and never pub
    asset in `maps/assets-manifest.json` before it is used, those that are only rendered into a picture or painted into a sheet too. Put raw
    downloads in the project's `_downloads/` (never in a repo) and the imported copies in
    `Assets/ThirdParty/<site>/<asset>/`. Import rules apply on the first import under `Assets/Maps/` and
-   `Assets/ThirdParty/`: textures 1024 max (2048 with a `_hero` name or `hero` label) with mipmaps and
-   compression, `*_Normal` as normal maps, `*_Mask`/`*_ORM` linear; models without cameras or lights and with
-   generated lightmap UVs; audio Vorbis q50, and q35 for a map's own music (`mus_*`).
+   `Assets/ThirdParty/`: textures 1024 max (2048 with a `_hero` name or `hero` label) with mipmaps, mip streaming
+   (switch it off, see "New in v4.1.0") and compression, `*_Normal` as normal maps, `*_Mask`/`*_ORM` linear; models
+   without cameras or lights and with generated lightmap UVs; audio Vorbis q50, and q35 for a map's own music (`mus_*`).
 3. **Make the scene.** `-executeMethod LB8P.MapTemplate.NewMap -id <id>` copies the template to
    `Assets/Maps/<Id>/<Id>.unity` with the root `MAP_<id>`. Write `Assets/Maps/<Id>/Editor/<Id>Recipe.cs`, which
    places everything by code (see `unity-tools/Editor/Recipes/ExampleRecipe.cs`). Hand edits go under `Manual`.

@@ -9,23 +9,28 @@ using UnityEngine.Rendering;
 namespace LiarsBar8P.Maps;
 
 /// <summary>
-/// A map's textures as sharp as the player's quality level allows, from its first frame.
+/// The textures of a map that streams them, as sharp as the game lets them be, from its first frame.
 ///
-/// The game streams textures: of each one it loads only as fine a step (mip) as it thinks the camera can see,
-/// and starts two steps below the best. It reckons that from the distance and from one number in every mesh, how
-/// much surface a whole texture covers there. Meshes built by a script say 1, whatever their size, and for
-/// particles and lines the engine never leaves its start: so signs, prints, goods and the views outside stayed
-/// up to two steps, with a sixteenth of their pixels, too blurred.
+/// The maps of the release (v4.1.0) store every texture whole, baked light too: not streamed, and the quality
+/// level's own limit ignored. Those arrive at full size at every level, and nothing is asked for here. This is for
+/// maps that are stored the old way, as v4.0.1's were and as the import rules of the map tools still do it.
 ///
-/// So the best step of every texture the map brought is asked for once its materials are loaded, before its scene
-/// is (HDRP asks the same way for its decals), and let go when the map goes. The player's quality still rules: the
-/// engine loads nothing finer than its texture limit, three steps off at quality 0 and two at 1 (so hardly anything
-/// changes there: only textures imported to ignore that limit), and it takes steps away again if its memory budget
-/// is ever full. Measured on ten built maps: at most 8 MB more than the engine loads by itself at quality 3, about
-/// 1 MB at the others, there within a few frames.
+/// Of a streamed texture the game loads only as fine a step (mip) as it thinks the camera can see, and starts two
+/// steps below the best. It reckons that from the distance and from one number in every mesh, how much surface a
+/// whole texture covers there. Meshes built by a script say 1, whatever their size, and for particles and lines
+/// the engine never leaves its start: so signs, prints, goods and the views outside stayed up to two steps, with
+/// a sixteenth of their pixels, too blurred.
 ///
-/// Lightmaps are left to the engine: the camera stands inside the meshes they light, so it loads them whole.
-/// A fault here costs only the sharpness, never the map.
+/// So the best step of every streamed texture the map brought is asked for once its materials are loaded, before
+/// its scene is (HDRP asks the same way for its decals), and let go when the map goes. The engine has the last
+/// word: it loads nothing finer than the level's limit (one step off at quality 2, two at 1, three at 0) unless
+/// the texture ignores it, and with its memory budget full it takes up to two more steps from every streamed
+/// texture, asked for or not. The game's own textures overfill that budget at quality 0 to 2, so what is asked for
+/// here comes in full only at quality 3. Measured on ten built maps: at most 8 MB more there than the engine loads
+/// by itself, within a few frames.
+///
+/// Streamed lightmaps are left to the engine: the camera stands inside the meshes they light, so it loads the best
+/// it may by itself. A fault here costs only the sharpness, never the map.
 /// </summary>
 internal static class MapSharp
 {
