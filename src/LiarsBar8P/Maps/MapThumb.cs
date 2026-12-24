@@ -126,7 +126,9 @@ internal static class MapThumb
         Texture2D tex = null;
         try
         {
-            tex = new Texture2D(2, 2) { name = $"LB8P_MapThumb_{id}", hideFlags = HideFlags.HideAndDontSave };
+            // Without smaller steps: the quality level would take the finest three of them away, and a picture that
+            // fills the screen stood there as a mosaic at the lowest one.
+            tex = new Texture2D(2, 2, TextureFormat.RGB24, false) { name = $"LB8P_MapThumb_{id}", hideFlags = HideFlags.HideAndDontSave };
             // No longer readable once decoded: the picture is only drawn, so its copy in memory goes.
             if (!ImageConversion.LoadImage(tex, bytes, true))
             {
