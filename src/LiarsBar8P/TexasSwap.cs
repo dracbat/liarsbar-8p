@@ -64,6 +64,9 @@ internal static class TexasSwap
     /// </remarks>
     private static bool ShowSwappedOutCard => Fair.TestsAllowed && RevealSwitch;
 
+    /// <summary>The test driver's "botcover off": bots swap marked as the game marks a person, and the host leaves their cards as they are.</summary>
+    internal static bool TestBareBots { get; set; }
+
     private static readonly bool RevealSwitch = Environment.GetEnvironmentVariable("LIARSBAR8P_TEXAS_REVEAL") == "1";
 
     // The deal's own numbers, read from watiforGiveCard: two cards each ("RandomCards(card1,
@@ -151,6 +154,7 @@ internal static class TexasSwap
 
         // developer check only
         internal bool WasSwitching;
+        internal readonly int[] TurnedOver = new int[2];
         internal float SwitchingSince;
         internal bool Described;
     }
@@ -920,6 +924,7 @@ internal static class TexasSwap
         {
             var seat = _seats[s];
             if (seat.Owned || (!hiding && !seat.Bot)) continue;
+            if (seat.Bot && TestBareBots && Fair.TestsAllowed) continue;
             var tg = seat.Tg;
             if (!Alive(tg)) continue;
 
@@ -1096,7 +1101,7 @@ internal static class TexasSwap
             if (!Alive(tg)) continue;
 
             bool on = tg.isSwitching;
-            any |= on;
+            any |= on || (!s.Owned && tg.animator != null && BotPuppet.HasCardsUp(tg.animator));
             if (on == s.WasSwitching) continue;
             s.WasSwitching = on;
 
@@ -1163,7 +1168,18 @@ internal static class TexasSwap
 
             bool reveal = showdown;
             try { reveal |= tg.Reveal; } catch { }
-            if (reveal) continue;   // the showdown is when faces are meant to be seen
+            if (reveal)   // the showdown is when faces are meant to be seen
+            {
+                // A guest's copy leaves them on the cards until the next showdown: said, so that they can be told from a leak.
+                for (int k = 0; k < s.Table.Length && k < s.TurnedOver.Length; k++)
+                {
+                    int shown = Alive(s.Table[k]) ? Classify(s.Table[k].sharedMaterial) : 0;
+                    if (shown <= 0 || shown == s.TurnedOver[k]) continue;
+                    s.TurnedOver[k] = shown;
+                    Leak($"seat {s.Slot} turned over card {shown} [{Role()}]");
+                }
+                continue;
+            }
 
             for (int k = 0; k < s.Hand.Length; k++) Check(s, tg, 0, k, s.Hand[k], s.HandIndex[k]);
             Check(s, tg, 1, 0, s.Held, -1);

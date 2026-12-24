@@ -25,9 +25,9 @@ internal static partial class BotBrain
     /// first round it may go all in. When somebody else goes all in it answers within a few seconds:
     /// in when its hand is likelier to win than the bullets it has put in are to kill it on a fold.
     ///
-    /// Early in a hand, holding a poor pair of cards, it may swap one the way the test harness's
-    /// players do: it opens the swap on the card it rates lower, looks over what the menu offers for a
-    /// few seconds, and takes the best of them, or closes the menu if none is better.
+    /// Early in a hand, holding a poor pair of cards, it may swap the one it rates lower for the best of
+    /// what the game offers, if any of it is better. It holds the card up for a few seconds first, as a
+    /// person does while the menu is open.
     ///
     /// Its rise, fold and all-in are the game's own, with their animations and their shots, and the
     /// commands they send run on the host (<see cref="BotSeats"/>). A move that does not land is made
@@ -70,18 +70,19 @@ internal static partial class BotBrain
         /// <summary>A card from the menu is taken only if it raises the chance of winning by this much.</summary>
         private const double SwapGain = 0.02;
 
-        /// <summary>A swap is only started with this many seconds on the clock.</summary>
-        private const float SwapRoom = 10f;
+        /// <summary>A swap is only started with this many seconds on the clock: the look, the game's animation and the bet.</summary>
+        private const float SwapRoom = 14f;
 
-        /// <summary>How long the menu stays open while the bot looks it over.</summary>
+        /// <summary>How long the bot holds the card up before it goes.</summary>
         private const float SwapLookMin = 2f, SwapLookMax = 3.5f;
 
         /// <summary>
-        /// How long after its choice a swap is ended. A person's swap is ended by its own animation,
-        /// played on their own copy, which a bot's seat does not have; so the bot ends its swap
-        /// itself once a person's animation would have finished, and then bets.
+        /// After its choice the bot bets once the swap has been seen: three to four seconds, when its cards are held still again.
+        /// Looked for from the first of these on, and never waited for beyond the second.
         /// </summary>
-        private const float SwapEnds = 1.5f;
+        private const float SwapSeen = 1f, SwapEnds = 6f;
+
+        private static readonly int CardsHeld = Animator.StringToHash("CardsOpenIdle");
 
         /// <summary>All in, from the second round, with at least this chance of the best hand.</summary>
         private const double AllInFrom = 0.72;
@@ -107,10 +108,10 @@ internal static partial class BotBrain
         /// <summary>One bot's moves in flight, kept apart from its mind so a new hand starts clean.</summary>
         private sealed class Play
         {
-            // A swap in progress: the card going back, since when the menu is open, and when the
-            // choice was made (0 while it has not been).
+            // A swap in progress: which of its two cards goes back and which of those offered comes,
+            // since when the card is held up, and when it went (0 while it has not).
             internal bool Swapping;
-            internal int SwapIdx, SwapOld;
+            internal int SwapIdx, SwapPick;
             internal float OpenedAt, LookFor, ChosenAt;
             internal int SwappedHand = -1;
 
@@ -170,7 +171,7 @@ internal static partial class BotBrain
                 {
                     Land(m, seat, play, hand, allIn, showdown, now);
 
-                    if (p.Dead) { Idle(mind); Forget(play); continue; }
+                    if (p.Dead) { Idle(mind); Forget(seat, play); continue; }
                     if (allIn)
                     {
                         Idle(mind);
@@ -191,16 +192,16 @@ internal static partial class BotBrain
                 }
                 catch (Exception e)
                 {
-                    Forget(play);
+                    Forget(seat, play);
                     Plugin.Log.LogWarning($"[bot] seat {p.Slot} could not move in Liar's Poker: {e.Message}");
                     BotTurnGuard.Trip($"a bot's move in Liar's Poker failed ({e.Message})");
                 }
             }
         }
 
-        private static void Forget(Play play)
+        private static void Forget(BotSeats.Seat seat, Play play)
         {
-            play.Swapping = false;
+            CloseSwap(seat, play, "it moves no more");
             play.ChosenAt = 0f;
             play.VoteAt = -1f;
         }
@@ -246,6 +247,9 @@ internal static partial class BotBrain
 
         // ---------------------------------------------------------------- the turn
 
+        /// <summary>Whether the test driver's "botmove" has every bot that may make this move make it.</summary>
+        private static bool Told(string move) => TestPokerMove == move && Fair.TestsAllowed;
+
         private static void Choose(Manager m, TexasGamePlayManager t, BotSeats.Seat seat, Mind mind, Play play,
                                    int hand, int round, float now)
         {
@@ -259,11 +263,21 @@ internal static partial class BotBrain
             }
 
             double win = Chance(view.A, view.B, view.Open, view.Others, mind.Rng, Trials);
-            if (MaySwap(m, seat.Texas, round, play, hand) && PoorHand(view, win, mind))
+            if (MaySwap(m, seat.Texas, round, play, hand) && (Told("swap") || PoorHand(view, win, mind)))
             {
-                OpenSwap(seat, play, view, mind, now);
-                return;
+                // Chosen before the card is held up: from there the game knows no way back, for a person either.
+                play.SwappedHand = hand;
+                int idx = Weaker(view), pick = BestOption(seat.Texas, view, idx, round, mind);
+                if (pick < 0 && Told("swap")) pick = 0;
+                if (pick >= 0)
+                {
+                    OpenSwap(seat, play, idx, pick, mind, now);
+                    return;
+                }
+                Dev.Log("bot", $"seat {seat.Player.Slot} finds no better card to swap for");
             }
+            if (Told("allin") && round > 0) { Rise(seat, play, hand, now, allIn: true); return; }
+            if (Told("rise") || Told("allin") || Told("swap")) { Rise(seat, play, hand, now, allIn: false); return; }
             Bet(seat, mind, play, view, win, hand, round, now, swapped: play.SwappedHand == hand);
         }
 
@@ -456,26 +470,36 @@ internal static partial class BotBrain
             return worth;
         }
 
-        /// <summary>Open the swap on the weaker card, the way the game's own key path does on the server.</summary>
-        private static void OpenSwap(BotSeats.Seat seat, Play play, View view, Mind mind, float now)
+        /// <summary>
+        /// The card goes up, as the game's own key has it do.
+        /// </summary>
+        /// <remarks>
+        /// The game also marks a swapping seat for everybody and tells them the card that goes back; at a table of up to four
+        /// every other copy then paints that card's face on it, and puts no question marks on the seat's cards meanwhile. A bot's
+        /// seat is never marked so: nothing but that drawing reads it, and a bot's cards are nobody's business.
+        /// </remarks>
+        private static void OpenSwap(BotSeats.Seat seat, Play play, int idx, int pick, Mind mind, float now)
         {
-            var gp = seat.Texas;
-            int idx = Weaker(view);
-            int old = idx == 0 ? view.A : view.B;
-
-            gp.UserCode_SetSwitch__Int32__Int32(idx, old);
-            Voice(seat, "swap", () => gp.UserCode_SwitchStartSfxCmd());
-
             play.Swapping = true;
             play.SwapIdx = idx;
-            play.SwapOld = old;
+            play.SwapPick = pick;
             play.OpenedAt = now;
             play.ChosenAt = 0f;
             play.LookFor = SwapLookMin + (float)mind.Rng.NextDouble() * (SwapLookMax - SwapLookMin);
-            Dev.Log("bot", $"seat {seat.Player.Slot} opens the swap");
+
+            var anim = seat.Texas.animator;
+            if (TexasSwap.TestBareBots && Fair.TestsAllowed)
+                seat.Texas.UserCode_SetSwitch__Int32__Int32(idx, seat.Texas.CardTypes[idx]);
+            anim.ResetTrigger(Goes(idx));
+            anim.SetBool(HeldUp(idx), true);
+            Voice(seat, "swap", () => seat.Texas.UserCode_SwitchStartSfxCmd());
+            Dev.Log("bot", $"seat {seat.Player.Slot} holds a card up to swap it");
         }
 
-        /// <summary>A swap in progress: the look at the menu, the choice, then the bet once the swap has ended.</summary>
+        private static int HeldUp(int idx) => idx == 0 ? TexasGamePlay.SwitchStateKart1 : TexasGamePlay.SwitchStateKart2;
+        private static int Goes(int idx) => idx == 0 ? TexasGamePlay.SwitchKart1 : TexasGamePlay.SwitchKart2;
+
+        /// <summary>A swap in progress: the card held up for a while, then swapped, then the bet once that has been seen.</summary>
         private static void Swap(Manager m, TexasGamePlayManager t, BotSeats.Seat seat, Mind mind, Play play,
                                  int hand, int round, float now)
         {
@@ -494,33 +518,33 @@ internal static partial class BotBrain
             if (play.ChosenAt == 0f)
             {
                 if (now - play.OpenedAt < play.LookFor && !late) return;
-
-                var view = Look(m, t, seat);
-                int pick = late || view == null ? -1 : BestOption(gp, view, play.SwapIdx, round, mind);
                 play.ChosenAt = now;
-                play.SwappedHand = hand;
-                if (pick >= 0)
-                {
-                    gp.UserCode_SwitchCmd__Int32__Int32(play.SwapIdx, pick);
-                    Dev.Log("bot", $"seat {p.Slot} swaps a card{(gp.Switched ? "" : " - NOT accepted")}");
-                }
-                else
-                {
-                    if (gp.isSwitching) gp.UserCode_EndSwitchCmd();
-                    Dev.Log("bot", $"seat {p.Slot} closes the swap and keeps its cards");
-                }
+                gp.UserCode_SwitchCmd__Int32__Int32(play.SwapIdx, play.SwapPick);
+                Dev.Log("bot", $"seat {p.Slot} swaps a card{(gp.Switched ? "" : " - NOT accepted")}");
+                LetGo(seat, play);
                 if (!late) return;
             }
 
-            // The swap ended as a person's animation would end it, then the bet, at once if late.
-            if (now - play.ChosenAt < SwapEnds && !late) return;
-            if (gp.isSwitching) gp.UserCode_EndSwitchCmd();
+            float since = now - play.ChosenAt;
+            bool seen = since >= SwapSeen && seat.Texas.animator.GetCurrentAnimatorStateInfo(0).shortNameHash == CardsHeld;
+            if (!seen && since < SwapEnds && !late) return;
 
             play.Swapping = false;
             var after = Look(m, t, seat);
-            if (after == null) { Rise(seat, play, hand, now, allIn: false); return; }
+            if (after == null || Told("swap")) { Rise(seat, play, hand, now, allIn: false); return; }
             double win = Chance(after.A, after.B, after.Open, after.Others, mind.Rng, Trials);
             Bet(seat, mind, play, after, win, hand, round, now, swapped: true);
+        }
+
+        /// <summary>
+        /// The card held up goes. A swap the game has taken is told to every copy, and that is what ends the pose there; one it
+        /// has not, or that never came to it, would leave the bot holding the card up for good, so the pose is ended here.
+        /// </summary>
+        private static void LetGo(BotSeats.Seat seat, Play play)
+        {
+            var anim = seat.Texas.animator;
+            anim.SetBool(HeldUp(play.SwapIdx), false);
+            if (!seat.Texas.Switched) anim.SetTrigger(Goes(play.SwapIdx));
         }
 
         /// <summary>
@@ -552,11 +576,7 @@ internal static partial class BotBrain
         {
             if (!play.Swapping) return;
             play.Swapping = false;
-            var gp = seat.Texas;
-            try
-            {
-                if (play.ChosenAt == 0f && gp.isSwitching) gp.UserCode_EndSwitchCmd();
-            }
+            try { if (play.ChosenAt == 0f) LetGo(seat, play); }
             catch (Exception e) { Plugin.Log.LogWarning($"[bot] seat {seat.Player.Slot}'s swap could not be closed: {e.Message}"); }
             Dev.Log("bot", $"seat {seat.Player.Slot}'s swap was cut short - {why}");
         }

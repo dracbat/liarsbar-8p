@@ -98,6 +98,9 @@ internal static partial class BotBrain
     /// </summary>
     internal static Fault TestFault { get; set; }
 
+    /// <summary>The test driver's "botmove rise|swap|allin": what every bot at Liar's Poker that may do it does.</summary>
+    internal static string TestPokerMove { get; set; }
+
     /// <summary>
     /// Developer test switch: at Liar's Deck and the Chaos deck no bot raises its cards, so each one
     /// throws without the look, which in play only happens when its cards do not come up in time.
