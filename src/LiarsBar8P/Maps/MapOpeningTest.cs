@@ -231,9 +231,10 @@ internal static partial class MapTest
                 look = turn * look;
             }
             MapApi.Log(string.Format(CultureInfo.InvariantCulture, "map body {0}: seat {1} {2}, along {3:0.00}", label, p.Slot, p.name, MapOpening.Along(from, one)));
+            int settle = 2;      // a seat's first picture comes two ticks later: a new view needs a moment
             foreach (float m in before)
             {
-                for (int i = 0; i < 3 && cam != null && eye != null; i++)      // the head moves, so every tick anew
+                for (int i = 2 - settle; i < 3 && cam != null && eye != null; i++)      // the head moves, so every tick anew
                 {
                     float way = Vector3.Distance(from, eye.position), done = way > m ? 1f - m / way : 0f;
                     cam.transform.SetPositionAndRotation(Vector3.Lerp(from, eye.position, done), Quaternion.Slerp(look, eye.rotation, done));
@@ -241,6 +242,7 @@ internal static partial class MapTest
                     if (i == 2) { ScreenCapture.CaptureScreenshot(Shot(string.Format(CultureInfo.InvariantCulture, "{0}-{1}-{2}-{3:0.00}", label, p.Slot, p.name.Replace("Char_", "").Replace("(Clone)", ""), m))); shots++; }
                     yield return null;
                 }
+                settle = 0;
             }
             Heads();
         }
