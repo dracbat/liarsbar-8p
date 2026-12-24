@@ -593,7 +593,7 @@ changes when the game restarts; the tab offers **Restart Now**. Mod Updates is a
 GitHub download only: in the Nexus Mods download, which doesn't update itself, it says so instead,
 and pressed twice it opens the GitHub releases page.
 
-![The FULLY LOADED tab in SETTINGS at the main menu: Coming Soon (Previews), Lobby Search and Emote Cooldown under Just for You, Allow Bots, Auto-Ready and Kick Cheaters under When You Host, Max Players and Mod Updates under After a Restart, and Reset These Settings](docs/images/settings-tab.jpg)
+![The FULLY LOADED tab in SETTINGS at the main menu: Coming Soon (Previews), Lobby Search, Emote Cooldown, Custom Maps, Map Effects and Map Music under Just for You, Allow Bots, Auto-Ready and Kick Cheaters under When You Host, Max Players and Mod Updates under After a Restart, and Reset These Settings](docs/images/settings-tab.jpg)
 
 | On the tab | What it does | Default | When it applies |
 |---|---|---|---|
