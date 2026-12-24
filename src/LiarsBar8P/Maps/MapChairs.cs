@@ -524,7 +524,7 @@ internal static class MapChairs
         return null;
     }
 
-    private static bool IsChairName(string n) =>
+    internal static bool IsChairName(string n) =>
         n == "Chair" || (n.StartsWith("Chair (", StringComparison.Ordinal) && n.EndsWith(")", StringComparison.Ordinal));
 
     private static bool IsOurs(Transform t)

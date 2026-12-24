@@ -34,7 +34,8 @@ internal static partial class MapTest
 {
     private const string Help = "map commands: list, state, rescan, check <id|all>, fingerprint, sharp [off | on | list [n] | look <label> <x> <y> <z> [lens]], thumb <id>, pick <id|stock|random>, " +
                                 "perf <frames> [label], hide, show, hideall, loadhere <id>, unloadhere, cycle <n> [id], tier auto|low|med|high, seats [label], pano [label], " +
-                                "chairs [off|on], tags [off|on|shots [label] [seats]|cost [label]], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, opening [label] [ms] [longest s], slow <s>, fail [off], cover on|off|throw <step|swap|glide>, turn <deg/s>, drop";
+                                "chairs [off|on], tags [off|on|shots [label] [seats]|cost [label]], music [tones [start s] [piece s] [gap s] | off | start | pause | unpause | fault | level [label]], life, " +
+                                "opening [label] [ms] [longest s] [times slower], body [label] [behind|<degrees>deg] [m] [m]..., slow <s>, fail [off], cover on|off|near <m>|still|throw <step|swap|glide|body>, turn <deg/s>, drop";
 
     private static IEnumerator _job;
     private static string _jobName;
@@ -77,6 +78,15 @@ internal static partial class MapTest
                 case "seats": Begin("seats", Seats(rest.Length > 0 ? rest : "seats")); break;
                 case "pano": Begin("pano", Pano(rest)); break;
                 case "opening": ArmOpening(rest); break;
+                case "body": Begin("body", Bodies(rest)); break;
+                case "cover" when rest.StartsWith("near "):
+                    float.TryParse(rest.Substring(5), NumberStyles.Float, CultureInfo.InvariantCulture, out MapOpening.Near);
+                    MapApi.Log(string.Format(CultureInfo.InvariantCulture, "map cover: the player's own character is drawn from {0:0.00} m before the seat on", MapOpening.Near));
+                    break;
+                case "cover" when rest == "still":
+                    MapOpening.TestStill = true;
+                    MapApi.Log("map cover: in the next glide the opening's steps stop once the player's own character is out of the picture");
+                    break;
                 case "cover" when rest.StartsWith("throw "):
                     MapOpening.TestThrow = rest.Substring(6).Trim();
                     MapApi.Log($"map cover: the next opening fails at its {MapOpening.TestThrow}");
