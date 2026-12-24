@@ -25,6 +25,8 @@ namespace LiarsBar8P.Maps;
 //
 // A picture a frame makes each frame some 150 ms long, so a glide is hardly more than a dozen of them. With a fourth
 // number the game itself runs that many times slower from the sign to the seat, and the film shows what is between.
+// Such a film begins when the sign stands clear. What comes before it goes as fast as in a match that nobody films, so
+// everybody at the table is as far with his animation when the camera arrives. With the word "whole" it begins as always.
 //
 // "map body": everybody at the table as the end of the glide would see them if it went to their seat, from so many
 // metres before it. One match shows eight characters, and the sign behind them, beside them and across the table.
@@ -53,8 +55,15 @@ internal static partial class MapTest
         internal float Head = -1f, Nearest = -1f, NearestAt;
         internal string HeadOf = "", NearestOf = "";
         internal int Tagless;       // frames of the way without the name tags
+        internal float WayTurn, WayTurnAt;                          // the biggest turn in one frame of the way
+        internal Vector3 EyeAt;                                     // the seat's camera in the frame before...
+        internal Quaternion EyeLook;
+        internal bool EyeKnown;
+        internal float Jump, JumpAt, JumpTurn, JumpTurnAt;          // ...and how far the head it hangs on jumped in one, after the leave
         internal float Look0 = float.NaN, LookSeat;
         internal float Slower = 1f;
+        internal bool Whole;
+        internal bool Rolling => Slower <= 1f || Whole || ClearAt >= 0f;
         internal bool Sign, Slow;
         internal float ClearAt = -1f, LeftAt = -1f;
         internal int Glide;
@@ -64,7 +73,7 @@ internal static partial class MapTest
     private static Opening _opening;
     private static float _turn;
 
-    /// <summary><c>map opening [label] [ms between pictures, 0 = every frame] [longest, seconds] [the glide so many times slower]</c>.</summary>
+    /// <summary><c>map opening [label] [ms between pictures, 0 = every frame] [longest, seconds] [the glide so many times slower] [whole]</c>.</summary>
     private static void ArmOpening(string rest)
     {
         var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -72,6 +81,7 @@ internal static partial class MapTest
         if (words.Length > 1 && float.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float ms)) o.Every = Mathf.Max(0f, ms / 1000f);
         if (words.Length > 2 && float.TryParse(words[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float longest)) o.Longest = Mathf.Clamp(longest, 1f, 120f);
         if (words.Length > 3 && float.TryParse(words[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float slower)) o.Slower = Mathf.Clamp(slower, 1f, 20f);
+        o.Whole = words.Length > 4 && words[4] == "whole";
         _opening = o;
         MapApi.Log($"map opening {o.Label}: armed, a picture every {(o.Every > 0f ? $"{o.Every * 1000f:0} ms" : "frame")} from the scene change");
     }
@@ -106,7 +116,7 @@ internal static partial class MapTest
                 var room = LobbyController.Instance;
                 if (room == null || !HouseRules.Locked(room) || now < o.Next) return;
                 o.Next = now + 0.5f;
-                ScreenCapture.CaptureScreenshot(Shot($"{o.Label}-a{o.Shots++:000}"));
+                if (o.Rolling) ScreenCapture.CaptureScreenshot(Shot($"{o.Label}-a{o.Shots++:000}"));
                 return;
             }
             o.T0 = now;
@@ -139,6 +149,7 @@ internal static partial class MapTest
             o.Glide++;
             Heads(o, cam, t);
             if (!TagsIn(cam)) o.Tagless++;
+            if (o.Turn > o.WayTurn) { o.WayTurn = o.Turn; o.WayTurnAt = t - o.LeftAt; }
             if (Time.unscaledDeltaTime > 0.025f) o.Long.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2}:{1:F0}", t - o.LeftAt, Time.unscaledDeltaTime * 1000f));
         }
         if (who == MapOpening.CameraName)
@@ -154,7 +165,7 @@ internal static partial class MapTest
             Slow(o, !seat && !last);
         }
 
-        if (now >= o.Next || last)
+        if ((now >= o.Next && o.Rolling) || last)
         {
             o.Next = Mathf.Max(o.Next + o.Every, now + o.Every * 0.5f);
             string name = $"{o.Label}-{o.Shots++:000}";
@@ -173,6 +184,9 @@ internal static partial class MapTest
         MapApi.Log(string.Format(CultureInfo.InvariantCulture,
             "map opening {0} result: pictures={1} frames={2} started={3:F2} swap={4:F2} seat={5:F2} bareFrames={6} bareLast={7:F2} fastestTurn={8:F1} at={9:F2} lookedBeforeSeat={10:F1} mouse={11:F2} voice={12:F2} nearestHead={13:F2}{14} at={15:F2}",
             o.Label, o.Shots, Time.frameCount - o.Frame0, o.StartedAt, o.SwapAt, o.SeatSince, o.Bare, o.BareLast, o.Turned, o.TurnedAt, o.LookSeat, o.MouseAt, o.VoiceAt, o.Nearest, o.NearestOf, o.NearestAt));
+        if (o.LeftAt >= 0f)
+            MapApi.Log(string.Format(CultureInfo.InvariantCulture, "map opening {0} way: left {1:F2} s after the start, {2:F2} s long, the biggest turn in a frame {3:F1} degrees after {4:F2} s; the own head jumped {5:F0} cm at {6:F2} s and {7:F1} degrees at {8:F2} s after the start",
+                o.Label, o.LeftAt - o.StartedAt, o.SeatSince - o.LeftAt, o.WayTurn, o.WayTurnAt, o.Jump * 100f, o.JumpAt, o.JumpTurn, o.JumpTurnAt));
         if (o.LeftAt >= 0f) MapApi.Log($"map opening {o.Label} glide: frames={o.Glide}, without name tags {o.Tagless}, now they are {(TagsIn(cam) ? "in the picture" : "STILL OUT OF IT")}, over 25 ms (at s:ms): {(o.Long.Count == 0 ? "none" : string.Join(" ", o.Long))}");
         SayEyes(o.Label, cam);
     }
@@ -332,7 +346,7 @@ internal static partial class MapTest
                 {
                     float done = Before(from, eye.position, m);
                     Vector3 a = look.eulerAngles, b = eye.eulerAngles;
-                    cam.transform.SetPositionAndRotation(OnTheWay(from, eye.position, done), MapOpeningFlight.Look(a, b, Mathf.DeltaAngle(a.y, b.y), done));
+                    cam.transform.SetPositionAndRotation(OnTheWay(from, eye.position, done), Quaternion.Euler(a + MapOpeningFlight.Turn(a, b) * done));
                     cam.fieldOfView = Mathf.Lerp(fovWas, lens != null ? lens.m_Lens.FieldOfView : fovWas, done);
                     if (i == 2) { ScreenCapture.CaptureScreenshot(Shot(string.Format(CultureInfo.InvariantCulture, "{0}-{1}-{2}-{3:0.00}", label, p.Slot, p.name.Replace("Char_", "").Replace("(Clone)", ""), m))); shots++; }
                     yield return null;
@@ -379,6 +393,17 @@ internal static partial class MapTest
         if (seat && o.SeatSince < 0f) o.LookSeat = me._cinemachineTargetYaw - o.Look0;
         if (o.MouseAt < 0f && me.mouseunlocked) o.MouseAt = t;
         if (_turn != 0f && me.mouseunlocked) me._cinemachineTargetYaw += _turn * Time.unscaledDeltaTime;
+
+        var eye = me.VRCamera;
+        if (eye == null) return;
+        var (at, look) = (eye.transform.position, eye.transform.rotation);
+        if (o.EyeKnown && o.LeftAt >= 0f)
+        {
+            float far = Vector3.Distance(at, o.EyeAt), round = Quaternion.Angle(look, o.EyeLook);
+            if (far > o.Jump) (o.Jump, o.JumpAt) = (far, t - o.StartedAt);
+            if (round > o.JumpTurn) (o.JumpTurn, o.JumpTurnAt) = (round, t - o.StartedAt);
+        }
+        (o.EyeAt, o.EyeLook, o.EyeKnown) = (at, look, true);
     }
 
     /// <summary>Where the picture is taken from now, and every player's own camera, in the map's space (the table's centre, on the floor).</summary>

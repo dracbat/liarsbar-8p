@@ -15,8 +15,12 @@ namespace LiarsBar8P.Maps;
 /// <b>The turn.</b> Which way is the shortest is asked anew in every frame, and the seat's camera hangs on a head that
 /// moves. From a seat that looks almost straight back at the sign the answer changed on the way, and the view swung by a
 /// hundred degrees from one frame to the next. Here it is answered once, as the camera leaves. The shortest way also
-/// leans, by as much as 15 degrees in the middle. Here the view turns, nods and leans each for itself
-/// (<see cref="Look"/>), so the floor stays level.
+/// leans, by as much as 15 degrees in the middle. Here the view turns, nods and leans each for itself, so the floor
+/// stays level.
+///
+/// <b>The own head.</b> Some characters' heads jump, by up to 27 cm and some 16 degrees from one frame to the next, when
+/// the game starts the animation that opens a match. That is three to four seconds after the match's start, while the
+/// camera arrives. What no head does by itself (<see cref="HeadMoves"/>) is spread over the rest of the way.
 ///
 /// <b>The heads.</b> The straight line runs through those who sit on the way, or a hand's breadth past them. Here the
 /// camera rises a little, crosses the table above everybody's hat and comes down into its seat (<see cref="Over"/>). On
@@ -42,6 +46,8 @@ internal static class MapOpeningFlight
     private const int Tags = 1 << 5;
     /// <summary>Should the brain stop in the middle, the way is over after this long, in the game's own seconds. The blend takes two.</summary>
     private const float Longest = 4f;
+    /// <summary>By itself a head moves no faster than this, in metres and in degrees a second. What goes beyond it is a jump.</summary>
+    private const float HeadMoves = 1f, HeadTurns = 90f;
 
     private static bool _off;                           // it has failed: the engine's own way for the rest of the session
     private static UnityAction<CinemachineBrain> _told; // what the brain calls; null: it has not been asked to yet
@@ -49,8 +55,11 @@ internal static class MapOpeningFlight
     private static float _since;
     private static Vector3 _from;                       // where the sign's camera stood...
     private static Vector3 _look;                       // ...and how it looked, in degrees: down, round the room, to the side
-    private static float _turn;                         // from there to the way the seat looks. No number before the first frame
     private static Transform _seat;                     // the camera on the player's head
+    private static float _done;                         // how much of the way was done in the frame before. No number before the first
+    private static Vector3 _at;                         // where the seat's camera was in that frame
+    private static Vector3 _turn;                       // and from the sign's look to the seat's
+    private static Vector3 _late, _lateTurn;            // how far the way's end still is behind a head that has jumped
     private static Camera _cam;                         // the picture's, while it leaves the tags out
 
     /// <summary>The camera is on its way.</summary>
@@ -90,7 +99,8 @@ internal static class MapOpeningFlight
         End();
         _from = sign.position;
         _look = sign.eulerAngles;
-        _turn = float.NaN;
+        _turn = _late = _lateTurn = Vector3.zero;
+        _done = float.NaN;
         _since = Time.time;
         _on = true;
         MapOpening.Trip("tags");
@@ -122,17 +132,28 @@ internal static class MapOpeningFlight
 
         // How much of the way is done, 0 to 1: slowly at first, and slowly at last.
         float done = blend.BlendWeight;
-        var look = seat.eulerAngles;
-        float turn = Mathf.DeltaAngle(_look.y, look.y);
-        _turn = float.IsNaN(_turn) ? turn : _turn + Mathf.DeltaAngle(_turn, turn);
+        var at = seat.position;
+        // The way round: the shorter one in the first frame, and from then on only what the head has turned since.
+        var turn = Turn(_look + _turn, seat.eulerAngles);
+        _turn += turn;
+        if (!float.IsNaN(_done))
+        {
+            float rest = done < 1f ? (1f - done) / (1f - _done) : 0f, time = Time.deltaTime;
+            _late = (_late + Beyond(at - _at, HeadMoves * time)) * rest;
+            _lateTurn = (_lateTurn + Beyond(turn, HeadTurns * time)) * rest;
+        }
+        _at = at;
+        _done = done;
         var eye = brain.transform;
-        eye.SetPositionAndRotation(eye.position + Over(seat.position - _from, done), Look(_look, look, _turn, done));
+        eye.SetPositionAndRotation(eye.position - _late * done + Over(at - _late - _from, done), Quaternion.Euler(_look + (_turn - _lateTurn) * done));
         return true;
     }
 
-    /// <summary>The view between two looks, <paramref name="turn"/> degrees round the room from the first to the second.</summary>
-    internal static Quaternion Look(Vector3 from, Vector3 to, float turn, float done) =>
-        Quaternion.Euler(Mathf.LerpAngle(from.x, to.x, done), from.y + turn * done, Mathf.LerpAngle(from.z, to.z, done));
+    /// <summary>From one look to another in degrees, down, round the room and to the side, each the shorter way.</summary>
+    internal static Vector3 Turn(Vector3 from, Vector3 to) =>
+        new(Mathf.DeltaAngle(from.x, to.x), Mathf.DeltaAngle(from.y, to.y), Mathf.DeltaAngle(from.z, to.z));
+
+    private static Vector3 Beyond(Vector3 step, float most) => step - Vector3.ClampMagnitude(step, most);
 
     /// <summary>
     /// How far from the engine's straight line the camera is, <paramref name="done"/> of the blend: ahead of it on the
