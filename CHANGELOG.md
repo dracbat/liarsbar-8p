@@ -35,8 +35,9 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   glass.
 - **A fight outside The Hollow Keep.** On a broken bridge beyond the hall, a lone knight stands
   against a giant while you play.
-- **The Hollow Keep is whole again.** The stray dark room behind a doorway and the hole in the
-  vault are gone.
+- **The Hollow Keep's fallen vault looks like stone now.** Where the roof has come down, it ends in
+  broken masonry under the night sky instead of thin, jagged edges. The stray dark room behind a
+  doorway is gone.
 - **The names over the players are easy to read everywhere.** On the custom maps a soft dark
   shade lies behind the name, the rank and the bullet count, so they no longer vanish in front
   of a bright window, a sun or a lantern.
