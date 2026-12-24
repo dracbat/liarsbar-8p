@@ -111,6 +111,9 @@ project that holds the scenes and third-party assets is local only and never pub
        with their colour as it is. A recipe leaves the two lights alone afterwards; the validator says `APV_FILL` when they are
        not what the probes call for (an error when they are more coloured). `-executeMethod LB8P.MapLook.RefillBatch
        -maps <id>` sets them again without a bake.
+       At quality 0 nothing is thrown back from the table and the floor, and chins would sink into black: there the mod
+       adds one weak lamp low under the table (`MapFromBelow`, a seventh of what the rig gives the faces). A map that
+       brings its own `ApvOnly/Bounce` keeps that one, at quality 3 as well.
        A map with hot probes at the seats scales them on the players' layer only (`OwnVolume(..., playersIndirect)`).
      - **Directional lightmaps** (CombinedDirectional): the game renders every lightmap with `DIRLIGHTMAP_COMBINED`. A
        non-directional bake shows black floors and glowing edges on every surface facing -X, -Y or -Z.
