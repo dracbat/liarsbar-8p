@@ -40,7 +40,8 @@ namespace LiarsBar8P.Maps;
 ///
 /// The camera's seat is inside the player's own character, which has no head on this screen, and from a map's sign the
 /// glide may come to it from behind. Then that character is not drawn on the way (<see cref="MapOpeningBody"/>). When
-/// the camera backs in from across the table instead, nothing is touched (<see cref="InFront"/>).
+/// the camera comes from beside the seat, or backs in from across the table, nothing is touched
+/// (<see cref="FromBehind"/>).
 ///
 /// Nothing here can stay: every wait has a limit, a change of scene or a map that falls back ends it, the
 /// engine itself destroys both objects and brings the character back after a while even if this code never runs
@@ -110,10 +111,11 @@ internal static class MapOpening
     internal static float Near = 0.05f;
     /// <summary>
     /// How the camera comes to the seat, along the way that seat looks: 1 is from right behind it, 0 from beside it, -1
-    /// from straight across the table. Below this it comes from in front. At a table of eight nobody sits near the
-    /// border: the next ones are at -0.2 and at -0.55.
+    /// from straight across the table. Below this only the character's hands come into the picture. Above it more and
+    /// more of the rest does, first a broad one's shirt and sleeves. At a table of eight nobody sits near the border: the
+    /// next ones are at 0.17 and at 0.55.
     /// </summary>
-    private const float Front = -0.4f;
+    private const float Behind = 0.3f;
 
     /// <summary>Over the game's canvases and the mod's own lines: whose turn it is has no place on a loading picture.</summary>
     private const int Order = 31000;
@@ -551,7 +553,7 @@ internal static class MapOpening
             if (MapOpeningBody.Away > 0) Trip("body");
             var me = DiceTable.Local;
             bool on = landing || Blending();
-            if (on && (me == null || (!AtSeat(me) && !InFront(me) && MapOpeningBody.Hide(me)))) return;
+            if (on && (me == null || (!AtSeat(me) && FromBehind(me) && MapOpeningBody.Hide(me)))) return;
             Inside();
         }
         catch (Exception e) { NoBody(e); }
@@ -569,20 +571,21 @@ internal static class MapOpening
     }
 
     /// <summary>
-    /// The camera backs in from across the table, as at about half of the seats: the character is behind it all the way,
-    /// and only the hands come into the picture, from the lower edge, as they lie there at the seat. Taken out, they
-    /// would pop up at the end. It is the seat's own direction that counts, not the head's, which hangs and turns, by as
-    /// much as 40 degrees. Asked before anything is away: from then on the distance alone decides.
+    /// The camera comes through the character's back. At about three seats of four it does not: it comes from beside
+    /// them, or backs in from across the table, and only the hands come into the picture, from the lower edge, as they
+    /// lie there at the seat. Taken out, they would pop up at the end. It is the seat's own direction that counts, not
+    /// the head's, which hangs and turns, by as much as 40 degrees. Asked before anything is away: from then on the
+    /// distance alone decides.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static bool InFront(CharController me)
+    private static bool FromBehind(CharController me)
     {
-        if (MapOpeningBody.Away > 0) return false;
+        if (MapOpeningBody.Away > 0) return true;
         var cam = Camera.main;
-        return cam != null && me.VRCamera != null && Along(cam.transform.position, me) < Front;
+        return cam == null || me.VRCamera == null || Along(cam.transform.position, me) > Behind;
     }
 
-    /// <summary>How the way from a place to a character's seat lies to the way that seat looks (<see cref="Front"/>).</summary>
+    /// <summary>How the way from a place to a character's seat lies to the way that seat looks (<see cref="Behind"/>).</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static float Along(Vector3 from, CharController who) =>
         Vector3.Dot((who.VRCamera.transform.position - from).normalized, who.transform.forward);
