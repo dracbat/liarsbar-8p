@@ -135,10 +135,11 @@ left to turn it back on. To remove the mod, [uninstall](#uninstall) it.
 
 **Liar's Roulette is left to the game too.** The game's 100-player mode is played on the
 developers' own servers, so the mod stays out of it. Press **LIAR'S ROULETTE** (on ENTER THE BAR's
-page): the main menu comes back and the FULLY LOADED switch offers to turn the mod off and restart
-the game, which then plays Liar's Roulette as the base game does. Its matchmaking opens for three
-minutes at the start of every hour (UTC). Doing nothing changes nothing, and the same switch turns
-the mod back on afterwards.
+page) or the countdown at the top of the main menu, which the game shows around each round: the
+FULLY LOADED switch on the main menu then offers to turn the mod off and restart the game, which
+then plays Liar's Roulette as the base game does. Its matchmaking opens for three minutes at the
+start of every hour (UTC). Doing nothing changes nothing, and the same switch turns the mod back on
+afterwards.
 
 ---
 

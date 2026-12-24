@@ -18,7 +18,9 @@ namespace LiarsBar8P;
 /// the game never shows at once. Up to v3.2.1 the question therefore never appeared from the button
 /// itself, only the refusal in the lobby list's box (seen on the game's 19 Dec 2026 build, the first
 /// where the button could be pressed). Now the main page is brought back first
-/// (<see cref="FullyLoadedSwitch.ShowMenu"/>), the game's own way.
+/// (<see cref="FullyLoadedSwitch.ShowMenu"/>), the game's own way. The notice for the next round,
+/// which the main page itself has had since the game's 24 Dec 2026 update, needs no change of page:
+/// a click on it brings the question at once.
 ///
 /// The question is one of the mod's own lines, in the game's type (<see cref="ModCanvas"/>); the
 /// button is the switch the menu always has. Away from the main menu, or with the switch not able
@@ -53,7 +55,8 @@ internal static class RouletteOffer
     {
         try
         {
-            // The button is on ENTER THE BAR's page and the switch on the main page.
+            // The button is on ENTER THE BAR's page and the switch on the main page. (The round
+            // notice is on the main page too, where the switch already shows.)
             if (FullyLoadedSwitch.Shown == null && !FullyLoadedSwitch.ShowMenu())
             {
                 Plugin.Log.LogInfo("[roulette] the Arena's button: the main menu's page could not be brought back for the switch");
