@@ -182,17 +182,23 @@ internal static partial class MapTest
     // ---------------------------------------------------------------- map body
 
     /// <summary>
-    /// <c>map body [label] [behind] [metres before the seat]...</c>: every seat's own character (its head not drawn, as its player has it) from the
-    /// end of a glide to it. <c>behind</c>: as if the sign hung right behind each of them, where the glide comes through the character's back.
+    /// <c>map body [label] [behind | degrees and "deg"] [metres before the seat]...</c>: every seat's own character (its head not drawn, as its player has
+    /// it) from the end of a glide to it. <c>behind</c>: as if the sign hung right behind each of them, where the glide comes through the character's back.
+    /// <c>90deg</c>: as if it hung that far round the table from there, 180 is straight across it, and less than nothing the other way round.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static IEnumerator Bodies(string rest)
     {
         var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         string label = words.Length > 0 ? words[0] : "body";
-        bool behind = Array.IndexOf(words, "behind") > 0;
+        float round = Array.IndexOf(words, "behind") > 0 ? 0f : float.NaN;
         var before = new List<float>();
-        for (int i = 1; i < words.Length; i++) if (float.TryParse(words[i], NumberStyles.Float, CultureInfo.InvariantCulture, out float m)) before.Add(m);
+        for (int i = 1; i < words.Length; i++)
+        {
+            bool turn = words[i].EndsWith("deg", StringComparison.Ordinal);
+            if (!float.TryParse(turn ? words[i].Substring(0, words[i].Length - 3) : words[i], NumberStyles.Float, CultureInfo.InvariantCulture, out float n)) continue;
+            if (turn) round = n; else before.Add(n);
+        }
         if (before.Count == 0) before.AddRange(new[] { 0.3f, 0.15f });
 
         var cam = Camera.main;
@@ -217,13 +223,14 @@ internal static partial class MapTest
             var lens = eye.GetComponent<CinemachineVirtualCamera>();
             var from = sign.Pos;
             var look = sign.Rot;
-            if (behind)
+            if (!float.IsNaN(round))
             {
                 Vector3 s = MapSpace(from), e = MapSpace(eye.position);
-                var round = Quaternion.AngleAxis((Mathf.Atan2(e.x, e.z) - Mathf.Atan2(s.x, s.z)) * Mathf.Rad2Deg, Vector3.up);
-                from += round * s - s;
-                look = round * look;
+                var turn = Quaternion.AngleAxis((Mathf.Atan2(e.x, e.z) - Mathf.Atan2(s.x, s.z)) * Mathf.Rad2Deg + round, Vector3.up);
+                from += turn * s - s;
+                look = turn * look;
             }
+            MapApi.Log(string.Format(CultureInfo.InvariantCulture, "map body {0}: seat {1} {2}, along {3:0.00}", label, p.Slot, p.name, MapOpening.Along(from, one)));
             foreach (float m in before)
             {
                 for (int i = 0; i < 3 && cam != null && eye != null; i++)      // the head moves, so every tick anew
@@ -270,10 +277,13 @@ internal static partial class MapTest
     private static void SayEyes(string label, Camera cam)
     {
         if (cam != null) SayEye(label, "view", cam.transform, cam.fieldOfView, "the picture");
+        var sign = SeatPoses().Find(s => s.Name == "waiting");
         foreach (var p in Dev.TablePlayers())
         {
             var eye = p != null ? p.GetComponentInChildren<CinemachineVirtualCamera>(true) : null;
-            if (eye != null) SayEye(label, $"seat{p.Slot}", eye.transform, eye.m_Lens.FieldOfView, $"{p.name}{(eye.isActiveAndEnabled ? " (live)" : "")}");
+            var one = p != null ? p.GetComponent<CharController>() : null;
+            string along = sign.Name != null && one != null && one.VRCamera != null ? string.Format(CultureInfo.InvariantCulture, " along={0:0.00}", MapOpening.Along(sign.Pos, one)) : "";
+            if (eye != null) SayEye(label, $"seat{p.Slot}", eye.transform, eye.m_Lens.FieldOfView, $"{p.name}{(eye.isActiveAndEnabled ? " (live)" : "")}{along}");
         }
     }
 
