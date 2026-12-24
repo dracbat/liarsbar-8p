@@ -35,48 +35,48 @@ Select a preview to see the full-size image.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/hollow-keep.jpg"><img src="docs/images/maps/hollow-keep.jpg" alt="A tavern in a ruined Gothic hall, open to a moonlit cathedral city and a broken bridge" width="100%"></a><br>
+      <a href="docs/images/maps/full/hollow-keep.jpg"><img src="docs/images/maps/hollow-keep.jpg" alt="A tavern in a ruined Gothic hall, open to a moonlit cathedral city and a broken bridge" width="100%"></a><br>
       <strong>The Hollow Keep</strong><br>
       A tavern in a ruined hall. Outside, a lone knight fights a giant on a broken bridge.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/neon-vice.jpg"><img src="docs/images/maps/neon-vice.jpg" alt="A card club in pink and teal neon above a rainy city at night" width="100%"></a><br>
+      <a href="docs/images/maps/full/neon-vice.jpg"><img src="docs/images/maps/neon-vice.jpg" alt="A card club in pink and teal neon above a rainy city at night" width="100%"></a><br>
       <strong>Neon Vice</strong><br>
       Neon glows in a card club above a rainy city as a lit train winds between the towers.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/the-blackwake.jpg"><img src="docs/images/maps/the-blackwake.jpg" alt="A captain’s cabin with carved, gilded stern windows looking out on a stormy sea" width="100%"></a><br>
+      <a href="docs/images/maps/full/the-blackwake.jpg"><img src="docs/images/maps/the-blackwake.jpg" alt="A captain’s cabin with carved, gilded stern windows looking out on a stormy sea" width="100%"></a><br>
       <strong>The Blackwake</strong><br>
       A privateer’s cabin in a night storm, with an island fortress beyond the windows.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/dead-mans-saloon.jpg"><img src="docs/images/maps/dead-mans-saloon.jpg" alt="A green felt table in a timber saloon with a long bar and a gallery" width="100%"></a><br>
+      <a href="docs/images/maps/full/dead-mans-saloon.jpg"><img src="docs/images/maps/dead-mans-saloon.jpg" alt="A green felt table in a timber saloon with a long bar and a gallery" width="100%"></a><br>
       <strong>Dead Man's Saloon</strong><br>
       Oil lamps light the green felt as the sun goes down over Main Street.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/twin-sun-cantina.jpg"><img src="docs/images/maps/twin-sun-cantina.jpg" alt="A desert bar with a wide window on a landing field under two suns" width="100%"></a><br>
+      <a href="docs/images/maps/full/twin-sun-cantina.jpg"><img src="docs/images/maps/twin-sun-cantina.jpg" alt="A desert bar with a wide window on a landing field under two suns" width="100%"></a><br>
       <strong>The Twin-Sun Cantina</strong><br>
       Fighter ships fly past the crew bar of a desert landing field under two suns.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/crafting-lodge.jpg"><img src="docs/images/maps/crafting-lodge.jpg" alt="A block-built room with a fireplace and a crafting table, looking out on a village and a windmill" width="100%"></a><br>
+      <a href="docs/images/maps/full/crafting-lodge.jpg"><img src="docs/images/maps/crafting-lodge.jpg" alt="A block-built room with a fireplace and a crafting table, looking out on a village and a windmill" width="100%"></a><br>
       <strong>The Crafting Lodge</strong><br>
       A windmill turns beyond the hearth of this block-built workshop.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/drowned-observatory.jpg"><img src="docs/images/maps/drowned-observatory.jpg" alt="A glass dome with bronze ribs on the sea floor, with a coral reef and ruins outside" width="100%"></a><br>
+      <a href="docs/images/maps/full/drowned-observatory.jpg"><img src="docs/images/maps/drowned-observatory.jpg" alt="A glass dome with bronze ribs on the sea floor, with a coral reef and ruins outside" width="100%"></a><br>
       <strong>The Drowned Observatory</strong><br>
       A divers’ club under a glass dome, with a living reef and a sunken temple outside.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/maps/the-last-horizon.jpg"><img src="docs/images/maps/the-last-horizon.jpg" alt="The bar of a space station with a glowing black hole outside its wide windows" width="100%"></a><br>
+      <a href="docs/images/maps/full/the-last-horizon.jpg"><img src="docs/images/maps/the-last-horizon.jpg" alt="The bar of a space station with a glowing black hole outside its wide windows" width="100%"></a><br>
       <strong>The Last Horizon</strong><br>
       A black hole burns outside the crew’s bar on a deep space station.
     </td>
