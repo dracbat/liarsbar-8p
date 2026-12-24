@@ -52,6 +52,8 @@ internal static class LobbyCap
     /// 0x2BAE bytes long, with the sequence at +0x36, +0x126 and +0x2A6C. Each window stops well short
     /// of the next method that holds the same sequence (ChangeGameMode starts 0x5A0 after
     /// ApplyLobbyCapacity), so a match counted twice means the code has changed shape.
+    /// Update has room to spare, since it is the longest and grows with the game: on build 27652223
+    /// its sequence lies 8 bytes further in, and no method after it holds another.
     /// ApplyLobbyCapacity has no caller in the game's code in either build: it is rewritten while it
     /// is there, and a game that drops it altogether has lost nothing (Optional).
     /// </summary>
@@ -59,7 +61,7 @@ internal static class LobbyCap
     {
         ("ApplyLobbyCapacity", 0, 1024, true),
         ("ChangeGameMode", 1, 2048, false),
-        ("Update", 0, 12288, false),
+        ("Update", 0, 16384, false),
     };
 
     private const int Arena = 10;

@@ -39,9 +39,23 @@ internal static class VersionTag
     /// <summary>Clear space kept between the tag and a help button's own box, in screen pixels at 1080.</summary>
     private const float HelpGap = 12f;
 
+    /// <summary>
+    /// The game's notice for the next Liar's Roulette round, on the main menu since its 24 Dec 2026
+    /// update. It comes down from the top edge five minutes before a round and goes back up when the
+    /// round's doors have closed, so for about eight minutes of every hour it is out where the news
+    /// is drawn.
+    /// </summary>
+    private const string RoundNotice = "RouletteWarning";
+
+    /// <summary>Clear space kept under the notice, in the tag canvas's own units.</summary>
+    private const float NoticeGap = 6f;
+
     private static ModCanvas.Line _tag, _note, _warning, _report, _health, _pending;
     private static IntPtr _helpsFor;
     private static RectTransform[] _helps;
+    private static IntPtr _noticeOn;
+    private static RectTransform _notice;
+    private static bool _saidNotice, _noticeFailed;
     private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3> _corners = new(4);
 
     /// <summary>How far the tag stands aside in the lobby, in the tag canvas's own units. For the test driver.</summary>
@@ -102,9 +116,20 @@ internal static class VersionTag
                 Plugin.Log.LogWarning($"[version] could not keep the tag clear of the lobby's help button: {e.Message}");
             }
             Shift = x;
-            _tag.Box.anchoredPosition = new Vector2(x, 0f);
 
-            float y = tag ? RowHeight + RowGap : 0f;
+            float top = 0f;
+            if (!_noticeFailed)
+            {
+                try { top = Below(FullyLoadedSwitch.Menu()); }
+                catch (Exception e)
+                {
+                    _noticeFailed = true;   // the news stays at the top edge from here on
+                    Plugin.Log.LogWarning($"[version] could not keep the news clear of the game's round notice: {e.Message}");
+                }
+            }
+            _tag.Box.anchoredPosition = new Vector2(x, -top);
+
+            float y = top + (tag ? RowHeight + RowGap : 0f);
             y = Place(_note, note, x, y);
 
             // What is off on this game version, on the main menu only (FeatureHealth). News by itself,
@@ -194,6 +219,37 @@ internal static class VersionTag
             return move / scale;
         }
         return 0f;
+    }
+
+    /// <summary>
+    /// How far down the first row starts: under the game's round notice while that is out on the main
+    /// menu, and at the top edge everywhere else. The notice's own lower edge is followed, so the news
+    /// goes down and up with it. Worked in screen pixels, for the reason <see cref="Aside"/> gives.
+    /// </summary>
+    private static float Below(Transform menu)
+    {
+        if (menu == null) return 0f;
+        if (_noticeOn != menu.Pointer)
+        {
+            _noticeOn = menu.Pointer;
+            var found = menu.Find(RoundNotice);   // none before the game's 24 Dec 2026 update
+            _notice = found != null ? found.GetComponent<RectTransform>() : null;
+        }
+        if (_notice == null || !_notice.gameObject.activeInHierarchy) return 0f;
+
+        float scale = _tag.Box.lossyScale.x;
+        if (scale <= 0f) return 0f;
+
+        var canvas = _notice.GetComponentInParent<Canvas>();
+        var root = canvas != null ? canvas.rootCanvas : null;
+        var eye = root != null && root.renderMode != RenderMode.ScreenSpaceOverlay ? root.worldCamera : null;
+        _notice.GetWorldCorners(_corners);
+        float down = Screen.height - RectTransformUtility.WorldToScreenPoint(eye, _corners[0]).y;
+        if (down <= 0f) return 0f;   // up above the edge, where it waits
+
+        if (!_saidNotice) Plugin.Log.LogInfo($"[version] the game's round notice is out: the news starts under it, {down:0} px down");
+        _saidNotice = true;
+        return down / scale + NoticeGap;
     }
 
     /// <summary>The help buttons of this lobby, found once per lobby.</summary>

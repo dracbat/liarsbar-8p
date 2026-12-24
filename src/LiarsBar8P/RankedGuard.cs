@@ -162,7 +162,8 @@ internal static class RankedGuard
 
     /// <summary>
     /// The Arena's button, LIAR'S ROULETTE on ENTER THE BAR's page: the game's 100-player mode since
-    /// its 17 Dec 2026 update, played only on the developers' servers, so refused like ranked. The
+    /// its 17 Dec 2026 update, played only on the developers' servers, so refused like ranked. Since
+    /// the game's 24 Dec 2026 update the round notice at the top of the main menu calls it too. The
     /// refusal comes with a way in: the main menu's page comes back and the switch offers to turn the
     /// mod off for it (<see cref="RouletteOffer"/>). Where it cannot, the reason is said the old way,
     /// in Liar's Roulette's own words.
