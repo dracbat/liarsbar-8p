@@ -61,8 +61,8 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 - **The Fully Loaded tab fits its screen again.** With the rows for the maps, its page in the
   settings ran over the line at the bottom. In a match, the tab's name now has the same letters
   as the tabs beside it.
-- **The download is bigger.** It is now about 200 MB, up from about 105 MB, and almost all of
-  that is the maps.
+- **The download is bigger.** It is now about 200 MB, up from about 105 MB, and most of that
+  is the maps.
 
 ## v4.0.1 — Custom map fixes
 
