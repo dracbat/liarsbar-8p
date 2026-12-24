@@ -39,7 +39,8 @@ namespace LiarsBar8P.Maps;
 /// three, and then only the player who has it needs the table.
 ///
 /// The camera's seat is inside the player's own character, which has no head on this screen, and from a map's sign the
-/// glide may come to it from behind. So that character is not drawn on the way (<see cref="MapOpeningBody"/>).
+/// glide may come to it from behind. Then that character is not drawn on the way (<see cref="MapOpeningBody"/>). When
+/// the camera backs in from across the table instead, nothing is touched (<see cref="InFront"/>).
 ///
 /// Nothing here can stay: every wait has a limit, a change of scene or a map that falls back ends it, the
 /// engine itself destroys both objects and brings the character back after a while even if this code never runs
@@ -107,6 +108,12 @@ internal static class MapOpening
     /// (<c>map cover near</c>).
     /// </summary>
     internal static float Near = 0.05f;
+    /// <summary>
+    /// How the camera comes to the seat, along the way that seat looks: 1 is from right behind it, 0 from beside it, -1
+    /// from straight across the table. Below this it comes from in front. At a table of eight nobody sits near the
+    /// border: the next ones are at -0.2 and at -0.55.
+    /// </summary>
+    private const float Front = -0.4f;
 
     /// <summary>Over the game's canvases and the mod's own lines: whose turn it is has no place on a loading picture.</summary>
     private const int Order = 31000;
@@ -525,7 +532,7 @@ internal static class MapOpening
 
     private static void Landed(float now)
     {
-        string body = _parts == 0 ? "" : $"; the player's own character ({_parts} parts) came into the picture after {_insideAt - _leftAt:F1} s";
+        string body = _parts == 0 ? "; the player's own character was in the picture all the way" : $"; the player's own character ({_parts} parts) came into the picture after {_insideAt - _leftAt:F1} s";
         int cleared = GC.CollectionCount(0) - _cleared;
         string tidy = cleared == 0 ? "" : $"; the mod's memory was cleared {cleared} time(s) on the way";
         MapApi.Log($"opening: at the seat after {now - _leftAt:F1} s and {_frames} frames, the longest {_slowest * 1000f:F0} ms, at {_slowestAt:F1} s{body}{tidy}");
@@ -543,7 +550,7 @@ internal static class MapOpening
             if (MapOpeningBody.Away > 0) Trip("body");
             var me = DiceTable.Local;
             bool on = landing || Blending();
-            if (on && (me == null || (!AtSeat(me) && MapOpeningBody.Hide(me)))) return;
+            if (on && (me == null || (!AtSeat(me) && !InFront(me) && MapOpeningBody.Hide(me)))) return;
             Inside();
         }
         catch (Exception e) { NoBody(e); }
@@ -559,6 +566,25 @@ internal static class MapOpening
         var eye = me.VRCamera;
         return cam != null && eye != null && Vector3.Distance(cam.transform.position, eye.transform.position) < Near;
     }
+
+    /// <summary>
+    /// The camera backs in from across the table, as at about half of the seats: the character is behind it all the way,
+    /// and only the hands come into the picture, from the lower edge, as they lie there at the seat. Taken out, they
+    /// would pop up at the end. It is the seat's own direction that counts, not the head's, which hangs and turns, by as
+    /// much as 40 degrees. Asked before anything is away: from then on the distance alone decides.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool InFront(CharController me)
+    {
+        if (MapOpeningBody.Away > 0) return false;
+        var cam = Camera.main;
+        return cam != null && me.VRCamera != null && Along(cam.transform.position, me) < Front;
+    }
+
+    /// <summary>How the way from a place to a character's seat lies to the way that seat looks (<see cref="Front"/>).</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static float Along(Vector3 from, CharController who) =>
+        Vector3.Dot((who.VRCamera.transform.position - from).normalized, who.transform.forward);
 
     private static void Inside()
     {

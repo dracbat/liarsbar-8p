@@ -13,9 +13,9 @@ namespace LiarsBar8P.Maps;
 /// sign, across the table, that is hardly seen. A map's sign can hang behind the seat: the glide then ends through
 /// the character's back, and for its last half second a hollow collar fills the picture.
 ///
-/// So the character, its weapon and what it holds are not drawn until the camera is as good as in its seat
-/// (<see cref="MapOpening"/> says when), on this screen alone. What stands there on its own stays: the chair, the
-/// slot machine, the bottles beside the dice. They are not in the camera's way, and would only pop up at the end.
+/// So the character, its weapon and what it holds are not drawn until the camera is as good as in its seat, on this
+/// screen alone (<see cref="MapOpening"/> says at which seats, and when). What stands there on its own stays: the chair,
+/// the slot machine, the bottles beside the dice. They are not in the camera's way, and would only pop up at the end.
 ///
 /// The parts go through forceRenderingOff, which the game never sets: whatever it switches on or off meanwhile keeps
 /// its own value. Most characters' animators stop moving the bones when nothing of the character is drawn, and the
