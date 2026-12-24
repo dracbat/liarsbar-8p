@@ -237,6 +237,12 @@ internal static class VersionTag
         }
         if (_notice == null || !_notice.gameObject.activeInHierarchy) return 0f;
 
+        // Under a page that lies over the main menu the notice cannot be seen, and there the game lets no click
+        // through to it, as on its way back up: the news then starts at the top edge, as it always did.
+        if (WhatsNew.Showing) return 0f;
+        var group = _notice.GetComponent<CanvasGroup>();
+        if (group != null && !group.blocksRaycasts) return 0f;
+
         float scale = _tag.Box.lossyScale.x;
         if (scale <= 0f) return 0f;
 
