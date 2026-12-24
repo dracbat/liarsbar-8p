@@ -22,6 +22,8 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
 - **Works with the game's update of 24 December.** A game update closes all previews until they
   have been checked. All seven were opened and played on the new version, so they are open again.
+  The game's new countdown for Liar's Roulette keeps the top of the main menu to itself: the mod's
+  news sits below it, and a click on it asks first, just like the LIAR'S ROULETTE button.
 - **Fuller, more realistic rooms.** Seven of the eight custom maps are rebuilt from wall to
   wall: a night watch's tavern in The Hollow Keep, a divers' club in The Drowned Observatory,
   a card club in Neon Vice, and more to look at from every seat. The Crafting Lodge keeps its
