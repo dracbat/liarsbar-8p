@@ -21,7 +21,7 @@ internal enum MapEffects
 {
     /// <summary>Follows the game's graphics quality (MapTiers).</summary>
     Auto = 0,
-    /// <summary>No particles, moving scenery or extra lights.</summary>
+    /// <summary>Fewer particles, moving parts and lights: what the map keeps in its tier groups is off (MapTiers).</summary>
     Low = 1,
     /// <summary>Everything the map has.</summary>
     Full = 2,
@@ -131,9 +131,9 @@ internal static class MapWords
     internal const string CustomMapsLabel = "Custom Maps";
     internal const string CustomMapsHelp = "The maps a host can pick for a FULLY LOADED table. Off: you always see the game's own bars.";
     internal const string EffectsLabel = "Map Effects";
-    internal const string EffectsHelp = "Auto follows the game's graphics quality. Low turns off particles, moving scenery and extra lights. Full shows them all.";
+    internal const string EffectsHelp = "Auto follows the game's graphics quality. Low: fewer particles, moving parts and lights. Full: all.";
     internal const string MusicLabel = "Map Music";
-    internal const string MusicHelp = "A custom map's own music, when the match starts and while you play. Off: you hear the game's music there.";
+    internal const string MusicHelp = "A custom map's own music, at the start and while you play. Off: the game's own music plays there.";
     internal const string Auto = "Auto";
     internal const string Low = "Low";
     internal const string Full = "Full";

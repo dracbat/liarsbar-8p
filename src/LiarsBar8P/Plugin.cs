@@ -171,8 +171,8 @@ public class Plugin : BasePlugin
             "bars, whatever the host picks; the game plays the same either way. The installer writes this file " +
             "afresh, so this is on again after reinstalling. Also in the game: SETTINGS, then the FULLY LOADED tab.");
         MapEffectsLevel = Config.Bind("Maps", "Effects", Maps.MapEffects.Auto,
-            "How much a custom map moves and lights. Auto follows the game's graphics quality; Low turns off " +
-            "particles, moving scenery and extra lights; Full shows them all. Also in the game: SETTINGS, then " +
+            "How much a custom map moves and lights. Auto follows the game's graphics quality; Low shows " +
+            "fewer particles, moving parts and lights; Full shows them all. Also in the game: SETTINGS, then " +
             "the FULLY LOADED tab.");
         MapMusic = Config.Bind("Maps", "Music", true,
             "A custom map's own start music and match music, where it has them, at your own music volume. Off: you " +
