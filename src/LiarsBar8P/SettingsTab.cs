@@ -44,6 +44,11 @@ namespace LiarsBar8P;
 /// hidden while this tab is open and shown again at every other moment. A screen where it cannot be
 /// told apart gets no tab at all.
 ///
+/// <b>The page's height.</b> The rows are the game's own height for as long as they all fit between the
+/// tabs and the footer's line, and lower when they do not (<see cref="SettingsTabRoom"/>, looked at again
+/// as the tab opens and while it is open): so a new row, a new screen size or the wide screens'
+/// scaling never pushes the help or the frame over that line.
+///
 /// <b>Where it is never added.</b> The Arena (Liar's Roulette), the ranked screens, near ranked, and
 /// with the mod switched off: decided by the menu's own scene when it wakes, and asked again each time
 /// the lobby's or a match's screen opens.
@@ -132,6 +137,13 @@ internal static class SettingsTab
         internal Vector2 Pointer = new(-1f, -1f);
         internal float MovedAt = -100f;
         internal string Fit = "";
+        /// <summary>The rows' frame, if it is laid out the way <see cref="MakeRoom"/> can set it; the tabs' row and the footer's line it stands between.</summary>
+        internal RectTransform Panel, TabsRow, FootLine;
+        /// <summary>Every line, and every part of one, that is as high as a row: they are made lower together.</summary>
+        internal readonly List<RectTransform> RowHigh = new();
+        /// <summary>The game's own row, the help area's height, and a row as it is set now.</summary>
+        internal float GameRow = SettingsTabRoom.GameRow, HelpHeight, Row;
+        internal bool RoomSaid, RoomOff;
     }
 
     /// <summary>One row on the page.</summary>
@@ -456,7 +468,7 @@ internal static class SettingsTab
         made.TabText.enableAutoSizing = true;
         made.TabText.fontSizeMax = size;
         made.TabText.fontSizeMin = size * 0.6f;
-        made.Texts.Add((made.TabText, last.toggle.GetComponentInChildren<TMP_Text>(true), true));
+        made.Texts.Add((made.TabText, last.toggle.GetComponentInChildren<TMP_Text>(true), false));
 
         // 2. The page: the game's page with the most rows, pruned to its frame.
         int pageTab = -1, most = -1;
@@ -527,6 +539,8 @@ internal static class SettingsTab
         Insert(helpSlot, container, ref slot);
         FitDivider(made, container, helpHeight);
         if (container.GetComponent<LayoutGroup>() == null) Stack(container, tabs[pageTab].page);
+        made.HelpHeight = helpHeight;
+        FindRoom(made, menu, container, last.toggle.transform.parent);
 
         // A row that shows only sometimes (Restart Now) starts as it should be.
         foreach (var view in made.Views)
@@ -581,6 +595,7 @@ internal static class SettingsTab
             catch (Exception e) { Plugin.Log.LogWarning($"[settings] the screen's fonts were not applied to the tab: {e.GetType().Name}"); }
         }
         FitFaces(made);
+        MakeRoom(made);
 
         made.Sources = $"page of tab {pageTab}, header {(headerSource != null ? headerSource.GetIl2CppType().Name : "none")}, " +
                        $"rows {(toggles.Count > 0 && toggleAt >= 0 ? "Toggle" : "-")}/{(selectorAt >= 0 && selectors.Count > 0 ? "Selector" : "-")}, " +
@@ -755,6 +770,15 @@ internal static class SettingsTab
         if (element != null) element.ignoreLayout = true;
         text.alignment = TextAlignmentOptions.MidlineLeft;
         text.margin = new Vector4(24f, 0f, 0f, 0f);
+        // As high in its line as the rows' own labels are in theirs, whatever face the language has:
+        // those stand in the line's middle, a little lowered by their margin. Set by the middle of its
+        // letters instead, a header in Russian or Chinese stood nearer the group above it than its own.
+        var label = like != null ? like.GetComponentInChildren<TMP_Text>(true) : null;
+        if (label != null)
+        {
+            text.verticalAlignment = label.verticalAlignment;
+            text.margin = new Vector4(24f, label.margin.y, 0f, label.margin.w);
+        }
         text.enableWordWrapping = false;
         return slot;
     }
@@ -939,10 +963,14 @@ internal static class SettingsTab
         return button;
     }
 
+    /// <summary>How far the help's words stand below the upper edge of their slot, beside the text's own small margin.</summary>
+    private const float HelpDrop = 6f;
+
     /// <summary>
     /// The help area: the rows' frame's last laid-out child, under the last row, as wide as a row, two
     /// lines high, in the size of the game's row labels one step smaller. Never on the page's root,
-    /// where it would sit under the footer's rule, and in a match by the HUD's key hints.
+    /// where it would sit under the footer's rule, and in a match by the HUD's key hints; inside the
+    /// frame it stays above that rule because the frame does (<see cref="MakeRoom"/>).
     /// </summary>
     private static GameObject MakeHelp(TMP_Text source, GameObject hold, Built made, SettingsRow like, out float height)
     {
@@ -991,8 +1019,10 @@ internal static class SettingsTab
         words.anchorMin = Vector2.zero;
         words.anchorMax = Vector2.one;
         words.pivot = new Vector2(0.5f, 0.5f);
-        words.offsetMin = Vector2.zero;
-        words.offsetMax = Vector2.zero;
+        // Lower than the slot by this much, into the frame's own margin: the first line is then as far
+        // from the last row as the rows are from each other, and clear of the divider's end.
+        words.offsetMin = new Vector2(0f, -HelpDrop);
+        words.offsetMax = new Vector2(0f, -HelpDrop);
         var element = text.GetComponent<LayoutElement>();
         if (element != null) element.ignoreLayout = true;
         made.Fit = $", help area {size:0.#} pt in a {height:0}-unit slot";
@@ -1014,6 +1044,122 @@ internal static class SettingsTab
         }
         box.offsetMin = new Vector2(box.offsetMin.x, box.offsetMin.y + height);
         made.Fit += ", divider ends above the help";
+    }
+
+    /// <summary>
+    /// What the page's height is reckoned from, found once at the build: the frame, if it lays its lines
+    /// out itself and grows with them, as every page of the game's does (else the page stays as it is);
+    /// every part as high as a row; the tabs' row, which has a fixed place on the screen (the bar in it has
+    /// none until the game lays it out); and the footer's line, else the row of its buttons just under it.
+    /// </summary>
+    private static void FindRoom(Built made, SettingsMenu menu, Transform container, Transform bar)
+    {
+        var layout = container.GetComponent<LayoutGroup>();
+        if (layout == null || layout.TryCast<VerticalLayoutGroup>() == null || container.GetComponent<ContentSizeFitter>() == null ||
+            made.Page.GetComponentInChildren<ScrollRect>(true) != null)
+        {
+            made.Fit += ", rows as high as the game's (a page laid out another way)";
+            return;
+        }
+        made.Panel = container.GetComponent<RectTransform>();
+
+        var lines = new List<GameObject>(made.Headers);
+        foreach (var view in made.Views) lines.Add(view.Go);
+        float own = made.Views[0].Go.GetComponent<RectTransform>().sizeDelta.y;
+        if (own > 1f) made.GameRow = own;
+        foreach (var line in lines)
+            foreach (var part in line.GetComponentsInChildren<RectTransform>(true))
+                if (Math.Abs(part.anchorMax.y - part.anchorMin.y) < 0.001f && Math.Abs(part.sizeDelta.y - made.GameRow) < 0.5f)
+                    made.RowHigh.Add(part);
+        made.Row = made.GameRow;
+
+        made.TabsRow = bar != null && bar.parent != null ? bar.parent.GetComponent<RectTransform>() : null;
+        var buttons = menu.footerStop != null ? menu.footerStop.transform.parent : null;
+        var rule = buttons != null && buttons.parent != null ? buttons.parent.Find("Line") : null;
+        var foot = rule != null ? rule : buttons;
+        made.FootLine = foot != null ? foot.GetComponent<RectTransform>() : null;
+    }
+
+    /// <summary>
+    /// The rows as high, and the frame in the place, that <see cref="SettingsTabRoom"/> reckons for the
+    /// room there is now: at the build, as the tab opens, and four times a second while it is open, so a
+    /// new screen size, the wide screens' scaling (<see cref="UltrawideArt"/>) or rows that came are
+    /// followed. Writes nothing while nothing changed. A failure leaves the page as it is.
+    /// </summary>
+    private static void MakeRoom(Built made)
+    {
+        if (made.Panel == null || made.RoomOff) return;
+        try
+        {
+            var box = made.Panel;
+            float half = box.parent.GetComponent<RectTransform>().rect.height / 2f;   // the page is as large as the screen
+            if (!(half > 300f)) return;   // the screen has no size yet: the next look
+            Edges(made, half, out float tabs, out float line);
+
+            int lines = 0, comes = 0;
+            foreach (var header in made.Headers) if (header != null && header.activeSelf) lines++;
+            foreach (var view in made.Views)
+            {
+                if (view.Go == null || (!view.Spec.KeepsRoom && !view.Go.activeSelf)) continue;
+                lines++;
+                if (view.Spec.KeepsRoom) comes++;
+            }
+            var layout = box.GetComponent<VerticalLayoutGroup>();
+            float around = layout.padding.top + layout.padding.bottom + layout.spacing * lines + made.HelpHeight;
+            var page = SettingsTabRoom.Reckon(tabs, line, lines, comes, around, made.GameRow);
+
+            if (made.RoomSaid && Math.Abs(page.Row - made.Row) < 0.01f && Math.Abs(page.Top - box.anchoredPosition.y) < 0.01f &&
+                Math.Abs(page.Scale - box.localScale.y) < 0.001f) return;
+
+            // The frame hangs from its upper edge, counted from the page's middle, as the game's own do.
+            box.anchorMin = new Vector2(box.anchorMin.x, 0.5f);
+            box.anchorMax = new Vector2(box.anchorMax.x, 0.5f);
+            box.pivot = new Vector2(box.pivot.x, 1f);
+            box.anchoredPosition = new Vector2(box.anchoredPosition.x, page.Top);
+            box.localScale = new Vector3(page.Scale, page.Scale, 1f);
+            foreach (var part in made.RowHigh)
+                if (part != null) part.sizeDelta = new Vector2(part.sizeDelta.x, page.Row);
+            made.Row = page.Row;
+            LayoutRebuilder.MarkLayoutForRebuild(box);
+
+            made.RoomSaid = true;
+            Plugin.Log.LogInfo($"[settings] page height on {made.Whose} settings: {lines} line(s){(comes > 0 ? $", {comes} of them only sometimes" : "")}, " +
+                               $"{page.Row:0.#} units each (the game's own {made.GameRow:0.#}){(page.Scale < 1f ? $", drawn at {page.Scale:0.00}" : "")}, " +
+                               $"the frame from {page.Top:0} above the middle, {page.Height:0} high at most, between the tabs' row at {tabs:0} and the footer's line at {line:0}");
+        }
+        catch (Exception e)
+        {
+            made.RoomOff = true;
+            Plugin.Log.LogWarning($"[settings] the page's height is left as it is on {made.Whose} settings: {e.GetType().Name}: {e.Message}");
+        }
+    }
+
+    /// <summary>The lower edge of the tabs' row and the upper edge of the footer's line, up from the page's middle; the game's known places for one that cannot be read.</summary>
+    private static void Edges(Built made, float half, out float tabs, out float line)
+    {
+        tabs = made.TabsRow != null ? EdgeOf(made, made.TabsRow, false) : float.NaN;
+        if (!(tabs > 0f && tabs < half)) tabs = SettingsTabRoom.TabsAboveMiddle;
+        line = made.FootLine != null ? EdgeOf(made, made.FootLine, true) : float.NaN;
+        if (!(line < 0f && line > -half)) line = SettingsTabRoom.LineAboveEdge - half;
+    }
+
+    /// <summary>
+    /// A part's upper or lower edge, up from our page's middle. Added up from the parts' places in the
+    /// screen, never from where they are drawn, so a screen that is still growing in gives the same.
+    /// </summary>
+    private static float EdgeOf(Built made, RectTransform part, bool upper)
+    {
+        var root = made.Menu.transform;
+        float y = HeightIn(part, upper ? part.rect.yMax : part.rect.yMin, root);
+        float middle = HeightIn(made.Panel.parent, 0f, root), one = HeightIn(made.Panel.parent, 1f, root);
+        return (y - middle) / (one - middle);
+    }
+
+    /// <summary>A height in a part's own space, as its ancestor <paramref name="root"/> counts it.</summary>
+    private static float HeightIn(Transform at, float y, Transform root)
+    {
+        for (; at != null && at.Pointer != root.Pointer; at = at.parent) y = at.localPosition.y + y * at.localScale.y;
+        return y;
     }
 
     /// <summary>Whether a row that shows only sometimes shows now.</summary>
@@ -1057,8 +1203,10 @@ internal static class SettingsTab
 
     /// <summary>
     /// Each copied text first takes the screen's authored font for its kind: the title font if its
-    /// source is filed as a title (the tab's label if the screen has not filed it yet), else the body
-    /// font. The screen's own <c>Apply</c> then files each copy on first sight and gives it the
+    /// source is filed as a title, else the body font. A match's screen wakes as it is opened and has
+    /// filed nothing yet: there the source still has the font it was made with, and that says which it
+    /// is (until v4.1.0 the tab's label had the title's letters in a match, beside the body's of the
+    /// other tabs). The screen's own <c>Apply</c> then files each copy on first sight and gives it the
     /// language's face, as it does for the game's texts.
     /// </summary>
     private static void AuthoredFonts(SettingsFontOverride fonts, Built made)
@@ -1069,7 +1217,12 @@ internal static class SettingsTab
         {
             if (copy == null) continue;
             bool title = guess;
-            try { if (filed != null && source != null && filed.ContainsKey(source)) title = filed[source]; }
+            try
+            {
+                if (filed != null && source != null && filed.ContainsKey(source)) title = filed[source];
+                else if (source != null && source.font != null && source.font == fonts.bodyFont) title = false;
+                else if (source != null && source.font != null && source.font == fonts.titleFont) title = true;
+            }
             catch { /* keep the guess */ }
             var font = title ? fonts.titleFont : fonts.bodyFont;
             if (font != null && copy.font != font) copy.font = font;
@@ -1187,7 +1340,7 @@ internal static class SettingsTab
         try
         {
             made.Heard++;
-            if (index == made.Index) HideFooter(made);
+            if (index == made.Index) { HideFooter(made); MakeRoom(made); }
             else { ShowFooter(made); Disarm(made); }
         }
         catch (Exception e) { Plugin.Log.LogWarning($"[settings] tab change: {e.GetType().Name}: {e.Message}"); }
@@ -1297,7 +1450,8 @@ internal static class SettingsTab
     /// From <see cref="ModTicker"/>. Nothing while no screen has the tab. Screens gone with their scene
     /// are dropped; RESTORE DEFAULTS follows the open tab; the lobby's or a match's screen asks the
     /// guards again each time it opens; four times a second the rows show the file's values and the
-    /// help follows the selection. Three failures in a row take every tab out.
+    /// help follows the selection, and the page keeps to its room (<see cref="MakeRoom"/>). Three failures
+    /// in a row take every tab out.
     /// </summary>
     internal static void Frame()
     {
@@ -1350,7 +1504,7 @@ internal static class SettingsTab
         if (open)
         {
             HideFooter(made);
-            if (!made.WasOpen) made.FocusUntil = now + FocusWait;
+            if (!made.WasOpen) { made.FocusUntil = now + FocusWait; MakeRoom(made); }
             if (made.FocusUntil >= 0f) Refocus(made, menu, now);
         }
         else
@@ -1366,6 +1520,7 @@ internal static class SettingsTab
         if (made.Page == null || !made.Page.activeInHierarchy) return;
         if (made.Generation != Words.Generation) Label(made);
         Refresh(made, now);
+        MakeRoom(made);
     }
 
     /// <summary>
@@ -1800,11 +1955,12 @@ internal static class SettingsTab
             case "set": return SetRow(made, rest);
             case "help": return HelpTest(made, rest);
             case "fit": return Fit(made);
+            case "room": return RoomTest(made);
             case "restart": return PressTwice(made, "Restart");
             case "reset": return PressTwice(made, "Reset");
         }
         return $"no '{what}': dump, open [look], tab next|prev, state, read KEY, step KEY -1|+1, submit KEY, click KEY [left|right], set KEY VALUE, " +
-               "help KEY, fit, restart, reset, nav up|down, back, prefs mark|check, words, seatwords N, guard arena|ranked|off, breaknext";
+               "help KEY, fit, room, restart, reset, nav up|down, back, prefs mark|check, words, seatwords N, guard arena|ranked|off, breaknext";
     }
 
     /// <summary>The test driver's later steps, run from the upkeep once their time comes.</summary>
@@ -1938,6 +2094,76 @@ internal static class SettingsTab
         return cut == 0
             ? $"fit: all {texts.Count} help text(s) on {made.Whose} page fit the help area's two lines in {Words.Now} ({box.width:0}x{box.height:0})"
             : $"fit: {cut} of {texts.Count} help text(s) on {made.Whose} page CUT SHORT in {Words.Now} - see the '[settings] test: fit' lines";
+    }
+
+    /// <summary>
+    /// "room": the page measured as the game has laid it out. The frame lies between the tabs' row and the
+    /// footer's line with the air it should have, no line reaches into the next, the help's words end
+    /// inside the frame, and the mouse finds every row: a point just inside a row's upper and its lower
+    /// edge, at its label, its value and both arrows, hits that row and no other. Ends in OK, or says what is wrong.
+    /// </summary>
+    private static string RoomTest(Built made)
+    {
+        if (made.Panel == null) return "room: this page is not one whose height is set";
+        if (!made.Page.activeInHierarchy) return "room: open our tab first (flset open)";
+        MakeRoom(made);
+        Canvas.ForceUpdateCanvases();
+        if (made.Help != null) made.Help.ForceMeshUpdate(true, true);
+
+        var wrong = new List<string>();
+        float half = made.Panel.parent.GetComponent<RectTransform>().rect.height / 2f;
+        Edges(made, half, out float tabs, out float line);
+        float top = EdgeOf(made, made.Panel, true), end = EdgeOf(made, made.Panel, false);
+        if (tabs - top < SettingsTabRoom.Air - 1f) wrong.Add("the frame is too near the tabs");
+        if (end - line < SettingsTabRoom.Air - 1f) wrong.Add("the frame is too near the footer's line");
+
+        float above = top;
+        int shown = 0, points = 0, missed = 0;
+        for (int i = 0; i < made.Panel.childCount; i++)
+        {
+            var box = made.Panel.GetChild(i).GetComponent<RectTransform>();
+            var element = box != null ? box.GetComponent<LayoutElement>() : null;
+            if (box == null || !box.gameObject.activeSelf || (element != null && element.ignoreLayout)) continue;
+            float a = EdgeOf(made, box, true), b = EdgeOf(made, box, false);
+            if (a > above + 0.6f) wrong.Add($"{box.name} reaches {a - above:0.#} into the one above");
+            above = b;
+            shown++;
+        }
+        if (above < end) wrong.Add("the last line ends under the frame");
+
+        var canvas = made.Panel.GetComponentInParent<Canvas>().rootCanvas;
+        Camera cam = canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        foreach (var view in made.Views)
+        {
+            if (!view.Go.activeInHierarchy) continue;
+            var box = view.Go.GetComponent<RectTransform>().rect;
+            foreach (float x in new[] { 300f, 458f, 620f, 782f })
+                foreach (float y in new[] { box.yMax - 1.5f, box.yMin + 1.5f })
+                {
+                    points++;
+                    var hit = RowAt(made, RectTransformUtility.WorldToScreenPoint(cam, view.Go.transform.TransformPoint(new Vector3(box.xMin + x, y, 0f))));
+                    if (hit == view) continue;
+                    if (missed++ == 0) wrong.Add($"the mouse just inside {view.Spec.Key} at {x:0} finds {(hit != null ? hit.Spec.Key : "no row")}");
+                }
+        }
+
+        float words = float.NaN;
+        if (made.Help != null && made.Help.textInfo.characterCount > 0)
+        {
+            words = HeightIn(made.Help.transform, made.Help.textBounds.min.y, made.Panel.parent);
+            if (words < end + 4f) wrong.Add("the help's words reach the frame's lower line");
+            if (made.Help.isTextTruncated) wrong.Add("the help is cut short");
+        }
+
+        // The tab's label beside the game's own.
+        var menu = made.Menu.TryCast<SettingsMenu>();
+        var beside = made.Index > 0 ? menu.tabs[made.Index - 1].toggle.GetComponentInChildren<TMP_Text>(true) : null;
+        if (beside != null && made.TabText != null && beside.font != made.TabText.font)
+            wrong.Add($"the tab's label is set in {made.TabText.font.name}, the one beside it in {beside.font.name}");
+        return $"room: {Screen.width}x{Screen.height}, {canvas.GetComponent<RectTransform>().rect.width:0}x{half * 2f:0} units, {Words.Now}: {shown} line(s), rows {made.Row:0.#} high, " +
+               $"drawn at {made.Panel.localScale.y:0.##}; frame {top:0.#} to {end:0.#}, {tabs - top:0.#} under the tabs' row, {end - line:0.#} above the footer's line; " +
+               $"help {(made.Help != null ? $"{made.Help.textInfo.lineCount} line(s) of {made.Help.fontSize:0.#}, words end at {words:0.#}" : "none")}; " +
+               $"mouse {points - missed} of {points} right: {(wrong.Count == 0 ? "OK" : "WRONG: " + string.Join("; ", wrong))}";
     }
 
     /// <summary>"restart" and "reset": the action row pressed twice through Submit (A or Enter), half a second apart.</summary>

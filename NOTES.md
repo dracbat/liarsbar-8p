@@ -401,7 +401,7 @@ developer solo-test hook.
   from the next start, and Restart Now runs `FullyLoadedSwitch.Restart` (dry under the test
   harness: it logs what it would start and never quits). The test driver's `flset` commands (dump,
   open, tab, state, read, step, submit, click, set, nav, back, help, restart, reset, prefs, words,
-  seatwords, and the kit-only guard, breaknext and fit) reach the same code a pad, a keyboard or a mouse
+  seatwords, room, and the kit-only guard, breaknext and fit) reach the same code a pad, a keyboard or a mouse
   does; `settings` and `flset open` open the lobby's settings through its ESC menu, as ESC does. The
   main menu's SETTINGS comes up through the game's own canvas transition, so `flset open` and
   `flset open look` (which leaves the tabs alone) answer there in the log once the screen is up and
@@ -412,6 +412,15 @@ developer solo-test hook.
   tab as the last one used, the game's `FocusPage` runs before our rows are live and the selection
   stays on the menu behind it; for 1.5 s after our tab opens, while nothing on the screen holds the
   selection, the upkeep asks `FocusPage` again (`SettingsTab.Refocus`), and never once it does.
+  The page's height stands nowhere as a number: with v4.1.0's third map row the help and the frame ran
+  over the footer's line. `SettingsTabRoom` reckons it from the lines on the page and the room between
+  the tabs' row and that line: rows as high as the game's own (44 units) while they fit, else lower,
+  all alike (40 at the main menu with maps, on a 16:9 screen), 32 at the least, and with still more
+  rows the whole page drawn smaller. The frame is centred as the game's own pages are. A row that comes
+  and goes while the tab is open has its room from the start (`Row.KeepsRoom`, Restart Now), so no row
+  above it moves away from under the pointer. `SettingsTab.MakeRoom` asks at the build, as the tab opens
+  and four times a second after that, so a new screen size or the wide screens' scaling is followed;
+  `flset room` measures the page as it is laid out and tries the mouse on every row.
 
 - **A bot is a lobby object with a connection number below zero, and its seat is spawned with no
   owner.** `BotManager.IsBot` reads `ConnectionID < 0` (a SyncVar, so a client can ask it too);
