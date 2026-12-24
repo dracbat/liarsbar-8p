@@ -28,7 +28,7 @@ was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
   Street at sunset, a rainy city at night, a storm at sea, and fighter ships over the desert.
 - **Sharper textures.** Signs, prints and the views outside were blurrier than they had to be on
   every custom map, most of all at the lower quality levels. Now they are sharp at every level,
-  and so is the loading picture. This takes up to about 50 MB more of graphics memory.
+  and so is the loading picture. A map's pictures take up to about 50 MB of graphics memory.
 - **The Last Horizon looks out at a black hole now.** Its glowing gas turns outside the
   windows, in front of clouds from real photographs of space.
 - **No more fish in the room.** In The Drowned Observatory all sea life now stays outside the
