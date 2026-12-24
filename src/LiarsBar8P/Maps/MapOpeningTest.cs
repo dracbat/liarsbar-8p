@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Cinemachine;
+using HarmonyLib;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -17,7 +18,8 @@ namespace LiarsBar8P.Maps;
 // the first frame of the table's scene, a picture every 100 ms (or every frame) until the camera has
 // sat at the seat for a second. One log line a picture, with what the player's camera was doing, and one
 // at the end that counts the frames in which the game's own bar could be seen, the fastest turn of the
-// view in one frame, how far a scripted look (map turn) got before the seat, and when the mouse and voice chat opened.
+// view in one frame, how near the camera came to somebody else's eyes, how far a scripted look (map turn) got before the
+// seat, and when the mouse and voice chat opened.
 // Another line has the glide's slow frames. With 30000 ms between the pictures there is none on the way, so these are
 // the game's own.
 //
@@ -26,6 +28,8 @@ namespace LiarsBar8P.Maps;
 //
 // "map body": everybody at the table as the end of the glide would see them if it went to their seat, from so many
 // metres before it. One match shows eight characters, and the sign behind them, beside them and across the table.
+//
+// "map seat": which seat the host gets in the next matches. The match draws them by lot.
 internal static partial class MapTest
 {
     private sealed class Opening
@@ -45,7 +49,10 @@ internal static partial class MapTest
         internal float StartedAt = -1f, SwapAt = -1f, MouseAt = -1f, VoiceAt = -1f;
         internal Quaternion Was;
         internal bool Seen;         // the frame before showed the room too, so the view can be compared
-        internal float Turned, TurnedAt;
+        internal float Turn, Turned, TurnedAt;
+        internal float Head = -1f, Nearest = -1f, NearestAt;
+        internal string HeadOf = "", NearestOf = "";
+        internal int Tagless;       // frames of the way without the name tags
         internal float Look0 = float.NaN, LookSeat;
         internal float Slower = 1f;
         internal bool Sign, Slow;
@@ -130,6 +137,8 @@ internal static partial class MapTest
         if (o.LeftAt >= 0f && (o.SeatSince < 0f || o.SeatSince == t))
         {
             o.Glide++;
+            Heads(o, cam, t);
+            if (!TagsIn(cam)) o.Tagless++;
             if (Time.unscaledDeltaTime > 0.025f) o.Long.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2}:{1:F0}", t - o.LeftAt, Time.unscaledDeltaTime * 1000f));
         }
         if (who == MapOpening.CameraName) o.Sign = true;
@@ -146,9 +155,9 @@ internal static partial class MapTest
             ScreenCapture.CaptureScreenshot(Shot(name));
             var at = cam != null ? MapSpace(cam.transform.position) : Vector3.zero;
             MapApi.Log(string.Format(CultureInfo.InvariantCulture,
-                "map opening {0}: t={1:F3} frame={2} worst={3:F0}ms map={4} started={5} cover={13:F2} cam={6}{7} at=({8:F2}, {9:F2}, {10:F2}) yaw={11:F0} fov={12:F0} seat={14:F2} away={15}",
+                "map opening {0}: t={1:F3} frame={2} worst={3:F0}ms map={4} started={5} cover={13:F2} cam={6}{7} at=({8:F2}, {9:F2}, {10:F2}) yaw={11:F0} fov={12:F0} seat={14:F2} away={15} turn={16:F1} head={17:F2}{18} tags={19}",
                 name, t, Time.frameCount - o.Frame0, o.Worst * 1000f, MapLoader.Showing, started, who, blending ? " (blending)" : "",
-                at.x, at.y, at.z, cam != null ? cam.transform.eulerAngles.y : 0f, cam != null ? cam.fieldOfView : 0f, MapOpening.Shade, ToSeat(cam), MapOpeningBody.Away));
+                at.x, at.y, at.z, cam != null ? cam.transform.eulerAngles.y : 0f, cam != null ? cam.fieldOfView : 0f, MapOpening.Shade, ToSeat(cam), MapOpeningBody.Away, o.Turn, o.Head, o.HeadOf, TagsIn(cam) ? "in" : "out"));
             o.Worst = 0f;
         }
         if (!last) return;
@@ -156,9 +165,9 @@ internal static partial class MapTest
         _opening = null;
         Slow(o, false);
         MapApi.Log(string.Format(CultureInfo.InvariantCulture,
-            "map opening {0} result: pictures={1} frames={2} started={3:F2} swap={4:F2} seat={5:F2} bareFrames={6} bareLast={7:F2} fastestTurn={8:F1} at={9:F2} lookedBeforeSeat={10:F1} mouse={11:F2} voice={12:F2}",
-            o.Label, o.Shots, Time.frameCount - o.Frame0, o.StartedAt, o.SwapAt, o.SeatSince, o.Bare, o.BareLast, o.Turned, o.TurnedAt, o.LookSeat, o.MouseAt, o.VoiceAt));
-        if (o.LeftAt >= 0f) MapApi.Log($"map opening {o.Label} glide: frames={o.Glide}, over 25 ms (at s:ms): {(o.Long.Count == 0 ? "none" : string.Join(" ", o.Long))}");
+            "map opening {0} result: pictures={1} frames={2} started={3:F2} swap={4:F2} seat={5:F2} bareFrames={6} bareLast={7:F2} fastestTurn={8:F1} at={9:F2} lookedBeforeSeat={10:F1} mouse={11:F2} voice={12:F2} nearestHead={13:F2}{14} at={15:F2}",
+            o.Label, o.Shots, Time.frameCount - o.Frame0, o.StartedAt, o.SwapAt, o.SeatSince, o.Bare, o.BareLast, o.Turned, o.TurnedAt, o.LookSeat, o.MouseAt, o.VoiceAt, o.Nearest, o.NearestOf, o.NearestAt));
+        if (o.LeftAt >= 0f) MapApi.Log($"map opening {o.Label} glide: frames={o.Glide}, without name tags {o.Tagless}, now they are {(TagsIn(cam) ? "in the picture" : "STILL OUT OF IT")}, over 25 ms (at s:ms): {(o.Long.Count == 0 ? "none" : string.Join(" ", o.Long))}");
         SayEyes(o.Label, cam);
     }
 
@@ -177,6 +186,79 @@ internal static partial class MapTest
         var me = DiceTable.Local;
         var eye = me != null ? me.VRCamera : null;
         return cam != null && eye != null ? Vector3.Distance(cam.transform.position, eye.transform.position) : -1f;
+    }
+
+    /// <summary>The name tags are drawn: the picture's camera takes in the game's interface layer.</summary>
+    private static bool TagsIn(Camera cam) => cam == null || (cam.cullingMask & (1 << 5)) != 0;
+
+    /// <summary>How near the camera is to somebody else's eyes, and to the box round that head and its hat.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void Heads(Opening o, Camera cam, float t)
+    {
+        var me = DiceTable.Local;
+        if (cam == null || me == null) return;
+        var at = cam.transform.position;
+        CharController who = null;
+        int slot = -1;
+        o.Head = -1f;
+        foreach (var p in Dev.TablePlayers())
+        {
+            var one = p != null ? p.GetComponent<CharController>() : null;
+            if (one == null || one == me || one.VRCamera == null) continue;
+            float far = Vector3.Distance(at, one.VRCamera.transform.position);
+            if (o.Head >= 0f && far >= o.Head) continue;
+            (o.Head, who, slot) = (far, one, p.Slot);
+        }
+        if (who == null) return;
+        float hat = float.MaxValue;
+        if (who.HeadMeshes != null)
+            for (int i = 0; i < who.HeadMeshes.Count; i++)
+                if (who.HeadMeshes[i] != null)
+                    foreach (var r in who.HeadMeshes[i].GetComponentsInChildren<Renderer>())
+                        hat = Mathf.Min(hat, Mathf.Sqrt(r.bounds.SqrDistance(at)));
+        o.HeadOf = string.Format(CultureInfo.InvariantCulture, "/{0:F2}(seat{1})", hat < float.MaxValue ? hat : -1f, slot);
+        if (o.Nearest >= 0f && o.Head >= o.Nearest) return;
+        (o.Nearest, o.NearestOf, o.NearestAt) = (o.Head, o.HeadOf, t);
+    }
+
+    // ---------------------------------------------------------------- map seat
+
+    private static int _sit = -1, _sitOf = 8;
+    private static Harmony _lots;
+
+    /// <summary>
+    /// <c>map seat [number, 0 is the first] [of how many]</c>: from the next match on the host sits there, as the log counts the seats; <c>map seat off</c>: by lot again.
+    /// The match draws a seat for every player, the host first. So the engine's random numbers begin anew just before that, from a number that gives this seat; nothing
+    /// in the match itself is changed. Only in the loopback harness: at a real table there is not even the patch.
+    /// </summary>
+    private static void Sit(string rest)
+    {
+        if (!Fair.TestsAllowed) { MapApi.Log("map seat: only in the loopback harness"); return; }
+        var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        _sit = words.Length > 0 && int.TryParse(words[0], out int n) ? n : -1;
+        _sitOf = words.Length > 1 && int.TryParse(words[1], out int of) ? Math.Max(1, of) : 8;
+        if (_sit >= 0 && _lots == null)
+        {
+            _lots = new Harmony("lb8p.test.seat");
+            _lots.Patch(AccessTools.Method(typeof(Manager), nameof(Manager.StartGame)), prefix: new HarmonyMethod(AccessTools.Method(typeof(MapTest), nameof(Draw))) { priority = Priority.Last });
+        }
+        MapApi.Log(_sit < 0 ? "map seat: drawn by lot again" : $"map seat: the host gets seat{_sit} of {_sitOf} in the next matches");
+    }
+
+    private static void Draw()
+    {
+        try
+        {
+            if (_sit < 0 || _sit >= _sitOf || !Fair.TestsAllowed) return;
+            for (int from = 1; from < 5000; from++)
+            {
+                UnityEngine.Random.InitState(from);
+                if (UnityEngine.Random.Range(0, _sitOf) != _sit) continue;
+                UnityEngine.Random.InitState(from);
+                return;
+            }
+        }
+        catch (Exception e) { Plugin.Log.LogWarning($"{MapApi.Tag} map seat failed: {e.GetType().Name}: {e.Message}"); }
     }
 
     // ---------------------------------------------------------------- map body
@@ -236,8 +318,8 @@ internal static partial class MapTest
             {
                 for (int i = 2 - settle; i < 3 && cam != null && eye != null; i++)      // the head moves, so every tick anew
                 {
-                    float way = Vector3.Distance(from, eye.position), done = way > m ? 1f - m / way : 0f;
-                    cam.transform.SetPositionAndRotation(Vector3.Lerp(from, eye.position, done), Quaternion.Slerp(look, eye.rotation, done));
+                    float done = Before(from, eye.position, m);
+                    cam.transform.SetPositionAndRotation(OnTheWay(from, eye.position, done), Quaternion.Slerp(look, eye.rotation, done));
                     cam.fieldOfView = Mathf.Lerp(fovWas, lens != null ? lens.m_Lens.FieldOfView : fovWas, done);
                     if (i == 2) { ScreenCapture.CaptureScreenshot(Shot(string.Format(CultureInfo.InvariantCulture, "{0}-{1}-{2}-{3:0.00}", label, p.Slot, p.name.Replace("Char_", "").Replace("(Clone)", ""), m))); shots++; }
                     yield return null;
@@ -251,6 +333,20 @@ internal static partial class MapTest
         MapApi.Log($"map body {label}: {shots} shots, the camera is the brain's again");
     }
 
+    private static Vector3 OnTheWay(Vector3 from, Vector3 seat, float done) => Vector3.Lerp(from, seat, done) + MapOpeningFlight.Over(seat - from, done);
+
+    /// <summary>How much of the way is done when so many metres of it are left: it comes nearer all the time from the middle on.</summary>
+    private static float Before(Vector3 from, Vector3 seat, float metres)
+    {
+        float a = 0.5f, b = 1f;
+        for (int i = 0; i < 30; i++)
+        {
+            float half = (a + b) / 2f;
+            if (Vector3.Distance(OnTheWay(from, seat, half), seat) > metres) a = half; else b = half;
+        }
+        return b;
+    }
+
     /// <summary>
     /// The view's biggest turn between two frames in plain sight, and a scripted look: added where the game
     /// adds the mouse, and only while the game itself would take the mouse.
@@ -259,11 +355,8 @@ internal static partial class MapTest
     private static void Turns(Opening o, Camera cam, float t, bool seat)
     {
         bool seen = cam != null && MapOpening.Shade <= 0f;
-        if (seen && o.Seen)
-        {
-            float by = Quaternion.Angle(o.Was, cam.transform.rotation);
-            if (by > o.Turned) { o.Turned = by; o.TurnedAt = t; }
-        }
+        o.Turn = seen && o.Seen ? Quaternion.Angle(o.Was, cam.transform.rotation) : 0f;
+        if (o.Turn > o.Turned) { o.Turned = o.Turn; o.TurnedAt = t; }
         o.Seen = seen;
         if (seen) o.Was = cam.transform.rotation;
 

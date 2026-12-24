@@ -13,7 +13,7 @@ namespace LiarsBar8P.Maps;
 /// The game's table opens on its own neon sign, and about a second later the loader swaps the room: the
 /// player saw the bar's sign, then was somewhere else. Here the game's loading picture lasts until the
 /// room is in, fades onto the map's waiting view (its own sign), the view rests there for a moment, and
-/// then the game's camera makes its own two-second glide to the seat.
+/// then the camera flies to the seat, in the two seconds the game's own glide takes.
 ///
 /// <code>
 /// lobby    the start is locked on a map this copy will show: a copy of the loading picture is made, hidden
@@ -38,9 +38,12 @@ namespace LiarsBar8P.Maps;
 /// the cards the first turn comes after the whole deal, some 24 seconds in. At the dice and the spin it comes after
 /// three, and then only the player who has it needs the table.
 ///
+/// The way to the seat goes over everybody's heads, turns one way round, and nobody's name tag is in the picture until
+/// the camera has landed (<see cref="MapOpeningFlight"/>).
+///
 /// The camera's seat is inside the player's own character, which has no head on this screen, and from a map's sign the
 /// glide may come to it from behind. Then that character is not drawn on the way (<see cref="MapOpeningBody"/>). When
-/// the camera comes from beside the seat, or backs in from across the table, nothing is touched
+/// the camera comes from beside the seat, or backs in from across the table, nothing of it is touched
 /// (<see cref="FromBehind"/>).
 ///
 /// Nothing here can stay: every wait has a limit, a change of scene or a map that falls back ends it, the
@@ -96,8 +99,12 @@ internal static class MapOpening
     private const float HoldSign = 1.5f;
     /// <summary>With the match on, the sign is left this long after its start...</summary>
     private const float LeaveBy = 1f;
-    /// <summary>...but it is seen this long at least. It was there behind the fading picture too, and the glide starts slowly.</summary>
-    private const float HoldLeast = 0.4f;
+    /// <summary>
+    /// ...but it is seen this long at least: two lines of lettering, read once. It was there behind the fading picture
+    /// too, and the glide starts slowly. No longer: the match does not wait, and at the dice and the spin the player who
+    /// begins is at the table half a second into his first turn.
+    /// </summary>
+    private const float HoldLeast = 0.7f;
     /// <summary>The game's own glide, from the match's start to the seat: a room later than that is shown from the seat.</summary>
     private const float GlideFor = 2f;
     /// <summary>How long the sign waits for the seat's camera once the match has started (a guest's seat can come late).</summary>
@@ -169,15 +176,15 @@ internal static class MapOpening
     internal static bool Covering => _cover != null && _target > 0f;
 
     /// <summary>Test only (<c>map cover off|on</c>): as after a fault, and back.</summary>
-    internal static void ForTest(bool on) { Clear(); _off = !on; _bodyOff = TestStill = false; }
+    internal static void ForTest(bool on) { Clear(); _off = !on; _bodyOff = TestStill = false; MapOpeningFlight.ForTest(); }
 
-    /// <summary>Test only (<c>map cover throw step|swap|glide|body</c>): the next time that step runs, it fails.</summary>
+    /// <summary>Test only (<c>map cover throw step|swap|glide|body|tags|steer</c>): the next time that step runs, it fails.</summary>
     internal static string TestThrow;
 
     /// <summary>Test only (<c>map cover still</c>): with the player's own character out of the picture, nothing here runs any more.</summary>
     internal static bool TestStill;
 
-    private static void Trip(string step)
+    internal static void Trip(string step)
     {
         if (TestThrow != step) return;
         TestThrow = null;
@@ -295,6 +302,7 @@ internal static class MapOpening
         bool landing = Landing(now);
         Look((_cover != null && !_late) || _sign != null || landing);
         if (_outside) Body(landing);
+        if (!landing && MapOpeningFlight.On) MapOpeningFlight.End();
         if (_leftAt >= 0f && !landing) Landed(now);
     }
 
@@ -494,10 +502,14 @@ internal static class MapOpening
         UnityEngine.Object.Destroy(go, CameraLimit);
         try { if (!_bodyOff) MapOpeningBody.Ready(); }
         catch (Exception e) { NoBody(e); }
+        MapOpeningFlight.Ready();
         return "opening: holding the map's waiting view";
     }
 
-    /// <summary>The sign has been seen and the match is on: our camera steps aside, and the brain blends from it to the seat.</summary>
+    /// <summary>
+    /// The sign has been seen and the match is on: our camera steps aside, and the brain blends from it to the seat, on
+    /// the way that <see cref="MapOpeningFlight"/> gives it.
+    /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Glide(float now)
     {
@@ -507,6 +519,7 @@ internal static class MapOpening
         // With no camera to go to the brain would stay, then cut. The game's waiting camera is off by now.
         if (CinemachineCore.Instance.VirtualCameraCount < 2 && now - Mathf.Max(_startedAt, _clearAt) < SeatWait) return;
         MapApi.Log($"opening: to the seat, {held:F1} s on the waiting view, {now - _startedAt:F1} s after the start");
+        MapOpeningFlight.Begin(_sign.transform);
         Leave();
         _leftAt = now;
         _frames = _parts = 0;
@@ -625,9 +638,9 @@ internal static class MapOpening
 
     /// <summary>
     /// The game keeps the player's look locked for two seconds from the match's start, which is its own
-    /// glide. Ours lands later, and a head that turns meanwhile bends the glide, or swings it round the other
-    /// way from a seat that looks straight back at the waiting view. So the same lock, on this copy's own character only, until the
-    /// camera is there. What the game had already opened is opened again; what it had not, it opens itself.
+    /// glide. Ours lands later, and a head that turns meanwhile bends the glide. So the same lock, on this
+    /// copy's own character only, until the camera is there. What the game had already opened is opened again;
+    /// what it had not, it opens itself.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Look(bool hold)
