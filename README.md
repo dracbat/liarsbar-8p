@@ -622,9 +622,9 @@ is overwritten by the next change on the tab.
 
 The installer writes the file afresh on every install and puts every setting back to its default,
 so a choice does not survive a reinstall; an update from inside the game replaces only the plugin
-and keeps it. If a game update switches the tab off (the main menu's red line then names "the
-settings tab"), the file still works. Settings are under `[General]` unless the table names another
-section.
+and the maps, and keeps your settings. If a game update switches the tab off (the main menu's red
+line then names "the settings tab"), the file still works. Settings are under `[General]` unless the
+table names another section.
 
 | Setting | In the game | Default | Meaning |
 |---|---|---|---|
@@ -750,3 +750,8 @@ The download also carries BepInEx and everything it needs, unmodified: BepInEx a
 LGPL-2.1, Il2CppInterop under LGPL-3.0, Dobby under Apache-2.0, a set of MIT libraries, and
 Microsoft's .NET runtime. [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) says which file is
 which, and the licence texts are in [`licenses/`](licenses/). Both are in the zip.
+
+The custom maps also hold other people's models, textures, sounds, music and photographs, and letters
+drawn from their fonts, adapted for the mod. Each is under its own licence: CC0 1.0, CC BY 4.0, the SIL
+Open Font License 1.1 or public domain. [The map credits](maps/CREDITS.md) name every one; in the zip
+they are `BepInEx/plugins/LiarsBar8P.Maps/CREDITS.txt`.

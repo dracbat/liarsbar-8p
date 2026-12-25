@@ -7,6 +7,11 @@ https://github.com/dracbat/liarsbar-8p, its config file
 BepInEx/config/liarsbar.eightplayers.cfg, the install and uninstall scripts,
 README.md and INSTALL.txt - are licensed under the MIT License. See LICENSE.
 
+The custom maps in BepInEx/plugins/LiarsBar8P.Maps hold other people's models,
+textures, sounds, music and photographs, and letters drawn from their fonts,
+adapted for the mod. CREDITS.txt in that folder names each one with its author,
+its source and its licence.
+
 Everything else in this download is somebody else's work, redistributed
 unmodified so that you do not have to install a loader separately. It is the
 official BepInEx 6.0.0-be.697 build for IL2CPP games on Windows x64
