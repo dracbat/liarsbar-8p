@@ -276,7 +276,8 @@ internal static class FairSpin
     {
         var v = InTurn(f, out why);
         if (v != Verdict.Allow) return v;
-        if (!f.CanGiveBid) { why = "an execution after the moment to move had passed"; return Verdict.Refuse; }
+        // The "may bid" flag says nothing about an execution: the game's host doesn't ask for it, and
+        // the host and the leader's copy don't change it at the same moment.
         if (f.Points >= KillPoints || f.FiveRecently) { why = null; return Verdict.Allow; }
         if (f.WatchedLongEnough) { why = "an execution with too few points, which the seat never had"; return Verdict.Caught; }
         why = "an execution with too few points";
@@ -301,13 +302,28 @@ internal static class FairSpin
         // call itself arrives, so a call announced on the seat's own turn counts as made on it.
         var v = InTurn(f, out why, f.Announced);
         if (v != Verdict.Allow) return v;
-        if (!f.CanGiveBid) { why = "a liar call after the moment to move had passed"; return Verdict.Refuse; }
+        // The "may bid" flag says nothing about an announced call: the game's host doesn't ask for it,
+        // and the host and the caller's copy don't change it at the same moment.
+        if (!f.CanGiveBid && !f.Announced) { why = "a liar call after the moment to move had passed"; return Verdict.Refuse; }
         if (f.CallingLiar) { why = "a liar call while one is under way"; return Verdict.Refuse; }
         if (!f.BetBefore || f.LastBetNone) { why = "a liar call with no claim on the table"; return Verdict.Refuse; }
         if (f.LastBetIsMe) { why = "a liar call on the seat's own claim"; return Verdict.Refuse; }
         if (f.LastShowsCount <= 0 || f.LastShowsCount >= KillPoints) { why = "a liar call on a claim that cannot be called"; return Verdict.Refuse; }
         why = null;
         return Verdict.Allow;
+    }
+
+    /// <summary>
+    /// Why this seat's liar call would be refused now, or null. Asked as the announcement arrives, so a
+    /// call that is refused takes its announcement with it and the seat keeps its turn.
+    /// </summary>
+    internal static string CallRefused(PlayerStats p)
+    {
+        var gp = p != null ? p.GetComponent<SpinGamePlay>() : null;
+        if (gp == null) return null;
+        var f = Gather(gp, p, 0);
+        f.Announced = true;
+        return Call(f, out string why) == Verdict.Allow ? null : why;
     }
 
     internal static Verdict Penalty(in Facts f, out string why)
@@ -408,14 +424,17 @@ internal static class FairSpin
     [HarmonyPrefix]
     [HarmonyPriority(Priority.High)]
     [HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.UserCode_KillCmd))]
-    private static bool KillCmd(SpinGamePlay __instance) =>
-        Judge(__instance, Fair.Sender, Kill, 0, Move, "execution");
+    private static bool KillCmd(SpinGamePlay __instance)
+    {
+        bool played = Judge(__instance, Fair.Sender, FairSpinHandOn.RefuseNextForTest && Fair.TestsAllowed ? NoneForTest : Kill, 0, Move, "execution");
+        FairSpinHandOn.Execution(__instance, played);
+        return played;
+    }
 
-    [HarmonyPrefix]
-    [HarmonyPriority(Priority.High)]
-    [HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.UserCode_RiseCmd__Int32))]
-    private static bool RiseCmd(SpinGamePlay __instance, int count) =>
-        Judge(__instance, Fair.Sender, Rise, count, Move, "claim");
+    private static Verdict NoneForTest(in Facts f, out string why) { why = "refused for a test"; return Verdict.Refuse; }
+
+    /// <summary>A claim, from whichever of the two classes at the end of this file this version of the game uses.</summary>
+    internal static bool Claim(SpinGamePlay gp, int count) => Judge(gp, Fair.Sender, Rise, count, Move, "claim");
 
     [HarmonyPrefix]
     [HarmonyPriority(Priority.High)]
@@ -468,7 +487,39 @@ internal static class FairSpin
             Plugin.Log.LogInfo($"{Fair.Tag} test: connection {conn.connectionId}'s next all-red penalty will be set aside by the host");
             return;
         }
+        if (words.Count > 0 && words[0].Equals("wire", StringComparison.OrdinalIgnoreCase)) { WireClaim(words); return; }
         Table();
+    }
+
+    /// <summary>
+    /// "fair spin wire [conn]": a claim out of turn, run through the game's own handler for a claim that
+    /// arrives from that seat's copy. Refused, if the check still stands where a player's claim passes:
+    /// worth a run after every game update.
+    /// </summary>
+    private static void WireClaim(List<string> words)
+    {
+        const string T = "spin wire";
+        if (!Fair.Hosting) { Fair.Result(T, false, $"not hosting ({Fair.Why})"); return; }
+        var conn = Fair.TestConnection(FairLegalTest.ConnArg(words, 1));
+        var p = FairLegalTest.SeatOf(conn);
+        var gp = p != null ? p.GetComponent<SpinGamePlay>() : null;
+        if (gp == null) { Fair.Result(T, false, "no remote player seated at a Liar's Slots table"); return; }
+        if (p.HaveTurn) { Fair.Result(T, false, "that seat has the turn: try when it does not"); return; }
+
+        var spin = Manager.Instance.SpinGame;
+        int refused = Fair.RefusedCount, caught = Fair.CaughtCount, claim = spin.LastShowsCount;
+        var writer = NetworkWriterPool.Get();
+        NetworkWriterExtensions.WriteInt(writer, 1);
+        var reader = NetworkReaderPool.Get(writer.ToArray());
+        try { Fair.AsSentBy(conn, () => SpinGamePlay.InvokeUserCode_RiseCmd__Int32(gp, reader, conn)); }
+        finally
+        {
+            NetworkReaderPool.Return(reader);
+            NetworkWriterPool.Return(writer);
+        }
+        Fair.Result(T, Fair.RefusedCount == refused + 1 && Fair.CaughtCount == caught && spin.LastShowsCount == claim && !p.HaveTurn,
+                    $"connection {conn.connectionId} seat {p.Slot}: a claim out of turn, refused +{Fair.RefusedCount - refused}, " +
+                    $"the claim on the table {claim} then {spin.LastShowsCount}");
     }
 
     private static void Table()
@@ -488,6 +539,8 @@ internal static class FairSpin
         FairLegalTest.Expect(T, "execution with too few points out of turn", Kill(f, out _), Verdict.Refuse, ref failed);
         f = ok; f.MovedThisTurn = true;
         FairLegalTest.Expect(T, "second move in one turn", Kill(f, out _), Verdict.Refuse, ref failed);
+        f = ok; f.CanGiveBid = false;
+        FairLegalTest.Expect(T, "execution right after a double spin", Kill(f, out _), Verdict.Allow, ref failed);
 
         f = ok; f.Count = 0;
         FairLegalTest.Expect(T, "claim of zero", Rise(f, out _), Verdict.Allow, ref failed);
@@ -519,6 +572,12 @@ internal static class FairSpin
         FairLegalTest.Expect(T, "liar call announced on the seat's turn, which the announcement ended", Call(f, out _), Verdict.Allow, ref failed);
         f = ok; f.HaveTurn = false;
         FairLegalTest.Expect(T, "liar call out of turn, not announced on the seat's turn", Call(f, out _), Verdict.Refuse, ref failed);
+        f = ok; f.HaveTurn = false; f.Announced = true; f.CanGiveBid = false;
+        FairLegalTest.Expect(T, "announced liar call right after a double spin", Call(f, out _), Verdict.Allow, ref failed);
+        f = ok; f.CanGiveBid = false;
+        FairLegalTest.Expect(T, "liar call after the moment to move, not announced", Call(f, out _), Verdict.Refuse, ref failed);
+        f = ok; f.Announced = true; f.MovedThisTurn = true;
+        FairLegalTest.Expect(T, "liar call right after the seat's own claim", Call(f, out _), Verdict.Refuse, ref failed);
         f = ok; f.Count = 2; f.HaveTurn = false; f.Announced = true;
         FairLegalTest.Expect(T, "claim out of turn, even after an announcement", Rise(f, out _), Verdict.Refuse, ref failed);
 
@@ -583,4 +642,109 @@ internal static class FairSpin
 
         FairLegalTest.Finish(T, v, words, pairs, conn, detail, why);
     }
+}
+
+/// <summary>
+/// What a seat's copy sends right behind its claim or its execution: that its turn is over. The host
+/// judges that message too.
+///
+/// - Behind a claim, a seat hands on only the turn it holds, and once. An honest hand-on always finds
+///   it held: the claim before it leaves the turn alone. So a liar call is settled before the next
+///   seat moves, whatever comes behind it.
+/// - Behind an execution the shot itself hands the turn on. An execution that is refused takes this
+///   message with it, and the seat keeps its turn.
+/// </summary>
+[FairPatch("Liar's Spin: a seat hands on only the turn it holds, and once")]
+[HarmonyPatch]
+internal static class FairSpinHandOn
+{
+    /// <summary>The mark a seat's hand-on leaves for the rest of that turn.</summary>
+    private const string Handed = "turn handed on";
+
+    /// <summary>Seats whose execution has just been refused, until their message behind it comes.</summary>
+    private static readonly HashSet<uint> _refused = new();
+
+    /// <summary>The test driver's "nokill": the host refuses the next execution.</summary>
+    internal static bool RefuseNextForTest;
+
+    internal static void Execution(SpinGamePlay gp, bool played)
+    {
+        try
+        {
+            if (gp == null) return;
+            if (played) _refused.Remove(gp.netId);
+            else _refused.Add(gp.netId);
+        }
+        catch { }
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.InvokeUserCode_CmdGiveTurnSpin))]
+    private static bool BehindAClaim(NetworkBehaviour obj, NetworkConnectionToClient senderConnection) =>
+        HandsOn(obj, senderConnection, (gp, p) =>
+        {
+            if (!p.HaveTurn) return "handed on by a seat that does not hold it";
+            if (FairTurnCount.Of(p) > 0 && FairTurnCount.Already(p, Handed)) return "handed on twice";
+            FairTurnCount.Acted(p, Handed);
+            return null;
+        });
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.InvokeUserCode_CmdGiveTurnSpinAfterKill))]
+    private static bool BehindAnExecution(NetworkBehaviour obj, NetworkConnectionToClient senderConnection) =>
+        HandsOn(obj, senderConnection, (gp, p) =>
+        {
+            if (_refused.Remove(gp.netId)) return "ended by an execution that was refused";
+            FairTurnCount.Acted(p, Handed);   // the shot hands the turn on: a claim in the same burst must not do it too
+            return null;
+        });
+
+    private static bool HandsOn(NetworkBehaviour obj, NetworkConnectionToClient sender, Func<SpinGamePlay, PlayerStats, string> refused)
+    {
+        try
+        {
+            if (!Fair.Hosting || obj == null) return true;
+            var gp = obj.TryCast<SpinGamePlay>();
+            if (FairLegal.RemoteOwner(gp, sender) == null) return true;
+            var p = FairLegal.SeatOf(gp);
+            if (p == null || refused(gp, p) is not string why) return true;
+            Fair.Refused($"connection {sender.connectionId}: Liar's Spin turn (seat {p.Slot}): {why}");
+            return false;
+        }
+        catch (Exception e)
+        {
+            Plugin.Log.LogWarning($"{Fair.Tag} Liar's Spin turn not checked: {e.Message}");
+            return true;
+        }
+    }
+}
+
+/// <summary>
+/// Every claim at Liar's Slots ends up here: a player's message, a bot's move, and the "none" the
+/// host makes for a seat whose clock ran out. Since the game's 25 Dec 2026 update (build 27674055) a
+/// player's message goes straight here.
+/// </summary>
+[FairPatch("Liar's Spin: a claim (only in versions of the game since 25 Dec 2026)")]
+[HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.ServerBid))]
+internal static class FairSpinClaim
+{
+    [HarmonyPrepare]
+    private static bool InThisGame() => NewerGame.SlotsBid;
+
+    [HarmonyPrefix]
+    [HarmonyPriority(Priority.High)]
+    private static bool Before(SpinGamePlay __instance, int count) => FairSpin.Claim(__instance, count);
+}
+
+/// <summary>The same in a game from before that update. Never both: this one calls the other in a newer game.</summary>
+[FairPatch("Liar's Spin: a claim (only in versions of the game before 25 Dec 2026)")]
+[HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.UserCode_RiseCmd__Int32))]
+internal static class FairSpinOlderClaim
+{
+    [HarmonyPrepare]
+    private static bool InThisGame() => !NewerGame.SlotsBid;
+
+    [HarmonyPrefix]
+    [HarmonyPriority(Priority.High)]
+    private static bool Before(SpinGamePlay __instance, int count) => FairSpin.Claim(__instance, count);
 }

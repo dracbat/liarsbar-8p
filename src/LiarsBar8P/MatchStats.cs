@@ -898,7 +898,32 @@ internal static class MatchStats
         }
     }
 
-    /// <summary>Liar's Slots, which the lobby calls Spin: spins, claims, calls, dead spins and executions.</summary>
+    /// <summary>
+    /// A claim at Liar's Slots: whether it is more than the reels show, decided before anybody can call
+    /// it. Every claim ends up in this method, a player's, a bot's and the host's own for a clock that
+    /// ran out. Left out on a game from before the 25 Dec 2026 update, where claims go uncounted.
+    /// </summary>
+    [HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.ServerBid))]
+    internal static class SlotsClaimHook
+    {
+        [HarmonyPrepare]
+        private static bool InThisGame() => NewerGame.SlotsBid;
+
+        [HarmonyPrefix]
+        private static void Claimed(SpinGamePlay __instance, int count, bool __runOriginal)
+        {
+            if (!__runOriginal || !Live) return;
+            try
+            {
+                int seat = SeatOf(__instance);
+                Add(seat, Fact.Throws);
+                if (count > __instance.CorrectSlotCount()) Add(seat, Fact.Lies);
+            }
+            catch (Exception e) { Fail("a Liar's Slots claim", e); }
+        }
+    }
+
+    /// <summary>Liar's Slots, which the lobby calls Spin: spins, calls, dead spins and executions.</summary>
     [HarmonyPatch]
     internal static class SlotsHooks
     {
@@ -920,21 +945,6 @@ internal static class MatchStats
                 if (p != null && p.HaveTurn) Add(p.Slot, Fact.Spins);
             }
             catch (Exception e) { Fail("a Liar's Slots spin", e); }
-        }
-
-        /// <summary>Whether the claim is more than the reels show, decided before anybody can call it.</summary>
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.UserCode_RiseCmd__Int32))]
-        private static void Claimed(SpinGamePlay __instance, int count, bool __runOriginal)
-        {
-            if (!__runOriginal || !Live) return;
-            try
-            {
-                int seat = SeatOf(__instance);
-                Add(seat, Fact.Throws);
-                if (count > __instance.CorrectSlotCount()) Add(seat, Fact.Lies);
-            }
-            catch (Exception e) { Fail("a Liar's Slots claim", e); }
         }
 
         [HarmonyPrefix]

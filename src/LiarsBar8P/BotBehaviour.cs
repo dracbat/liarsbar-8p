@@ -155,6 +155,8 @@ internal static class BotBehaviour
             // Outside the loopback test harness the automatic test plays the host's own seat and
             // nobody else's: anyone else at the table plays their own turns.
             if (!Fair.TestsAllowed && !p.isLocalPlayer) continue;
+            // Left to its own copy by the test driver ("seatplay leave N"), as at the other tables.
+            if (ModePlay.LeftAlone(p)) { _playAt.Remove(p.Slot); continue; }
 
             if (!p.HaveTurn || p.Dead)
             {

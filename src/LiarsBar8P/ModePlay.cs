@@ -69,7 +69,7 @@ internal static class ModePlay
 
     internal static string LeftToOwnCopy => _leftToOwnCopy.Count == 0 ? "none" : string.Join(", ", _leftToOwnCopy);
 
-    private static bool LeftAlone(PlayerStats p)
+    internal static bool LeftAlone(PlayerStats p)
     {
         if (_leftToOwnCopy.Count == 0) return false;
         try
@@ -665,11 +665,21 @@ internal static class ModePlay
             try { return s.CalledLiar || s.isCallingLiar || s.isDeadSpin; } catch { return false; }
         }
 
-        /// <summary>A seat claims only once the game lets it bid, after its own copy has played the reveal of its spin.</summary>
+        /// <summary>
+        /// A seat claims only once the game lets it bid, after its own copy has played the reveal of its
+        /// spin. The seat that was caught lying and lived has the turn again with that flag already up:
+        /// it waits for its copy to pull the lever, or its one move of the turn would be the spin.
+        /// </summary>
         public bool Ready(PlayerStats p)
         {
             var s = Mgr;
-            try { return s != null && s.CanGiveBid; } catch { return false; }
+            try
+            {
+                if (s == null || !s.CanGiveBid) return false;
+                var gp = p.GetComponent<SpinGamePlay>();
+                return gp != null && (gp.hasSpinThisRound || gp.CanBidWithoutSpin);
+            }
+            catch { return false; }
         }
 
         public void Act(PlayerStats p, int moveNo)

@@ -161,6 +161,10 @@ internal sealed class ModTicker : MonoBehaviour
             BotTurnGuard.Trip($"the turn guard's tick failed ({e.Message})");
         }
 
+        // The same for people: a turn their own copy never ended.
+        try { TurnRescue.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[turnrescue] tick failed: {e.Message}"); }
+
         try { BotBehaviour.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[bot] tick failed: {e.Message}"); }
 
@@ -172,6 +176,9 @@ internal sealed class ModTicker : MonoBehaviour
 
         try { SpinBidCap.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[spin] tick failed: {e.Message}"); }
+
+        try { SpinFreeClaim.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[spin] the mark for a claim without a spin could not be looked at: {e.Message}"); }
 
         try { DiceRevealGuard.Tick(); }
         catch (Exception e) { Plugin.Log.LogError("[dicefix] tick failed: " + e.Message); }
@@ -199,6 +206,9 @@ internal sealed class ModTicker : MonoBehaviour
 
         try { TurnPointer.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[arrow] tick failed: {e.Message}"); }
+
+        try { ShowdownRows.Tick(); }
+        catch (Exception e) { Plugin.Log.LogError($"[showdown] tick failed: {e.Message}"); }
 
         try { TexasSwap.Tick(); }
         catch (Exception e) { Plugin.Log.LogError($"[texasswap] tick failed: {e.Message}"); }

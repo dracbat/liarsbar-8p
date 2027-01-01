@@ -148,25 +148,6 @@ internal static class DeckFix
         GrowSyncInts(c.LastRound, players, "ChaosDeck.LastRound");
     }
 
-    /// <summary>
-    /// Liar's Texas keeps a per-player list of its own, and an index into it.
-    ///
-    /// <c>WinStats</c> ships with four entries and sits beside a field called
-    /// <c>winstatslot</c>; above four players the index runs past the end and throws
-    /// <c>ArgumentOutOfRangeException</c> as the round sets itself up. It is not fatal - the
-    /// round played on - but it is a four-player assumption sitting in the middle of a mode
-    /// this release claims works at eight, and it costs one line to stop it happening.
-    ///
-    /// Padded by repeating what is already there rather than by cloning scene objects. Two
-    /// seats sharing a display slot is a cosmetic wrong; instantiating UI whose layout is not
-    /// understood is how a cosmetic wrong becomes a broken one.
-    /// </summary>
-    internal static void GrowTexasLists(TexasGamePlayManager t, int players)
-    {
-        if (t == null || players < 1) return;
-        GrowList(t.WinStats, players, "Texas.WinStats");
-    }
-
     private static void GrowList<T>(Il2CppSystem.Collections.Generic.List<T> list, int need, string label)
         where T : Il2CppSystem.Object
     {

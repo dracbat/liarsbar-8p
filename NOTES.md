@@ -67,7 +67,11 @@ ROOM button opens their "coming soon" panel, and the game's patch notes announce
 It checks names only. Build 27511429 showed why that is not enough: it compiled
 `CustomNetworkManager.LobbyMaxPlayers` into the lobby's code (`LobbyCap`), which no name check
 can see. So also compare which methods still call what the mod patches, and read the changed
-bodies of every method the mod patches or reads. Look for new scenes in the build and for the
+bodies of every method the mod patches or reads. Build 27674055 (25 Dec 2026) did the same twice: the
+request to go all in at Liar's Poker now goes out from inside `TexasGamePlay.ServerAllIn`, and a
+Liar's Slots claim goes straight to `SpinGamePlay.ServerBid`. The methods the mod hooked until then
+were still there, so nothing reported an error: only comparing their callers shows such a move.
+Look for new scenes in the build and for the
 VELVET ROOM button, which the main-menu switch is copied from, being changed.
 The settings tab checks the game's settings classes' shape at load (its bullet below has the
 lists to compare). The previews stay off on any build missing from `PreviewHub.Verified` until
@@ -503,6 +507,55 @@ developer solo-test hook.
   works when the brain cannot run. The driver's `botfail move` / `botfail brain` exercise it. At the
   deck tables it also stands aside while the game holds every move (`BlocksBidInput`), which it does
   while it makes the liar call itself for the last player still holding cards.
+- **A person's turn can be lost as well, and the host then moves it on (`TurnRescue`).** A person's
+  own copy makes the automatic move as the clock runs out. Since build 27674055 the game's host steps
+  in itself at Liar's Deck and Liar's Slots, three seconds after nought, and `TurnRescue` leaves those
+  two to it. At Liar's Poker, Liar's Dice and the Chaos deck the mod's host ends the turn after five
+  seconds, or after twelve for a seat whose own move is under way: with the smallest move at the first
+  two, and by passing the turn on at the Chaos deck. It asks `BotTurnGuard.Settling` first and stands
+  down if that cannot be asked. A copy that has sent nothing for 1.5 s (`lastMessageTime`; a live one
+  sends at least ten messages a second) is waited for, up to twelve seconds more: a move made in time
+  may be on its way and still counts. The driver's `stall` and `hiccup` test it, and `rescues` counts
+  the turns it moved on.
+- **The player's own move can still arrive after the host's, and it must change nothing.** It takes a
+  connection that hung for longer than that. A copy that only froze hears that its turn is gone
+  before it moves. At Liar's Poker a late call is refused and so is the bullet that came before it
+  (`FairStake`); a late fold is refused with everything behind it, and its player is told that the
+  shot missed, or their copy would wait for the answer. At Liar's Dice the hand-on behind a late bid
+  is dropped with it (`FairBids.HandOn`). At the Chaos deck the guest's copy has already put the cards
+  away, so the host sends that guest its hand once more (`FairThrows.ShowAgain`). The driver's `hold`
+  makes a guest's messages wait, and `tablestate` prints every seat as a copy has it.
+- **A call that is refused takes its announcement with it (`FairCalls`).** A liar call is two
+  commands, the announcement and the call. Both are judged by the same rule, so a call out of turn
+  leaves the round as it was. The driver's `fair callorder deck|chaos|dice|spoton|spin late` sends
+  both out of turn.
+- **A call that was announced is the caller's last move of the turn (`FairCalls.HasCalled`).** The
+  announcement leaves a mark on the seat until its next turn, and a throw or a second call behind it
+  is refused: the call is settled once, on the cards it was about. At Liar's Slots the announcement is
+  judged by the call's whole rule (`FairSpin.CallRefused`). The driver's `fair callorder deck|chaos
+  twice` and `spin double` play both. A Devil's Deal (`CmdCallSpotOn`) has no announcement, so it
+  leaves the same mark once the game has taken it (`DeckGamePlayManager.spotOnResolveActive` went up):
+  with fewer than four cards down the game shows a warning and the seat plays on. `fair callorder
+  deal` and `deal early` play both.
+- **At Liar's Slots the message that ends a turn is judged too (`FairSpinHandOn`).** A seat hands on
+  only the turn it holds, and once. An execution that is refused takes its message with it, and the
+  seat keeps its turn. The "may bid" flag says nothing about an execution: the game's host doesn't
+  ask for it, and the host and the player's copy don't change it at the same moment. The driver's
+  `fair callorder spin claim|again|kill|nokill` play the four.
+- **A hook on a method that only newer versions of the game have gets a class of its own
+  (`NewerGame`).** Harmony looks up every target of a class before it patches the first, so one that
+  is missing leaves the whole class out, and the checks in it that would have worked. Its
+  `[HarmonyPrepare]` says whether this copy of the game has the method. `SpinGamePlay.ServerBid` and
+  `TexasGamePlay.ServerAllIn` are there since build 27674055.
+- **Liar's Poker shows each hand on the row of its number in `WinStats`, on every copy, and ships
+  four rows.** A fifth number throws inside the host's message. `ShowdownRows` makes the missing rows
+  on every copy once the match has started, and sizes them all as a hand is shown. Repeating the four
+  rows on the host, as the mod did before, wrote the fifth hand over the first there and threw
+  everywhere else.
+- **The lobby list's buttons have a row of their own since build 27674055** (`footer/Buttons`, which
+  lays itself out, BACK first). `LobbyFooter` finds them there or in the footer itself. The driver's
+  `footer` lists them with their places on the screen; `menuagain` loads the main menu once more with
+  the lobby object alive, which is when their saved clicks go dead.
 - **A game member that an update renames fails the whole method that names it, as it is compiled.**
   The exception comes out of the call to that method, so a `try` inside the method never runs; only
   the caller's `try` catches it. That is why every `BotTurnGuard.Settling` overload (private flags

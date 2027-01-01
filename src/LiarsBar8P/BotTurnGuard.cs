@@ -179,7 +179,7 @@ internal static class BotTurnGuard
     /// Whether a call is being settled at the table being played, asked of that table's manager.
     /// This and the ones below throw when the game cannot say; every caller asks inside a try.
     /// </summary>
-    private static bool Settling(Manager m, TableHand.Kind table) => table switch
+    internal static bool Settling(Manager m, TableHand.Kind table) => table switch
     {
         TableHand.Kind.Dice => Settling(m.DiceGame),
         TableHand.Kind.Deck => Settling(m.DeckGamePlayManager),

@@ -254,19 +254,26 @@ internal static class MechanicsTrace
 
     // -------------------------------------------------------------------- the spin
 
-    [HarmonyPostfix]
-    [HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.UserCode_RiseCmd__Int32))]
-    private static void SpinClaim(SpinGamePlay __instance, int count, bool __runOriginal)
+    /// <summary>In a class of its own: a game from before the 25 Dec 2026 update does not have the method.</summary>
+    [HarmonyPatch(typeof(SpinGamePlay), nameof(SpinGamePlay.ServerBid))]
+    internal static class SpinClaims
     {
-        if (!__runOriginal) return;
-        try
+        [HarmonyPrepare]
+        private static bool InThisGame() => NewerGame.SlotsBid;
+
+        [HarmonyPostfix]
+        private static void After(SpinGamePlay __instance, int count, bool __runOriginal)
         {
-            _claims++;
-            if (Plugin.Verbose != null && Plugin.Verbose.Value)
-                Plugin.Log.LogInfo($"[mechanic] SPIN claim of {count} by {Who(__instance)} " +
-                                   $"at a table of {Seats()}");
+            if (!__runOriginal) return;
+            try
+            {
+                _claims++;
+                if (Plugin.Verbose != null && Plugin.Verbose.Value)
+                    Plugin.Log.LogInfo($"[mechanic] SPIN claim of {count} by {Who(__instance)} " +
+                                       $"at a table of {Seats()}");
+            }
+            catch { }
         }
-        catch { }
     }
 
     [HarmonyPostfix]

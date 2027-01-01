@@ -18,6 +18,34 @@ Versions that were once numbered 1.x and 2.x were folded into the same 0.x line 
 room — `1.x.y` became `0.1x.y` and `2.x.y` became `0.2x.y`, so the order is unchanged: what
 was v2.1.0 is now v0.21.0. Nothing else about those releases changed.
 
+## v4.1.1 — In step with the game again
+
+- **Works with the game's updates of 25 and 28 December.** The update of 25 December moved several
+  things that the mod relies on. This version follows it, and was played on the game's version of
+  28 December.
+- **Liar's Poker: an all-in counts for everybody again.** Since 25 December, a player who joined
+  somebody else's all-in at another player's table was turned down without a word, and their hand
+  wasn't shown.
+- **Liar's Poker: every hand is shown at the showdown.** There is one row for each hand still in,
+  up to eight, on every player's screen. Before, there was only room for four.
+- **No more turns that never end.** If a player's clock runs out and their game doesn't make a move
+  for them, the host's game now ends the turn a few seconds later: with the smallest move at Liar's
+  Poker and Liar's Dice, and by passing the turn on at the Chaos deck. At these three, a player whose
+  connection stops for a moment gets longer, so their own move still counts.
+- **Calling a liar no longer stops the table.** A call that can't count is now dropped, and the round
+  goes on. At Liar's Slots, a call or an EXECUTE that the game allows is no longer turned down.
+- **A call is judged on the cards it was about.** Once a player has called a liar or made a Devil's
+  Deal, nothing that comes after it changes what the call is judged on. The next player's turn comes
+  when the call is settled.
+- **Liar's Slots: spins are shown again after a survived death spin.** Until now, everybody else
+  stopped seeing that player's reels for the rest of the match.
+- **Liar's Slots: claims are checked by fair play on the game's new version as well.**
+- **The previews open again.** After every update of the game they stay closed until they have been
+  checked. All seven were opened on the current version.
+- **The turn line no longer names a player who has just died.** It stays empty until the next deal.
+- **The lobby list after the game's update:** the BLOCKED button is back, the mod's version has its
+  place again, and QUICK JOIN works on every return to the menu.
+
 ## v4.1.0 — The maps, rebuilt
 
 - **Works with the game's update of 24 December.** A game update closes all previews until they

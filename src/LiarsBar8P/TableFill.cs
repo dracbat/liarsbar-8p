@@ -123,7 +123,7 @@ internal static class TableFill
             try { DeckFix.GrowChaosDeckLists(__instance.ChaosDeckGame, players); }
             catch (Exception e) { Plugin.Log.LogWarning($"[tablefill] chaos deck lists: {e.Message}"); }
 
-            try { DeckFix.GrowTexasLists(__instance.TexasGame, players); }
+            try { ShowdownRows.Ready(__instance.TexasGame, players); }
             catch (Exception e) { Plugin.Log.LogWarning($"[tablefill] texas lists: {e.Message}"); }
         }
         catch (Exception e)

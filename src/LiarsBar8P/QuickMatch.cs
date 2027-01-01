@@ -49,8 +49,7 @@ internal static class QuickMatch
 {
     private enum Step { Idle, Search, Waiting, Joining, Hosting }
 
-    private const string ButtonPath = "footer/QuickJoin";
-    private const string IdButtonPath = "JoinWithId/Button";
+    private const string IdButtonPath = "JoinWithId/Button", IdWindowPath = "JoinWithId/Window";
 
     private const string Looking = "Looking for a lobby";
     private const string Opening = "No lobbies yet. Opening one";
@@ -220,7 +219,7 @@ internal static class QuickMatch
         Plugin.Log.LogInfo("[matchmaking] the menu's own SteamLobby is gone - wiring its buttons by hand");
 
         var panel = ListPanel(list);
-        var quick = panel != null ? panel.Find(ButtonPath) : null;
+        var quick = LobbyFooter.Button(LobbyFooter.Of(list), LobbyFooter.QuickJoin);
         var button = quick != null ? quick.GetComponent<UnityEngine.UI.Button>() : null;
         if (button == null)
         {
@@ -242,10 +241,12 @@ internal static class QuickMatch
             var sl = SteamLobby.Instance;
             if (sl != null && !NetworkClient.active && !NetworkServer.active) sl.JoinLocked = false;
 
+            // Since the game's update of 25 Dec 2026 the ID box is a window whose own script answers its
+            // JOIN button and asks the SteamLobby in use, so only the box before it needs a hand.
             var idJoin = panel.Find(IdButtonPath);
             var idButton = idJoin != null ? idJoin.GetComponent<UnityEngine.UI.Button>() : null;
             if (idButton != null) idButton.onClick.AddListener(new Action(IdClicked));
-            else Plugin.Log.LogWarning("[matchmaking] the JOIN WITH ID button is not where it was");
+            else if (panel.Find(IdWindowPath) == null) Plugin.Log.LogWarning("[matchmaking] the JOIN WITH ID button is not where it was");
 
             Listen(list.DeckFilter);
             Listen(list.DiceFilter);

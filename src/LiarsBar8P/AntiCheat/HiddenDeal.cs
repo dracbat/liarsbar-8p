@@ -192,6 +192,19 @@ internal static class HiddenDeal
         return true;
     }
 
+    /// <summary>One of the game's calls that carries a list of numbers, sent to this one player only. Nobody else hears of it.</summary>
+    internal static void SendNumbers(NetworkBehaviour part, NetworkConnectionToClient conn, string name, IList<int> numbers)
+    {
+        var w = NetworkWriterPool.Get();
+        try
+        {
+            NetworkWriterExtensions.WriteInt(w, numbers.Count);
+            for (int i = 0; i < numbers.Count; i++) NetworkWriterExtensions.WriteInt(w, numbers[i]);
+            part.SendTargetRPCInternal(conn, name, Extensions.GetStableHashCode(name), w, 0);
+        }
+        finally { NetworkWriterPool.Return(w); }
+    }
+
     private static void SendBytes(NetworkBehaviour part, NetworkConnectionToClient conn, string name, int hash,
                                   byte[] payload, int channel)
     {

@@ -572,11 +572,14 @@ internal static class RuleEffects
         {
             try
             {
-                if (!DeadMansSpin.Running || !HouseRules.Host(HouseRules.Rule.DeadMansSpin)) return;
+                // The test switch spares a table without the rule too.
+                bool spare = DeadMansSpin.SpareForTest && Fair.TestsAllowed;
+                bool rule = HouseRules.Host(HouseRules.Rule.DeadMansSpin);
+                if (!DeadMansSpin.Running || (!rule && !spare)) return;
 
                 if (table != LiarsSpinGameplayManager.TableCriterion.Hearts)
                 {
-                    if (DeadMansSpin.SpareForTest && Fair.TestsAllowed)
+                    if (spare)
                     {
                         if (!DeadMansSpin.Turn(LiarsSpinGameplayManager.TableCriterion.Hearts)) return;
                         Each("Dead Man's Spin", $"the spin drew {table} and the test switch turned it to Hearts, so a survival");
@@ -586,7 +589,7 @@ internal static class RuleEffects
                     Each("Dead Man's Spin", $"the spin drew {table}, a shot");
                     return;
                 }
-                if (UnityEngine.Random.value >= 0.5f)
+                if (!rule || UnityEngine.Random.value >= 0.5f)
                 {
                     Each("Dead Man's Spin", "the spin drew Hearts and it stood, a survival");
                     return;

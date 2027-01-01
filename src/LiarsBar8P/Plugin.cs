@@ -10,7 +10,7 @@ namespace LiarsBar8P;
 public class Plugin : BasePlugin
 {
     public const string Guid = "liarsbar.eightplayers";
-    public const string Version = "4.1.0";
+    public const string Version = "4.1.1";
 
     /// <summary>
     /// The mod's name as players see it, and the one place it is written. Only words on screen
@@ -314,10 +314,12 @@ public class Plugin : BasePlugin
         Apply(harmony, typeof(EmoteTargets),   "middle finger at every seat, not three directions", Feature.Emotes);
         bool texasSwap =
             Apply(harmony, typeof(TexasSwap),  "Liar's Texas card swaps and the deck at eight", Feature.Seats);
+        Apply(harmony, typeof(ShowdownRows),   "a showdown row for every hand at Liar's Poker", Feature.BigTables, needed: false);
         Apply(harmony, typeof(SwapAnimGuard),  "Liar's Poker: another player's card swap, on a copy never told the card", Feature.HiddenHands);
         Apply(harmony, typeof(DiceRevealRows), "Liar's Dice reveals of more than twenty dice", Feature.BigTables, needed: false);
         Apply(harmony, typeof(DiceRowOrder),   "Liar's Dice reveal rows lit in reading order", Feature.BigTables, needed: false);
         Apply(harmony, typeof(MechanicsTrace),  "devil and chaos mechanics trace", Feature.None);
+        Apply(harmony, typeof(MechanicsTrace.SpinClaims), "slots claims trace", Feature.None, needed: false);
         Apply(harmony, typeof(HiddenTables),   "Liar's Deck 2 on the deck arrows", Feature.Deck2);
         // Two-Card Poker is gone: the game's 14 Nov 2026 update removed its table (TwoCardPoker).
         Apply(harmony, typeof(PokerPlate),     "the Poker tab's plate reads LIAR'S POKER", Feature.None);
@@ -372,6 +374,7 @@ public class Plugin : BasePlugin
         Apply(harmony, typeof(MatchStats.DiceHooks),   "awards: Liar's Dice", Feature.Awards, needed: false);
         Apply(harmony, typeof(MatchStats.PokerHooks),  "awards: Liar's Poker", Feature.Awards, needed: false);
         Apply(harmony, typeof(MatchStats.SlotsHooks),  "awards: Liar's Slots", Feature.Awards, needed: false);
+        Apply(harmony, typeof(MatchStats.SlotsClaimHook), "awards: a claim at Liar's Slots", Feature.Awards, needed: false);
         Apply(harmony, typeof(MatchBoard.HandHooks),   "the Tab board: the cards left in each hand", Feature.Board, needed: false);
 
         // House rules: the choice and its row, then each rule on its own, so a game update that
@@ -469,6 +472,8 @@ public class Plugin : BasePlugin
         // Only does anything when the loopback harness is running.
         if (Loopback.Requested) Apply(harmony, typeof(LoopbackSteamStub), "loopback steam stub", Feature.None);
         if (Loopback.Requested) Apply(harmony, typeof(LoopbackNoSteamLobbies), "loopback: a test copy never opens or joins a Steam lobby", Feature.None);
+        if (Loopback.Requested) Apply(harmony, typeof(TestKeys), "loopback: keys pressed by the test driver", Feature.None, needed: false);
+        if (Loopback.Requested) Apply(harmony, typeof(TestHold), "loopback: a guest's copy whose messages wait", Feature.None, needed: false);
 
         if (DiagDeckPatchTest != null && DiagDeckPatchTest.Value && Dev.Enabled)
             Step("the deck size self test", () =>

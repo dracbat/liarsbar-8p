@@ -273,7 +273,7 @@ internal static class FairThrows
         p = part != null ? part.GetComponent<PlayerStats>() : null;
         dead = _testDead || (p != null && p.Dead) || HostRevolver.Falling(part);
         longDead = _testLongDead || FairHands.LongDead(p);
-        turn = !_testDead && p != null && p.HaveTurn;
+        turn = !_testDead && p != null && p.HaveTurn && !FairCalls.HasCalled(p);   // an announced call ends the turn, a moment before the flag goes
         _testDead = _testLongDead = false;
     }
 
@@ -539,7 +539,11 @@ internal static class FairThrows
                 LastRan = false;
                 var idx = indexes == null ? null : new List<int>(indexes);
                 var v = JudgeHide(true, idx, Active(__instance.Cards), Pending(__instance), out string why);
-                if (!Act(v, why, conn, __instance, "Chaos deck hand")) return false;
+                if (!Act(v, why, conn, __instance, "Chaos deck hand"))
+                {
+                    if (v == Verdict.Refuse) ShowAgain(__instance, conn);
+                    return false;
+                }
                 __state = true;
                 return true;
             }
@@ -559,6 +563,40 @@ internal static class FairThrows
             try { var held = FairHands.For(__instance); if (held != null) held.Unhidden = 0; }
             catch { }
         }
+    }
+
+    private static readonly Dictionary<uint, float> _shownAgain = new();
+
+    /// <summary>
+    /// A player's copy takes the cards it throws out of its hand before the host has answered. When
+    /// the host refused them, as it does when they come after the turn went on, that copy played on
+    /// with a hand too small until the next deal. So it is shown its hand again as the host has it, in
+    /// the game's own words: the cards it was dealt, then the places already played. Only that
+    /// player gets this, and it holds nothing that player did not know.
+    /// </summary>
+    private static void ShowAgain(ChaosDeckGameplay gp, NetworkConnectionToClient conn)
+    {
+        try
+        {
+            var held = FairHands.Checked(gp, gp.CardTypes);
+            if (held == null || Pending(gp) > 0) return;
+            float now = Time.unscaledTime;
+            if (_shownAgain.TryGetValue(gp.netId, out float last) && now - last < 1f) return;
+
+            var on = Active(gp.Cards);
+            var played = new List<int>();
+            int left = 0;
+            for (int i = 0; i < held.Dealt.Length && i < on.Count; i++)
+                if (on[i]) left++; else played.Add(i);
+            if (left == 0 || left != held.Left.Count) return;   // the host is not sure of the hand itself: left as it is
+
+            _shownAgain[gp.netId] = now;
+            HiddenDeal.SendNumbers(gp, conn, "System.Void ChaosDeckGameplay::RpcDealHand(System.Int32[])", held.Dealt);
+            if (played.Count > 0)
+                HiddenDeal.SendNumbers(gp, conn, "System.Void ChaosDeckGameplay::RpcChaosHideCards(System.Int32[])", played);
+            Plugin.Log.LogInfo($"{Fair.Tag} connection {conn.connectionId}: its Chaos deck hand shown again, {left} card(s) still in it");
+        }
+        catch (Exception e) { Plugin.Log.LogWarning($"{Fair.Tag} a Chaos deck hand could not be shown again: {e.Message}"); }
     }
 
     /// <summary>A Chaos deck hand dealt, or cleared for a new round: no throw of it is in flight.</summary>
@@ -663,6 +701,9 @@ internal static class FairThrows
         Fair.OnDrive("dealt", Tests.Hands);   // "fair dealt": the host's record of each seat's dealt hand
     }
 
+    /// <summary>For the call order test: one card the seat holds, thrown as if its copy had sent it. Whether it was played.</summary>
+    internal static bool ThrowForTest(NetworkConnectionToClient conn, PlayerStats seat) => Tests.OneCard(conn, seat);
+
     /// <summary>
     /// Developer tests, inside the host only. Each one either asks the pure decisions above about a
     /// made-up throw, or runs the host's own handler for a seat's throw as if that seat had sent it,
@@ -672,6 +713,17 @@ internal static class FairThrows
     /// </summary>
     private static class Tests
     {
+        internal static bool OneCard(NetworkConnectionToClient conn, PlayerStats seat)
+        {
+            var d = seat.GetComponent<DeckGameplay>();
+            var c = d == null ? seat.GetComponent<ChaosDeckGameplay>() : null;
+            var held = d == null && c == null ? null : Record(d, c);
+            if (held == null || held.Left.Count == 0) throw new InvalidOperationException("no card to throw");
+            LastRan = false;
+            Throw(conn, d, c, new List<int> { held.Left[0] });
+            return LastRan;
+        }
+
         private static bool Find(string which, out NetworkConnectionToClient conn, out DeckGameplay deck,
                                  out ChaosDeckGameplay chaos, out PlayerStats seat)
         {

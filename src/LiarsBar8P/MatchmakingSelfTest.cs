@@ -151,7 +151,7 @@ internal static class MatchmakingSelfTest
         "speccam", "twocard", "pokerplate", "uidump", "press", "prefs", "widepick", "widelist",
         "widekeep", "widestep", "wideapply", "widereset", "wideart", "switchto", "settingspage",
         "menupress", "menudump", "buttons", "rect", "animinfo", "partshot", "health", "roulette",
-        "poolhint", "copyinvite", "fakecomeback", "versionwords",
+        "poolhint", "copyinvite", "fakecomeback", "versionwords", "footer", "menuagain",
         "practice", "quickbots", "quicknobody", "leavematch", "logostate", "lobbypause", "lobbycap", "switchstate",
         "flset",
 #if NEXUS
@@ -329,6 +329,7 @@ internal static class MatchmakingSelfTest
         WatchMoments();
         WatchShots();
         WatchPart();
+        WatchClock();
         if (_shotWhen == null && _backWhen == null && _backAt <= 0f) return;
 
         var list = LobbyListManager.instance;
@@ -442,7 +443,15 @@ internal static class MatchmakingSelfTest
                 Plugin.Log.LogInfo($"[matchmaking] drive: rows {(RowNames != null ? "get made-up names" : "keep their own names")}");
                 break;
             case "quick":
-                Press(panel, "footer/QuickJoin");
+                Press(panel, FooterPath(list, LobbyFooter.QuickJoin));
+                break;
+            case "menuagain":
+                // The main menu loaded once more with the lobby object still alive, which is when its buttons' saved clicks go dead.
+                if (NetworkClient.active || NetworkServer.active || SceneManager.GetActiveScene().name != Matchmaking.Menu) Plugin.Log.LogWarning("[matchmaking] drive: menuagain: only at the main menu, with nobody connected");
+                else SceneManager.LoadScene(Matchmaking.Menu);
+                break;
+            case "footer":
+                Plugin.Log.LogInfo($"[matchmaking] drive: footer: {FooterState(list)}; version: {VersionLines.Describe()}");
                 break;
             case "back":
                 Press(panel, "btn_return");
@@ -454,9 +463,9 @@ internal static class MatchmakingSelfTest
                 Box(list, rest);
                 break;
             case "idjoin":
-                Press(panel, "footer/JoinWithId");
+                Press(panel, FooterPath(list, LobbyFooter.JoinWithId));
                 list.LobbyIdInput.text = rest;
-                Press(panel, "JoinWithId/Button");
+                Press(panel, panel.Find("JoinWithId/Window") != null ? "JoinWithId/Window/Button" : "JoinWithId/Button");
                 break;
             case "join":
                 JoinFirstRow(list);
@@ -512,7 +521,7 @@ internal static class MatchmakingSelfTest
                 DevCommands.StartMatch();
                 break;
             case "endmatch":
-                Manager.Instance.ForceEndGameWithWinner(UnityEngine.Object.FindObjectOfType<PlayerStats>());
+                EndMatch();
                 break;
             case "ranked":
                 UnityEngine.Object.FindObjectOfType<LoadingInGame>().LoadMatchmakingScene();
@@ -1238,6 +1247,82 @@ internal static class MatchmakingSelfTest
                 TexasSwap.TestBareBots = rest == "off";
                 Plugin.Log.LogInfo($"[matchmaking] drive: bots' cards at Liar's Poker are {(TexasSwap.TestBareBots ? "NOT covered" : "covered")}");
                 break;
+            case "botvote":
+                // Host, Liar's Poker: "botvote in" (or "out"): every bot's answer to somebody else's all in; "botvote off": their own.
+                BotBrain.TestPokerVote = rest is "in" or "out" ? rest : null;
+                Plugin.Log.LogInfo($"[matchmaking] drive: bots answer an all in: {BotBrain.TestPokerVote ?? "as they choose"}");
+                break;
+            case "pokervote":
+                // Any copy, Liar's Poker: "pokervote in" (or "out"): this copy answers every all in of somebody else's through its own game.
+                _pokerVote = rest is "in" or "out" ? rest : null;
+                Plugin.Log.LogInfo($"[matchmaking] drive: this copy answers an all in: {_pokerVote ?? "not at all"}");
+                break;
+            case "key":
+            {
+                // Any copy: "key E 0.3": that key held down for that long, as the game's own code reads the keyboard.
+                var k = rest.Split(' ');
+                float hold = k.Length > 1 ? float.Parse(k[1], CultureInfo.InvariantCulture) : 0.15f;
+                TestKeys.Press((KeyCode)Enum.Parse(typeof(KeyCode), k[0], true), hold);
+                Plugin.Log.LogInfo($"[matchmaking] drive: key {k[0]} held for {hold:0.00} s");
+                break;
+            }
+            case "slotskeys":
+                // Any copy, Liar's Slots: "slotskeys liar": on each of its turns this copy pulls the lever, presses the liar key when there is
+                // a claim to call, and the claim key when there is none or the liar key did nothing. "slotskeys claim": never the liar key.
+                _slotsKeys = rest is "liar" or "claim" ? rest : null;
+                Plugin.Log.LogInfo($"[matchmaking] drive: slots keys: this copy {(_slotsKeys == null ? "presses none" : $"plays its turns with its keys: {rest}")}");
+                break;
+            case "pokercall":
+                // Any copy, Liar's Poker: "pokercall on": this copy stays in on each of its turns, two seconds in, through its own game.
+                _pokerCall = rest == "on";
+                Plugin.Log.LogInfo($"[matchmaking] drive: this copy {(_pokerCall ? "stays in on its turns by itself" : "makes no move of its own")}");
+                break;
+            case "hiccup":
+                // Any copy: "hiccup 4": it stands still for four seconds as its own turn's clock runs out, as a lost connection does. Once.
+                _hiccup = float.Parse(rest, CultureInfo.InvariantCulture);
+                Plugin.Log.LogInfo($"[matchmaking] drive: hiccup: this copy will stand still for {_hiccup:0.0} s as its clock runs out");
+                break;
+            case "hold":
+            {
+                // A guest's copy: "hold 12": as its own turn's clock runs out, what it sends starts to wait for that long, its own game's
+                // move with it. "hold 12 fold": it folds at that moment instead, at Liar's Poker. Once.
+                var late = rest.Split(' ');
+                _hold = float.Parse(late[0], CultureInfo.InvariantCulture);
+                _holdFold = late.Length > 1 && late[1] == "fold";
+                Plugin.Log.LogInfo($"[matchmaking] drive: hold: what this copy sends will wait {_hold:0.0} s as its clock runs out{(_holdFold ? ", a fold first" : "")}");
+                break;
+            }
+            case "hurry":
+                // Host: "hurry 5": a player on another copy has five seconds a turn, so a test need not wait the clock out. "hurry 0": off.
+                _hurry = float.Parse(rest, CultureInfo.InvariantCulture);
+                Plugin.Log.LogInfo($"[matchmaking] drive: {(_hurry > 0f ? $"a guest's turn is cut to {_hurry:0.0} s" : "a guest has its whole turn")}");
+                break;
+            case "tablestate":
+                Plugin.Log.LogInfo($"[matchmaking] drive: table: {TableState()}");
+                break;
+            case "stall":
+                // Any copy: "stall on": the game's own move for a player whose clock runs out is held back here, at Liar's Poker, Liar's
+                // Dice and the Chaos deck.
+                _stall = rest == "on";
+                Plugin.Log.LogInfo($"[matchmaking] drive: this copy's own move at the end of its clock is {(_stall ? "held back" : "left alone")}");
+                break;
+            case "lateswap":
+            {
+                // Any copy, Liar's Poker: "lateswap <open> <take>": on its next turn it opens the swap menu and takes a card, each at the
+                // time on the clock it is given.
+                var late = rest.Split(' ');
+                _swapOpenAt = float.Parse(late[0], CultureInfo.InvariantCulture);
+                _swapTakeAt = float.Parse(late[1], CultureInfo.InvariantCulture);
+                _swapOpened = false;
+                Plugin.Log.LogInfo($"[matchmaking] drive: late swap: opened at {_swapOpenAt:0.00}, taken at {_swapTakeAt:0.00} on the clock");
+                break;
+            }
+            case "rescues":
+                Plugin.Log.LogInfo($"[matchmaking] drive: turns moved on for people whose copy did not: {TurnRescue.Count}; {Fair.Why}");
+                break;
+            case "showdown":
+                Plugin.Log.LogInfo($"[matchmaking] drive: showdown rows: {ShowdownRowsState()}");
+                break;
             case "botmove":
                 // Host, Liar's Poker: "botmove rise": every bot stays in; "swap": swaps a card where it may, then stays in; "allin": goes all
                 // in from the second round; "botmove off": they choose for themselves.
@@ -1865,6 +1950,221 @@ internal static class MatchmakingSelfTest
             ScreenCapture.CaptureScreenshot(Under("mmshots", $"{Role}-{_shotQueue[i].Name}.png"));
             _shotQueue.RemoveAt(i);
         }
+    }
+
+    private static string _pokerVote;
+    private static float _hiccup, _hold, _swapOpenAt, _swapTakeAt;
+    private static bool _stall, _swapOpened, _pokerCall, _holdFold;
+    private static float _nextVote, _nextCall;
+
+    private static float _hurry, _hurryAt;
+    private static uint _hurried;
+
+    /// <summary>"hurry 5": two seconds into the turn of a player on another copy, the host's clock drops to that much.</summary>
+    private static void HurryGuests()
+    {
+        if (_hurry <= 0f || !NetworkServer.active) return;
+        var m = Manager.Instance;
+        if (m == null || !m.GameStarted || m.Players == null) return;
+        PlayerStats seat = null;
+        foreach (var p in m.Players)
+            if (p != null && !p.Dead && p.HaveTurn && Fair.IsRemote(p.connectionToClient)) { seat = p; break; }
+        if (seat == null) { _hurried = 0; return; }
+        if (_hurried != seat.netId) { _hurried = seat.netId; _hurryAt = Time.unscaledTime + 2f; }
+        else if (_hurryAt > 0f && Time.unscaledTime >= _hurryAt)
+        {
+            _hurryAt = 0f;
+            if (m.CountDown > _hurry) m.NetworkCountDown = _hurry;
+        }
+    }
+
+    /// <summary>
+    /// What this copy's own seat does when a test asks for it: "pokervote", "pokercall", "slotskeys",
+    /// "hiccup", "hold", "stall" and "lateswap". Each goes through this copy's own game, so the host
+    /// hears of it only the way it hears from a player.
+    /// </summary>
+    private static void WatchClock()
+    {
+        HurryGuests();
+        if (_pokerVote == null && _hiccup <= 0f && _hold <= 0f && !_stall && !_pokerCall && _swapOpenAt <= 0f && _slotsKeys == null) return;
+        var m = Manager.Instance;
+        var me = OwnSeat();
+        var seat = me != null ? me.playerStats : null;
+        if (m == null || !m.GameStarted || seat == null || seat.Dead) return;
+        var table = TableHand.Playing();
+        var poker = table == TableHand.Kind.Texas ? me.GetComponent<TexasGamePlay>() : null;
+
+        if (_pokerVote != null && poker != null && m.TexasGame.AllInMode && !poker.Folded && !poker.AllInStarter && poker.AllInChoiceYes == 0 &&
+            Time.unscaledTime >= _nextVote)
+        {
+            _nextVote = Time.unscaledTime + 1f;
+            if (_pokerVote == "in") poker.CharInCmd();
+            else poker.CharOutCmd();
+            Plugin.Log.LogInfo($"[matchmaking] drive: seat {seat.Slot} answers the all in through its own game: {_pokerVote}");
+        }
+
+        if (_stall)
+        {
+            if (poker != null) poker.reseteed = true;
+            else if (table == TableHand.Kind.Dice) me.GetComponent<DiceGamePlay>().reseteed = true;
+            else if (table == TableHand.Kind.ChaosDeck) me.GetComponent<ChaosDeckGameplay>().resetFlag = true;
+        }
+
+        if (_slotsKeys != null && table == TableHand.Kind.Spin) SlotsKeys(seat, me.GetComponent<SpinGamePlay>(), m.SpinGame, m.CountDown);
+
+        if (!seat.HaveTurn) { _callTries = 0; return; }
+        float clock = m.CountDown;
+
+        if (_pokerCall && poker != null && poker.HaveCards && !poker.Rised && !poker.Folded && !poker._rising && !m.TexasGame.AllInMode &&
+            clock < 28f && clock > 3f && Time.unscaledTime >= _nextCall)
+        {
+            // Its key first, as a player does; its game's own method if the key was not taken.
+            _nextCall = Time.unscaledTime + 3f;
+            bool key = _callTries++ % 2 == 0;
+            if (key) TestKeys.Press(KeyCode.R, 0.2f);
+            else poker.Rise();
+            Plugin.Log.LogInfo($"[matchmaking] drive: seat {seat.Slot} stays in {(key ? "with its key" : "through its own game: ITS KEY DID NOTHING")} at {clock:0.00} on the clock");
+        }
+
+        if (_swapOpenAt > 0f && poker != null && !poker.Switched)
+        {
+            if (!_swapOpened && clock <= _swapOpenAt && clock > _swapTakeAt)
+            {
+                _swapOpened = true;
+                poker.switchcard = 0;
+                poker.SetSwitch(0, poker.Cards[0].cardNumber);
+                poker.OpenSwitchMenu();
+                Plugin.Log.LogInfo($"[matchmaking] drive: late swap: seat {seat.Slot} opens the menu at {clock:0.00}");
+            }
+            else if (_swapOpened && clock <= _swapTakeAt)
+            {
+                _swapOpenAt = 0f;
+                poker.Switch(poker.switchcard, poker.selectedcard);
+                Plugin.Log.LogInfo($"[matchmaking] drive: late swap: seat {seat.Slot} takes a card at {clock:0.00}");
+            }
+        }
+
+        if (_hold > 0f && clock > 1f && clock < 1.9f)
+        {
+            float wait = _hold;
+            _hold = 0f;
+            bool fold = _holdFold && poker != null;
+            TestHold.For(wait);
+            Plugin.Log.LogInfo($"[matchmaking] drive: hold: what seat {seat.Slot}'s copy sends waits {wait:0.0} s from {clock:0.00} on its clock{(fold ? "; it folds now" : "")}");
+            if (fold) poker.Fold(false);
+        }
+
+        if (_hiccup > 0f && clock > 1f && clock < 1.9f)
+        {
+            float still = _hiccup;
+            _hiccup = 0f;
+            Plugin.Log.LogInfo($"[matchmaking] drive: hiccup: seat {seat.Slot}'s copy stands still for {still:0.0} s at {clock:0.00} on its clock");
+            System.Threading.Thread.Sleep((int)(still * 1000f));
+        }
+    }
+
+    /// <summary>
+    /// Every seat as this copy has it: who holds the turn, at Liar's Poker each stake, call, fold and
+    /// whether it holds cards, at the Chaos deck how many cards are left. No names and no cards.
+    /// </summary>
+    private static string TableState()
+    {
+        var m = Manager.Instance;
+        if (m == null || m.Players == null) return "none";
+        var sb = new System.Text.StringBuilder($"clock {m.CountDown:0.0}");
+        int turns = 0;
+        foreach (var p in m.Players)
+        {
+            if (p == null) continue;
+            if (p.HaveTurn) turns++;
+            sb.Append($"; seat {p.Slot}{(p.isOwned ? " (own)" : "")}{(p.Dead ? " out" : "")}{(p.HaveTurn ? " HAS THE TURN" : "")}");
+            var poker = p.GetComponent<TexasGamePlay>();
+            if (poker != null)
+                sb.Append($" stake {poker.Bullets}{(poker.AllIn ? " all in" : poker.Rised ? " called" : "")}{(poker.Folded ? " folded" : "")}, cards {(poker.HaveCards ? "up" : "down")}");
+            var chaos = p.GetComponent<ChaosDeckGameplay>();
+            if (chaos != null && chaos.Cards != null)
+            {
+                int up = 0;
+                for (int i = 0; i < chaos.Cards.Count; i++) if (chaos.Cards[i] != null && chaos.Cards[i].activeSelf) up++;
+                sb.Append($" {up} card(s)");
+            }
+        }
+        return sb.Append($"; seats with the turn: {turns}").ToString();
+    }
+
+    private static string _slotsKeys;
+    private static int _callTries, _slotsStep, _slotsLiar, _slotsClaim;
+    private static float _slotsFrom, _slotsNext;
+    private static bool _slotsFree;
+
+    /// <summary>"slotskeys": this copy's own turns at Liar's Slots, played with its keys, and what each key did.</summary>
+    private static void SlotsKeys(PlayerStats seat, SpinGamePlay gp, LiarsSpinGameplayManager s, float clock)
+    {
+        float now = Time.unscaledTime;
+        if (!seat.HaveTurn)
+        {
+            if (_slotsStep > 0)
+                Plugin.Log.LogInfo($"[matchmaking] drive: slots keys: seat {seat.Slot}'s turn{(_slotsFree ? ", the extra one after a death spin," : "")} is over after " +
+                                   $"{now - _slotsFrom:0.0} s; liar pressed {_slotsLiar}, claim pressed {_slotsClaim}, liar called {gp.isLiarCalled}");
+            _slotsStep = 0;
+            return;
+        }
+        if (_slotsStep == 0)
+        {
+            _slotsStep = 1; _slotsLiar = _slotsClaim = 0; _slotsFrom = now; _slotsNext = now + 2f;
+            _slotsFree = gp.CanBidWithoutSpin;
+            Plugin.Log.LogInfo($"[matchmaking] drive: slots keys: seat {seat.Slot}'s turn starts at {clock:0.0}, claim on the table {s.LastShowsCount}, extra turn {_slotsFree}");
+            return;
+        }
+        if (now < _slotsNext) return;
+        _slotsNext = now + 1f;
+        if (_slotsStep == 1)
+        {
+            // In the extra turn the liar key is tried once at once: the table has no claim to call.
+            _slotsStep = 2;
+            if (_slotsFree)
+            {
+                TestKeys.Press(KeyCode.X);
+                Plugin.Log.LogInfo($"[matchmaking] drive: slots keys: liar pressed at {clock:0.0} in the extra turn; the game says it can call: {gp.CanCallLiarNow()}");
+                return;
+            }
+            TestKeys.Press(KeyCode.S, 0.5f);
+            _slotsNext = now + 3f;
+            Plugin.Log.LogInfo($"[matchmaking] drive: slots keys: lever pulled at {clock:0.0}");
+            return;
+        }
+        if (_slotsKeys == "liar" && !_slotsFree && s.LastShowsCount > 0 && s.LastShowsCount < 5 && _slotsLiar < 3)
+        {
+            if (!gp.CanCallLiarNow()) return;   // the reels have to stand still for a while first
+            _slotsLiar++;
+            TestKeys.Press(KeyCode.X);
+            Plugin.Log.LogInfo($"[matchmaking] drive: slots keys: liar pressed at {clock:0.0} on a claim of {s.LastShowsCount}");
+            return;
+        }
+        _slotsClaim++;
+        TestKeys.Press(KeyCode.E);
+        Plugin.Log.LogInfo($"[matchmaking] drive: slots keys: claim pressed at {clock:0.0}, picker at {gp.BetCount}");
+    }
+
+    /// <summary>Every showdown row on this copy: out or in, whose stamp, its height and size, and where it falls on the screen. No names or cards.</summary>
+    private static string ShowdownRowsState()
+    {
+        var m = Manager.Instance;
+        var rows = m != null && m.TexasGame != null ? m.TexasGame.WinStats : null;
+        if (rows == null) return "no Liar's Poker table";
+        var sb = new System.Text.StringBuilder($"{rows.Count} of them, the last for {ShowdownRows.Last.Rows} hands at size {ShowdownRows.Last.Size:0.00}");
+        var corners = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3>(4);
+        for (int i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            var rt = row != null ? row.GetComponent<RectTransform>() : null;
+            if (rt == null) { sb.Append($"; {i + 1}: none"); continue; }
+            rt.GetWorldCorners(corners);
+            var animator = row.GetComponent<Animator>();
+            sb.Append($"; {i + 1}: {(animator != null && animator.GetBool("Open") ? "out" : "in")}, stamp {row.Winner}, y {rt.anchoredPosition.y:0}, " +
+                      $"screen {corners[0].x:0}..{corners[2].x:0} x {corners[0].y:0}..{corners[2].y:0}, named {!string.IsNullOrEmpty(row.Name)}");
+        }
+        return sb.Append($" (screen {Screen.width}x{Screen.height})").ToString();
     }
 
     private static int _shotWatch, _shotsSeen;
@@ -3093,6 +3393,29 @@ internal static class MatchmakingSelfTest
         }
     }
 
+    /// <summary>A button of the lobby list's footer, wherever this build keeps it, as a path under the list's panel.</summary>
+    private static string FooterPath(LobbyListManager list, string name) =>
+        (LobbyFooter.Row(LobbyFooter.Of(list)) != null ? "footer/Buttons/" : "footer/") + name;
+
+    /// <summary>The footer's buttons, the mod's own among them, and where each is on the screen.</summary>
+    private static string FooterState(LobbyListManager list)
+    {
+        var footer = LobbyFooter.Of(list);
+        if (footer == null) return "none";
+        var row = LobbyFooter.Row(footer);
+        var said = new System.Text.StringBuilder(row != null ? "a row of its own" : "no row");
+        var corners = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3>(4);
+        var holder = row ?? footer;
+        for (int i = 0; i < holder.childCount; i++)
+        {
+            var part = holder.GetChild(i).TryCast<RectTransform>();
+            if (part == null) continue;
+            part.GetWorldCorners(corners);
+            said.Append($"; {part.name} {(part.gameObject.activeInHierarchy ? "up" : "off")} {corners[0].x:0}..{corners[2].x:0} x {corners[0].y:0}..{corners[2].y:0}");
+        }
+        return said.ToString();
+    }
+
     private static void Press(Transform panel, string path)
     {
         var found = panel != null ? panel.Find(path) : null;
@@ -3132,6 +3455,15 @@ internal static class MatchmakingSelfTest
         var hits = new Il2CppSystem.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
         UnityEngine.EventSystems.EventSystem.current.RaycastAll(data, hits);
         Plugin.Log.LogInfo($"[matchmaking] drive: a click on {what} lands on '{(hits.Count > 0 ? hits[0].gameObject.name : "nothing")}'");
+    }
+
+    /// <summary>"endmatch": the match ends with a seat still in it as the winner. A guest's host check leaves a table whose winner was out.</summary>
+    private static void EndMatch()
+    {
+        PlayerStats winner = null;
+        foreach (var p in UnityEngine.Object.FindObjectsOfType<PlayerStats>())
+            if (p != null && (winner == null || winner.Dead && !p.Dead)) winner = p;
+        Manager.Instance.ForceEndGameWithWinner(winner);
     }
 
     /// <summary>What comes along when Start is switched on and off every frame during a hold.</summary>

@@ -263,7 +263,7 @@ internal static partial class BotBrain
             }
 
             double win = Chance(view.A, view.B, view.Open, view.Others, mind.Rng, Trials);
-            if (MaySwap(m, seat.Texas, round, play, hand) && (Told("swap") || PoorHand(view, win, mind)))
+            if (!Told("rise") && !Told("allin") && MaySwap(m, seat.Texas, round, play, hand) && (Told("swap") || PoorHand(view, win, mind)))
             {
                 // Chosen before the card is held up: from there the game knows no way back, for a person either.
                 play.SwappedHand = hand;
@@ -277,7 +277,6 @@ internal static partial class BotBrain
                 Dev.Log("bot", $"seat {seat.Player.Slot} finds no better card to swap for");
             }
             if (Told("allin") && round > 0) { Rise(seat, play, hand, now, allIn: true); return; }
-            if (Told("rise") || Told("allin") || Told("swap")) { Rise(seat, play, hand, now, allIn: false); return; }
             Bet(seat, mind, play, view, win, hand, round, now, swapped: play.SwappedHand == hand);
         }
 
@@ -285,6 +284,9 @@ internal static partial class BotBrain
         private static void Bet(BotSeats.Seat seat, Mind mind, Play play, View view, double win,
                                 int hand, int round, float now, bool swapped)
         {
+            // The test driver's word holds after a swap too.
+            if (Told("rise") || Told("allin") || Told("swap")) { Rise(seat, play, hand, now, allIn: false); return; }
+
             var gp = seat.Texas;
             int stake = Math.Max(0, gp.Bullets);
             double even = 1.0 / (view.Others + 1);
@@ -421,6 +423,8 @@ internal static partial class BotBrain
                 double foldRisk = Math.Max(0, gp.Bullets) / Chambers;
                 joins = 1.0 - win < foldRisk + mind.Suspicion * 0.2;
             }
+
+            if (TestPokerVote != null && Fair.TestsAllowed) joins = TestPokerVote == "in";
 
             Dev.Log("bot", $"seat {seat.Player.Slot} answers the all in: {(joins ? "IN" : "OUT")}");
             if (joins) gp.UserCode_CharInCmd();

@@ -32,11 +32,9 @@ internal static class BlockedPanel
 
     private const string ButtonName = "LB8P_Blocked";
     private const string RowName = "LB8P_BlockedRow";
-    private const string Footer = "footer";
-    private const string QuickJoin = "footer/QuickJoin";
     private const string Indicator = "txt_indicator";
 
-    /// <summary>Where it stands: QUICK JOIN's place, one step further along the footer.</summary>
+    /// <summary>Where it stands in a footer that does not lay its buttons out: QUICK JOIN's place, one step further along.</summary>
     private const float Step = 269f;
     private const float Wide = 260f;
 
@@ -45,6 +43,7 @@ internal static class BlockedPanel
     private static readonly Dictionary<ulong, UnityEngine.UI.Text> _rows = new();
     private static readonly List<TextMeshProUGUI> _unblocks = new();
     private static float _nextNames;
+    private static bool _saidNoPlace;
 
     // ------------------------------------------------------------------ from ModTicker
 
@@ -76,18 +75,27 @@ internal static class BlockedPanel
 
     private static void Make(LobbyListManager list)
     {
-        var panel = QuickMatch.ListPanel(list);
-        var quick = panel != null ? panel.Find(QuickJoin) : null;
-        var footer = panel != null ? panel.Find(Footer) : null;
-        if (quick == null || footer == null) return;
+        var footer = LobbyFooter.Of(list);
+        var quick = LobbyFooter.Button(footer, LobbyFooter.QuickJoin);
+        if (quick == null)
+        {
+            if (!_saidNoPlace) Plugin.Log.LogWarning("[block] the lobby list has no QUICK JOIN button to go beside - no BLOCKED button");
+            _saidNoPlace = true;
+            return;
+        }
 
-        var copy = UiClone.Make(quick.gameObject, footer, ButtonName, Pressed);
+        // Last in the game's own row, which gives it its place and width as it does its neighbours.
+        bool laidOut = LobbyFooter.Row(footer) != null;
+        var copy = UiClone.Make(quick.gameObject, quick.parent, ButtonName, Pressed);
         if (copy == null) return;
 
-        var box = copy.GetComponent<RectTransform>();
-        var from = quick.GetComponent<RectTransform>();
-        box.anchoredPosition = from.anchoredPosition + new Vector2(Step, 0f);
-        box.sizeDelta = new Vector2(Wide, from.sizeDelta.y);
+        if (!laidOut)
+        {
+            var box = copy.GetComponent<RectTransform>();
+            var from = quick.GetComponent<RectTransform>();
+            box.anchoredPosition = from.anchoredPosition + new Vector2(Step, 0f);
+            box.sizeDelta = new Vector2(Wide, from.sizeDelta.y);
+        }
 
         _words = copy.GetComponent<TextMeshProUGUI>();
         if (_words == null)

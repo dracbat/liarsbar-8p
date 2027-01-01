@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace LiarsBar8P;
@@ -793,6 +794,18 @@ internal static class Loopback
     private static bool _matchSaid;
     private static int _matchSeats = -1;
     private static float _matchSeatsSince;
+
+    /// <summary>
+    /// What closed a test copy's link, in the game's own word for it: "eof" when the other copy
+    /// closed it, or the socket's error. A VPN that connects resets every link on the PC, these
+    /// too, and nothing else in the log tells that from a fault.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static string WhyClosed(Mirror.NetworkConnectionToClient conn)
+    {
+        try { return Mirror.Transport.active?.TryCast<Mirror.TelepathyTransport>()?.CloseSignal(conn.connectionId) ?? "no word"; }
+        catch (Exception e) { return e.Message; }
+    }
 
     /// <summary>
     /// Put a plain TCP transport in place of the Steam one.

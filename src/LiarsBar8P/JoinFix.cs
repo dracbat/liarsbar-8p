@@ -119,7 +119,8 @@ internal static class JoinFix
             Plugin.Log.LogWarning(
                 $"[join] DISCONNECT connId={conn?.connectionId} " +
                 $"remaining={NetworkServer.connections?.Count} " +
-                $"GamePlayers={(__instance.GamePlayers != null ? __instance.GamePlayers.Count : -1)}");
+                $"GamePlayers={(__instance.GamePlayers != null ? __instance.GamePlayers.Count : -1)}" +
+                (Loopback.Active ? $", the test link closed with: {Loopback.WhyClosed(conn)}" : ""));
         }
         catch { }
     }

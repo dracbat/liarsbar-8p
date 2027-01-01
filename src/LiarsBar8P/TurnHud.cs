@@ -61,7 +61,14 @@ internal sealed class TurnHud : MonoBehaviour
     {
         Work();
         Publish();
+
+        if (!Dev.Enabled || _line == _logged) return;
+        _logged = _line;
+        Dev.Log("turnline", _line ?? "nothing");
     }
+
+    /// <summary>What a developer copy last wrote down, so each change is written once.</summary>
+    private static string _logged;
 
     /// <summary>For the self test.</summary>
     internal static void Pretend(string line) => _pretend = line;
@@ -128,7 +135,12 @@ internal sealed class TurnHud : MonoBehaviour
                 for (int i = 0; i < seated.Count; i++)
                 {
                     var p = seated[i];
-                    if (p != null && p.Slot == slot && !p.Dead) { up = p; break; }
+                    if (p == null || p.Slot != slot) continue;
+
+                    // Whoever had the turn has just died. It is nobody's until the next deal is out.
+                    if (p.Dead) { _isYou = false; _line = null; return; }
+                    up = p;
+                    break;
                 }
             }
 

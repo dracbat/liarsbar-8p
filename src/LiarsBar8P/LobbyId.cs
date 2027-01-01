@@ -160,8 +160,12 @@ internal static class LobbyId
                 // The game's box has no backing of its own and is laid out to sit over the list, so
                 // over the ID panel the two read as one. The panel shuts the way its own X shuts it,
                 // and keeps what was typed for when it is opened again.
-                var panel = box.transform.parent;
-                if (panel != null && panel.name == PanelName) panel.gameObject.SetActive(false);
+                for (var panel = box.transform.parent; panel != null; panel = panel.parent)
+                    if (panel.name == PanelName)
+                    {
+                        panel.gameObject.SetActive(false);
+                        break;
+                    }
 
                 Matchmaking.Say(why, SaySeconds);
                 return false;

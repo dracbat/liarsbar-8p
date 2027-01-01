@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using HarmonyLib;
 using Mirror;
@@ -22,6 +23,8 @@ namespace LiarsBar8P;
 /// no unchanged copy can send, and removes the player. So does a bid from a seat that has been out
 /// since before the roll. Everything that lag between the table's state and the turn could explain
 /// (out of turn, not higher than the last bid, above this table's limit) is dropped quietly.
+///
+/// The turn itself moves in two messages behind the bid, looked at by <see cref="HandOn"/>.
 /// </summary>
 internal static class FairBids
 {
@@ -130,6 +133,68 @@ internal static class FairBids
         }
     }
 
+    /// <summary>
+    /// What a seat's copy sends behind its bid: it gives its turn back, then tells the host to give
+    /// the next seat its turn. A seat hands on only the turn it held. So when the host has already bid
+    /// for a seat whose connection hung (<see cref="TurnRescue"/>), what that seat's copy sends
+    /// afterwards changes nothing.
+    ///
+    /// A bid refused on the seat's own turn does not hold the table up. Keep it that way.
+    /// </summary>
+    [FairPatch("Liar's Dice: a seat hands on only the turn it held")]
+    [HarmonyPatch]
+    internal static class HandOn
+    {
+        /// <summary>Seats that held the turn and have just given it back.</summary>
+        private static readonly HashSet<uint> _gaveBack = new();
+
+        /// <summary>The first of the two messages has been seen here, so a hand-on can be judged by it.</summary>
+        private static bool _seen;
+
+        private static DiceGamePlay Theirs(NetworkBehaviour obj, NetworkConnectionToClient sender)
+        {
+            if (!Fair.Hosting || obj == null) return null;
+            var gp = obj.TryCast<DiceGamePlay>();
+            return FairLegal.RemoteOwner(gp, sender) != null ? gp : null;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(DiceGamePlay), nameof(DiceGamePlay.InvokeUserCode_ResetTurn))]
+        private static void GivesBack(NetworkBehaviour obj, NetworkConnectionToClient senderConnection)
+        {
+            _seen = true;
+            try
+            {
+                var gp = Theirs(obj, senderConnection);
+                if (gp == null) return;
+                var p = FairLegal.SeatOf(gp);
+                if (p != null && p.HaveTurn) _gaveBack.Add(gp.netId);
+                else _gaveBack.Remove(gp.netId);
+            }
+            catch { }
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(CharController), nameof(CharController.InvokeUserCode_GiveTurn))]
+        private static bool HandsOn(NetworkBehaviour obj, NetworkConnectionToClient senderConnection)
+        {
+            try
+            {
+                var gp = _seen ? Theirs(obj, senderConnection) : null;
+                if (gp == null) return true;
+                var p = FairLegal.SeatOf(gp);
+                if (_gaveBack.Remove(gp.netId) || p == null || p.HaveTurn) return true;
+                Fair.Refused($"connection {senderConnection.connectionId} Liar's Dice turn (seat {p.Slot}): handed on by a seat that does not hold it");
+                return false;
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning($"{Fair.Tag} Liar's Dice turn not checked: {e.Message}");
+                return true;
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ developer tests
 
     internal static void Register() => Fair.OnDrive("bid", Tests.Run);
@@ -213,7 +278,7 @@ internal static class FairBids
                                       Fair.RefusedCount == refused0 && Fair.CaughtCount == caught0,
                                 $"decided {Last} ({LastWhy}), game handler ran={LastRan}, the table's bid is now " +
                                 $"{d.LastCount} x {d.LastDice} (wanted {count} x 3)");
-                    if (moved) HandOn(conn, gp);
+                    if (moved) PassOn(conn, gp);
                     return;
                 }
                 case "legal":
@@ -245,7 +310,7 @@ internal static class FairBids
         }
 
         /// <summary>The two messages a seat's game sends after its bid, so the table goes on as after any bid.</summary>
-        private static void HandOn(NetworkConnectionToClient conn, DiceGamePlay gp)
+        private static void PassOn(NetworkConnectionToClient conn, DiceGamePlay gp)
         {
             var writer = NetworkWriterPool.Get();
             var reader = NetworkReaderPool.Get(writer.ToArray());

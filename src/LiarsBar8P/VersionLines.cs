@@ -22,22 +22,20 @@ internal static class VersionLines
     internal const string Name = "LB8P_ModVersion";
 
     // The game's parts the lines go beside: the menu's version, LOBBY ID's caption and the divider
-    // left of the middle in a lobby's bar, and the lobby list's footer and its two buttons.
+    // left of the middle in a lobby's bar. The lobby list's are <see cref="LobbyFooter"/>'s.
     private const string VersionName = "Version";
     private const string CaptionName = "LobbyID (1)";
     private const string DividerName = "bar (6)";
-    private const string FooterName = "footer";
-    private const string LeftButton = "JoinWithId", RightButton = "QuickJoin";
 
     /// <summary>The table size the mod plays by default. Any other, a player's own or the core held to four, is said.</summary>
     private const int UsualMax = 8;
 
     // Clear space after the game's version; from the lobby bar's divider, and where the divider is
-    // when it is not found; the list's line at half its buttons' size, as far in from the right as
-    // JOIN WITH ID is from the left, and kept this far from the buttons. The line under the logo's.
+    // when it is not found; the list's line at this much of its buttons' size, as far in from the right as
+    // its first button is from the left, and kept this far from the buttons. The line under the logo's.
     private const float VersionGap = 14f;
     private const float DividerGap = 24f, DividerAt = -75f;
-    private const float FooterScale = 0.5f, FooterInset = 240f, FooterRoom = 24f;
+    private const float FooterScale = 0.7f, FooterInset = 240f, FooterRoom = 24f;
     private const float UnderSize = 16f;
 
     private static TextMeshProUGUI _menu, _lobby, _list;
@@ -282,7 +280,7 @@ internal static class VersionLines
         if (panel == null || !panel.gameObject.activeInHierarchy || NetworkActive()) return;
         _listOpenAt = Time.frameCount;
 
-        var footer = panel.Find(FooterName);
+        var footer = LobbyFooter.Of(list);
         if (footer == null) return;
 
         if (_list == null || _listOn != footer.Pointer)
@@ -305,7 +303,10 @@ internal static class VersionLines
 
         // Only where it is free: a language whose buttons run long, or a narrow screen, could bring
         // QUICK JOIN up to it. Then it hides, and the tag says it instead.
-        bool free = Clear(_list.rectTransform, footer.Find(RightButton)) && Clear(_list.rectTransform, footer.Find(LeftButton));
+        var row = LobbyFooter.Row(footer);
+        bool free = row != null || (Clear(_list.rectTransform, LobbyFooter.Button(footer, LobbyFooter.QuickJoin)) &&
+                                    Clear(_list.rectTransform, LobbyFooter.Button(footer, LobbyFooter.JoinWithId)));
+        for (int i = 0; row != null && free && i < row.childCount; i++) free = Clear(_list.rectTransform, row.GetChild(i));
         if (_list.gameObject.activeSelf != free) _list.gameObject.SetActive(free);
         if (!free)
         {
@@ -316,14 +317,15 @@ internal static class VersionLines
         _listAt = Time.frameCount;
     }
 
-    /// <summary>At the right end of the list's footer, on the line of its buttons, in their type at half their size.</summary>
+    /// <summary>At the right end of the list's footer, on the line of its buttons, in their type and smaller.</summary>
     private static void BuildList(Transform footer)
     {
         _list = null;
         _listWords = null;
 
-        var left = footer.Find(LeftButton);
-        var like = (left ?? footer.Find(RightButton))?.GetComponentInChildren<TMP_Text>(true);
+        var id = LobbyFooter.Button(footer, LobbyFooter.JoinWithId);
+        var like = (id ?? LobbyFooter.Button(footer, LobbyFooter.QuickJoin))?.GetComponentInChildren<TMP_Text>(true);
+        var left = LobbyFooter.Row(footer) ?? id;   // the row starts where its first button does
         var footBox = footer.GetComponent<RectTransform>();
         if (like == null || footBox == null)
         {
@@ -335,7 +337,7 @@ internal static class VersionLines
         text.fontSharedMaterial = like.fontSharedMaterial;
         text.alignment = TextAlignmentOptions.MidlineRight;
 
-        // As far in from the right as JOIN WITH ID is from the left, on its line.
+        // As far in from the right as the first button is from the left, on its line.
         float inset = FooterInset, y = 0f;
         if (left != null)
         {

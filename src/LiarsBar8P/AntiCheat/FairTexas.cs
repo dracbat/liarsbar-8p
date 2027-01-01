@@ -26,6 +26,9 @@ namespace LiarsBar8P;
 /// <item>The Coward's Fold is spent once used. The host keeps the last moment its record showed
 /// the seat still had one. A Coward's Fold from a seat whose record has shown none for a long
 /// while, or a fold message in a form the game never sends, removes the player.</item>
+/// <item>A turn the host played for a seat whose copy never ended it (<see cref="TurnRescue"/>)
+/// stays as the host played it. That copy's own move can still be on its way, held up by the same
+/// connection: it changes nothing (see "a move that came too late" below).</item>
 /// </list>
 ///
 /// Since the game's 14 Nov 2026 update the host settles every pull itself (the shot's outcome is
@@ -48,6 +51,7 @@ internal static class FairTexas
     internal const float PullDeadline = 30f;
 
     private const string Raise = "texas raise";
+    private const string ByHost = "texas turn played by the host";
 
     // ------------------------------------------------------------------ the host's record
 
@@ -64,6 +68,9 @@ internal static class FairTexas
     /// <summary>A fold whose pull the host rolled itself: a request that comes after gets the same outcome.</summary>
     private static readonly HashSet<uint> _hostSettled = new();
 
+    /// <summary>A fold under way on the seat's own copy that came too late to count.</summary>
+    private static readonly HashSet<uint> _lateFold = new();
+
     private static void Fresh()
     {
         if (_match == Fair.Match) return;
@@ -75,6 +82,7 @@ internal static class FairTexas
         _foldBegun.Clear();
         _owed.Clear();
         _hostSettled.Clear();
+        _lateFold.Clear();
     }
 
     private static void Look(TexasGamePlay gp, float now)
@@ -103,18 +111,25 @@ internal static class FairTexas
         catch { }
     }
 
-    /// <summary>The host asks a seat to go all in as an all-in round ends: that seat's all-in is then expected.</summary>
+    /// <summary>
+    /// The host asks a seat to go all in as an all-in round ends: that seat's all-in is then expected.
+    /// This is the call the message went through before the game's 25 Dec 2026 update; since then it
+    /// is <see cref="FairTexasAllIn"/> that sees it.
+    /// </summary>
     [HarmonyPostfix]
     [HarmonyPatch(typeof(TexasGamePlay), nameof(TexasGamePlay.AllInTargetRpc))]
     private static void AllInAsked(TexasGamePlay __instance, NetworkConnectionToClient cn)
     {
-        try
-        {
-            if (!NetworkServer.active || __instance == null || !Fair.IsRemote(cn)) return;
-            Fresh();
-            Count(_allInAsked, __instance.netId, 1);
-        }
+        try { AllInAskedOf(__instance, cn); }
         catch { }
+    }
+
+    /// <summary>The host has asked this seat for an all-in. Once in a round, so both ways of hearing of it still count as one.</summary>
+    internal static void AllInAskedOf(TexasGamePlay gp, NetworkConnectionToClient cn)
+    {
+        if (!NetworkServer.active || gp == null || !Fair.IsRemote(cn)) return;
+        Fresh();
+        _allInAsked[gp.netId] = 1;
     }
 
     /// <summary>
@@ -132,6 +147,7 @@ internal static class FairTexas
             if (!NetworkServer.active || __instance == null || !Fair.IsRemote(cn)) return;
             Fresh();
             Count(_foldAsked, __instance.netId, 1);
+            _lateFold.Remove(__instance.netId);   // a fold that counts comes from this seat now
         }
         catch { }
     }
@@ -209,11 +225,56 @@ internal static class FairTexas
         }
     }
 
+    // ------------------------------------------------------------------ a move that came too late
+
+    /// <summary>
+    /// The host has just played this seat's turn for it: the seat stayed in with a bullet
+    /// (<see cref="TurnRescue"/>). From here to its next turn:
+    ///
+    /// A call of its own is a second call in one turn, which the rules above refuse, and the bullet
+    /// that came with it goes back (<see cref="FairStake"/>).
+    ///
+    /// A fold of its own is refused from its opening message to its end: the table has gone on with
+    /// the seat in the hand. Its copy asks the host how its pull ended and waits for the answer, so it
+    /// is told of an empty chamber; nothing is rolled.
+    ///
+    /// A fold after the seat's own call is refused the same way: the call was its move of the turn.
+    /// </summary>
+    internal static void PlayedByHost(PlayerStats p)
+    {
+        FairTurnCount.Acted(p, Raise);
+        FairTurnCount.Acted(p, ByHost);
+    }
+
+    /// <summary>The fold this seat's copy is playing out does not count.</summary>
+    internal static bool FoldIsLate(TexasGamePlay gp)
+    {
+        try
+        {
+            Fresh();
+            return gp != null && _lateFold.Contains(gp.netId);
+        }
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// The answer to a late fold's request for its pull: an empty chamber, whatever shot the host
+    /// has for the seat meanwhile. A showdown's shot belongs to the request that follows this one. If
+    /// that request should come first after all, the host settles its own shot when its time is up. A
+    /// dead seat gets the game's own answer.
+    /// </summary>
+    private static bool AnswerLateFold(TexasGamePlay gp, NetworkConnectionToClient conn, PlayerStats p)
+    {
+        if (!_lateFold.Contains(gp.netId) || p == null || p.Dead) return false;
+        gp.TargetReceiveRevolverOutcome(conn, false, false);
+        return true;
+    }
+
     // ------------------------------------------------------------------ the rules
 
     internal struct Facts
     {
-        internal bool HaveTurn, RaisedThisTurn, AllIn, AllInAsked, Watched;
+        internal bool HaveTurn, RaisedThisTurn, HostPlayed, AllIn, AllInAsked, Watched;
         internal bool NoFold, Coward, CowardRecently, WatchedLongEnough, PullOwed;
         internal int CowardCount, FoldExpected;
     }
@@ -221,6 +282,11 @@ internal static class FairTexas
     internal static Verdict Rised(in Facts f, out string why)
     {
         if (f.AllIn && f.AllInAsked) { why = null; return Verdict.Allow; }
+        if (f.HostPlayed)
+        {
+            why = (f.AllIn ? "an all-in" : "a call") + " after the host played the turn for the seat";
+            return Verdict.Refuse;
+        }
         if (!f.HaveTurn)
         {
             if (f.AllIn && !f.Watched) { why = null; return Verdict.Allow; }   // an all-in the host may have asked for before it took over
@@ -275,6 +341,7 @@ internal static class FairTexas
         {
             f.HaveTurn = p.HaveTurn;
             f.RaisedThisTurn = FairTurnCount.Already(p, Raise);
+            f.HostPlayed = FairTurnCount.Already(p, ByHost);
         }
         return f;
     }
@@ -309,8 +376,12 @@ internal static class FairTexas
             f.AllIn = allIn;
             var v = Rised(f, out string why);
             if (v != Verdict.Allow)
+            {
+                FairStake.TakeBack(__instance);
                 return FairLegal.Apply(v, conn, $"Liar's Poker {(allIn ? "all-in" : "call")} ({SeatName(p)}): {why}");
+            }
 
+            FairStake.Stands(__instance);
             if (allIn && f.AllInAsked) Count(_allInAsked, __instance.netId, -1);
             else FairTurnCount.Acted(p, Raise);
             return true;
@@ -344,15 +415,24 @@ internal static class FairTexas
             Fresh();
             uint id = __instance.netId;
             bool own = !noFold && Of(_foldAsked, id) == 0;
+            var seat = FairLegal.SeatOf(__instance);
+            if (own && FairTurnCount.Already(seat, Raise))
+            {
+                _lateFold.Add(id);
+                Fair.Refused($"connection {conn.connectionId}: Liar's Poker fold ({SeatName(seat)}): it began after " +
+                             $"{(FairTurnCount.Already(seat, ByHost) ? "the host played the turn for the seat" : "the seat's own call in the same turn")}, " +
+                             "so the seat stays in");
+                return false;
+            }
             if (own)
             {
+                _lateFold.Remove(id);
                 Count(_foldBegun, id, 1);
                 _owed[id] = Time.unscaledTime;
                 _hostSettled.Remove(id);
             }
 
-            var p = FairLegal.SeatOf(__instance);
-            var f = Gather(__instance, p);
+            var f = Gather(__instance, seat);
             f.NoFold = noFold;
             f.Coward = coward;
             var v = FoldBegins(f, out string why);
@@ -363,7 +443,7 @@ internal static class FairTexas
                 Count(_foldBegun, id, -1);
                 _owed.Remove(id);
             }
-            return FairLegal.Apply(v, conn, $"Liar's Poker fold ({SeatName(p)}): {why}");
+            return FairLegal.Apply(v, conn, $"Liar's Poker fold ({SeatName(seat)}): {why}");
         }
         catch (Exception e)
         {
@@ -405,6 +485,7 @@ internal static class FairTexas
 
             Fresh();
             uint id = __instance.netId;
+            if (AnswerLateFold(__instance, conn, FairLegal.SeatOf(__instance))) return false;
             _owed.Remove(id);
             if (!_hostSettled.Remove(id)) return true;
 
@@ -439,6 +520,13 @@ internal static class FairTexas
             if (conn == null) return true;
 
             var p = FairLegal.SeatOf(gp);
+            Fresh();
+            if (_lateFold.Remove(gp.netId))   // said when it began
+            {
+                FairStake.FoldDropped(gp);
+                return false;
+            }
+
             var f = Gather(gp, p);
             var v = Folded(f, out string why);
             if (v != Verdict.Allow)
@@ -512,22 +600,24 @@ internal static class FairTexas
     }
 
     /// <summary>
-    /// "fair texas wire call|call2|fold|foldend [conn]": at that seat's next turn, the host runs the
+    /// "fair texas wire call|call2|fold|foldend|callfold [conn]": at that seat's next turn, the host runs the
     /// game's own handlers for the messages that seat's copy sends for the move, in the order its
     /// game sends them, read from messages written as Mirror writes them and as sent by that
     /// connection. So the checks see exactly what arrives over the wire, without the seat having to
     /// live until it makes the move by itself. A call is AddBullet then CmdRised, and "call2" sends
     /// the call again before the turn is handed on, which must be refused; a fold is PlayCmdSes,
     /// then the request for its pull, then CmdFolded; "foldend" leaves the request out, as a copy
-    /// that skipped it would. Only at a table this copy hosts, inside the loopback harness.
+    /// that skipped it would. "callfold" folds after a call in the same turn, as a copy may whose
+    /// call was held up: none of that fold may count. Only at a table this copy hosts, inside the
+    /// loopback harness.
     /// </summary>
     private static void ArmWire(List<string> words)
     {
         string move = words.Count > 1 ? words[1].ToLowerInvariant() : "";
         string name = $"texas wire {move}";
-        if (move is not ("call" or "call2" or "fold" or "foldend"))
+        if (move is not ("call" or "call2" or "fold" or "foldend" or "callfold"))
         {
-            Plugin.Log.LogWarning($"{Fair.Tag} test: fair texas wire <call|call2|fold|foldend> [connection]");
+            Plugin.Log.LogWarning($"{Fair.Tag} test: fair texas wire <call|call2|fold|foldend|callfold> [connection]");
             return;
         }
         if (!Fair.Hosting) { Fair.Result(name, false, $"not hosting ({Fair.Why})"); return; }
@@ -582,6 +672,26 @@ internal static class FairTexas
         string name = $"texas wire {move}";
         int refused = Fair.RefusedCount, caught = Fair.CaughtCount;
         uint id = gp.netId;
+
+        if (move == "callfold")
+        {
+            Arrives(conn, w => NetworkWriterExtensions.WriteBool(w, false), r => TexasGamePlay.InvokeUserCode_AddBullet__Boolean(gp, r, conn));
+            Arrives(conn, w => NetworkWriterExtensions.WriteBool(w, false), r => TexasGamePlay.InvokeUserCode_CmdRised__Boolean(gp, r, conn));
+            int stake = gp.Bullets;
+            bool up = gp.HaveCards, took = gp.Rised && Fair.RefusedCount == refused;
+            Arrives(conn, w => { NetworkWriterExtensions.WriteBool(w, false); NetworkWriterExtensions.WriteBool(w, false); },
+                    r => TexasGamePlay.InvokeUserCode_PlayCmdSes__Boolean__Boolean(gp, r, conn));
+            bool late = FoldIsLate(gp);
+            Arrives(conn, w => NetworkWriterExtensions.WriteBool(w, false), r => TexasGamePlay.InvokeUserCode_ChangeHaveCards__Boolean(gp, r, conn));
+            Arrives(conn, null, r => TexasGamePlay.InvokeUserCode_CmdRequestRevolverOutcome(gp, r, conn));
+            Arrives(conn, null, r => TexasGamePlay.InvokeUserCode_CmdFolded(gp, r, conn));
+            Arrives(conn, null, r => TexasGamePlay.InvokeUserCode_BulletReset(gp, r, conn));
+            Fair.Result(name, took && late && !gp.Folded && !seat.Dead && gp.Bullets == stake && gp.HaveCards == up && !FoldIsLate(gp) &&
+                              Fair.RefusedCount == refused + 2 && Fair.CaughtCount == caught,
+                        $"connection {conn.connectionId} seat {seat.Slot}: its call counted {took}, the fold after it late {late}, folded {gp.Folded}, " +
+                        $"stake {stake} then {gp.Bullets}, cards up {up} then {gp.HaveCards}, refused +{Fair.RefusedCount - refused} (wanted +2)");
+            return;
+        }
 
         if (move is "call" or "call2")
         {
@@ -644,7 +754,7 @@ internal static class FairTexas
     /// host would do right now with that message from that player's seat. Nothing runs for the seat.
     /// "fair texas foldend [conn]": at that seat's next fold, the host ends the fold as the seat's
     /// copy, before the seat asks for its pull, as a copy that skipped the request would.
-    /// "fair texas wire call|call2|fold|foldend [conn]": the same messages run at that seat's next
+    /// "fair texas wire call|call2|fold|foldend|callfold [conn]": the same messages run at that seat's next
     /// turn (see <see cref="ArmWire"/>), so no fold of the seat's own is needed.
     /// </summary>
     private static void Test(string rest)
@@ -665,6 +775,10 @@ internal static class FairTexas
         FairLegalTest.Expect(T, "call out of turn", Rised(f, out _), Verdict.Refuse, ref failed);
         f = ok; f.HaveTurn = false; f.AllIn = true; f.AllInAsked = true;
         FairLegalTest.Expect(T, "all-in the host asked for, out of turn", Rised(f, out _), Verdict.Allow, ref failed);
+        f.HostPlayed = true;
+        FairLegalTest.Expect(T, "all-in the host asked for, after it played the seat's turn", Rised(f, out _), Verdict.Allow, ref failed);
+        f.AllInAsked = false; f.Watched = false;
+        FairLegalTest.Expect(T, "late all-in after the host played the turn, after a host migration", Rised(f, out _), Verdict.Refuse, ref failed);
         f = ok; f.RaisedThisTurn = true; f.AllIn = true; f.AllInAsked = true;
         FairLegalTest.Expect(T, "all-in the host asked for, after a call in the same turn", Rised(f, out _), Verdict.Allow, ref failed);
         f = ok; f.HaveTurn = false; f.AllIn = true;
